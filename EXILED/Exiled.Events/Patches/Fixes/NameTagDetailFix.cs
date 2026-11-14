@@ -15,7 +15,7 @@ namespace Exiled.Events.Patches.Fixes
 
     using HarmonyLib;
 
-    using InventorySystem.Items;
+    using InventorySystem.Items.Identifiers;
     using InventorySystem.Items.Keycards;
 
     using Mirror;

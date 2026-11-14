@@ -225,11 +225,6 @@ namespace Exiled.API.Features.Doors
         }
 
         /// <summary>
-        /// Gets the door's Instance ID.
-        /// </summary>
-        public int InstanceId => Base.GetInstanceID();
-
-        /// <summary>
         /// Gets a nametag of a door.
         /// </summary>
         public DoorNametagExtension Nametag => Base.GetComponent<DoorNametagExtension>();

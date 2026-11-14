@@ -25,6 +25,7 @@ namespace Exiled.API.Features.Items
 
     using Extensions;
 
+    using InventorySystem.Items;
     using InventorySystem.Items.Autosync;
     using InventorySystem.Items.Firearms.Attachments;
     using InventorySystem.Items.Firearms.Attachments.Components;
@@ -841,7 +842,7 @@ namespace Exiled.API.Features.Items
                 float maxDist = HitscanHitregModule.FullDamageDistance + HitscanHitregModule.DamageFalloffDistance;
 
                 if (Physics.Raycast(camera.position, camera.forward, out RaycastHit hit, maxDist, HitscanHitregModuleBase.HitregMask))
-                    ImpactEffectsModule.ServerProcessHit(hit, camera.position, true);
+                    ImpactEffectsModule.ServerProcessHit(hit, camera.position, true, default);
             }
         }
 

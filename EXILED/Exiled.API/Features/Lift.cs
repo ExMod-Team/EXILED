@@ -182,18 +182,24 @@ namespace Exiled.API.Features
         public bool IsLocked => Base.ActiveLocksAnyDoors > 0 || Base.ActiveLocksAllDoors > 0;
 
         /// <summary>
-        /// Gets or sets the <see cref="AnimationTime"/>.
+        /// Gets or sets the <see cref="TravelTime"/>.
         /// </summary>
-        public float AnimationTime
+        public float TravelTime
         {
-            get => Base._animationTime;
-            set => Base._animationTime = value;
+            get => Base is StandardElevatorChamber standardElevatorChamber ? standardElevatorChamber._travelTime : 0;
+            set
+            {
+                if (Base is StandardElevatorChamber standardElevatorChamber)
+                {
+                    standardElevatorChamber._travelTime = value;
+                }
+            }
         }
 
         /// <summary>
         /// Gets the <see cref="RotationTime"/>.
         /// </summary>
-        public float RotationTime => Base._rotationTime;
+        public float RotationTime => Base is StandardElevatorChamber standardElevatorChamber ? standardElevatorChamber._rotationTime : 0;
 
         /// <summary>
         /// Gets the <see cref="DoorOpenTime"/>.
@@ -208,7 +214,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets the total <see cref="MoveTime"/>.
         /// </summary>
-        public float MoveTime => AnimationTime + RotationTime + DoorOpenTime + DoorCloseTime;
+        public float MoveTime => TravelTime + RotationTime + DoorOpenTime + DoorCloseTime;
 
         /// <summary>
         /// Gets the <see cref="CurrentLevel"/>.

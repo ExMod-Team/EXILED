@@ -15,7 +15,6 @@ namespace Exiled.API.Features
     using Exiled.API.Enums;
     using Exiled.API.Features.Attributes;
 
-    using MapGeneration.Distributors;
     using MapGeneration.RoomConnectors;
 
     using Mirror;
@@ -122,12 +121,6 @@ namespace Exiled.API.Features
             rotation ??= Quaternion.identity;
 
             GameObject newGameObject = UnityEngine.Object.Instantiate(gameObject, position, rotation.Value);
-
-            if (newGameObject.TryGetComponent(out StructurePositionSync positionSync))
-            {
-                positionSync.Network_position = position;
-                positionSync.Network_rotationY = (sbyte)Mathf.RoundToInt(rotation.Value.eulerAngles.y / StructurePositionSync.ConversionRate);
-            }
 
 #pragma warning disable CS0618 // Type or member is obsolete
             if (prefabType is PrefabType.HCZOneSided or PrefabType.HCZTwoSided or PrefabType.HCZBreakableDoor)

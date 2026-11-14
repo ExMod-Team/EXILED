@@ -16,19 +16,23 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="StyleCop.Analyzers" Version="$(StyleCopVersion)" IncludeAssets="All" PrivateAssets="All" />
+        <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="$(AssemblyPublicizerVersion)" PrivateAssets="all" ExcludeAssets="runtime" ReferenceOutputAssembly="false" Private="true" />
+        <PackageReference Include="StyleCop.Analyzers.Unstable" Version="$(StyleCopVersion)" IncludeAssets="All" PrivateAssets="All" />
+        <PackageReference Include="Lib.Harmony" Version="$(HarmonyVersion)" />
     </ItemGroup>
 
     <ItemGroup>
-        <Reference Include="Assembly-CSharp" HintPath="$(EXILED_REFERENCES)\Assembly-CSharp-Publicized.dll" Private="false" />
-        <Reference Include="Assembly-CSharp-firstpass" HintPath="$(EXILED_REFERENCES)\Assembly-CSharp-firstpass.dll" Private="false" />
-        <Reference Include="CommandSystem.Core" HintPath="$(EXILED_REFERENCES)\CommandSystem.Core.dll" Private="false" />
-        <Reference Include="LabApi" HintPath="$(EXILED_REFERENCES)\LabApi.dll" Private="false" />
-        <Reference Include="Mirror" HintPath="$(EXILED_REFERENCES)\Mirror.dll" Private="false" />
-        <Reference Include="UnityEngine.CoreModule" HintPath="$(EXILED_REFERENCES)\UnityEngine.CoreModule.dll" Private="false" />
-        <Reference Include="NorthwoodLib" HintPath="$(EXILED_REFERENCES)\NorthwoodLib.dll" Private="false" />
-        <Reference Include="UnityEngine.PhysicsModule" HintPath="$(EXILED_REFERENCES)\UnityEngine.PhysicsModule.dll" Private="false" />
-        <Reference Include="YamlDotNet" HintPath="$(EXILED_REFERENCES)\YamlDotNet.dll" Private="false" />
+        <Reference Include="Assembly-CSharp" Private="false" />
+        <Reference Include="CommandSystem.Core" Private="false" />
+        <Reference Include="DigitalDust" Private="false" />
+        <Reference Include="LabApi" Private="false" />
+        <Reference Include="Mirror" Private="false" />
+        <Reference Include="Northwood.SCPSL" Publicize="true" Private="false" />
+        <Reference Include="NorthwoodLib" Private="false" />
+        <Reference Include="UnityEngine.CoreModule" Private="false" />
+        <Reference Include="UnityEngine.ParticleSystemModule" Private="false" />
+        <Reference Include="UnityEngine.PhysicsModule" Private="false" />
+        <Reference Include="YamlDotNet" Private="false" />
     </ItemGroup>
 
     <ItemGroup>

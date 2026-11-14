@@ -9,6 +9,8 @@ namespace Exiled.API.Enums
 {
     using Features;
 
+    using InventorySystem.Items;
+
     using PlayerRoles;
 
     /// <summary>
