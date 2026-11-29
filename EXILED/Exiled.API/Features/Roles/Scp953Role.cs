@@ -18,7 +18,7 @@ namespace Exiled.API.Features.Roles
     using Scp953GameRole = PlayerRoles.PlayableScps.Scp953.Scp953Role;
 
     /// <summary>
-    /// Defines a role that represents SCP-939.
+    /// Defines a role that represents SCP-953.
     /// </summary>
     public class Scp953Role : FpcRole, ISubroutinedScpRole, IHumeShieldRole, ISpawnableScp
     {
@@ -49,7 +49,57 @@ namespace Exiled.API.Features.Roles
         public HumeShieldModuleBase HumeShieldModule { get; }
 
         /// <summary>
-        /// Gets SCP-939's <see cref="Scp953SlashAbility"/>.
+        /// Gets SCP-953's <see cref="Scp953MovementModule"/>.
+        /// </summary>
+        public Scp953MovementModule MovementModule { get; }
+
+        /// <summary>
+        /// Gets SCP-953's <see cref="Scp953BewitchAbility"/>.
+        /// </summary>
+        public Scp953BewitchAbility BewitchAbility { get; }
+
+        /// <summary>
+        /// Gets SCP-953's <see cref="Scp953DisguiseExpirationModule"/>.
+        /// </summary>
+        public Scp953DisguiseExpirationModule DisguiseExpirationModule { get; }
+
+        /// <summary>
+        /// Gets SCP-953's <see cref="Scp953EssenceController"/>.
+        /// </summary>
+        public Scp953EssenceController EssenceController { get; }
+
+        /// <summary>
+        /// Gets SCP-953's <see cref="Scp953FoxHuntAbility"/>.
+        /// </summary>
+        public Scp953FoxHuntAbility FoxHuntAbility { get; }
+
+        /// <summary>
+        /// Gets SCP-953's <see cref="Scp953GrappleHandler"/>.
+        /// </summary>
+        public Scp953GrappleHandler GrappleHandler { get; }
+
+        /// <summary>
+        /// Gets SCP-953's <see cref="Scp953InventoryAbility"/>.
+        /// </summary>
+        public Scp953InventoryAbility InventoryAbility { get; }
+
+        /// <summary>
+        /// Gets SCP-953's <see cref="Scp953KillAssistTracker"/>.
+        /// </summary>
+        public Scp953KillAssistTracker KillAssistTracker { get; }
+
+        /// <summary>
+        /// Gets SCP-953's <see cref="Scp953PolymorphicAbility"/>.
+        /// </summary>
+        public Scp953PolymorphicAbility PolymorphicAbility { get; }
+
+        /// <summary>
+        /// Gets SCP-953's <see cref="Scp953PounceAbility"/>.
+        /// </summary>
+        public Scp953PounceAbility PounceAbility { get; }
+
+        /// <summary>
+        /// Gets SCP-953's <see cref="Scp953SlashAbility"/>.
         /// </summary>
         public Scp953SlashAbility SlashAbility { get; }
 
@@ -64,7 +114,7 @@ namespace Exiled.API.Features.Roles
         public bool AllowFallback => true;
 
         /// <summary>
-        /// Gets or sets the amount of time before SCP-939 can attack again.
+        /// Gets or sets the amount of time before SCP-953 can attack again.
         /// </summary>
         public float AttackCooldown
         {
@@ -82,7 +132,7 @@ namespace Exiled.API.Features.Roles
         public new Scp953GameRole Base { get; }
 
         /// <summary>
-        /// Gets the Spawn Chance of SCP-939.
+        /// Gets the Spawn Chance of SCP-953.
         /// </summary>
         /// <param name="alreadySpawned">The List of Roles already spawned.</param>
         /// <returns>The Spawn Chance.</returns>
