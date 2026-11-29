@@ -255,14 +255,6 @@ namespace Exiled.API.Features
                 RoomType.HczTestRoom => GlassType.TestRoom,
                 _ => GlassType.Unknown,
             },
-            "HCZ 127 Breakable Glass" => GlassType.HczLoadingBay,
-            "HCZ Recontainment Button Breakable Glass" => GlassType.Scp079Trigger,
-            "Glass" => Room?.Type switch
-            {
-                RoomType.HczHid => GlassType.MicroHid,
-                _ => GlassType.Unknown,
-            },
-            "glass" => GlassType.Scp079,
             "HCZ Breakable Glass" => Room?.Type switch
             {
                 RoomType.HczHid => GlassType.MicroHid,
@@ -281,6 +273,10 @@ namespace Exiled.API.Features
                 RoomType.Lcz330 => GlassType.Scp330,
                 _ => GlassType.Unknown,
             },
+            "HCZ 127 Breakable Glass" => GlassType.HczLoadingBay,
+            "HCZ Recontainment Button Breakable Glass" => GlassType.Scp079Trigger,
+            "Glass" => GlassType.MicroHid,
+            "glass" => GlassType.Scp079,
             _ => GlassType.Unknown,
         };
     }

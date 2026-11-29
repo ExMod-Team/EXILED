@@ -33,6 +33,51 @@ namespace Exiled.API.Features.Roles
             SubroutineModule = baseRole.SubroutineModule;
             HumeShieldModule = baseRole.HumeShieldModule;
 
+            if (!SubroutineModule.TryGetSubroutine(out Scp953BewitchAbility scp953BewitchAbility))
+                Log.Error("Scp953BewitchAbility not found in Scp953Role::ctor");
+
+            BewitchAbility = scp953BewitchAbility;
+
+            if (!SubroutineModule.TryGetSubroutine(out Scp953DisguiseExpirationModule scp953DisguiseExpirationModule))
+                Log.Error("Scp953DisguiseExpirationModule not found in Scp953Role::ctor");
+
+            DisguiseExpirationModule = scp953DisguiseExpirationModule;
+
+            if (!SubroutineModule.TryGetSubroutine(out Scp953EssenceController scp953EssenceController))
+                Log.Error("Scp953EssenceController not found in Scp953Role::ctor");
+
+            EssenceController = scp953EssenceController;
+
+            if (!SubroutineModule.TryGetSubroutine(out Scp953FoxHuntAbility scp953FoxHuntAbility))
+                Log.Error("Scp953FoxHuntAbility not found in Scp953Role::ctor");
+
+            FoxHuntAbility = scp953FoxHuntAbility;
+
+            if (!SubroutineModule.TryGetSubroutine(out Scp953GrappleHandler scp953GrappleHandler))
+                Log.Error("Scp953GrappleHandler not found in Scp953Role::ctor");
+
+            GrappleHandler = scp953GrappleHandler;
+
+            if (!SubroutineModule.TryGetSubroutine(out Scp953InventoryAbility scp953InventoryAbility))
+                Log.Error("Scp953InventoryAbility not found in Scp953Role::ctor");
+
+            InventoryAbility = scp953InventoryAbility;
+
+            if (!SubroutineModule.TryGetSubroutine(out Scp953KillAssistTracker scp953KillAssistTracker))
+                Log.Error("Scp953KillAssistTracker not found in Scp953Role::ctor");
+
+            KillAssistTracker = scp953KillAssistTracker;
+
+            if (!SubroutineModule.TryGetSubroutine(out Scp953PolymorphicAbility scp953PolymorphicAbility))
+                Log.Error("Scp953PolymorphicAbility not found in Scp953Role::ctor");
+
+            PolymorphicAbility = scp953PolymorphicAbility;
+
+            if (!SubroutineModule.TryGetSubroutine(out Scp953PounceAbility scp953PounceAbility))
+                Log.Error("Scp953PounceAbility not found in Scp953Role::ctor");
+
+            PounceAbility = scp953PounceAbility;
+
             if (!SubroutineModule.TryGetSubroutine(out Scp953SlashAbility scp953SlashAbility))
                 Log.Error("Scp953SlashAbility not found in Scp953Role::ctor");
 
@@ -51,7 +96,7 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Gets SCP-953's <see cref="Scp953MovementModule"/>.
         /// </summary>
-        public Scp953MovementModule MovementModule { get; }
+        public Scp953MovementModule MovementModule => PounceAbility._movementModule;
 
         /// <summary>
         /// Gets SCP-953's <see cref="Scp953BewitchAbility"/>.
