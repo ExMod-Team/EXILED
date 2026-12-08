@@ -81,7 +81,6 @@ namespace Exiled.API.Features
             set
             {
                 Base.transform.position = value;
-                PositionSync.Network_position = value;
                 ((IStructureSync)this).Respawn();
             }
         }

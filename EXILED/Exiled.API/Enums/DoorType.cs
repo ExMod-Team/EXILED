@@ -450,5 +450,10 @@ namespace Exiled.API.Enums
         /// Represents any GarageDoor that is not angle.
         /// </summary>
         GarageDoorWhiteTall,
+
+        /// <summary>
+        /// Represents any MiniWaveElevator Door.
+        /// </summary>
+        ElevatorSurfaceMiniwaveSpawn,
     }
 }
