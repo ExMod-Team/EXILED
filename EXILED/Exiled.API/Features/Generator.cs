@@ -22,34 +22,34 @@ namespace Exiled.API.Features
     using UnityEngine;
 
     /// <summary>
-    /// Wrapper class for <see cref="Scp079Generator"/>.
+    /// Wrapper class for <see cref="GeneratorBase"/>.
     /// </summary>
-    public class Generator : IWrapper<Scp079Generator>, IWorldSpace
+    public class Generator : IWrapper<GeneratorBase>, IWorldSpace
     {
         /// <summary>
         /// A <see cref="List{T}"/> of <see cref="Generator"/> on the map.
         /// </summary>
-        internal static readonly Dictionary<Scp079Generator, Generator> Scp079GeneratorToGenerator = new(new ComponentsEqualityComparer());
+        internal static readonly Dictionary<GeneratorBase, Generator> GeneratorBaseToGenerator = new(new ComponentsEqualityComparer());
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Generator"/> class.
         /// </summary>
-        /// <param name="scp079Generator">The <see cref="Scp079Generator"/>.</param>
-        internal Generator(Scp079Generator scp079Generator)
+        /// <param name="generator">The <see cref="GeneratorBase"/>.</param>
+        internal Generator(GeneratorBase generator)
         {
-            Base = scp079Generator;
-            Scp079GeneratorToGenerator.Add(scp079Generator, this);
+            Base = generator;
+            GeneratorBaseToGenerator.Add(generator, this);
         }
 
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Generator"/> which contains all the <see cref="Generator"/> instances.
         /// </summary>
-        public static IReadOnlyCollection<Generator> List => Scp079GeneratorToGenerator.Values;
+        public static IReadOnlyCollection<Generator> List => GeneratorBaseToGenerator.Values;
 
         /// <summary>
-        /// Gets the base <see cref="Scp079Generator"/>.
+        /// Gets the base <see cref="GeneratorBase"/>.
         /// </summary>
-        public Scp079Generator Base { get; }
+        public GeneratorBase Base { get; }
 
         /// <summary>
         /// Gets the <see cref="UnityEngine.GameObject"/> of the generator.
@@ -67,7 +67,7 @@ namespace Exiled.API.Features
         public Room Room => field ??= Room.FindParentRoom(GameObject);
 
         /// <summary>
-        /// Gets or sets the generator' state.
+        /// Gets or sets the generator's state.
         /// </summary>
         public GeneratorState State
         {
@@ -117,8 +117,8 @@ namespace Exiled.API.Features
         /// </summary>
         public bool IsOpen
         {
-            get => GeneratorBase.HasFlag(Base.Network_flags, Scp079Generator.GeneratorFlags.Open);
-            set => Base.ServerSetFlag(Scp079Generator.GeneratorFlags.Open, value);
+            get => GeneratorBase.HasFlag(Base.Network_flags, GeneratorBase.GeneratorFlags.Open);
+            set => Base.ServerSetFlag(GeneratorBase.GeneratorFlags.Open, value);
         }
 
         /// <summary>
@@ -126,8 +126,8 @@ namespace Exiled.API.Features
         /// </summary>
         public bool IsUnlocked
         {
-            get => GeneratorBase.HasFlag(Base.Network_flags, Scp079Generator.GeneratorFlags.Unlocked);
-            set => Base.ServerSetFlag(Scp079Generator.GeneratorFlags.Unlocked, value);
+            get => GeneratorBase.HasFlag(Base.Network_flags, GeneratorBase.GeneratorFlags.Unlocked);
+            set => Base.ServerSetFlag(GeneratorBase.GeneratorFlags.Unlocked, value);
         }
 
         /// <summary>
@@ -211,6 +211,7 @@ namespace Exiled.API.Features
             set
             {
                 Base.transform.position = value;
+                Map.Respawn(Base);
             }
         }
 
@@ -222,7 +223,8 @@ namespace Exiled.API.Features
             get => Base.transform.rotation;
             set
             {
-                Base.transform.rotation = Quaternion.Euler(0, value.eulerAngles.y, 0);
+                Base.transform.rotation = value;
+                Map.Respawn(Base);
             }
         }
 
@@ -236,19 +238,19 @@ namespace Exiled.API.Features
         }
 
         /// <summary>
-        /// Gets the <see cref="Generator"/> belonging to the <see cref="Scp079Generator"/>, if any.
+        /// Gets the <see cref="Generator"/> belonging to the <see cref="GeneratorBase"/>, if any.
         /// </summary>
-        /// <param name="scp079Generator">The <see cref="Scp079Generator"/> instance.</param>
+        /// <param name="generatorBase">The <see cref="GeneratorBase"/> instance.</param>
         /// <returns>A <see cref="Generator"/> or <see langword="null"/> if not found.</returns>
-        public static Generator Get(Scp079Generator scp079Generator)
+        public static Generator Get(GeneratorBase generatorBase)
         {
-            if (scp079Generator == null)
+            if (generatorBase == null)
                 return null;
 
-            if (Scp079GeneratorToGenerator.TryGetValue(scp079Generator, out Generator generator))
+            if (GeneratorBaseToGenerator.TryGetValue(generatorBase, out Generator generator))
                 return generator;
 
-            return new(scp079Generator);
+            return new(generatorBase);
         }
 
         /// <summary>
@@ -257,7 +259,7 @@ namespace Exiled.API.Features
         /// <param name="state">The <see cref="GeneratorState"/> to search for.</param>
         /// <returns>The <see cref="Generator"/> with the given <see cref="GeneratorState"/> or <see langword="null"/> if not found.</returns>
         public static IEnumerable<Generator> Get(GeneratorState state)
-            => List.Where(generator => GeneratorBase.HasFlag(generator.Base.Network_flags, (Scp079Generator.GeneratorFlags)state));
+            => List.Where(generator => GeneratorBase.HasFlag(generator.Base.Network_flags, (GeneratorBase.GeneratorFlags)state));
 
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Generator"/> filtered based on a predicate.
@@ -267,14 +269,14 @@ namespace Exiled.API.Features
         public static IEnumerable<Generator> Get(Func<Generator, bool> predicate) => List.Where(predicate);
 
         /// <summary>
-        /// Try-get a <see cref="Generator"/> belonging to the <see cref="Scp079Generator"/>, if any.
+        /// Try-get a <see cref="Generator"/> belonging to the <see cref="GeneratorBase"/>, if any.
         /// </summary>
-        /// <param name="scp079Generator">The <see cref="Scp079Generator"/> instance.</param>
+        /// <param name="generatorBase">The <see cref="GeneratorBase"/> instance.</param>
         /// <param name="generator">A <see cref="Generator"/> or <see langword="null"/> if not found.</param>
         /// <returns>Whether a generator was found.</returns>
-        public static bool TryGet(Scp079Generator scp079Generator, out Generator generator)
+        public static bool TryGet(GeneratorBase generatorBase, out Generator generator)
         {
-            generator = Get(scp079Generator);
+            generator = Get(generatorBase);
             return generator is not null;
         }
 
@@ -311,7 +313,7 @@ namespace Exiled.API.Features
         /// Denies the unlock.
         /// </summary>
         /// <param name="doorPermission">.</param>
-        public void DenyUnlock(KeycardPermissions doorPermission) => Base.RpcDenied((Interactables.Interobjects.DoorUtils.DoorPermissionFlags)doorPermission);
+        public void DenyUnlock(KeycardPermissions doorPermission) => Base.RpcDenied((DoorPermissionFlags)doorPermission);
 
         /// <summary>
         /// Denies the unlock and resets the interaction cooldown.

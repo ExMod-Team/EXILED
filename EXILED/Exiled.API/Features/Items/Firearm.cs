@@ -31,6 +31,8 @@ namespace Exiled.API.Features.Items
     using InventorySystem.Items.Firearms.Attachments.Components;
     using InventorySystem.Items.Firearms.Modules;
 
+    using PlayerStatsSystem;
+
     using UnityEngine;
 
     using static InventorySystem.Items.Firearms.Modules.AnimatorReloaderModuleBase;
@@ -842,7 +844,7 @@ namespace Exiled.API.Features.Items
                 float maxDist = HitscanHitregModule.FullDamageDistance + HitscanHitregModule.DamageFalloffDistance;
 
                 if (Physics.Raycast(camera.position, camera.forward, out RaycastHit hit, maxDist, HitscanHitregModuleBase.HitregMask))
-                    ImpactEffectsModule.ServerProcessHit(hit, camera.position, true, default);
+                    ImpactEffectsModule.ServerProcessHit(hit, camera.position, true, new ScpDamageHandler(Server.Host.ReferenceHub, 0, DeathTranslations.Unknown));
             }
         }
 
