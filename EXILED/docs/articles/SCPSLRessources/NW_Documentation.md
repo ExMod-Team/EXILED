@@ -31,10 +31,10 @@ Last Update (15.0.0.0)
 - [ActivationErrorCode](#activationerrorcode)
 - [Activity](#activity)
 - [AdminFlags](#adminflags)
-- [AnimationQuality](#animationquality)
 - [AnimItemLayer3p](#animitemlayer3p)
 - [AnimState3p](#animstate3p)
 - [AnnouncementType](#announcementtype)
+- [AreaControllerType](#areacontrollertype)
 - [AttachmentDescriptiveAdvantages](#attachmentdescriptiveadvantages)
 - [AttachmentDescriptiveDownsides](#attachmentdescriptivedownsides)
 - [AttachmentEditorsTranslation](#attachmenteditorstranslation)
@@ -88,8 +88,10 @@ Last Update (15.0.0.0)
 - [Colors](#colors)
 - [CommandOperationMode](#commandoperationmode)
 - [Condition](#condition)
+- [Condition](#condition)
 - [ConfigShare](#configshare)
 - [ConfigShareTypes](#configsharetypes)
+- [ConfiguratorStage](#configuratorstage)
 - [ConsoleLogType](#consolelogtype)
 - [ConsumeError](#consumeerror)
 - [ContentElementType](#contentelementtype)
@@ -104,6 +106,7 @@ Last Update (15.0.0.0)
 - [DialogType](#dialogtype)
 - [DialogVisualState](#dialogvisualstate)
 - [DisconnectionReason](#disconnectionreason)
+- [DisconnectResponsePhase](#disconnectresponsephase)
 - [DisguiseChangeErrorCode](#disguisechangeerrorcode)
 - [DisguiseStatus](#disguisestatus)
 - [DispatchTime](#dispatchtime)
@@ -176,6 +179,7 @@ Last Update (15.0.0.0)
 - [IcomText](#icomtext)
 - [IconType](#icontype)
 - [IndicatorType](#indicatortype)
+- [IngameMenuTranslation](#ingamemenutranslation)
 - [InputActivationMode](#inputactivationmode)
 - [IntercomState](#intercomstate)
 - [InventoryGuiAction](#inventoryguiaction)
@@ -243,6 +247,7 @@ Last Update (15.0.0.0)
 - [ParseResult](#parseresult)
 - [PDTeleportType](#pdteleporttype)
 - [PerformanceVideoSetting](#performancevideosetting)
+- [PersonnelLockerOwner](#personnellockerowner)
 - [PhaseFunction](#phasefunction)
 - [PhoneState](#phonestate)
 - [PickupFlags](#pickupflags)
@@ -295,6 +300,7 @@ Last Update (15.0.0.0)
 - [RpcType](#rpctype)
 - [RpcType](#rpctype)
 - [RpcType](#rpctype)
+- [RpcType](#rpctype)
 - [ScanSequenceStep](#scansequencestep)
 - [SchedulerResponse](#schedulerresponse)
 - [Scp0492SoundId](#scp0492soundid)
@@ -328,12 +334,14 @@ Last Update (15.0.0.0)
 - [SequenceState](#sequencestate)
 - [ServerFilters](#serverfilters)
 - [ServerLogType](#serverlogtype)
+- [ServerMenuTranslation](#servermenutranslation)
 - [ServerRateLimit](#serverratelimit)
 - [ServerReceivedContentType](#serverreceivedcontenttype)
 - [ServerShutdownState](#servershutdownstate)
 - [SpawnableRoomConnectorType](#spawnableroomconnectortype)
 - [SpectatableListElementType](#spectatablelistelementtype)
 - [SpectatorSpawnReason](#spectatorspawnreason)
+- [Stage](#stage)
 - [Stage](#stage)
 - [State](#state)
 - [State](#state)
@@ -545,20 +553,6 @@ Last Update (15.0.0.0)
 
 </details>
 
-### AnimationQuality
-
-<details><summary><b>PlayerRoles.FirstPersonControl.Thirdperson.Subcontrollers.CullingSubcontroller+AnimationQuality</b></summary>
-
-```
- [0] = VeryLow
- [1] = Low
- [2] = Medium
- [3] = High
- [4] = Ultra
-```
-
-</details>
-
 ### AnimItemLayer3p
 
 <details><summary><b>InventorySystem.Items.Thirdperson.AnimItemLayer3p</b></summary>
@@ -601,6 +595,18 @@ Last Update (15.0.0.0)
  [3] = OneMinute
  [4] = MainCountdown
  [6] = Lockdown
+```
+
+</details>
+
+### AreaControllerType
+
+<details><summary><b>FacilitySoundtrack.SurfaceWind.SurfaceWindPortal+AreaControllerType</b></summary>
+
+```
+ [0] = Constant
+ [1] = NearestDoor
+ [2] = NearestWindow
 ```
 
 </details>
@@ -1402,6 +1408,22 @@ Last Update (15.0.0.0)
 
 </details>
 
+### Condition
+
+<details><summary><b>PlayerRoles.PlayableScps.Scp953.VoiceLines.Scp953KillHumanTrigger+KillVoiceLineCandidate+Condition</b></summary>
+
+```
+ [0] = None
+ [2] = PounceOnly
+ [4] = SlashOnly
+ [8] = HoldsItem
+ [16] = SpecificRole
+ [32] = SpecificTeam
+ [64] = Hexed
+```
+
+</details>
+
 ### ConfigShare
 
 <details><summary><b>GameCore.ConfigSharing+ConfigShare</b></summary>
@@ -1430,6 +1452,18 @@ Last Update (15.0.0.0)
  [4] = Groups
  [5] = GroupsMembers
  [6] = GameplayDatabase
+```
+
+</details>
+
+### ConfiguratorStage
+
+<details><summary><b>PlayerRoles.ChaosCar.ChaosCarHud+ConfiguratorStage</b></summary>
+
+```
+ [0] = None
+ [1] = SelectAxisName
+ [2] = SelectDeadzone
 ```
 
 </details>
@@ -1639,10 +1673,10 @@ Last Update (15.0.0.0)
 ```
  [0] = ClosedIdle
  [1] = Opening
- [3] = OpenIdle
- [4] = ChangingTextOut
- [5] = ChangingTextIn
- [6] = Closing
+ [2] = OpenIdle
+ [3] = ChangingTextOut
+ [4] = ChangingTextIn
+ [5] = Closing
 ```
 
 </details>
@@ -1674,6 +1708,17 @@ Last Update (15.0.0.0)
  [19] = TimedOut
  [20] = InvalidAddressFormat
  [21] = ServerShuttingDown
+```
+
+</details>
+
+### DisconnectResponsePhase
+
+<details><summary><b>NetworkManagerUtils.DisconnectResponses.DisconnectResponsePhase</b></summary>
+
+```
+ [1] = PreAuthentication
+ [2] = Connected
 ```
 
 </details>
@@ -1938,6 +1983,11 @@ Last Update (15.0.0.0)
  [11] = Scp914
  [12] = LczC01
  [13] = LczC02
+ [14] = SzMiniwaveSpawn01
+ [15] = SzMiniwaveSpawn02
+ [16] = SzMiniwaveSpawn03
+ [17] = SzMiniwaveSpawn04
+ [18] = SzMiniwaveSpawn05
 ```
 
 </details>
@@ -2768,6 +2818,20 @@ Last Update (15.0.0.0)
 
 </details>
 
+### IngameMenuTranslation
+
+<details><summary><b>JankUI.InGame.IngameMenuTranslation</b></summary>
+
+```
+ [0] = Resume
+ [1] = ServerInfo
+ [2] = Disconnect
+ [3] = DisconnectPopupTitle
+ [4] = DisconnectPopupDescription
+```
+
+</details>
+
 ### InputActivationMode
 
 <details><summary><b>UserSettings.ToggleOrHoldInput+InputActivationMode</b></summary>
@@ -3402,6 +3466,7 @@ Last Update (15.0.0.0)
  [1] = QuitGame
  [2] = Cancel
  [3] = Accept
+ [4] = Search
 ```
 
 </details>
@@ -3858,7 +3923,20 @@ Last Update (15.0.0.0)
  [7] = BulletDecalsEnabled
  [8] = BloodDecalsLimit
  [9] = BulletDecalsLimits
- [10] = AnimationQuality
+```
+
+</details>
+
+### PersonnelLockerOwner
+
+<details><summary><b>MapGeneration.Distributors.PersonnelLockerOwner</b></summary>
+
+```
+ [0] = Vacant
+ [1] = FacilityGuard
+ [2] = Scientist
+ [3] = OfficeWorker
+ [4] = Engineer
 ```
 
 </details>
@@ -4398,6 +4476,7 @@ Last Update (15.0.0.0)
  [28] = NtfFlamingo
  [29] = ChaosFlamingo
  [30] = Scp953
+ [31] = DrivableChaosCar
  [-1] = None
 ```
 
@@ -4521,6 +4600,17 @@ Last Update (15.0.0.0)
  [25] = PlacedByUser
  [26] = RemovedByUser
  [27] = DestroyedByDistance
+```
+
+</details>
+
+### RpcType
+
+<details><summary><b>PlayerRoles.PlayableScps.Scp953.Scp953BewitchAbility+RpcType</b></summary>
+
+```
+ [0] = CooldownSync
+ [1] = BewitchJumpscare
 ```
 
 </details>
@@ -5440,6 +5530,28 @@ Last Update (15.0.0.0)
 
 </details>
 
+### ServerMenuTranslation
+
+<details><summary><b>JankUI.Servers.ServerMenuTranslation</b></summary>
+
+```
+ [0] = HideEmpty
+ [1] = HideFull
+ [2] = ServersCategory
+ [3] = PlayersCategory
+ [4] = BadgesCategory
+ [5] = LocationCategory
+ [6] = DirectConnectButton
+ [7] = ReconnectButton
+ [8] = CreateServerButton
+ [9] = CreateServerPopupTitle
+ [10] = CreateServerPopupDescription
+ [11] = CreateServerPopupConfirm
+ [12] = ConnectButton
+```
+
+</details>
+
 ### ServerRateLimit
 
 <details><summary><b>Security.ServerRateLimit</b></summary>
@@ -5536,6 +5648,18 @@ Last Update (15.0.0.0)
 
 </details>
 
+### Stage
+
+<details><summary><b>PlayerRoles.ChaosCar.ChaosCarPositionOverrideReceiver+Stage</b></summary>
+
+```
+ [0] = Idle
+ [1] = Received
+ [2] = Teleport
+```
+
+</details>
+
 ### State
 
 <details><summary><b>PlayerRoles.PlayableScps.Scp1507.Scp1507Spawner+State</b></summary>
@@ -5623,6 +5747,7 @@ Last Update (15.0.0.0)
  [5] = Workstation
  [6] = ExperimentalWeaponLocker
  [7] = EmergencyGenerator
+ [8] = PersonnelLocker
 ```
 
 </details>
@@ -6120,6 +6245,7 @@ Last Update (15.0.0.0)
  [7] = ChaseThemes
  [8] = SoundEffectsWhileSpectating
  [9] = RadioChat
+ [10] = Scp953Voice
 ```
 
 </details>
@@ -6247,6 +6373,7 @@ Last Update (15.0.0.0)
 | 28  | NtfFlamingo    | FoundationForces | Mtf              | FacilityForces  |
 | 29  | ChaosFlamingo  | ChaosInsurgency  | ChaosInsurgency  | ChaosInsurgency |
 | 30  | Scp953         | Dead             | None             | Draw            |
+| 31  | DrivableChaosCar | Dead             | None             | Draw            |
 ```
 
 </details>
