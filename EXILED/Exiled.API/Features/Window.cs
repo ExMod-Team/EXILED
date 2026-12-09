@@ -275,8 +275,8 @@ namespace Exiled.API.Features
             },
             "HCZ 127 Breakable Glass" => GlassType.HczLoadingBay,
             "HCZ Recontainment Button Breakable Glass" => GlassType.Scp079Trigger,
+            "HCZ Armored Breakable Glass" => GlassType.Scp079,
             "Glass" => GlassType.MicroHid,
-            "glass" => GlassType.Scp079,
             _ => GlassType.Unknown,
         };
     }
