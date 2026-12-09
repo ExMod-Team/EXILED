@@ -30,6 +30,11 @@ namespace Exiled.API.Enums
         LczCurve,
 
         /// <summary>
+        /// Light Containment Zone's Curved Hall with a Closet.
+        /// </summary>
+        LczCurveCloset,
+
+        /// <summary>
         /// Light Containment Zone's Straight Hall.
         /// </summary>
         LczStraight,
@@ -48,6 +53,11 @@ namespace Exiled.API.Enums
         /// Light Containment Zone's 3-Way intersection.
         /// </summary>
         LczTCross,
+
+        /// <summary>
+        /// Light Containment Zone's 3-Way intersection with a Closet.
+        /// </summary>
+        LczTCrossCloset,
 
         /// <summary>
         /// Light Containment Zone's PC-15's room.
