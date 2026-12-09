@@ -24,7 +24,7 @@ namespace Exiled.API.Features
     /// <summary>
     /// Wrapper class for <see cref="Scp079Generator"/>.
     /// </summary>
-    public class Generator : IWrapper<Scp079Generator>, IWorldSpace, IStructureSync
+    public class Generator : IWrapper<Scp079Generator>, IWorldSpace
     {
         /// <summary>
         /// A <see cref="List{T}"/> of <see cref="Generator"/> on the map.
@@ -117,7 +117,7 @@ namespace Exiled.API.Features
         /// </summary>
         public bool IsOpen
         {
-            get => Base.HasFlag(Base.Network_flags, GeneratorBase.GeneratorFlags.Open);
+            get => GeneratorBase.HasFlag(Base.Network_flags, GeneratorBase.GeneratorFlags.Open);
             set => Base.ServerSetFlag(GeneratorBase.GeneratorFlags.Open, value);
         }
 
@@ -126,7 +126,7 @@ namespace Exiled.API.Features
         /// </summary>
         public bool IsUnlocked
         {
-            get => Base.HasFlag(Base.Network_flags, GeneratorBase.GeneratorFlags.Unlocked);
+            get => GeneratorBase.HasFlag(Base.Network_flags, GeneratorBase.GeneratorFlags.Unlocked);
             set => Base.ServerSetFlag(GeneratorBase.GeneratorFlags.Unlocked, value);
         }
 
@@ -218,7 +218,6 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets or sets the rotation of the generator.
         /// </summary>
-        /// <remarks>The setter only works in the y-axis (left to right) due to base game limitations.</remarks>
         public Quaternion Rotation
         {
             get => Base.transform.rotation;
@@ -263,7 +262,7 @@ namespace Exiled.API.Features
         /// <param name="state">The <see cref="GeneratorState"/> to search for.</param>
         /// <returns>The <see cref="Generator"/> with the given <see cref="GeneratorState"/> or <see langword="null"/> if not found.</returns>
         public static IEnumerable<Generator> Get(GeneratorState state)
-            => List.Where(generator => generator.Base.HasFlag(generator.Base.Network_flags, (Scp079Generator.GeneratorFlags)state));
+            => List.Where(generator => GeneratorBase.HasFlag(generator.Base.Network_flags, (Scp079Generator.GeneratorFlags)state));
 
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Generator"/> filtered based on a predicate.

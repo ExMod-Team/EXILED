@@ -31,8 +31,7 @@ namespace Exiled.API.Features.Doors
         {
             Base = door;
             Lift = Lift.Get(x => x.Group == Group).FirstOrDefault();
-
-            Panel = Object.FindObjectsByType(typeof(ElevatorPanel)).FirstOrDefault(x => (x as ElevatorPanel)?._door == door) as ElevatorPanel;
+            Panel = Object.FindObjectsByType<ElevatorPanel>(FindObjectsInactive.Include).FirstOrDefault(x => x._door == door);
         }
 
         /// <summary>

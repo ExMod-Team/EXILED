@@ -7,12 +7,7 @@
 
 namespace Exiled.Events.Patches.Events.Scp079
 {
-    using System.Collections.Generic;
-    using System.Reflection.Emit;
-
-    using Exiled.API.Features.Pools;
     using Exiled.Events.Attributes;
-    using Exiled.Events.EventArgs.Scp079;
     using Exiled.Events.Handlers;
 
     using HarmonyLib;
@@ -20,12 +15,6 @@ namespace Exiled.Events.Patches.Events.Scp079
     using Mirror;
 
     using PlayerRoles.PlayableScps.Scp079;
-    using PlayerRoles.PlayableScps.Scp079.Cameras;
-    using PlayerRoles.Subroutines;
-
-    using static HarmonyLib.AccessTools;
-
-    using Player = API.Features.Player;
 
     /// <summary>
     /// Patches <see cref="Scp079ElevatorStateChanger.ServerProcessCmd(NetworkReader)" />.
@@ -35,6 +24,8 @@ namespace Exiled.Events.Patches.Events.Scp079
     [HarmonyPatch(typeof(Scp079ElevatorStateChanger), nameof(Scp079ElevatorStateChanger.ServerProcessCmd))]
     internal static class ElevatorTeleporting
     {
+        /*
+        * TODO: Fix SCP-079 Camera Events.
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator)
         {
             List<CodeInstruction> newInstructions = ListPool<CodeInstruction>.Pool.Get(instructions);
@@ -55,7 +46,7 @@ namespace Exiled.Events.Patches.Events.Scp079
                 // base.CurrentCamSync.CurrentCamera.Room
                 new(OpCodes.Ldarg_0),
                 new(OpCodes.Call, PropertyGetter(typeof(Scp079AbilityBase), nameof(Scp079AbilityBase.CurrentCamSync))),
-                new(OpCodes.Callvirt, PropertyGetter(typeof(Scp079CurrentCameraSync), nameof(Scp079CurrentCameraSync.CurrentCamera))),
+                new(OpCodes.Callvirt, PropertyGetter(typeof(Scp079CurrentCameraSync), nameof(Scp079CurrentCameraSync.SetCurrentCamera))),
                 new(OpCodes.Callvirt, PropertyGetter(typeof(Scp079Camera), nameof(Scp079Camera.Room))),
 
                 // chamber
@@ -100,5 +91,6 @@ namespace Exiled.Events.Patches.Events.Scp079
 
             ListPool<CodeInstruction>.Pool.Return(newInstructions);
         }
+        */
     }
 }

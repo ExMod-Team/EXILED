@@ -18,6 +18,8 @@ namespace Exiled.Events.Patches.Events.Player
 
     using HarmonyLib;
 
+    using InventorySystem.Items;
+
     using Mirror;
 
     using PlayerRoles.FirstPersonControl.Thirdperson.Subcontrollers.Wearables;

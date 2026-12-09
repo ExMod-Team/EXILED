@@ -3498,7 +3498,7 @@ namespace Exiled.API.Features
         /// <returns><c>true</c> if an ElevatorSquish instance was found; otherwise, <c>false</c>.</returns>
         public bool PlaySquishSound(Vector3 position)
         {
-            ElevatorSquish squishInstance = UnityEngine.Object.FindFirstObjectByType<ElevatorSquish>();
+            ElevatorSquish squishInstance = UnityEngine.Object.FindAnyObjectByType<ElevatorSquish>();
 
             if (squishInstance == null)
                 return false;
@@ -4122,7 +4122,7 @@ namespace Exiled.API.Features
                 nameof(TeslaGate) => TeslaGate.List.GetRandomValue(),
                 nameof(Player) => Dictionary.Values.GetRandomValue(),
                 nameof(Pickup) => Pickup.BaseToPickup.GetRandomValue().Value,
-                nameof(Ragdoll) => Ragdoll.List.GetRandomValue(),
+                nameof(Ragdoll.Ragdoll) => Ragdoll.Ragdoll.List.GetRandomValue(),
                 nameof(Locker) => Lockers.Locker.Random().Base,
                 nameof(Generator) => Generator.List.GetRandomValue(),
                 nameof(Window) => Window.List.GetRandomValue(),

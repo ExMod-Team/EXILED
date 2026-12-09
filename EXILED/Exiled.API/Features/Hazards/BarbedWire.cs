@@ -6,7 +6,7 @@
 // -----------------------------------------------------------------------
 
 namespace Exiled.API.Features.Hazards
-{
+{/*
     using System;
     using System.Collections.Generic;
     using System.Linq;
@@ -15,5 +15,5 @@ namespace Exiled.API.Features.Hazards
 
     internal class BarbedWire
     {
-    }
+    }*/
 }

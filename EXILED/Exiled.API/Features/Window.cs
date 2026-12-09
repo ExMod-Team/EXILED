@@ -31,7 +31,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// A <see cref="Dictionary{TKey,TValue}"/> containing all known <see cref="BreakableGlass"/>s and their corresponding <see cref="Window"/>.
         /// </summary>
-        internal static readonly Dictionary<BreakableGlass, Window> BreakableWindowToWindow = new(new ComponentsEqualityComparer());
+        internal static readonly Dictionary<BreakableGlass, Window> BreakableGlassToWindow = new(new ComponentsEqualityComparer());
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Window"/> class.
@@ -40,7 +40,7 @@ namespace Exiled.API.Features
         /// <param name="room">The <see cref="Room"/> for this window.</param>
         internal Window(BreakableGlass window, Room room)
         {
-            BreakableWindowToWindow.Add(window, this);
+            BreakableGlassToWindow.Add(window, this);
             Base = window;
             Room = room;
             Type = GetGlassType();
@@ -52,7 +52,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Window"/> which contains all the <see cref="Window"/> instances.
         /// </summary>
-        public static IReadOnlyCollection<Window> List => BreakableWindowToWindow.Values;
+        public static IReadOnlyCollection<Window> List => BreakableGlassToWindow.Values;
 
         /// <summary>
         /// Gets the base-game <see cref="BreakableGlass"/> for this window.
@@ -148,7 +148,7 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="breakableWindow">The base-game <see cref="Window"/>.</param>
         /// <returns>A <see cref="Door"/> wrapper object.</returns>
-        public static Window Get(BreakableGlass breakableWindow) => BreakableWindowToWindow.TryGetValue(breakableWindow, out Window window)
+        public static Window Get(BreakableGlass breakableWindow) => BreakableGlassToWindow.TryGetValue(breakableWindow, out Window window)
             ? window
             : new(breakableWindow, breakableWindow.GetComponentInParent<Room>());
 
@@ -234,12 +234,6 @@ namespace Exiled.API.Features
                 },
                 _ => GlassType.Unknown,
             },
-            "B272sa" => Room?.Type switch
-            {
-                RoomType.LczGlassBox => GlassType.GR18,
-                RoomType.Lcz330 => GlassType.Scp330,
-                _ => GlassType.Unknown,
-            },
             "GLASS" => Room?.Type switch
             {
                 RoomType.HczEzCheckpointA => GlassType.HczEzCheckpointA,
@@ -270,6 +264,7 @@ namespace Exiled.API.Features
             "LCZ Breakable Glass" => Room?.Type switch
             {
                 RoomType.LczPlants or RoomType.LczPlants2 => GlassType.Plants,
+                RoomType.LczGlassBox => GlassType.GR18,
                 RoomType.Lcz330 => GlassType.Scp330,
                 _ => GlassType.Unknown,
             },

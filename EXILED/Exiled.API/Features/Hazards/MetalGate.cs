@@ -14,8 +14,6 @@ namespace Exiled.API.Features.Hazards
 
     using global::Hazards;
 
-    using PlayerRoles;
-
     /// <summary>
     /// A wrapper for <see cref="MetalGateHazard"/>.
     /// </summary>

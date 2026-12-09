@@ -27,7 +27,7 @@ namespace Exiled.API.Features.Lockers
     /// <summary>
     /// The in-game Locker.
     /// </summary>
-    public class Locker : IWrapper<BaseLocker>, IWorldSpace, IStructureSync
+    public class Locker : IWrapper<BaseLocker>, IWorldSpace
     {
         /// <summary>
         /// A <see cref="Dictionary{TKey,TValue}"/> containing all known <see cref="BaseLocker"/>s and their corresponding <see cref="Locker"/>.
@@ -41,7 +41,6 @@ namespace Exiled.API.Features.Lockers
         public Locker(BaseLocker locker)
         {
             Base = locker;
-            PositionSync = locker.GetComponent<SpawnableStructure>();
             BaseToExiledLockers.Add(locker, this);
 
             Chambers = locker.Chambers.Select(x => new Chamber(x, this)).ToList();
@@ -89,7 +88,6 @@ namespace Exiled.API.Features.Lockers
         /// <summary>
         /// Gets or sets the rotation of the locker.
         /// </summary>
-        /// <remarks>The setter only works in the y-axis (left to right) due to base game limitations.</remarks>
         public Quaternion Rotation
         {
             get => Base.transform.rotation;
@@ -101,7 +99,7 @@ namespace Exiled.API.Features.Lockers
         }
 
         /// <inheritdoc cref="IStructureSync.PositionSync"/>
-        public SpawnableStructure PositionSync { get; }
+        public SpawnableStructure PositionSync => Base;
 
         /// <summary>
         /// Gets the <see cref="Features.Room"/> in which the <see cref="Locker"/> is located.

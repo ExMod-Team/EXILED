@@ -7,6 +7,8 @@
 
 namespace Exiled.API.Enums
 {
+    using Exiled.API.Features.Ragdoll;
+
     using Features;
 
     using InventorySystem.Items;
@@ -330,7 +332,7 @@ namespace Exiled.API.Enums
         Scp096Charge,
 
         /// <summary>
-        /// Damage caused by <see cref="RoleTypeId.Scp3114"/> when it's stealing the skin of a <see cref="Ragdoll"/>.
+        /// Damage caused by <see cref="RoleTypeId.Scp3114"/> when it's stealing the skin of a <see cref="Ragdoll.Ragdoll"/>.
         /// </summary>
         Scp3114SkinSteal,
 

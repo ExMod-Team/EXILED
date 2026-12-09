@@ -120,8 +120,8 @@ namespace Exiled.API.Features
         /// </summary>
         public bool IsOpen
         {
-            get => Base.HasFlag(Base.Network_flags, BaseEmergencyGenerator.GeneratorFlags.Open);
-            set => Base.ServerSetFlag(BaseEmergencyGenerator.GeneratorFlags.Open, value);
+            get => GeneratorBase.HasFlag(Base.Network_flags, GeneratorBase.GeneratorFlags.Open);
+            set => Base.ServerSetFlag(GeneratorBase.GeneratorFlags.Open, value);
         }
 
         /// <summary>
@@ -129,8 +129,8 @@ namespace Exiled.API.Features
         /// </summary>
         public bool IsUnlocked
         {
-            get => Base.HasFlag(Base.Network_flags, BaseEmergencyGenerator.GeneratorFlags.Unlocked);
-            set => Base.ServerSetFlag(BaseEmergencyGenerator.GeneratorFlags.Unlocked, value);
+            get => GeneratorBase.HasFlag(Base.Network_flags, GeneratorBase.GeneratorFlags.Unlocked);
+            set => Base.ServerSetFlag(GeneratorBase.GeneratorFlags.Unlocked, value);
         }
 
         /// <summary>
@@ -266,7 +266,7 @@ namespace Exiled.API.Features
         /// <param name="state">The <see cref="GeneratorState"/> to search for.</param>
         /// <returns>The <see cref="EmergencyGenerator"/> with the given <see cref="GeneratorState"/> or <see langword="null"/> if not found.</returns>
         public static IEnumerable<EmergencyGenerator> Get(GeneratorState state)
-            => List.Where(emergencyGenerator => emergencyGenerator.Base.HasFlag(emergencyGenerator.Base.Network_flags, (BaseEmergencyGenerator.GeneratorFlags)state));
+            => List.Where(emergencyGenerator => GeneratorBase.HasFlag(emergencyGenerator.Base.Network_flags, (BaseEmergencyGenerator.GeneratorFlags)state));
 
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="EmergencyGenerator"/> filtered based on a predicate.

@@ -842,7 +842,7 @@ namespace Exiled.API.Features.Items
                 float maxDist = HitscanHitregModule.FullDamageDistance + HitscanHitregModule.DamageFalloffDistance;
 
                 if (Physics.Raycast(camera.position, camera.forward, out RaycastHit hit, maxDist, HitscanHitregModuleBase.HitregMask))
-                    ImpactEffectsModule.ServerProcessHit(hit, camera.position, true);
+                    ImpactEffectsModule.ServerProcessHit(hit, camera.position, true, default);
             }
         }
 
