@@ -442,9 +442,14 @@ namespace Exiled.API.Enums
         SurfaceInteriorSingleDoor,
 
         /// <summary>
-        /// Represents any GarageDoor that is angle at 90°.
+        /// Represents any GarageDoor that is white and angle at 90°.
         /// </summary>
         GarageDoorWhite,
+
+        /// <summary>
+        /// Represents any GarageDoor that is yellow and angle at 90°.
+        /// </summary>
+        GarageDoorYellow,
 
         /// <summary>
         /// Represents any GarageDoor that is not angle.

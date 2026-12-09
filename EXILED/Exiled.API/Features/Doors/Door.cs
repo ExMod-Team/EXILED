@@ -614,6 +614,7 @@ namespace Exiled.API.Features.Doors
                     "SZ Interior Single door" => DoorType.SurfaceInteriorSingleDoor,
                     "GarageDoor_White Variant" => DoorType.GarageDoorWhite,
                     "GarageDoor_White_Tall" => DoorType.GarageDoorWhiteTall,
+                    "GarageDoor_Yellow" => DoorType.GarageDoorYellow,
                     "LCZ PortallessBreakableDoor" => Room?.Type switch
                     {
                         RoomType.Hcz106 => DoorType.Scp106Checkpoint,
