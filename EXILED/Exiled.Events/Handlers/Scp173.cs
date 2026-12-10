@@ -9,8 +9,11 @@ namespace Exiled.Events.Handlers
 {
 #pragma warning disable SA1623 // Property summary documentation should match accessors
 
+    using Exiled.API.Features.Roles;
     using Exiled.Events.EventArgs.Scp173;
     using Exiled.Events.Features;
+
+    using LabApi.Events.Arguments.Scp173Events;
 
     /// <summary>
     /// SCP-173 related events.
@@ -67,8 +70,20 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before a tantrum is placed.
         /// </summary>
-        /// <param name="ev">The <see cref="PlacingTantrumEventArgs" /> instance.</param>
-        public static void OnPlacingTantrum(PlacingTantrumEventArgs ev) => PlacingTantrum.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="Scp173CreatingTantrumEventArgs" /> instance.</param>
+        public static void OnPlacingTantrum(Scp173CreatingTantrumEventArgs ev)
+        {
+            if (!PlacingTantrum.Patched)
+                return;
+
+            API.Features.Player player = API.Features.Player.Get(ev.Player.ReferenceHub);
+
+            // The tantrum hazard does not exist yet when this event fires, so it is passed as null (the property is obsolete for that reason).
+            PlacingTantrumEventArgs exiledEv = new(player, null, player.Role.As<Scp173Role>().TantrumAbility.Cooldown, ev.IsAllowed);
+            PlacingTantrum.InvokeSafely(exiledEv);
+
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called before a using breakneck speeds.

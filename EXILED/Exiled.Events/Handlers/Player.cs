@@ -983,8 +983,14 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called after a <see cref="API.Features.Player"/> reloads a weapon.
         /// </summary>
-        /// <param name="ev">The <see cref="ReloadedWeaponEventArgs"/> instance.</param>
-        public static void OnReloadedWeapon(ReloadedWeaponEventArgs ev) => ReloadedWeapon.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerReloadedWeaponEventArgs"/> instance.</param>
+        public static void OnReloadedWeapon(PlayerReloadedWeaponEventArgs ev)
+        {
+            if (!ReloadedWeapon.Patched)
+                return;
+
+            ReloadedWeapon.InvokeSafely(new ReloadedWeaponEventArgs(ev.FirearmItem.Base));
+        }
 
         /// <summary>
         /// Called before spawning a <see cref="API.Features.Player"/>.
@@ -1073,8 +1079,22 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before a <see cref="API.Features.Player"/> flips a coin.
         /// </summary>
-        /// <param name="ev">The <see cref="FlippingCoinEventArgs"/> instance.</param>
-        public static void OnFlippingCoin(FlippingCoinEventArgs ev) => FlippingCoin.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerFlippingCoinEventArgs"/> instance.</param>
+        public static void OnFlippingCoin(PlayerFlippingCoinEventArgs ev)
+        {
+            if (!FlippingCoin.Patched)
+                return;
+
+            FlippingCoinEventArgs exiledEv = new(ev.Player.ReferenceHub, ev.CoinItem.Base, ev.IsTails)
+            {
+                IsAllowed = ev.IsAllowed,
+            };
+
+            FlippingCoin.InvokeSafely(exiledEv);
+
+            ev.IsTails = exiledEv.IsTails;
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called before a <see cref="API.Features.Player"/> toggles the flashlight.
@@ -1099,8 +1119,14 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called after a <see cref="API.Features.Player"/> unloads a weapon.
         /// </summary>
-        /// <param name="ev">The <see cref="UnloadedWeaponEventArgs"/> instance.</param>
-        public static void OnUnloadedWeapon(UnloadedWeaponEventArgs ev) => UnloadedWeapon.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerUnloadedWeaponEventArgs"/> instance.</param>
+        public static void OnUnloadedWeapon(PlayerUnloadedWeaponEventArgs ev)
+        {
+            if (!UnloadedWeapon.Patched)
+                return;
+
+            UnloadedWeapon.InvokeSafely(new UnloadedWeaponEventArgs(ev.FirearmItem.Base));
+        }
 
         /// <summary>
         /// Called before a <see cref="API.Features.Player"/> triggers an aim action.

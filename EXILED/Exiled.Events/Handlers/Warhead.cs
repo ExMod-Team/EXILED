@@ -12,6 +12,8 @@ namespace Exiled.Events.Handlers
     using Exiled.Events.EventArgs.Warhead;
     using Exiled.Events.Features;
 
+    using LabApi.Events.Arguments.WarheadEvents;
+
     /// <summary>
     /// Handles warhead related events.
     /// </summary>
@@ -50,8 +52,17 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before stopping the warhead.
         /// </summary>
-        /// <param name="ev">The <see cref="StoppingEventArgs" /> instance.</param>
-        public static void OnStopping(StoppingEventArgs ev) => Stopping.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="WarheadStoppingEventArgs" /> instance.</param>
+        public static void OnStopping(WarheadStoppingEventArgs ev)
+        {
+            if (!Stopping.Patched)
+                return;
+
+            StoppingEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), ev.IsAllowed);
+            Stopping.InvokeSafely(exiledEv);
+
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called before starting the warhead.

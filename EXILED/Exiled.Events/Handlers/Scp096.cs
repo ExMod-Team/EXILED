@@ -12,6 +12,8 @@ namespace Exiled.Events.Handlers
     using Exiled.Events.EventArgs.Scp096;
     using Exiled.Events.Features;
 
+    using LabApi.Events.Arguments.Scp096Events;
+
     /// <summary>
     /// SCP-096 related events.
     /// </summary>
@@ -67,8 +69,17 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before adding a target to SCP-096.
         /// </summary>
-        /// <param name="ev">The <see cref="AddingTargetEventArgs" /> instance.</param>
-        public static void OnAddingTarget(AddingTargetEventArgs ev) => AddingTarget.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="Scp096AddingTargetEventArgs" /> instance.</param>
+        public static void OnAddingTarget(Scp096AddingTargetEventArgs ev)
+        {
+            if (!AddingTarget.Patched)
+                return;
+
+            AddingTargetEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), API.Features.Player.Get(ev.Target.ReferenceHub), ev.WasLooking, ev.IsAllowed);
+            AddingTarget.InvokeSafely(exiledEv);
+
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called before removing a target from SCP-096.
