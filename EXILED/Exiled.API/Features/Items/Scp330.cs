@@ -14,6 +14,7 @@ namespace Exiled.API.Features.Items
 
     using InventorySystem;
     using InventorySystem.Items;
+    using InventorySystem.Items.Identifiers;
     using InventorySystem.Items.Pickups;
     using InventorySystem.Items.Usables.Scp330;
 

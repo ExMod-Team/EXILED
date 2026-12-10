@@ -7,20 +7,13 @@
 
 namespace Exiled.Events.Patches.Events.Map
 {
-    using System.Collections.Generic;
-    using System.Reflection.Emit;
-
-    using Exiled.API.Features.Pools;
     using Exiled.Events.Attributes;
-    using Exiled.Events.EventArgs.Map;
 
     using Handlers;
 
     using HarmonyLib;
 
     using LightContainmentZoneDecontamination;
-
-    using static HarmonyLib.AccessTools;
 
     /// <summary>
     /// Patches <see cref="DecontaminationController.UpdateSpeaker" />.
@@ -30,6 +23,8 @@ namespace Exiled.Events.Patches.Events.Map
     [HarmonyPatch(typeof(DecontaminationController), nameof(DecontaminationController.UpdateSpeaker))]
     internal static class AnnouncingDecontamination
     {
+        /*
+         * TODO: Fix DecontaminationController Events.
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {
             List<CodeInstruction> newInstructions = ListPool<CodeInstruction>.Pool.Get(instructions);
@@ -40,11 +35,11 @@ namespace Exiled.Events.Patches.Events.Map
                 {
                     // this._nextPhase
                     new(OpCodes.Ldarg_0),
-                    new(OpCodes.Ldfld, Field(typeof(DecontaminationController), nameof(DecontaminationController._nextPhase))),
+                    new(OpCodes.Ldfld, Field(typeof(DecontaminationController), nameof(DecontaminationController._currentPhase))),
 
                     // this._curFunction
                     new(OpCodes.Ldarg_0),
-                    new(OpCodes.Ldfld, Field(typeof(DecontaminationController), nameof(DecontaminationController._curFunction))),
+                    new(OpCodes.Ldfld, Field(typeof(DecontaminationController), nameof(DecontaminationController._currentPhase))),
 
                     // AnnouncingDecontaminationEventArgs ev = new(int, PhaseFunction)
                     new(OpCodes.Newobj, GetDeclaredConstructors(typeof(AnnouncingDecontaminationEventArgs))[0]),
@@ -58,5 +53,6 @@ namespace Exiled.Events.Patches.Events.Map
 
             ListPool<CodeInstruction>.Pool.Return(newInstructions);
         }
+        */
     }
 }

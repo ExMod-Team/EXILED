@@ -18,13 +18,14 @@ namespace Exiled.Events.Patches.Events.Scp939
     using HarmonyLib;
 
     using PlayerRoles.PlayableScps.Scp939.Mimicry;
+    using PlayerRoles.Subroutines;
 
     using PlayerStatsSystem;
 
     using static HarmonyLib.AccessTools;
 
     /// <summary>
-    /// Patches <see cref="MimicryRecorder.OnAnyPlayerKilled(ReferenceHub, DamageHandlerBase)" />
+    /// Patches <see cref="KillAssistTracker{T}.OnAnyPlayerKilled(ReferenceHub, DamageHandlerBase)" />
     /// to add the <see cref="Scp939.SavingVoice" /> event.
     /// </summary>
     [EventPatch(typeof(Scp939), nameof(Scp939.SavingVoice))]

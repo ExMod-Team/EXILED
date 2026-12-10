@@ -9,8 +9,8 @@ namespace Exiled.Events.Patches.Events.Scp049
     using System.Collections.Generic;
     using System.Reflection.Emit;
 
-    using Exiled.API.Features;
     using Exiled.API.Features.Pools;
+    using Exiled.API.Features.Ragdoll;
     using Exiled.Events.Attributes;
     using Exiled.Events.EventArgs.Scp049;
 

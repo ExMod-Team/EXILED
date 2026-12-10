@@ -7,12 +7,16 @@
 
 namespace Exiled.API.Enums
 {
+    using Exiled.API.Features.Ragdoll;
+
     using Features;
 
+    using InventorySystem.Items;
     using InventorySystem.Items.Firearms.Modules;
     using InventorySystem.Items.Jailbird;
 
     using PlayerRoles;
+    using PlayerRoles.PlayableScps.Scp953;
 
     /// <summary>
     /// Identifiers for types of damage.
@@ -328,7 +332,7 @@ namespace Exiled.API.Enums
         Scp096Charge,
 
         /// <summary>
-        /// Damage caused by <see cref="RoleTypeId.Scp3114"/> when it's stealing the skin of a <see cref="Ragdoll"/>.
+        /// Damage caused by <see cref="RoleTypeId.Scp3114"/> when it's stealing the skin of a <see cref="Ragdoll.Ragdoll"/>.
         /// </summary>
         Scp3114SkinSteal,
 
@@ -371,6 +375,26 @@ namespace Exiled.API.Enums
         /// Damage dealt by a <see cref="Features.Items.MicroHid"/> when <see cref="InventorySystem.Items.MicroHID.Modules.MicroHidFiringMode.BrokenFire"/>.
         /// </summary>
         MicroHidBrokenFire,
+
+        /// <summary>
+        /// Damage caused by <see cref="RoleTypeId.Scp953"/> with <see cref="Scp953DamageType.Slash"/>.
+        /// </summary>
+        Scp953Slash,
+
+        /// <summary>
+        /// Damage caused by <see cref="RoleTypeId.Scp953"/> with <see cref="Scp953DamageType.Pounce"/>.
+        /// </summary>
+        Scp953Pounce,
+
+        /// <summary>
+        /// Damage caused by <see cref="RoleTypeId.Scp953"/> with <see cref="Scp953DamageType.Grappled"/>.
+        /// </summary>
+        Scp953Grappled,
+
+        /// <summary>
+        /// Damage caused by <see cref="RoleTypeId.Scp953"/> with <see cref="Scp953DamageType.None"/> or Unknown.
+        /// </summary>
+        Scp953None,
 
         /// <summary>
         /// Damage caused by <see cref="ItemType.Jailbird"/> when <see cref="JailbirdItem._charging"/>.
