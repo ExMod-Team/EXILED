@@ -10,7 +10,6 @@ namespace Exiled.Events.Handlers.Internal.Registration
     using Exiled.API.Features.Core.UserSettings;
 
     using InventorySystem.Items.Pickups;
-    using InventorySystem.Items.Usables;
 
     using PlayerRoles.FirstPersonControl.NetworkMessages;
     using PlayerRoles.Ragdolls;
@@ -41,7 +40,6 @@ namespace Exiled.Events.Handlers.Internal.Registration
             Handlers.Scp049.ActivatingSense += Round.OnActivatingSense;
             Handlers.Warhead.Detonated += Round.OnWarheadDetonated;
             FpcServerPositionDistributor.RoleSyncEvent += Round.OnRoleSyncEvent;
-            UsableItemsController.ServerOnUsingCompleted += Round.OnServerOnUsingCompleted;
 
             // Server lifecycle
             CustomNetworkManager.OnClientStart += ClientStarted.OnClientStarted;
@@ -79,7 +77,6 @@ namespace Exiled.Events.Handlers.Internal.Registration
             Handlers.Scp049.ActivatingSense -= Round.OnActivatingSense;
             Handlers.Warhead.Detonated -= Round.OnWarheadDetonated;
             FpcServerPositionDistributor.RoleSyncEvent -= Round.OnRoleSyncEvent;
-            UsableItemsController.ServerOnUsingCompleted -= Round.OnServerOnUsingCompleted;
 
             // Server lifecycle
             CustomNetworkManager.OnClientStart -= ClientStarted.OnClientStarted;

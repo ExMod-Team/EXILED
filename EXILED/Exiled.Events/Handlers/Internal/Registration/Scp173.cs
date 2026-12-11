@@ -18,6 +18,9 @@ namespace Exiled.Events.Handlers.Internal.Registration
         public static void Register()
         {
             LabApi.Events.Handlers.Scp173Events.CreatingTantrum += Handlers.Scp173.OnPlacingTantrum;
+            LabApi.Events.Handlers.Scp173Events.BreakneckSpeedChanging += Handlers.Scp173.OnUsingBreakneckSpeeds;
+            LabApi.Events.Handlers.Scp173Events.AddingObserver += Handlers.Scp173.OnAddingObserver;
+            LabApi.Events.Handlers.Scp173Events.RemovedObserver += Handlers.Scp173.OnRemovedObserver;
         }
 
         /// <summary>
@@ -26,6 +29,9 @@ namespace Exiled.Events.Handlers.Internal.Registration
         public static void Unregister()
         {
             LabApi.Events.Handlers.Scp173Events.CreatingTantrum -= Handlers.Scp173.OnPlacingTantrum;
+            LabApi.Events.Handlers.Scp173Events.BreakneckSpeedChanging -= Handlers.Scp173.OnUsingBreakneckSpeeds;
+            LabApi.Events.Handlers.Scp173Events.AddingObserver -= Handlers.Scp173.OnAddingObserver;
+            LabApi.Events.Handlers.Scp173Events.RemovedObserver -= Handlers.Scp173.OnRemovedObserver;
         }
     }
 }

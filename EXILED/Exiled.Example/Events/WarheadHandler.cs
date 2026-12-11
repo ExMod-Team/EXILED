@@ -23,7 +23,7 @@ namespace Exiled.Example.Events
             Log.Info($"{ev.Player.Nickname} stopped the warhead!");
         }
 
-        /// <inheritdoc cref="Exiled.Events.Handlers.Warhead.OnStarting(StartingEventArgs)"/>
+        /// <inheritdoc cref="Exiled.Events.Handlers.Warhead.OnStarting(WarheadStartingEventArgs)"/>
         public void OnStarting(StartingEventArgs ev)
         {
             Log.Info($"{ev.Player.Nickname} started the warhead!");

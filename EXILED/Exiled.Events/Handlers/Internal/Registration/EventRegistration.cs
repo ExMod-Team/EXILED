@@ -19,11 +19,20 @@ namespace Exiled.Events.Handlers.Internal.Registration
         /// </summary>
         public static void Register()
         {
+            Item.Register();
             Map.Register();
             Player.Register();
+            Scp049.Register();
+            Scp0492.Register();
+            Scp079.Register();
             Scp096.Register();
+            Scp106.Register();
             Scp127.Register();
+            Scp1509.Register();
             Scp173.Register();
+            Scp3114.Register();
+            Scp914.Register();
+            Scp939.Register();
             Server.Register();
             Warhead.Register();
         }
@@ -33,11 +42,20 @@ namespace Exiled.Events.Handlers.Internal.Registration
         /// </summary>
         public static void Unregister()
         {
+            Item.Unregister();
             Map.Unregister();
             Player.Unregister();
+            Scp049.Unregister();
+            Scp0492.Unregister();
+            Scp079.Unregister();
             Scp096.Unregister();
+            Scp106.Unregister();
             Scp127.Unregister();
+            Scp1509.Unregister();
             Scp173.Unregister();
+            Scp3114.Unregister();
+            Scp914.Unregister();
+            Scp939.Unregister();
             Server.Unregister();
             Warhead.Unregister();
         }

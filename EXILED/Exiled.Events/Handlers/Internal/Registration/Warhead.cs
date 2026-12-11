@@ -17,7 +17,12 @@ namespace Exiled.Events.Handlers.Internal.Registration
         /// </summary>
         public static void Register()
         {
+            LabApi.Events.Handlers.WarheadEvents.Starting += Handlers.Warhead.OnStarting;
             LabApi.Events.Handlers.WarheadEvents.Stopping += Handlers.Warhead.OnStopping;
+            LabApi.Events.Handlers.WarheadEvents.Detonating += Handlers.Warhead.OnDetonating;
+            LabApi.Events.Handlers.WarheadEvents.Detonated += Handlers.Warhead.OnDetonated;
+            LabApi.Events.Handlers.PlayerEvents.InteractingWarheadLever += Handlers.Warhead.OnChangingLeverStatus;
+            LabApi.Events.Handlers.ServerEvents.DeadmanSequenceActivating += Handlers.Warhead.OnDeadmanSwitchInitiating;
         }
 
         /// <summary>
@@ -25,7 +30,12 @@ namespace Exiled.Events.Handlers.Internal.Registration
         /// </summary>
         public static void Unregister()
         {
+            LabApi.Events.Handlers.WarheadEvents.Starting -= Handlers.Warhead.OnStarting;
             LabApi.Events.Handlers.WarheadEvents.Stopping -= Handlers.Warhead.OnStopping;
+            LabApi.Events.Handlers.WarheadEvents.Detonating -= Handlers.Warhead.OnDetonating;
+            LabApi.Events.Handlers.WarheadEvents.Detonated -= Handlers.Warhead.OnDetonated;
+            LabApi.Events.Handlers.PlayerEvents.InteractingWarheadLever -= Handlers.Warhead.OnChangingLeverStatus;
+            LabApi.Events.Handlers.ServerEvents.DeadmanSequenceActivating -= Handlers.Warhead.OnDeadmanSwitchInitiating;
         }
     }
 }

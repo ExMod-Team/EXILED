@@ -188,7 +188,7 @@ namespace Exiled.Example.Events
             Log.Info($"SCP-914 is processing {ev.Player.Nickname} on {ev.KnobSetting}. Upgrade Items: {ev.UpgradeItems} Held Items only: {ev.HeldOnly}");
         }
 
-        /// <inheritdoc cref="Exiled.Events.Handlers.Player.OnDroppingItem(DroppingItemEventArgs)"/>
+        /// <inheritdoc cref="Exiled.Events.Handlers.Player.OnDroppingItem(LabApi.Events.Arguments.PlayerEvents.PlayerDroppingItemEventArgs)"/>
         public void OnDroppingItem(DroppingItemEventArgs ev)
         {
             Log.Info($"{ev.Player.Nickname} is dropping {ev.Item.Type}!");

@@ -24,6 +24,11 @@ namespace Exiled.Events.Handlers.Internal.Registration
             RoleAssigner.OnPlayersSpawned += Handlers.Server.OnAllPlayersSpawned;
             CharacterClassManager.OnRoundStarted += Handlers.Server.OnRoundStarted;
             WaveManager.OnWaveSpawned += Handlers.Server.OnRespawnedTeam;
+
+            LabApi.Events.Handlers.ServerEvents.RoundRestarted += Handlers.Server.OnRestartingRound;
+            LabApi.Events.Handlers.ServerEvents.WaveTeamSelecting += Handlers.Server.OnSelectingRespawnTeam;
+            LabApi.Events.Handlers.PlayerEvents.ReportingCheater += Handlers.Server.OnReportingCheater;
+            LabApi.Events.Handlers.PlayerEvents.ReportingPlayer += Handlers.Server.OnLocalReporting;
         }
 
         /// <summary>
@@ -34,6 +39,11 @@ namespace Exiled.Events.Handlers.Internal.Registration
             RoleAssigner.OnPlayersSpawned -= Handlers.Server.OnAllPlayersSpawned;
             CharacterClassManager.OnRoundStarted -= Handlers.Server.OnRoundStarted;
             WaveManager.OnWaveSpawned -= Handlers.Server.OnRespawnedTeam;
+
+            LabApi.Events.Handlers.ServerEvents.RoundRestarted -= Handlers.Server.OnRestartingRound;
+            LabApi.Events.Handlers.ServerEvents.WaveTeamSelecting -= Handlers.Server.OnSelectingRespawnTeam;
+            LabApi.Events.Handlers.PlayerEvents.ReportingCheater -= Handlers.Server.OnReportingCheater;
+            LabApi.Events.Handlers.PlayerEvents.ReportingPlayer -= Handlers.Server.OnLocalReporting;
         }
     }
 }

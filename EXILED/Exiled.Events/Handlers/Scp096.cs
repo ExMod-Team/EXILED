@@ -57,8 +57,18 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before SCP-096 is enraged.
         /// </summary>
-        /// <param name="ev">The <see cref="EnragingEventArgs" /> instance.</param>
-        public static void OnEnraging(EnragingEventArgs ev) => Enraging.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="Scp096EnragingEventArgs" /> instance.</param>
+        public static void OnEnraging(Scp096EnragingEventArgs ev)
+        {
+            if (!Enraging.Patched)
+                return;
+
+            EnragingEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), ev.InitialDuration, ev.IsAllowed);
+            Enraging.InvokeSafely(exiledEv);
+
+            ev.InitialDuration = exiledEv.InitialDuration;
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called before SCP-096 calms down.
@@ -90,19 +100,46 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before SCP-096 begins prying open a gate.
         /// </summary>
-        /// <param name="ev">The <see cref="StartPryingGateEventArgs" /> instance.</param>
-        public static void OnStartPryingGate(StartPryingGateEventArgs ev) => StartPryingGate.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="Scp096PryingGateEventArgs" /> instance.</param>
+        public static void OnStartPryingGate(Scp096PryingGateEventArgs ev)
+        {
+            if (!StartPryingGate.Patched)
+                return;
+
+            StartPryingGateEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), ev.Gate.Base, ev.IsAllowed);
+            StartPryingGate.InvokeSafely(exiledEv);
+
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called before SCP-096 begins charging.
         /// </summary>
-        /// <param name="ev">The <see cref="ChargingEventArgs" /> instance.</param>
-        public static void OnCharging(ChargingEventArgs ev) => Charging.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="Scp096ChargingEventArgs" /> instance.</param>
+        public static void OnCharging(Scp096ChargingEventArgs ev)
+        {
+            if (!Charging.Patched)
+                return;
+
+            ChargingEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), ev.IsAllowed);
+            Charging.InvokeSafely(exiledEv);
+
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called before SCP-096 starts trying not to cry.
         /// </summary>
-        /// <param name="ev">The <see cref="TryingNotToCryEventArgs" /> instance.</param>
-        public static void OnTryingNotToCry(TryingNotToCryEventArgs ev) => TryingNotToCry.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="Scp096TryingNotToCryEventArgs" /> instance.</param>
+        public static void OnTryingNotToCry(Scp096TryingNotToCryEventArgs ev)
+        {
+            if (!TryingNotToCry.Patched)
+                return;
+
+            TryingNotToCryEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), ev.IsAllowed);
+            TryingNotToCry.InvokeSafely(exiledEv);
+
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
     }
 }

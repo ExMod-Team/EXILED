@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------
-// <copyright file="DyingAndDied.cs" company="ExMod Team">
+// <copyright file="Died.cs" company="ExMod Team">
 // Copyright (c) ExMod Team. All rights reserved.
 // Licensed under the CC BY-SA 3.0 license.
 // </copyright>
@@ -12,7 +12,6 @@ namespace Exiled.Events.Patches.Events.Player
 
     using Exiled.API.Features;
     using Exiled.API.Features.Pools;
-    using Exiled.API.Features.Roles;
     using Exiled.Events.Attributes;
     using Exiled.Events.EventArgs.Player;
 
@@ -27,12 +26,11 @@ namespace Exiled.Events.Patches.Events.Player
 
     /// <summary>
     /// Patches <see cref="PlayerStats.KillPlayer(DamageHandlerBase)" />.
-    /// Adds the <see cref="Handlers.Player.Dying" /> and <see cref="Handlers.Player.Died" /> event.
+    /// Adds the <see cref="Handlers.Player.Died" /> event.
     /// </summary>
-    [EventPatch(typeof(Handlers.Player), nameof(Handlers.Player.Dying))]
     [EventPatch(typeof(Handlers.Player), nameof(Handlers.Player.Died))]
     [HarmonyPatch(typeof(PlayerStats), nameof(PlayerStats.KillPlayer))]
-    internal static class DyingAndDied
+    internal static class Died
     {
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator)
         {
@@ -52,41 +50,29 @@ namespace Exiled.Events.Patches.Events.Player
                     new(OpCodes.Ldarg_0),
                     new(OpCodes.Ldfld, Field(typeof(PlayerStats), nameof(PlayerStats._hub))),
                     new(OpCodes.Call, Method(typeof(Player), nameof(Player.Get), new[] { typeof(ReferenceHub) })),
-                    new(OpCodes.Dup),
                     new(OpCodes.Stloc_S, player.LocalIndex),
-                    new(OpCodes.Brfalse_S, ret),
-                    new(OpCodes.Ldloc_S, player),
 
-                    // handler
-                    new(OpCodes.Ldarg_1),
-
-                    // DyingEventArgs ev = new(Player, DamageHandlerBase)
-                    new(OpCodes.Newobj, GetDeclaredConstructors(typeof(DyingEventArgs))[0]),
-                    new(OpCodes.Dup),
-
-                    // Handlers.Player.OnDying(ev)
-                    new(OpCodes.Call, Method(typeof(Handlers.Player), nameof(Handlers.Player.OnDying))),
-
-                    // if (!ev.IsAllowed)
-                    //    return;
-                    new(OpCodes.Callvirt, PropertyGetter(typeof(DyingEventArgs), nameof(DyingEventArgs.IsAllowed))),
-                    new(OpCodes.Brfalse, ret),
-
-                    // oldRole = player.Role.Type
-                    new(OpCodes.Ldloc_S, player.LocalIndex),
-                    new(OpCodes.Callvirt, PropertyGetter(typeof(Player), nameof(Player.Role))),
-                    new(OpCodes.Callvirt, PropertyGetter(typeof(Role), nameof(Role.Type))),
-                    new(OpCodes.Stloc, oldRole.LocalIndex),
+                    // RoleTypeId oldRole = this._hub.GetRoleId()
+                    new(OpCodes.Ldarg_0),
+                    new(OpCodes.Ldfld, Field(typeof(PlayerStats), nameof(PlayerStats._hub))),
+                    new(OpCodes.Call, Method(typeof(PlayerRolesUtils), nameof(PlayerRolesUtils.GetRoleId))),
+                    new(OpCodes.Stloc_S, oldRole.LocalIndex),
                 });
 
-            int index = newInstructions.FindIndex(x => x.opcode == OpCodes.Pop);
+            // ragdoll = RagdollManager.ServerSpawnRagdoll(this._hub, handler) instead of discarding it
+            int index = newInstructions.FindIndex(x => x.Calls(Method(typeof(RagdollManager), nameof(RagdollManager.ServerSpawnRagdoll)))) + 1;
+            newInstructions[index] = new CodeInstruction(OpCodes.Stloc_S, ragdoll.LocalIndex).MoveLabelsFrom(newInstructions[index]);
 
-            newInstructions[index] = new CodeInstruction(OpCodes.Stloc, ragdoll.LocalIndex);
-
+            // before the final return (the result is already on the stack)
             newInstructions.InsertRange(
                 newInstructions.Count - 1,
                 new CodeInstruction[]
                 {
+                    // if (player == null)
+                    //    return true;
+                    new(OpCodes.Ldloc_S, player.LocalIndex),
+                    new(OpCodes.Brfalse_S, ret),
+
                     // player
                     new(OpCodes.Ldloc_S, player.LocalIndex),
 
@@ -99,10 +85,8 @@ namespace Exiled.Events.Patches.Events.Player
                     // ragdoll
                     new(OpCodes.Ldloc_S, ragdoll.LocalIndex),
 
-                    // DiedEventArgs evDied = new(Player, RoleTypeId, DamageHandlerBase)
+                    // Handlers.Player.OnDied(new DiedEventArgs(Player, RoleTypeId, DamageHandlerBase, BasicRagdoll))
                     new(OpCodes.Newobj, GetDeclaredConstructors(typeof(DiedEventArgs))[0]),
-
-                    // Handlers.Player.OnDied(evDied)
                     new(OpCodes.Call, Method(typeof(Handlers.Player), nameof(Handlers.Player.OnDied))),
                 });
 

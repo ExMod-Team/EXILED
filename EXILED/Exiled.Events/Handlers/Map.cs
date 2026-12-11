@@ -169,20 +169,51 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before a <see cref="Scp079Generator"/> has been activated.
         /// </summary>
-        /// <param name="ev">The <see cref="GeneratorActivatingEventArgs"/> instance.</param>
-        public static void OnGeneratorActivating(GeneratorActivatingEventArgs ev) => GeneratorActivating.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="LabApi.Events.Arguments.ServerEvents.GeneratorActivatingEventArgs"/> instance.</param>
+        public static void OnGeneratorActivating(LabApi.Events.Arguments.ServerEvents.GeneratorActivatingEventArgs ev)
+        {
+            // EXILED only wraps SCP-079 generators; emergency generators do not raise this event.
+            if (!GeneratorActivating.Patched || ev.Generator.Base is not Scp079Generator generator)
+                return;
+
+            bool wasAllowed = ev.IsAllowed;
+
+            GeneratorActivatingEventArgs exiledEv = new(generator, ev.IsAllowed);
+            GeneratorActivating.InvokeSafely(exiledEv);
+
+            ev.IsAllowed = exiledEv.IsAllowed;
+
+            // The game raises this every frame while the generator is ready. On an EXILED deny, restart the lever delay as the removed EXILED patch did.
+            if (wasAllowed && !exiledEv.IsAllowed)
+                generator._leverStopwatch.Restart();
+        }
 
         /// <summary>
         /// Called before decontaminating the light containment zone.
         /// </summary>
-        /// <param name="ev">The <see cref="DecontaminatingEventArgs"/> instance.</param>
-        public static void OnDecontaminating(DecontaminatingEventArgs ev) => Decontaminating.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="LabApi.Events.Arguments.ServerEvents.LczDecontaminationStartingEventArgs"/> instance.</param>
+        public static void OnDecontaminating(LabApi.Events.Arguments.ServerEvents.LczDecontaminationStartingEventArgs ev)
+        {
+            if (!Decontaminating.Patched)
+                return;
+
+            DecontaminatingEventArgs exiledEv = new(ev.IsAllowed);
+            Decontaminating.InvokeSafely(exiledEv);
+
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called after an elevator sequence is updated.
         /// </summary>
-        /// <param name="ev">The <see cref="ElevatorSequencesUpdatedEventArgs"/> instance.</param>
-        public static void OnElevatorSequencesUpdated(ElevatorSequencesUpdatedEventArgs ev) => ElevatorSequencesUpdated.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="LabApi.Events.Arguments.ServerEvents.ElevatorSequenceChangedEventArgs"/> instance.</param>
+        public static void OnElevatorSequencesUpdated(LabApi.Events.Arguments.ServerEvents.ElevatorSequenceChangedEventArgs ev)
+        {
+            if (!ElevatorSequencesUpdated.Patched)
+                return;
+
+            ElevatorSequencesUpdated.InvokeSafely(new ElevatorSequencesUpdatedEventArgs(ev.Elevator.Base, ev.NewSequence));
+        }
 
         /// <summary>
         /// Called before a grenade explodes.
@@ -276,7 +307,7 @@ namespace Exiled.Events.Handlers
             if (!SpawningGrenadeEffect.Patched)
                 return;
 
-            SpawningGrenadeEffectEventArgs exiledEv = new(Pickup.Get<TimeGrenadeProjectile>(ev.TimedGrenade.Base), true);
+            SpawningGrenadeEffectEventArgs exiledEv = new(Pickup.Get<TimeGrenadeProjectile>(ev.TimedGrenade.Base), ev.IsAllowed);
             SpawningGrenadeEffect.InvokeSafely(exiledEv);
 
             ev.Position = exiledEv.Position;

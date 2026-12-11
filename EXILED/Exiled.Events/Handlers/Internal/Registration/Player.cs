@@ -26,6 +26,28 @@ namespace Exiled.Events.Handlers.Internal.Registration
             LabApi.Events.Handlers.PlayerEvents.UnloadedWeapon += Handlers.Player.OnUnloadedWeapon;
             LabApi.Events.Handlers.PlayerEvents.SendingHitmarker += Handlers.Player.OnShowingHitMarker;
             LabApi.Events.Handlers.PlayerEvents.FlippingCoin += Handlers.Player.OnFlippingCoin;
+            LabApi.Events.Handlers.PlayerEvents.UnlockingWarheadButton += Handlers.Player.OnActivatingWarheadPanel;
+            LabApi.Events.Handlers.PlayerEvents.GroupChanging += Handlers.Player.OnChangingGroup;
+            LabApi.Events.Handlers.PlayerEvents.UsingRadio += Handlers.Player.OnUsingRadioBattery;
+            LabApi.Events.Handlers.PlayerEvents.TogglingFlashlight += Handlers.Player.OnTogglingFlashlight;
+            LabApi.Events.Handlers.PlayerEvents.AimedWeapon += Handlers.Player.OnAimingDownSight;
+            LabApi.Events.Handlers.PlayerEvents.TogglingWeaponFlashlight += Handlers.Player.OnTogglingWeaponFlashlight;
+            LabApi.Events.Handlers.ServerEvents.SendingAdminChat += Handlers.Player.OnSendingAdminChatMessage;
+            LabApi.Events.Handlers.PlayerEvents.ToggledDisruptorFiringMode += Handlers.Player.OnChangingDisruptorMode;
+            LabApi.Events.Handlers.PlayerEvents.ChangingNickname += Handlers.Player.OnChangingNickname;
+            LabApi.Events.Handlers.PlayerEvents.RoomChanged += Handlers.Player.OnRoomChanged;
+            LabApi.Events.Handlers.PlayerEvents.MovementStateChanged += Handlers.Player.OnChangingMoveState;
+            LabApi.Events.Handlers.PlayerEvents.ChangedSpectator += Handlers.Player.OnChangingSpectatedPlayer;
+            LabApi.Events.Handlers.PlayerEvents.UsingIntercom += Handlers.Player.OnIntercomSpeaking;
+            LabApi.Events.Handlers.PlayerEvents.EnteringHazard += Handlers.Player.OnEnteringEnvironmentalHazard;
+            LabApi.Events.Handlers.PlayerEvents.LeavingHazard += Handlers.Player.OnExitingEnvironmentalHazard;
+            LabApi.Events.Handlers.PlayerEvents.Hurting += Handlers.Player.OnHurting;
+            LabApi.Events.Handlers.PlayerEvents.Dying += Handlers.Player.OnDying;
+            LabApi.Events.Handlers.PlayerEvents.Spawning += Handlers.Player.OnSpawning;
+            LabApi.Events.Handlers.PlayerEvents.SpawnedRagdoll += Handlers.Player.OnSpawnedRagdoll;
+            LabApi.Events.Handlers.PlayerEvents.DroppingItem += Handlers.Player.OnDroppingItem;
+            LabApi.Events.Handlers.PlayerEvents.DroppedItem += Handlers.Player.OnDroppedItem;
+            LabApi.Events.Handlers.PlayerEvents.UsedItem += Handlers.Player.OnUsedItem;
         }
 
         /// <summary>
@@ -42,6 +64,28 @@ namespace Exiled.Events.Handlers.Internal.Registration
             LabApi.Events.Handlers.PlayerEvents.UnloadedWeapon -= Handlers.Player.OnUnloadedWeapon;
             LabApi.Events.Handlers.PlayerEvents.SendingHitmarker -= Handlers.Player.OnShowingHitMarker;
             LabApi.Events.Handlers.PlayerEvents.FlippingCoin -= Handlers.Player.OnFlippingCoin;
+            LabApi.Events.Handlers.PlayerEvents.UnlockingWarheadButton -= Handlers.Player.OnActivatingWarheadPanel;
+            LabApi.Events.Handlers.PlayerEvents.GroupChanging -= Handlers.Player.OnChangingGroup;
+            LabApi.Events.Handlers.PlayerEvents.UsingRadio -= Handlers.Player.OnUsingRadioBattery;
+            LabApi.Events.Handlers.PlayerEvents.TogglingFlashlight -= Handlers.Player.OnTogglingFlashlight;
+            LabApi.Events.Handlers.PlayerEvents.AimedWeapon -= Handlers.Player.OnAimingDownSight;
+            LabApi.Events.Handlers.PlayerEvents.TogglingWeaponFlashlight -= Handlers.Player.OnTogglingWeaponFlashlight;
+            LabApi.Events.Handlers.ServerEvents.SendingAdminChat -= Handlers.Player.OnSendingAdminChatMessage;
+            LabApi.Events.Handlers.PlayerEvents.ToggledDisruptorFiringMode -= Handlers.Player.OnChangingDisruptorMode;
+            LabApi.Events.Handlers.PlayerEvents.ChangingNickname -= Handlers.Player.OnChangingNickname;
+            LabApi.Events.Handlers.PlayerEvents.RoomChanged -= Handlers.Player.OnRoomChanged;
+            LabApi.Events.Handlers.PlayerEvents.MovementStateChanged -= Handlers.Player.OnChangingMoveState;
+            LabApi.Events.Handlers.PlayerEvents.ChangedSpectator -= Handlers.Player.OnChangingSpectatedPlayer;
+            LabApi.Events.Handlers.PlayerEvents.UsingIntercom -= Handlers.Player.OnIntercomSpeaking;
+            LabApi.Events.Handlers.PlayerEvents.EnteringHazard -= Handlers.Player.OnEnteringEnvironmentalHazard;
+            LabApi.Events.Handlers.PlayerEvents.LeavingHazard -= Handlers.Player.OnExitingEnvironmentalHazard;
+            LabApi.Events.Handlers.PlayerEvents.Hurting -= Handlers.Player.OnHurting;
+            LabApi.Events.Handlers.PlayerEvents.Dying -= Handlers.Player.OnDying;
+            LabApi.Events.Handlers.PlayerEvents.Spawning -= Handlers.Player.OnSpawning;
+            LabApi.Events.Handlers.PlayerEvents.SpawnedRagdoll -= Handlers.Player.OnSpawnedRagdoll;
+            LabApi.Events.Handlers.PlayerEvents.DroppingItem -= Handlers.Player.OnDroppingItem;
+            LabApi.Events.Handlers.PlayerEvents.DroppedItem -= Handlers.Player.OnDroppedItem;
+            LabApi.Events.Handlers.PlayerEvents.UsedItem -= Handlers.Player.OnUsedItem;
         }
     }
 }

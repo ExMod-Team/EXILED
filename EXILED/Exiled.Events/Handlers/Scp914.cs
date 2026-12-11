@@ -12,6 +12,8 @@ namespace Exiled.Events.Handlers
     using Exiled.Events.EventArgs.Scp914;
     using Exiled.Events.Features;
 
+    using LabApi.Events.Arguments.Scp914Events;
+
     /// <summary>
     /// Handles SCP-914 related events.
     /// </summary>
@@ -55,8 +57,23 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before SCP-914 upgrades a item.
         /// </summary>
-        /// <param name="ev">The <see cref="UpgradingPickupEventArgs" /> instance.</param>
-        public static void OnUpgradingPickup(UpgradingPickupEventArgs ev) => UpgradingPickup.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="Scp914ProcessingPickupEventArgs" /> instance.</param>
+        public static void OnUpgradingPickup(Scp914ProcessingPickupEventArgs ev)
+        {
+            if (!UpgradingPickup.Patched)
+                return;
+
+            UpgradingPickupEventArgs exiledEv = new(ev.Pickup.Base, ev.NewPosition, ev.KnobSetting)
+            {
+                IsAllowed = ev.IsAllowed,
+            };
+
+            UpgradingPickup.InvokeSafely(exiledEv);
+
+            ev.NewPosition = exiledEv.OutputPosition;
+            ev.KnobSetting = exiledEv.KnobSetting;
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called after SCP-914 upgrades a item.

@@ -18,6 +18,10 @@ namespace Exiled.Events.Handlers.Internal.Registration
         public static void Register()
         {
             LabApi.Events.Handlers.Scp096Events.AddingTarget += Handlers.Scp096.OnAddingTarget;
+            LabApi.Events.Handlers.Scp096Events.Enraging += Handlers.Scp096.OnEnraging;
+            LabApi.Events.Handlers.Scp096Events.PryingGate += Handlers.Scp096.OnStartPryingGate;
+            LabApi.Events.Handlers.Scp096Events.Charging += Handlers.Scp096.OnCharging;
+            LabApi.Events.Handlers.Scp096Events.TryingNotToCry += Handlers.Scp096.OnTryingNotToCry;
         }
 
         /// <summary>
@@ -26,6 +30,10 @@ namespace Exiled.Events.Handlers.Internal.Registration
         public static void Unregister()
         {
             LabApi.Events.Handlers.Scp096Events.AddingTarget -= Handlers.Scp096.OnAddingTarget;
+            LabApi.Events.Handlers.Scp096Events.Enraging -= Handlers.Scp096.OnEnraging;
+            LabApi.Events.Handlers.Scp096Events.PryingGate -= Handlers.Scp096.OnStartPryingGate;
+            LabApi.Events.Handlers.Scp096Events.Charging -= Handlers.Scp096.OnCharging;
+            LabApi.Events.Handlers.Scp096Events.TryingNotToCry -= Handlers.Scp096.OnTryingNotToCry;
         }
     }
 }

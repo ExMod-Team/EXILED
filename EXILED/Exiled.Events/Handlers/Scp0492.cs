@@ -12,6 +12,8 @@ namespace Exiled.Events.Handlers
     using Exiled.Events.EventArgs.Scp0492;
     using Exiled.Events.Features;
 
+    using LabApi.Events.Arguments.Scp0492Events;
+
     /// <summary>
     /// <see cref="API.Features.Roles.Scp0492Role"/> related events.
     /// </summary>
@@ -47,7 +49,16 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Invokes before 049-2 gets his benefits from consuming ability.
         /// </summary>
-        /// <param name="ev"><inheritdoc cref="ConsumingCorpseEventArgs"/> instance.</param>
-        public static void OnConsumingCorpse(ConsumingCorpseEventArgs ev) => ConsumingCorpse.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="Scp0492StartingConsumingCorpseEventArgs"/> instance.</param>
+        public static void OnConsumingCorpse(Scp0492StartingConsumingCorpseEventArgs ev)
+        {
+            if (!ConsumingCorpse.Patched)
+                return;
+
+            ConsumingCorpseEventArgs exiledEv = new(ev.Player.ReferenceHub, ev.Ragdoll.Base, ev.Error);
+            ConsumingCorpse.InvokeSafely(exiledEv);
+
+            ev.Error = exiledEv.ErrorCode;
+        }
     }
 }

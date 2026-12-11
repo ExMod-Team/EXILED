@@ -1,126 +1,42 @@
 # EXILED → LabAPI event migration table
 
-Source: EXILED branch `15.0Events` (commit `7d208474`), compared with LabAPI branch `public-beta` on 2026-12-10. Each EXILED event is matched to the LabAPI event that fires for the same game action. Group A and B were decided by comparing the **settable properties** of both event args classes, plus known differences in when the event fires.
+Source: EXILED branch `15.0Events` (commit `7d208474`), compared with LabAPI branch `public-beta` on 2026-12-10. Updated on 2026-12-11 after group A was migrated. Each EXILED event is matched to the LabAPI event that fires for the same game action. Group A and B were decided by comparing the **settable properties** of both event args classes, plus known differences in when the event fires.
 
 ## Groups
 
 | Group | Meaning | Events |
 |---|---|---|
-| **A** | Switch to LabAPI. Every property EXILED lets plugins change can be written back to the LabAPI args. Delete the patch. | 87 |
-| **B** | LabAPI has the event, but something is lost: a settable property, cancelling, one-to-many mapping, or a patch that already calls LabAPI. Keep the patch until the gap is solved. | 93 |
+| **A** | Switch to LabAPI. Every property EXILED lets plugins change can be written back to the LabAPI args. Delete the patch. | 0 |
+| **B** | LabAPI has the event, but something is lost: a settable property, cancelling, one-to-many mapping, or a patch that already calls LabAPI. Keep the patch until the gap is solved. | 122 |
 | **C** | EXILED-only. No LabAPI event exists. Keep the patch. | 84 |
 | Keep | No Harmony patch to delete: fed by a game delegate or EXILED itself. | 14 |
-| Done | Already backed by LabAPI (Scp127 pattern). | 14 |
+| Done | Backed by LabAPI through a bridge (Scp127 pattern). | 72 |
 | | **Total** | **292** |
 
-Switching all group A events lets you delete **75 patch files** outright. 4 more patch files serve an A event but also a B or C event, so they can only shrink.
+Group A is done: **53 patch files** were deleted and 5 were trimmed to the part that serves a B or C event.
 
-**What this table does not check yet:**
+**Limits of this table:**
 
-- **Where the event fires.** Group A means the args line up, not that LabAPI fires in exactly the same cases as the EXILED patch. Check each call site when you migrate it.
+- **Where the event fires.** Checked against the 15.0 game IL for every former group A event. Differences that remain for migrated events are listed in the **Done** table.
 - **Read-only data LabAPI lacks.** Only settable properties are compared. A read-only EXILED property that LabAPI cannot supply (for example `Banned.IsForced`) was only caught where noted by hand.
 - **Mutable collections.** Lists and dictionaries that plugins edit in place (for example `ExplodingGrenade` targets, `RespawningTeam.SpawnQueue`) are not counted as settable on either side.
+- **Public handler methods.** 61 `Handlers.*.OnX` methods of migrated events now take the LabAPI args instead of the EXILED args. A plugin that raises one of these events by calling `OnX` directly will no longer compile. Subscribing to the events is unchanged.
 - **Stable vs beta.** LabAPI `public-beta` is assumed to match the `LabApi.dll` the 15.0 game build ships.
 
-## Group A: switch to LabAPI and delete the patch (87)
+## Group A: switch to LabAPI and delete the patch (0)
 
-| EXILED event | LabAPI event | Patch to delete | Note |
-|---|---|---|---|
-| `Item.ChangingAttachments` | `PlayerEvents.ChangingAttachments` | [Item/ChangingAttachments.cs](EXILED/Exiled.Events/Patches/Events/Item/ChangingAttachments.cs) |  |
-| `Item.InspectedItem` | `PlayerEvents.InspectedItem`<br>`PlayerEvents.InspectedKeycard` | [Item/Inspect.cs](EXILED/Exiled.Events/Patches/Events/Item/Inspect.cs) |  |
-| `Item.InspectingItem` | `PlayerEvents.InspectingItem`<br>`PlayerEvents.InspectingKeycard` | [Item/Inspect.cs](EXILED/Exiled.Events/Patches/Events/Item/Inspect.cs) |  |
-| `Item.KeycardInteracting` | `ServerEvents.ThrownKeycardInteractingDoor` | [Item/KeycardInteracting.cs](EXILED/Exiled.Events/Patches/Events/Item/KeycardInteracting.cs) |  |
-| `Item.ReceivingPreference` | `PlayerEvents.SendingAttachmentsPrefs` | [Item/ReceivingPreference.cs](EXILED/Exiled.Events/Patches/Events/Item/ReceivingPreference.cs) |  |
-| `Map.Decontaminating` | `ServerEvents.LczDecontaminationStarting` | [Map/Decontaminating.cs](EXILED/Exiled.Events/Patches/Events/Map/Decontaminating.cs) |  |
-| `Map.ElevatorSequencesUpdated` | `ServerEvents.ElevatorSequenceChanged` | [Map/ElevatorSequencesUpdated.cs](EXILED/Exiled.Events/Patches/Events/Map/ElevatorSequencesUpdated.cs) |  |
-| `Map.GeneratorActivating` | `ServerEvents.GeneratorActivating` | [Map/GeneratorActivating.cs](EXILED/Exiled.Events/Patches/Events/Map/GeneratorActivating.cs) |  |
-| `Player.ActivatingWarheadPanel` | `PlayerEvents.UnlockingWarheadButton` | [Player/ActivatingWarheadPanel.cs](EXILED/Exiled.Events/Patches/Events/Player/ActivatingWarheadPanel.cs) |  |
-| `Player.AimingDownSight` | `PlayerEvents.AimedWeapon` | [Player/Aiming.cs](EXILED/Exiled.Events/Patches/Events/Player/Aiming.cs) |  |
-| `Player.ChangedItem` | `PlayerEvents.ChangedItem` | [Player/ChangedItem.cs](EXILED/Exiled.Events/Patches/Events/Player/ChangedItem.cs) |  |
-| `Player.ChangingDisruptorMode` | `PlayerEvents.ToggledDisruptorFiringMode` | [Player/ChangingDisruptorMode.cs](EXILED/Exiled.Events/Patches/Events/Player/ChangingDisruptorMode.cs) |  |
-| `Player.ChangingGroup` | `PlayerEvents.GroupChanging` | [Player/ChangingGroup.cs](EXILED/Exiled.Events/Patches/Events/Player/ChangingGroup.cs) |  |
-| `Player.ChangingMoveState` | `PlayerEvents.MovementStateChanged` | [Player/ChangingMoveState.cs](EXILED/Exiled.Events/Patches/Events/Player/ChangingMoveState.cs) |  |
-| `Player.ChangingNickname` | `PlayerEvents.ChangingNickname` | [Player/ChangingNickname.cs](EXILED/Exiled.Events/Patches/Events/Player/ChangingNickname.cs) |  |
-| `Player.ChangingSpectatedPlayer` | `PlayerEvents.ChangedSpectator` | [Player/ChangingSpectatedPlayerPatch.cs](EXILED/Exiled.Events/Patches/Events/Player/ChangingSpectatedPlayerPatch.cs) |  |
-| `Player.DamagingDoor` | `PlayerEvents.DoorDamaging` | [Player/DamagingDoor.cs](EXILED/Exiled.Events/Patches/Events/Player/DamagingDoor.cs) |  |
-| `Player.DamagingWindow` | `PlayerEvents.DamagingWindow` | [Player/DamagingWindow.cs](EXILED/Exiled.Events/Patches/Events/Player/DamagingWindow.cs) |  |
-| `Player.DroppedAmmo` | `PlayerEvents.DroppedAmmo` | [Player/DroppingAmmo.cs](EXILED/Exiled.Events/Patches/Events/Player/DroppingAmmo.cs) |  |
-| `Player.DroppedItem` | `PlayerEvents.DroppedItem`<br>`PlayerEvents.ThrewItem` | [Player/DroppingItem.cs](EXILED/Exiled.Events/Patches/Events/Player/DroppingItem.cs) |  |
-| `Player.DroppingAmmo` | `PlayerEvents.DroppingAmmo` | [Player/DroppingAmmo.cs](EXILED/Exiled.Events/Patches/Events/Player/DroppingAmmo.cs) |  |
-| `Player.DroppingItem` | `PlayerEvents.DroppingItem`<br>`PlayerEvents.ThrowingItem` | [Player/DroppingItem.cs](EXILED/Exiled.Events/Patches/Events/Player/DroppingItem.cs) |  |
-| `Player.DryfiringWeapon` | `PlayerEvents.DryFiringWeapon` | [Player/DryFire.cs](EXILED/Exiled.Events/Patches/Events/Player/DryFire.cs) |  |
-| `Player.Dying` | `PlayerEvents.Dying` | [Player/DyingAndDied.cs](EXILED/Exiled.Events/Patches/Events/Player/DyingAndDied.cs) |  |
-| `Player.EnteringEnvironmentalHazard` | `PlayerEvents.EnteringHazard` | [Player/EnteringSinkholeEnvironmentalHazard.cs](EXILED/Exiled.Events/Patches/Events/Player/EnteringSinkholeEnvironmentalHazard.cs)<br>[Player/EnteringTantrumEnvironmentalHazard.cs](EXILED/Exiled.Events/Patches/Events/Player/EnteringTantrumEnvironmentalHazard.cs) |  |
-| `Player.EnteringPocketDimension` | `PlayerEvents.EnteringPocketDimension` | [Player/EnteringPocketDimension.cs](EXILED/Exiled.Events/Patches/Events/Player/EnteringPocketDimension.cs) |  |
-| `Player.ExitingEnvironmentalHazard` | `PlayerEvents.LeavingHazard` | [Player/ExitingSinkholeEnvironmentalHazard.cs](EXILED/Exiled.Events/Patches/Events/Player/ExitingSinkholeEnvironmentalHazard.cs)<br>[Player/ExitingTantrumEnvironmentalHazard.cs](EXILED/Exiled.Events/Patches/Events/Player/ExitingTantrumEnvironmentalHazard.cs) |  |
-| `Player.Hurting` | `PlayerEvents.Hurting` | [Player/Hurting.cs](EXILED/Exiled.Events/Patches/Events/Player/Hurting.cs) |  |
-| `Player.InteractingElevator` | `PlayerEvents.InteractingElevator` | [Player/InteractingElevator.cs](EXILED/Exiled.Events/Patches/Events/Player/InteractingElevator.cs) |  |
-| `Player.IntercomSpeaking` | `PlayerEvents.UsingIntercom` | [Player/IntercomSpeaking.cs](EXILED/Exiled.Events/Patches/Events/Player/IntercomSpeaking.cs) |  |
-| `Player.IssuingMute` | `PlayerEvents.Muting` | [Player/IssuingMute.cs](EXILED/Exiled.Events/Patches/Events/Player/IssuingMute.cs) |  |
-| `Player.Left` | `PlayerEvents.Left` | [Player/Left.cs](EXILED/Exiled.Events/Patches/Events/Player/Left.cs) |  |
-| `Player.ReceivingEffect` | `PlayerEvents.UpdatingEffect` | [Player/ReceivingStatusEffect.cs](EXILED/Exiled.Events/Patches/Events/Player/ReceivingStatusEffect.cs) |  |
-| `Player.RevokingMute` | `PlayerEvents.Unmuting` | [Player/RevokingMute.cs](EXILED/Exiled.Events/Patches/Events/Player/RevokingMute.cs) |  |
-| `Player.RoomChanged` | `PlayerEvents.RoomChanged` | [Player/ChangedRoom.cs](EXILED/Exiled.Events/Patches/Events/Player/ChangedRoom.cs) |  |
-| `Player.SendingAdminChatMessage` | `ServerEvents.SendingAdminChat` | [Player/SendingAdminChatMessage.cs](EXILED/Exiled.Events/Patches/Events/Player/SendingAdminChatMessage.cs) |  |
-| `Player.SpawnedRagdoll` | `PlayerEvents.SpawnedRagdoll` | [Player/SpawningRagdoll.cs](EXILED/Exiled.Events/Patches/Events/Player/SpawningRagdoll.cs) |  |
-| `Player.Spawning` | `PlayerEvents.Spawning` | [Player/Spawning.cs](EXILED/Exiled.Events/Patches/Events/Player/Spawning.cs) |  |
-| `Player.ThrownProjectile` | `PlayerEvents.ThrewProjectile` | [Player/ThrownProjectile.cs](EXILED/Exiled.Events/Patches/Events/Player/ThrownProjectile.cs) |  |
-| `Player.TogglingFlashlight` | `PlayerEvents.TogglingFlashlight` | [Player/TogglingFlashlight.cs](EXILED/Exiled.Events/Patches/Events/Player/TogglingFlashlight.cs) |  |
-| `Player.TogglingWeaponFlashlight` | `PlayerEvents.TogglingWeaponFlashlight` | [Player/TogglingWeaponFlashlight.cs](EXILED/Exiled.Events/Patches/Events/Player/TogglingWeaponFlashlight.cs) |  |
-| `Player.UsedItem` | `PlayerEvents.UsedItem` | [Player/UsedItemByHolstering.cs](EXILED/Exiled.Events/Patches/Events/Player/UsedItemByHolstering.cs) |  |
-| `Player.UsingRadioBattery` | `PlayerEvents.UsingRadio` | [Player/UsingRadioBattery.cs](EXILED/Exiled.Events/Patches/Events/Player/UsingRadioBattery.cs) |  |
-| `Player.ZoneChanged` | `PlayerEvents.ZoneChanged` | [Player/ChangedRoom.cs](EXILED/Exiled.Events/Patches/Events/Player/ChangedRoom.cs) |  |
-| `Scp049.Attacking` | `Scp049Events.Attacking` | [Scp049/Attacking.cs](EXILED/Exiled.Events/Patches/Events/Scp049/Attacking.cs) |  |
-| `Scp049.FinishingRecall` | `Scp049Events.ResurrectingBody` | [Scp049/FinishingRecall.cs](EXILED/Exiled.Events/Patches/Events/Scp049/FinishingRecall.cs) |  |
-| `Scp049.StartingRecall` | `Scp049Events.StartingResurrection` | [Scp049/StartingRecall.cs](EXILED/Exiled.Events/Patches/Events/Scp049/StartingRecall.cs) |  |
-| `Scp0492.ConsumingCorpse` | `Scp0492Events.StartingConsumingCorpse` | [Scp0492/Consuming.cs](EXILED/Exiled.Events/Patches/Events/Scp0492/Consuming.cs) |  |
-| `Scp079.GainingExperience` | `Scp079Events.GainingExperience` | [Scp079/GainingExperience.cs](EXILED/Exiled.Events/Patches/Events/Scp079/GainingExperience.cs) |  |
-| `Scp079.LosingSignal` | `Scp079Events.LostSignalChanging` | [Scp079/Lost.cs](EXILED/Exiled.Events/Patches/Events/Scp079/Lost.cs) |  |
-| `Scp079.LostSignal` | `Scp079Events.LostSignalChanged` | [Scp079/Lost.cs](EXILED/Exiled.Events/Patches/Events/Scp079/Lost.cs) |  |
-| `Scp079.Recontained` | `Scp079Events.Recontained` | [Scp079/Recontain.cs](EXILED/Exiled.Events/Patches/Events/Scp079/Recontain.cs) |  |
-| `Scp079.Recontaining` | `Scp079Events.Recontaining` | [Scp079/Recontaining.cs](EXILED/Exiled.Events/Patches/Events/Scp079/Recontaining.cs) |  |
-| `Scp096.Charging` | `Scp096Events.Charging` | [Scp096/Charging.cs](EXILED/Exiled.Events/Patches/Events/Scp096/Charging.cs) |  |
-| `Scp096.Enraging` | `Scp096Events.Enraging` | [Scp096/Enraging.cs](EXILED/Exiled.Events/Patches/Events/Scp096/Enraging.cs) |  |
-| `Scp096.StartPryingGate` | `Scp096Events.PryingGate` | [Scp096/StartPryingGate.cs](EXILED/Exiled.Events/Patches/Events/Scp096/StartPryingGate.cs) |  |
-| `Scp096.TryingNotToCry` | `Scp096Events.TryingNotToCry` | [Scp096/TryingNotToCry.cs](EXILED/Exiled.Events/Patches/Events/Scp096/TryingNotToCry.cs) |  |
-| `Scp106.Attacking` | `Scp106Events.Attacking` | [Scp106/Attacking.cs](EXILED/Exiled.Events/Patches/Events/Scp106/Attacking.cs) |  |
-| `Scp106.Teleporting` | `Scp106Events.UsingHunterAtlas` | [Scp106/Teleporting.cs](EXILED/Exiled.Events/Patches/Events/Scp106/Teleporting.cs) |  |
-| `Scp1509.Resurrecting` | `PlayerEvents.Scp1509Resurrecting` | [Scp1509/Resurrecting.cs](EXILED/Exiled.Events/Patches/Events/Scp1509/Resurrecting.cs) |  |
-| `Scp173.AddingObserver` | `Scp173Events.AddingObserver` | [Scp173/Observers.cs](EXILED/Exiled.Events/Patches/Events/Scp173/Observers.cs) |  |
-| `Scp173.RemovedObserver` | `Scp173Events.RemovedObserver` | [Scp173/Observers.cs](EXILED/Exiled.Events/Patches/Events/Scp173/Observers.cs) |  |
-| `Scp173.UsingBreakneckSpeeds` | `Scp173Events.BreakneckSpeedChanging` | [Scp173/UsingBreakneckSpeeds.cs](EXILED/Exiled.Events/Patches/Events/Scp173/UsingBreakneckSpeeds.cs) |  |
-| `Scp3114.Dancing` | `Scp3114Events.StartDancing` | [Scp3114/Dancing.cs](EXILED/Exiled.Events/Patches/Events/Scp3114/Dancing.cs) |  |
-| `Scp3114.Disguised` | `Scp3114Events.Disguised` | [Scp3114/Disguising.cs](EXILED/Exiled.Events/Patches/Events/Scp3114/Disguising.cs) |  |
-| `Scp3114.Disguising` | `Scp3114Events.Disguising` | [Scp3114/Disguising.cs](EXILED/Exiled.Events/Patches/Events/Scp3114/Disguising.cs) |  |
-| `Scp3114.Revealed` | `Scp3114Events.Revealed` | [Scp3114/Revealing.cs](EXILED/Exiled.Events/Patches/Events/Scp3114/Revealing.cs) |  |
-| `Scp3114.Revealing` | `Scp3114Events.Revealing` | [Scp3114/Revealing.cs](EXILED/Exiled.Events/Patches/Events/Scp3114/Revealing.cs) |  |
-| `Scp3114.Strangling` | `Scp3114Events.StrangleStarting` | [Scp3114/Strangling.cs](EXILED/Exiled.Events/Patches/Events/Scp3114/Strangling.cs) |  |
-| `Scp330.InteractingScp330` | `PlayerEvents.InteractingScp330` | [Scp330/InteractingScp330.cs](EXILED/Exiled.Events/Patches/Events/Scp330/InteractingScp330.cs) |  |
-| `Scp914.UpgradedInventoryItem` | `Scp914Events.ProcessedInventoryItem` | [Scp914/UpgradedPlayer.cs](EXILED/Exiled.Events/Patches/Events/Scp914/UpgradedPlayer.cs) |  |
-| `Scp914.UpgradedPickup` | `Scp914Events.ProcessedPickup` | [Scp914/UpgradedPickup.cs](EXILED/Exiled.Events/Patches/Events/Scp914/UpgradedPickup.cs) |  |
-| `Scp914.UpgradingPickup` | `Scp914Events.ProcessingPickup` | [Scp914/UpgradingPickup.cs](EXILED/Exiled.Events/Patches/Events/Scp914/UpgradingPickup.cs) |  |
-| `Scp939.Clawed` | `Scp939Events.Attacked` | [Scp939/Clawed.cs](EXILED/Exiled.Events/Patches/Events/Scp939/Clawed.cs) |  |
-| `Scp939.Lunging` | `Scp939Events.Lunging` | [Scp939/Lunge.cs](EXILED/Exiled.Events/Patches/Events/Scp939/Lunge.cs) |  |
-| `Scp939.PlacedAmnesticCloud` | `Scp939Events.CreatedAmnesticCloud` | [Scp939/PlacedAmnesticCloud.cs](EXILED/Exiled.Events/Patches/Events/Scp939/PlacedAmnesticCloud.cs) |  |
-| `Server.CompletingObjective` | `ObjectiveEvents.Completing` | [Server/CompletingObjective.cs](EXILED/Exiled.Events/Patches/Events/Server/CompletingObjective.cs) |  |
-| `Server.LocalReporting` | `PlayerEvents.ReportingPlayer` | [Server/Reporting.cs](EXILED/Exiled.Events/Patches/Events/Server/Reporting.cs) |  |
-| `Server.ReportingCheater` | `PlayerEvents.ReportingCheater` | [Server/Reporting.cs](EXILED/Exiled.Events/Patches/Events/Server/Reporting.cs) |  |
-| `Server.RestartingRound` | `ServerEvents.RoundRestarted` | [Server/RestartingRound.cs](EXILED/Exiled.Events/Patches/Events/Server/RestartingRound.cs) | no args; LabAPI ServerEvents.RoundRestarted can replace the patch (check timing) |
-| `Server.SelectingRespawnTeam` | `ServerEvents.WaveTeamSelecting` | [Server/SelectingRespawnTeam.cs](EXILED/Exiled.Events/Patches/Events/Server/SelectingRespawnTeam.cs) |  |
-| `Server.WaitingForPlayers` | `ServerEvents.WaitingForPlayers` | [Server/WaitingForPlayers.cs](EXILED/Exiled.Events/Patches/Events/Server/WaitingForPlayers.cs) | no args; LabAPI ServerEvents.WaitingForPlayers can replace the patch |
-| `Warhead.ChangingLeverStatus` | `PlayerEvents.InteractingWarheadLever` | [Warhead/ChangingLeverStatus.cs](EXILED/Exiled.Events/Patches/Events/Warhead/ChangingLeverStatus.cs) |  |
-| `Warhead.DeadmanSwitchInitiating` | `ServerEvents.DeadmanSequenceActivating` | [Warhead/DeadmanSwitchStart.cs](EXILED/Exiled.Events/Patches/Events/Warhead/DeadmanSwitchStart.cs) |  |
-| `Warhead.Detonated` | `WarheadDetonated` | [Warhead/Detonation.cs](EXILED/Exiled.Events/Patches/Events/Warhead/Detonation.cs) | no args; LabAPI WarheadDetonated can replace the patch |
-| `Warhead.Detonating` | `WarheadEvents.Detonating` | [Warhead/Detonation.cs](EXILED/Exiled.Events/Patches/Events/Warhead/Detonation.cs) |  |
-| `Warhead.Starting` | `WarheadEvents.Starting` | [Warhead/Starting.cs](EXILED/Exiled.Events/Patches/Events/Warhead/Starting.cs) |  |
+All 87 events that were here are handled on `15.0Events`: 58 now run on LabAPI (see **Done**), 29 moved to **Group B** because LabAPI fires in fewer cases, at a different stage, or without data EXILED exposes.
 
-## Group B: LabAPI exists, gap to solve first (93)
+## Group B: LabAPI exists, gap to solve first (122)
+
+29 of these were in group A and moved here after their call sites were checked against the 15.0 game IL.
 
 | EXILED event | LabAPI event | Patch | Gap |
 |---|---|---|---|
 | `Cassie.SendingCassieMessage` | `ServerEvents.CassieQueuingAnnouncement` | [Cassie/SendingCassieMessage.cs](EXILED/Exiled.Events/Patches/Events/Cassie/SendingCassieMessage.cs) | Not settable in LabAPI: `CustomSubtitles`, `GlitchScale`, `IsCustomAnnouncement`, `MakeHold`, `MakeNoise`, `SubtitleSource`, `Words` |
 | `Item.ChargingJailbird` | `PlayerEvents.ProcessingJailbirdMessage` | [Item/JailbirdPatch.cs](EXILED/Exiled.Events/Patches/Events/Item/JailbirdPatch.cs) | Filter on ChargeLoadTriggered |
 | `Item.JailbirdChargeComplete` | `PlayerEvents.ProcessingJailbirdMessage` | [Item/JailbirdPatch.cs](EXILED/Exiled.Events/Patches/Events/Item/JailbirdPatch.cs) | Filter on ChargeStarted |
+| `Item.KeycardInteracting` | `ServerEvents.ThrownKeycardInteractingDoor` | [Item/KeycardInteracting.cs](EXILED/Exiled.Events/Patches/Events/Item/KeycardInteracting.cs) | The EXILED patch rewrites the lock check so the event fires for locked doors (IsAllowed = unlocked && permission). LabAPI returns before its event when the door is locked or not interactable. |
 | `Item.Swinging` | `PlayerEvents.ProcessingJailbirdMessage` | [Item/JailbirdPatch.cs](EXILED/Exiled.Events/Patches/Events/Item/JailbirdPatch.cs) | One LabAPI event for all jailbird messages; filter on AttackTriggered |
 | `Map.AnnouncingDecontamination` | `ServerEvents.LczDecontaminationAnnounced` | [Map/AnnouncingDecontamination.cs](EXILED/Exiled.Events/Patches/Events/Map/AnnouncingDecontamination.cs) | LabAPI is the after event; EXILED fires before the announcement |
 | `Map.AnnouncingScpTermination` | `ServerEvents.CassieQueuingScpTermination` | [Map/AnnouncingScpTermination.cs](EXILED/Exiled.Events/Patches/Events/Map/AnnouncingScpTermination.cs) | Not settable in LabAPI: `DamageHandler` |
@@ -133,34 +49,46 @@ Switching all group A events lets you delete **75 patch files** outright. 4 more
 | `Player.Banning` | `PlayerEvents.Banning` | [Player/Banning.cs](EXILED/Exiled.Events/Patches/Events/Player/Banning.cs) | Not settable in LabAPI: `Player`, `Target` |
 | `Player.CancelledItemUse` | `PlayerEvents.CancelledUsingItem` | [Player/UsingAndCancellingItemUse.cs](EXILED/Exiled.Events/Patches/Events/Player/UsingAndCancellingItemUse.cs) | Patch already calls LabAPI |
 | `Player.CancellingItemUse` | `PlayerEvents.CancellingUsingItem` | [Player/UsingAndCancellingItemUse.cs](EXILED/Exiled.Events/Patches/Events/Player/UsingAndCancellingItemUse.cs) | Patch already calls LabAPI |
+| `Player.ChangedItem` | `PlayerEvents.ChangedItem` | [Player/ChangedItem.cs](EXILED/Exiled.Events/Patches/Events/Player/ChangedItem.cs) | The patch is on Inventory.CurInstance's setter, so it also fires when a held item is consumed or destroyed; LabAPI fires only in ServerSelectItem. |
 | `Player.ChangingItem` | `PlayerEvents.ChangingItem` | [Player/ChangingItem.cs](EXILED/Exiled.Events/Patches/Events/Player/ChangingItem.cs) | Not settable in LabAPI: `Item` |
 | `Player.ChangingRadioPreset` | `PlayerEvents.ChangingRadioRange` | [Player/ChangingRadioPreset.cs](EXILED/Exiled.Events/Patches/Events/Player/ChangingRadioPreset.cs) | Patch already calls LabAPI |
 | `Player.ChangingRole` | `PlayerEvents.ChangingRole` | [Player/ChangingRoleAndSpawned.cs](EXILED/Exiled.Events/Patches/Events/Player/ChangingRoleAndSpawned.cs) | Not settable in LabAPI: `ShouldPreserveInventory`. Shared patch that already calls LabAPI; inventory/ammo/spawn flags handling |
 | `Player.ClosingGenerator` | `PlayerEvents.ClosingGenerator` | [Player/InteractingGenerator.cs](EXILED/Exiled.Events/Patches/Events/Player/InteractingGenerator.cs) | Patch already calls LabAPI |
 | `Player.ConsumingItem` | `PlayerEvents.ItemUsageEffectsApplying` | [Player/ConsumingItem.cs](EXILED/Exiled.Events/Patches/Events/Player/ConsumingItem.cs) | EXILED patches Consumable.ActivateEffects; check whether LabAPI ItemUsageEffectsApplying fires there or at UsingItemCompleted |
+| `Player.DamagingDoor` | `PlayerEvents.DoorDamaging` | [Player/DamagingDoor.cs](EXILED/Exiled.Events/Patches/Events/Player/DamagingDoor.cs) | Patch is always on (no EventPatch) because it carries the fix for NW issue 817 (damage <= 0); LabAPI has no Footprint, only the hub. The EXILED patch emits invalid IL on the 15.0 game build (it branches with values still on the stack), so this event does not fire at the moment. See **Patches that fail on the 15.0 game build**. |
 | `Player.DamagingShootingTarget` | `PlayerEvents.DamagingShootingTarget` | [Player/DamagingShootingTarget.cs](EXILED/Exiled.Events/Patches/Events/Player/DamagingShootingTarget.cs) | Not settable in LabAPI: `Distance` |
+| `Player.DamagingWindow` | `PlayerEvents.DamagingWindow` | [Player/DamagingWindow.cs](EXILED/Exiled.Events/Patches/Events/Player/DamagingWindow.cs) | After LabAPI's event the game keeps its own damage value and handler, so EXILED's Handler/Damage changes would be ignored. The EXILED patch emits invalid IL on the 15.0 game build (it branches with values still on the stack), so this event does not fire at the moment. See **Patches that fail on the 15.0 game build**. |
 | `Player.Destroying` | `PlayerEvents.Leaving` | [Player/Destroying.cs](EXILED/Exiled.Events/Patches/Events/Player/Destroying.cs) | EXILED fires on ReferenceHub.OnDestroy (also for dummies/host) |
-| `Player.Died` | `PlayerEvents.Death` | [Player/DyingAndDied.cs](EXILED/Exiled.Events/Patches/Events/Player/DyingAndDied.cs) | Not settable in LabAPI: `DamageHandler` |
+| `Player.Died` | `PlayerEvents.Death` | [Player/Died.cs](EXILED/Exiled.Events/Patches/Events/Player/Died.cs) | Not settable in LabAPI: `DamageHandler` |
+| `Player.DroppedAmmo` | `PlayerEvents.DroppedAmmo` | [Player/DroppingAmmo.cs](EXILED/Exiled.Events/Patches/Events/Player/DroppingAmmo.cs) | LabAPI ignores Amount/Type changes in ServerDropAmmo and fires DroppedAmmo once per pickup (EXILED gives the whole list). The EXILED patch still matches 15.0. |
+| `Player.DroppingAmmo` | `PlayerEvents.DroppingAmmo` | [Player/DroppingAmmo.cs](EXILED/Exiled.Events/Patches/Events/Player/DroppingAmmo.cs) | LabAPI ignores Amount/Type changes in ServerDropAmmo and fires DroppedAmmo once per pickup (EXILED gives the whole list). The EXILED patch still matches 15.0. |
+| `Player.DryfiringWeapon` | `PlayerEvents.DryFiringWeapon` | [Player/DryFire.cs](EXILED/Exiled.Events/Patches/Events/Player/DryFire.cs) | LabAPI does not fire for the shotgun (PumpActionModule.ShootOneBarrel); EXILED does. |
 | `Player.EarningAchievement` | `PlayerEvents.ReceivedAchievement` | [Player/EarningAchievement.cs](EXILED/Exiled.Events/Patches/Events/Player/EarningAchievement.cs) | Not settable in LabAPI: `IsAllowed` (LabAPI cannot cancel). LabAPI is the after event only |
+| `Player.EnteringPocketDimension` | `PlayerEvents.EnteringPocketDimension` | [Player/EnteringPocketDimension.cs](EXILED/Exiled.Events/Patches/Events/Player/EnteringPocketDimension.cs) | LabAPI fires when the PocketCorroding effect is enabled and has no SCP-106; EXILED exposes Scp106. |
 | `Player.Escaped` | `PlayerEvents.Escaped` | [Player/EscapingAndEscaped.cs](EXILED/Exiled.Events/Patches/Events/Player/EscapingAndEscaped.cs) | Patch already calls LabAPI |
 | `Player.Escaping` | `PlayerEvents.Escaping` | [Player/EscapingAndEscaped.cs](EXILED/Exiled.Events/Patches/Events/Player/EscapingAndEscaped.cs) | Patch already calls LabAPI |
 | `Player.EscapingPocketDimension` | `PlayerEvents.LeavingPocketDimension` | [Player/EscapingPocketDimension.cs](EXILED/Exiled.Events/Patches/Events/Player/EscapingPocketDimension.cs) | Not settable in LabAPI: `TeleportPosition`. LabAPI uses one event for success and failure |
 | `Player.FailingEscapePocketDimension` | `PlayerEvents.LeavingPocketDimension` | [Player/FailingEscapePocketDimension.cs](EXILED/Exiled.Events/Patches/Events/Player/FailingEscapePocketDimension.cs) | LabAPI uses one event for success and failure |
 | `Player.Handcuffing` | `PlayerEvents.Cuffing` | [Player/ProcessDisarmMessage.cs](EXILED/Exiled.Events/Patches/Events/Player/ProcessDisarmMessage.cs) | Patch already calls LabAPI |
-| `Player.Hurt` | `PlayerEvents.Hurt` | [Player/Hurting.cs](EXILED/Exiled.Events/Patches/Events/Player/Hurting.cs) | Not settable in LabAPI: `DamageHandler`, `HandlerOutput`. EXILED lets plugins change HandlerOutput after damage |
+| `Player.Hurt` | `PlayerEvents.Hurt` | [Player/Hurt.cs](EXILED/Exiled.Events/Patches/Events/Player/Hurt.cs) | Not settable in LabAPI: `DamageHandler`, `HandlerOutput`. EXILED lets plugins change HandlerOutput after damage |
 | `Player.InteractingDoor` | `PlayerEvents.InteractingDoor` | [Player/InteractingDoor.cs](EXILED/Exiled.Events/Patches/Events/Player/InteractingDoor.cs) | Not settable in LabAPI: `CanInteract`, `Door`. EXILED fires for locked doors and can bypass the lock (CanInteract); patch already calls LabAPI |
+| `Player.InteractingElevator` | `PlayerEvents.InteractingElevator` | [Player/InteractingElevator.cs](EXILED/Exiled.Events/Patches/Events/Player/InteractingElevator.cs) | EXILED exposes IsCalledFromInside (separate door and chamber patches); LabAPI fires once in ElevatorChamber.ServerInteract with a panel but no inside/outside flag. |
 | `Player.InteractingLocker` | `PlayerEvents.InteractingLocker` | [Player/InteractingLocker.cs](EXILED/Exiled.Events/Patches/Events/Player/InteractingLocker.cs) | Patch already calls LabAPI |
 | `Player.InteractingShootingTarget` | `PlayerEvents.InteractingShootingTarget` | [Player/InteractingShootingTarget.cs](EXILED/Exiled.Events/Patches/Events/Player/InteractingShootingTarget.cs) | Not settable in LabAPI: `NewAutoResetTime`, `NewMaxHp` |
+| `Player.IssuingMute` | `PlayerEvents.Muting` | [Player/IssuingMute.cs](EXILED/Exiled.Events/Patches/Events/Player/IssuingMute.cs) | LabAPI fires only from the RA mute commands, and the game ignores a changed IsIntercom there (the commands pass a constant). The EXILED patch on VoiceChatMutes.IssueLocalMute also covers EXILED's Player.Mute() and writes IsIntercom back. It fires after the mute ID is built, so a changed IsIntercom changes the voice flag but not the saved ID (this was already the case). |
 | `Player.Joined` | `PlayerEvents.Joined` | [Player/Joined.cs](EXILED/Exiled.Events/Patches/Events/Player/Joined.cs) | EXILED fires on ReferenceHub.Start; check where LabAPI fires Joined |
 | `Player.Jumping` | `PlayerEvents.Jumped` | [Player/Jumping.cs](EXILED/Exiled.Events/Patches/Events/Player/Jumping.cs) | Not settable in LabAPI: `Direction`, `IsAllowed` (LabAPI cannot cancel), `Speed`. LabAPI is after-only; EXILED lets plugins cancel and change Direction/Speed |
 | `Player.Kicked` | `PlayerEvents.Kicked` | [Player/Kicked.cs](EXILED/Exiled.Events/Patches/Events/Player/Kicked.cs) | EXILED patches ServerConsole.Disconnect, so it fires for every disconnect with a reason; LabAPI Kicked fires only for kicks |
 | `Player.Kicking` | `PlayerEvents.Kicking` | [Player/Kicking.cs](EXILED/Exiled.Events/Patches/Events/Player/Kicking.cs) | Not settable in LabAPI: `Player`, `Target` |
+| `Player.Left` | `PlayerEvents.Left` | [Player/Left.cs](EXILED/Exiled.Events/Patches/Events/Player/Left.cs) | Always-on patch (logs the disconnect, skips the host) on OnServerDisconnect; LabAPI fires later in ReferenceHub.OnDestroy, alongside EXILED's own player cleanup. |
 | `Player.OpeningGenerator` | `PlayerEvents.OpeningGenerator` | [Player/InteractingGenerator.cs](EXILED/Exiled.Events/Patches/Events/Player/InteractingGenerator.cs) | Patch already calls LabAPI |
 | `Player.PickingUpItem` | `PlayerEvents.PickingUpItem`<br>`PlayerEvents.PickingUpAmmo`<br>`PlayerEvents.PickingUpArmor`<br>`PlayerEvents.PickingUpScp330` | [Player/PickingUp330.cs](EXILED/Exiled.Events/Patches/Events/Player/PickingUp330.cs)<br>[Player/PickingUpAmmo.cs](EXILED/Exiled.Events/Patches/Events/Player/PickingUpAmmo.cs)<br>[Player/PickingUpArmor.cs](EXILED/Exiled.Events/Patches/Events/Player/PickingUpArmor.cs)<br>[Player/PickingUpItem.cs](EXILED/Exiled.Events/Patches/Events/Player/PickingUpItem.cs)<br>[Player/PickingUpScp244.cs](EXILED/Exiled.Events/Patches/Events/Player/PickingUpScp244.cs) | One EXILED event over 4 LabAPI events; 5 patches already call LabAPI |
 | `Player.PreAuthenticating` | `PlayerEvents.PreAuthenticating` | [Player/PreAuthenticating.cs](EXILED/Exiled.Events/Patches/Events/Player/PreAuthenticating.cs) | EXILED args have Reject/Delay/Redirect/RejectBanned methods that must be rebuilt on LabAPI's CustomReject/ForceReject |
+| `Player.ReceivingEffect` | `PlayerEvents.UpdatingEffect` | [Player/ReceivingStatusEffect.cs](EXILED/Exiled.Events/Patches/Events/Player/ReceivingStatusEffect.cs) | The patch is always on because it also fixes NW's Duration not resetting to 0; LabAPI also fires for duration-only changes (ServerChangeDuration). |
 | `Player.ReceivingVoiceMessage` | `PlayerEvents.ReceivingVoiceMessage` | [Player/ReceivingVoiceMessage.cs](EXILED/Exiled.Events/Patches/Events/Player/ReceivingVoiceMessage.cs) | Patch already calls LabAPI; hot path |
 | `Player.RemovedHandcuffs` | `PlayerEvents.Uncuffed` | [Player/ProcessDisarmMessage.cs](EXILED/Exiled.Events/Patches/Events/Player/ProcessDisarmMessage.cs) | Patch already calls LabAPI |
 | `Player.RemovingHandcuffs` | `PlayerEvents.Uncuffing` | [Player/ProcessDisarmMessage.cs](EXILED/Exiled.Events/Patches/Events/Player/ProcessDisarmMessage.cs) | Patch already calls LabAPI |
+| `Player.RevokingMute` | `PlayerEvents.Unmuting` | [Player/RevokingMute.cs](EXILED/Exiled.Events/Patches/Events/Player/RevokingMute.cs) | LabAPI fires only from the RA mute commands, and the game ignores a changed IsIntercom there (the commands pass a constant). The EXILED patch on VoiceChatMutes.RevokeLocalMute also covers EXILED's Player.UnMute() and writes IsIntercom back. It fires after the mute ID is built, so a changed IsIntercom changes the voice flag but not the saved ID (this was already the case). |
 | `Player.RotatingRevolver` | `PlayerEvents.SpinningRevolver` | [Player/RotatingRevolver.cs](EXILED/Exiled.Events/Patches/Events/Player/RotatingRevolver.cs) | Not settable in LabAPI: `Rotations` |
 | `Player.SearchingPickup` | `PlayerEvents.SearchingPickup`<br>`PlayerEvents.SearchingAmmo`<br>`PlayerEvents.SearchingArmor` | [Player/SearchingPickupEvent.cs](EXILED/Exiled.Events/Patches/Events/Player/SearchingPickupEvent.cs) | Not settable in LabAPI: `SearchCompletor`, `SearchSession`, `SearchTime`. One EXILED event over 3 LabAPI events |
 | `Player.SendingValidCommand` | `ServerEvents.CommandExecuting` | [Player/SendingValidGameConsoleCommand.cs](EXILED/Exiled.Events/Patches/Events/Player/SendingValidGameConsoleCommand.cs)<br>[Player/SendingValidRACommand.cs](EXILED/Exiled.Events/Patches/Events/Player/SendingValidRACommand.cs) | Not settable in LabAPI: `Response`. Patches already call LabAPI (RA + game console) |
@@ -172,6 +100,7 @@ Switching all group A events lets you delete **75 patch files** outright. 4 more
 | `Player.StayingOnEnvironmentalHazard` | `PlayerEvents.StayingInHazard` | [Player/StayingOnEnvironmentalHazard.cs](EXILED/Exiled.Events/Patches/Events/Player/StayingOnEnvironmentalHazard.cs)<br>[Player/StayingOnSinkholeEnvironmentalHazard.cs](EXILED/Exiled.Events/Patches/Events/Player/StayingOnSinkholeEnvironmentalHazard.cs)<br>[Player/StayingOnTantrumEnvironmentalHazard.cs](EXILED/Exiled.Events/Patches/Events/Player/StayingOnTantrumEnvironmentalHazard.cs) | LabAPI passes a list of players per hazard; EXILED fires per player |
 | `Player.StoppingGenerator` | `PlayerEvents.DeactivatingGenerator` | [Player/InteractingGenerator.cs](EXILED/Exiled.Events/Patches/Events/Player/InteractingGenerator.cs) | Patch already calls LabAPI |
 | `Player.ThrowingRequest` | `PlayerEvents.ThrowingProjectile` | [Player/ThrowingRequest.cs](EXILED/Exiled.Events/Patches/Events/Player/ThrowingRequest.cs) | Not settable in LabAPI: `RequestType`, `Throwable` |
+| `Player.ThrownProjectile` | `PlayerEvents.ThrewProjectile` | [Player/ThrownProjectile.cs](EXILED/Exiled.Events/Patches/Events/Player/ThrownProjectile.cs) | LabAPI misses throws from ThrowableItem.OnRemoved (e.g. dying with a cooked grenade); CustomGrenade relies on this event to track its projectiles. |
 | `Player.TogglingNoClip` | `PlayerEvents.TogglingNoclip` | [Player/TogglingNoClip.cs](EXILED/Exiled.Events/Patches/Events/Player/TogglingNoClip.cs) | Patch already calls LabAPI |
 | `Player.TogglingRadio` | `PlayerEvents.TogglingRadio` | [Player/TogglingRadio.cs](EXILED/Exiled.Events/Patches/Events/Player/TogglingRadio.cs) | Patch already calls LabAPI |
 | `Player.Transmitting` | `PlayerEvents.SendingVoiceMessage` | [Player/VoiceChatting.cs](EXILED/Exiled.Events/Patches/Events/Player/VoiceChatting.cs) | Radio channel only; patch already calls LabAPI |
@@ -186,31 +115,46 @@ Switching all group A events lets you delete **75 patch files** outright. 4 more
 | `Scp049.SendingCall` | `Scp049Events.UsingDoctorsCall` | [Scp049/SendingCall.cs](EXILED/Exiled.Events/Patches/Events/Scp049/SendingCall.cs) | Not settable in LabAPI: `Duration` |
 | `Scp0492.ConsumedCorpse` | `Scp0492Events.ConsumedCorpse` | [Scp0492/Consumed.cs](EXILED/Exiled.Events/Patches/Events/Scp0492/Consumed.cs) | Not settable in LabAPI: `ConsumeHeal` |
 | `Scp079.ChangingCamera` | `Scp079Events.ChangingCamera` | [Scp079/ChangingCamera.cs](EXILED/Exiled.Events/Patches/Events/Scp079/ChangingCamera.cs) | Not settable in LabAPI: `AuxiliaryPowerCost`. Patch already calls LabAPI |
+| `Scp079.GainingExperience` | `Scp079Events.GainingExperience` | [Scp079/GainingExperience.cs](EXILED/Exiled.Events/Patches/Events/Scp079/GainingExperience.cs) | LabAPI fires only in Scp079RewardManager.GrantExp; EXILED's patch on ServerGrantExperience also covers the RA command and Scp079Role.AddExperience. |
 | `Scp079.GainingLevel` | `Scp079Events.LevelingUp` | [Scp079/GainingLevel.cs](EXILED/Exiled.Events/Patches/Events/Scp079/GainingLevel.cs) | Not settable in LabAPI: `NewLevel` |
 | `Scp079.InteractingTesla` | `Scp079Events.UsingTesla` | [Scp079/InteractingTesla.cs](EXILED/Exiled.Events/Patches/Events/Scp079/InteractingTesla.cs) | Not settable in LabAPI: `AuxiliaryPowerCost` |
 | `Scp079.LockingDown` | `Scp079Events.LockingDownRoom` | [Scp079/LockingDown.cs](EXILED/Exiled.Events/Patches/Events/Scp079/LockingDown.cs) | Not settable in LabAPI: `AuxiliaryPowerCost` |
+| `Scp079.LosingSignal` | `Scp079Events.LostSignalChanging` | [Scp079/Lost.cs](EXILED/Exiled.Events/Patches/Events/Scp079/Lost.cs) | LabAPI fires only for SCP-2176 (HandleShatter); EXILED's ServerLoseSignal patch also covers Scp079Role.LoseSignal and the camera-sync path. |
+| `Scp079.LostSignal` | `Scp079Events.LostSignalChanged` | [Scp079/Lost.cs](EXILED/Exiled.Events/Patches/Events/Scp079/Lost.cs) | LabAPI fires only for SCP-2176 (HandleShatter); EXILED's ServerLoseSignal patch also covers Scp079Role.LoseSignal and the camera-sync path. |
 | `Scp079.Pinging` | `Scp079Events.Pinging` | [Scp079/Pinging.cs](EXILED/Exiled.Events/Patches/Events/Scp079/Pinging.cs) | Not settable in LabAPI: `AuxiliaryPowerCost` |
+| `Scp079.Recontaining` | `Scp079Events.Recontaining` | [Scp079/Recontaining.cs](EXILED/Exiled.Events/Patches/Events/Scp079/Recontaining.cs) | EXILED fires when the recontainment sequence starts (Scp079Recontainer.Recontain) and deny stops it; LabAPI Recontaining fires per SCP-079 at the kill step (TryKill079). |
 | `Scp079.RoomBlackout` | `Scp079Events.BlackingOutRoom` | [Scp079/RoomBlackout.cs](EXILED/Exiled.Events/Patches/Events/Scp079/RoomBlackout.cs) | Not settable in LabAPI: `AuxiliaryPowerCost`, `BlackoutDuration`, `Cooldown` |
 | `Scp079.ZoneBlackout` | `Scp079Events.BlackingOutZone` | [Scp079/ZoneBlackout.cs](EXILED/Exiled.Events/Patches/Events/Scp079/ZoneBlackout.cs) | Not settable in LabAPI: `AuxiliaryPowerCost`, `BlackoutDuration`, `Cooldown` |
 | `Scp096.CalmingDown` | `Scp096Events.ChangingState` | [Scp096/CalmingDown.cs](EXILED/Exiled.Events/Patches/Events/Scp096/CalmingDown.cs) | Not settable in LabAPI: `ShouldClearEnragedTimeLeft`. Generic state event; filter on calm-down |
 | `Scp106.ExitStalking` | `Scp106Events.ChangingStalkMode` | [Scp106/ExitStalking.cs](EXILED/Exiled.Events/Patches/Events/Scp106/ExitStalking.cs) | One LabAPI event for enter and exit |
 | `Scp106.Stalking` | `Scp106Events.ChangingStalkMode` | [Scp106/Stalking.cs](EXILED/Exiled.Events/Patches/Events/Scp106/Stalking.cs) | Not settable in LabAPI: `MinimumVigor`. One LabAPI event for enter and exit |
-| `Scp1509.TriggeringAttack` | `PlayerEvents.ProcessingScp1509Message` | [Scp1509/InspectingAndTriggeringAttack.cs](EXILED/Exiled.Events/Patches/Events/Scp1509/InspectingAndTriggeringAttack.cs) | Generic message event; filter on attack |
+| `Scp106.Teleporting` | `Scp106Events.UsingHunterAtlas` | [Scp106/Teleporting.cs](EXILED/Exiled.Events/Patches/Events/Scp106/Teleporting.cs) | EXILED fires at teleport time (GetSafePosition) with the resolved safe position; LabAPI UsingHunterAtlas fires when the ability is requested with the raw destination. |
+| `Scp1509.TriggeringAttack` | `PlayerEvents.ProcessingScp1509Message` | [Scp1509/TriggeringAttack.cs](EXILED/Exiled.Events/Patches/Events/Scp1509/TriggeringAttack.cs) | Generic message event; filter on attack |
 | `Scp173.Blinking` | `Scp173Events.Teleporting` | [Scp173/Blinking.cs](EXILED/Exiled.Events/Patches/Events/Scp173/Blinking.cs) | Not settable in LabAPI: `BlinkCooldown` |
+| `Scp3114.Dancing` | `Scp3114Events.StartDancing` | [Scp3114/Dancing.cs](EXILED/Exiled.Events/Patches/Events/Scp3114/Dancing.cs) | Always-on patch; EXILED also raises it when the dance stops and exposes DanceType; LabAPI StartDancing only covers the start. |
+| `Scp3114.Disguised` | `Scp3114Events.Disguised` | [Scp3114/Disguising.cs](EXILED/Exiled.Events/Patches/Events/Scp3114/Disguising.cs) | EXILED Disguising fires when the disguise completes (ServerComplete) and deny cancels it there; LabAPI Disguising fires when it starts (ServerValidateBegin). Disguised shares that patch and fires after the ragdoll is converted. |
+| `Scp3114.Disguising` | `Scp3114Events.Disguising` | [Scp3114/Disguising.cs](EXILED/Exiled.Events/Patches/Events/Scp3114/Disguising.cs) | EXILED Disguising fires when the disguise completes (ServerComplete) and deny cancels it there; LabAPI Disguising fires when it starts (ServerValidateBegin). Disguised shares that patch and fires after the ragdoll is converted. |
+| `Scp3114.Strangling` | `Scp3114Events.StrangleStarting` | [Scp3114/Strangling.cs](EXILED/Exiled.Events/Patches/Events/Scp3114/Strangling.cs) | LabAPI fires in the SyncTarget setter, after ProcessAttackRequest already enabled the Strangled effect, so a deny would leave the effect on the target. |
+| `Scp330.InteractingScp330` | `PlayerEvents.InteractingScp330` | [Scp330/InteractingScp330.cs](EXILED/Exiled.Events/Patches/Events/Scp330/InteractingScp330.cs) | The patch removes the game's IsHuman check and EXILED starts IsAllowed = Player.IsHuman, so plugins can let non-humans take candy; LabAPI fires after the IsHuman check. |
 | `Scp914.Activating` | `Scp914Events.Activating` | [Scp914/InteractingEvents.cs](EXILED/Exiled.Events/Patches/Events/Scp914/InteractingEvents.cs) | Patch (InteractingEvents) already calls LabAPI |
 | `Scp914.ChangingKnobSetting` | `Scp914Events.KnobChanging` | [Scp914/InteractingEvents.cs](EXILED/Exiled.Events/Patches/Events/Scp914/InteractingEvents.cs) | Patch (InteractingEvents) already calls LabAPI |
+| `Scp914.UpgradedInventoryItem` | `Scp914Events.ProcessedInventoryItem` | [Scp914/UpgradedPlayer.cs](EXILED/Exiled.Events/Patches/Events/Scp914/UpgradedPlayer.cs) | LabAPI exposes only the first resulting pickup/item; EXILED gives the original and the full result array. |
+| `Scp914.UpgradedPickup` | `Scp914Events.ProcessedPickup` | [Scp914/UpgradedPickup.cs](EXILED/Exiled.Events/Patches/Events/Scp914/UpgradedPickup.cs) | LabAPI exposes only the first resulting pickup/item; EXILED gives the original and the full result array. |
 | `Scp914.UpgradingInventoryItem` | `Scp914Events.ProcessingInventoryItem` | [Scp914/UpgradingPlayer.cs](EXILED/Exiled.Events/Patches/Events/Scp914/UpgradingPlayer.cs) | Patch already calls LabAPI |
 | `Scp914.UpgradingPlayer` | `Scp914Events.ProcessingPlayer` | [Scp914/UpgradingPlayer.cs](EXILED/Exiled.Events/Patches/Events/Scp914/UpgradingPlayer.cs) | Not settable in LabAPI: `HeldOnly`, `UpgradeItems`. Patch already calls LabAPI |
 | `Scp939.ChangingFocus` | `Scp939Events.Focused` | [Scp939/Focus.cs](EXILED/Exiled.Events/Patches/Events/Scp939/Focus.cs) | Not settable in LabAPI: `IsAllowed` (LabAPI cannot cancel). LabAPI is after-only |
+| `Scp939.Clawed` | `Scp939Events.Attacked` | [Scp939/Clawed.cs](EXILED/Exiled.Events/Patches/Events/Scp939/Clawed.cs) | EXILED raises it once per claw swing; LabAPI Attacked fires per damaged target and also for lunge hits. |
 | `Scp939.PlacingAmnesticCloud` | `Scp939Events.CreatingAmnesticCloud` | [Scp939/PlacingAmnesticCloud.cs](EXILED/Exiled.Events/Patches/Events/Scp939/PlacingAmnesticCloud.cs) | Not settable in LabAPI: `Cooldown`, `IsReady` |
 | `Scp939.PlacingMimicPoint` | `Scp939Events.MimickingEnvironment` | [Scp939/PlacingMimicPoint.cs](EXILED/Exiled.Events/Patches/Events/Scp939/PlacingMimicPoint.cs) | Not settable in LabAPI: `Position` |
 | `Scp939.ValidatingVisibility` | `PlayerEvents.ValidatedVisibility` | [Scp939/ValidatingVisibility.cs](EXILED/Exiled.Events/Patches/Events/Scp939/ValidatingVisibility.cs) | Not settable in LabAPI: `IsAllowed` (LabAPI cannot cancel), `IsLateSeen`. LabAPI is generic player visibility and after-only; EXILED is SCP-939 only |
+| `Server.CompletingObjective` | `ObjectiveEvents.Completing` | [Server/CompletingObjective.cs](EXILED/Exiled.Events/Patches/Events/Server/CompletingObjective.cs) | LabAPI ObjectiveCompletingBaseEventArgs has no objective instance (EXILED exposes Objective), and LabAPI fires per objective type (OnKill/OnServerRoleSet/...), not in FactionObjectiveBase.ServerSendUpdate. |
 | `Server.EndingRound` | `ServerEvents.RoundEnding` | [Server/RoundEnd.cs](EXILED/Exiled.Events/Patches/Events/Server/RoundEnd.cs) | Not settable in LabAPI: `ClassList`, `IsForceEnded`. Patch already calls LabAPI |
 | `Server.RespawningTeam` | `ServerEvents.WaveRespawning` | [Server/RespawningTeam.cs](EXILED/Exiled.Events/Patches/Events/Server/RespawningTeam.cs) | Not settable in LabAPI: `MaximumRespawnAmount`, `SpawnQueue`, `Wave` |
 | `Server.RoundEnded` | `ServerEvents.RoundEnded` | [Server/RoundEnd.cs](EXILED/Exiled.Events/Patches/Events/Server/RoundEnd.cs) | Not settable in LabAPI: `ClassList`, `TimeToRestart`. Patch already calls LabAPI |
 | `Server.RoundStarting` | `ServerEvents.RoundStarting` | [Server/RoundStarting.cs](EXILED/Exiled.Events/Patches/Events/Server/RoundStarting.cs) | Not settable in LabAPI: `OriginalTimeLeft`, `TimeLeft`, `TopPlayer` |
 | `Server.Unbanned` | `ServerEvents.BanRevoked` | [Server/Unban.cs](EXILED/Exiled.Events/Patches/Events/Server/Unban.cs) | Not settable in LabAPI: `TargetId` |
 | `Server.Unbanning` | `ServerEvents.BanRevoking` | [Server/Unban.cs](EXILED/Exiled.Events/Patches/Events/Server/Unban.cs) | Not settable in LabAPI: `TargetId` |
+| `Server.WaitingForPlayers` | `ServerEvents.WaitingForPlayers` | [Server/WaitingForPlayers.cs](EXILED/Exiled.Events/Patches/Events/Server/WaitingForPlayers.cs) | LabAPI fires in CharacterClassManager.Start; EXILED patch is a ReferenceHub.Start postfix that also creates Server.Host. Start order between the two components is not guaranteed, so plugins could see a stale Server.Host. |
 
 ## Group C: EXILED-only, keep the patch (84)
 
@@ -243,7 +187,7 @@ Switching all group A events lets you delete **75 patch files** outright. 4 more
 | `Player.ChangingWearables` | [Player/ChangingWearables.cs](EXILED/Exiled.Events/Patches/Events/Player/ChangingWearables.cs) |  |
 | `Player.DeactivatingWorkstation` | [Player/DeactivatingWorkstation.cs](EXILED/Exiled.Events/Patches/Events/Player/DeactivatingWorkstation.cs) |  |
 | `Player.DrinkingCoffee` | [Player/DrinkingCoffee.cs](EXILED/Exiled.Events/Patches/Events/Player/DrinkingCoffee.cs) |  |
-| `Player.DroppingNothing` | [Player/DroppingItem.cs](EXILED/Exiled.Events/Patches/Events/Player/DroppingItem.cs) |  |
+| `Player.DroppingNothing` | [Player/DroppingNothing.cs](EXILED/Exiled.Events/Patches/Events/Player/DroppingNothing.cs) |  |
 | `Player.EnteringKillerCollision` | [Player/EnteringKillerCollision.cs](EXILED/Exiled.Events/Patches/Events/Player/EnteringKillerCollision.cs) |  |
 | `Player.ExplodingMicroHID` | [Player/ExplodingMicroHID.cs](EXILED/Exiled.Events/Patches/Events/Player/ExplodingMicroHID.cs) |  |
 | `Player.Healed` | [Player/Healing.cs](EXILED/Exiled.Events/Patches/Events/Player/Healing.cs) |  |
@@ -320,106 +264,171 @@ Switching all group A events lets you delete **75 patch files** outright. 4 more
 | `Server.RespawnedTeam` | game delegate WaveManager.OnWaveSpawned |
 | `Server.RoundStarted` | game delegate CharacterClassManager.OnRoundStarted |
 
-## Done: already backed by LabAPI (14)
+## Done: backed by LabAPI (72)
 
-| EXILED event | LabAPI event |
-|---|---|
-| `Map.SpawningGrenadeEffect` | `ServerEvents.ProjectileExploding` |
-| `Player.FlippingCoin` | `PlayerEvents.FlippingCoin` |
-| `Player.ReloadedWeapon` | `PlayerEvents.ReloadedWeapon` |
-| `Player.ReloadingWeapon` | `PlayerEvents.ReloadingWeapon` |
-| `Player.ShowingHitMarker` | `PlayerEvents.SendingHitmarker` |
-| `Player.UnloadedWeapon` | `PlayerEvents.UnloadedWeapon` |
-| `Player.UnloadingWeapon` | `PlayerEvents.UnloadingWeapon` |
-| `Scp096.AddingTarget` | `Scp096Events.AddingTarget` |
-| `Scp127.GainedExperience` | `Scp127Events.GainExperience` |
-| `Scp127.GainingExperience` | `Scp127Events.GainingExperience` |
-| `Scp127.Talked` | `Scp127Events.Talked` |
-| `Scp127.Talking` | `Scp127Events.Talking` |
-| `Scp173.PlacingTantrum` | `Scp173Events.CreatingTantrum` |
-| `Warhead.Stopping` | `WarheadEvents.Stopping` |
+Each event has a bridge method in `Handlers/<Location>.cs` that builds the EXILED args from the LabAPI args, invokes the EXILED event and writes the settable values back. The bridges are subscribed in `Handlers/Internal/Registration/<Location>.cs`. Call sites were compared with the 15.0 `Northwood.SCPSL.dll` IL.
 
-## Patch files that become deletable after group A (75)
+| EXILED event | LabAPI event | Behaviour change vs. the old patch |
+|---|---|---|
+| `Item.ChangingAttachments` | `PlayerEvents.ChangingAttachments` | None: same call site. |
+| `Item.InspectedItem` | `PlayerEvents.InspectedItem`<br>`PlayerEvents.InspectedKeycard` | LabAPI fires after the game's own checks, with IsAllowed starting true. Keycards come from InspectingKeycard/InspectedKeycard (two overloads). Old keycard/jailbird/1344 patches passed the game's "already inspecting" flag in as IsAllowed (inverted). SCP-1509 inspect hooks removed from its patch (now Scp1509/TriggeringAttack.cs). LabAPI also covers SCP-1509 (it did before via the SCP-1509 patch). |
+| `Item.InspectingItem` | `PlayerEvents.InspectingItem`<br>`PlayerEvents.InspectingKeycard` | LabAPI fires after the game's own checks, with IsAllowed starting true. Keycards come from InspectingKeycard/InspectedKeycard (two overloads). Old keycard/jailbird/1344 patches passed the game's "already inspecting" flag in as IsAllowed (inverted). SCP-1509 inspect hooks removed from its patch (now Scp1509/TriggeringAttack.cs). LabAPI also covers SCP-1509 (it did before via the SCP-1509 patch). |
+| `Item.ReceivingPreference` | `PlayerEvents.SendingAttachmentsPrefs` | None: same call site. |
+| `Map.Decontaminating` | `ServerEvents.LczDecontaminationStarting` | Same method, after NetworkServer.active check. |
+| `Map.ElevatorSequencesUpdated` | `ServerEvents.ElevatorSequenceChanged` | LabAPI fires only when the sequence actually changes (StartSequence / Update). Old setter postfix also fired for the initial set in Start and for ServerSetDestinationInstantly. |
+| `Map.GeneratorActivating` | `ServerEvents.GeneratorActivating` | LabAPI fires only when a generator finishes activating (GeneratorBase.ServerUpdate). The old patch sat in the Engaged setter, so it also fired for API/recontainer sets. An EXILED deny still restarts the lever delay; without that the game would raise the event again every frame. Emergency generators (15.0) are skipped (EXILED Generator wraps Scp079Generator only). |
+| `Map.SpawningGrenadeEffect` | `ServerEvents.ProjectileExploding` | The bridge now starts from LabAPI's IsAllowed. Before, it always started from true and so could undo a deny from another LabAPI plugin. |
+| `Player.ActivatingWarheadPanel` | `PlayerEvents.UnlockingWarheadButton` | EXILED IsAllowed now maps to LabAPI CanOpen. A denied player now gets the game's own "no permission" path; the old patch returned silently. |
+| `Player.AimingDownSight` | `PlayerEvents.AimedWeapon` | Now fires after aiming is applied (LabAPI AimedWeapon); old patch fired before. |
+| `Player.ChangingDisruptorMode` | `PlayerEvents.ToggledDisruptorFiringMode` | Now fires after the mode is applied (LabAPI ToggledDisruptorFiringMode). It was informational before too (NewMode read-only). |
+| `Player.ChangingGroup` | `PlayerEvents.GroupChanging` | None: same call site. |
+| `Player.ChangingMoveState` | `PlayerEvents.MovementStateChanged` | LabAPI fires when the client's movement data is applied (FpcSyncData.TryApply). The old setter patch also fired for spawn resets and server-driven movement (dummies). Read-only args. |
+| `Player.ChangingNickname` | `PlayerEvents.ChangingNickname` | LabAPI fires in NicknameSync.DisplayName setter. EXILED API Player.CustomName writes Network_displayName directly, so it no longer raises the event. |
+| `Player.ChangingSpectatedPlayer` | `PlayerEvents.ChangedSpectator` | LabAPI fires when the spectator picks a target (after the change). The initial target set in SpectatorRole.SpawnObject no longer raises it. |
+| `Player.DroppedItem` | `PlayerEvents.DroppedItem` | LabAPI fires in Inventory.ServerDropItem. The old EXILED patch was broken on 15.0: CmdDropItem only forwards to ServerDropItem, so the Stloc_2 anchor was missing and the DroppedItem block landed at index 0 (null ev -> NRE on every drop once subscribed). DroppingItem.cs is now DroppingNothing.cs (DroppingNothing only, C). |
+| `Player.DroppingItem` | `PlayerEvents.DroppingItem` | LabAPI fires in Inventory.ServerDropItem. The old EXILED patch was broken on 15.0: CmdDropItem only forwards to ServerDropItem, so the Stloc_2 anchor was missing and the DroppedItem block landed at index 0 (null ev -> NRE on every drop once subscribed). DroppingItem.cs is now DroppingNothing.cs (DroppingNothing only, C). |
+| `Player.Dying` | `PlayerEvents.Dying` | Same spot (start of KillPlayer); deny now correctly returns false. |
+| `Player.EnteringEnvironmentalHazard` | `PlayerEvents.EnteringHazard` | LabAPI fires in the EnvironmentalHazard base, so it now covers every hazard (amnestic cloud, prismatic cloud, temporary hazards), not only sinkhole/tantrum. Sinkhole: only non-SCPs (old patch fired before the SCP check). Exiting also fires on role change and hazard destroy. |
+| `Player.ExitingEnvironmentalHazard` | `PlayerEvents.LeavingHazard` | LabAPI fires in the EnvironmentalHazard base, so it now covers every hazard (amnestic cloud, prismatic cloud, temporary hazards), not only sinkhole/tantrum. Sinkhole: only non-SCPs (old patch fired before the SCP check). Exiting also fires on role change and hazard destroy. |
+| `Player.FlippingCoin` | `PlayerEvents.FlippingCoin` | Pilot migration. |
+| `Player.Hurting` | `PlayerEvents.Hurting` | LabAPI fires after the spawn-protection check and after the role processed the damage handler (old patch fired before both). Spawn-protected players no longer raise Hurting. Amount changes still write through the shared handler object. |
+| `Player.IntercomSpeaking` | `PlayerEvents.UsingIntercom` | Bridged from LabAPI UsingIntercom, filtered to IntercomState.Ready (LabAPI also re-checks the current speaker every frame). If the first candidate is denied, the game now tries the next candidate in the same frame. |
+| `Player.ReloadedWeapon` | `PlayerEvents.ReloadedWeapon` | Pilot migration. |
+| `Player.ReloadingWeapon` | `PlayerEvents.ReloadingWeapon` |  |
+| `Player.RoomChanged` | `PlayerEvents.RoomChanged` | Same method. ZoneChanged is still raised from OnRoomChanged. |
+| `Player.SendingAdminChatMessage` | `ServerEvents.SendingAdminChat` | LabAPI fires after the message is truncated; on deny the game's own message goes to the sender (old patch sent "AdminChatMessage Cancel by a plugin"). |
+| `Player.ShowingHitMarker` | `PlayerEvents.SendingHitmarker` |  |
+| `Player.SpawnedRagdoll` | `PlayerEvents.SpawnedRagdoll` | Same timing (after NetworkServer.Spawn). Info/handler read from the ragdoll, so EXILED SpawningRagdoll changes are still visible. |
+| `Player.Spawning` | `PlayerEvents.Spawning` | Bridged from LabAPI Spawning, filtered to UseSpawnPoint (EXILED never fired otherwise). Rotation: horizontal is applied immediately; the full override still runs after MouseLook exists. |
+| `Player.TogglingFlashlight` | `PlayerEvents.TogglingFlashlight` | Same call site. Only NewState is written back, as before: EXILED's IsAllowed flips NewState, and a LabAPI deny would skip the server's state broadcast and leave the client's light out of sync. |
+| `Player.TogglingWeaponFlashlight` | `PlayerEvents.TogglingWeaponFlashlight` | None: same call site. |
+| `Player.UnloadedWeapon` | `PlayerEvents.UnloadedWeapon` | Pilot migration. |
+| `Player.UnloadingWeapon` | `PlayerEvents.UnloadingWeapon` |  |
+| `Player.UsedItem` | `PlayerEvents.UsedItem` | Normal use now comes from LabAPI UsedItem (fires after CurrentUsable is reset); the Internal Round ServerOnUsingCompleted hook was removed. Holstering path still via UsedItemByHolstering patch. |
+| `Player.UsingRadioBattery` | `PlayerEvents.UsingRadio` | None: same call site. |
+| `Player.ZoneChanged` | `PlayerEvents.RoomChanged` | Raised from the RoomChanged bridge when the zone differs, as before. |
+| `Scp049.Attacking` | `Scp049Events.Attacking` | None: same call site. |
+| `Scp049.FinishingRecall` | `Scp049Events.ResurrectingBody` | None: same call site. |
+| `Scp049.StartingRecall` | `Scp049Events.StartingResurrection` | Now fires after the game's own checks (old patch fired at method start); still fires when the game would refuse. Deny still returns error 1. |
+| `Scp0492.ConsumingCorpse` | `Scp0492Events.StartingConsumingCorpse` | Same spot; ErrorCode written back (LabAPI IsAllowed maps to Error the same way EXILED does). |
+| `Scp079.Recontained` | `Scp079Events.Recontained` | Same spot (after the kill in TryKill079); recontainer instance taken from Exiled.API.Features.Recontainer.Base. |
+| `Scp096.AddingTarget` | `Scp096Events.AddingTarget` | Pilot migration. |
+| `Scp096.Charging` | `Scp096Events.Charging` | Same spot as the old patches. UsingBreakneckSpeeds keeps EXILED's default (IsAllowed starts false while on cooldown). |
+| `Scp096.Enraging` | `Scp096Events.Enraging` | Same spot as the old patches. UsingBreakneckSpeeds keeps EXILED's default (IsAllowed starts false while on cooldown). |
+| `Scp096.StartPryingGate` | `Scp096Events.PryingGate` | Fires in PryableDoor.TryPryGate after the game's door checks (old patch fired in the command before the state/distance checks). |
+| `Scp096.TryingNotToCry` | `Scp096Events.TryingNotToCry` | Fires when the ability actually turns on (after the game validated the wall); attempts the game rejects no longer raise it. |
+| `Scp106.Attacking` | `Scp106Events.Attacking` | Same spot as the old patches. UsingBreakneckSpeeds keeps EXILED's default (IsAllowed starts false while on cooldown). |
+| `Scp127.GainedExperience` | `Scp127Events.GainExperience` |  |
+| `Scp127.GainingExperience` | `Scp127Events.GainingExperience` |  |
+| `Scp127.Talked` | `Scp127Events.Talked` |  |
+| `Scp127.Talking` | `Scp127Events.Talking` |  |
+| `Scp1509.Resurrecting` | `PlayerEvents.Scp1509Resurrecting` | Fires just before ServerApplyResurrectEffects (old patch: at its start). Skipped when no spectator is chosen or the role is None, as before (the game does not revive then). |
+| `Scp173.AddingObserver` | `Scp173Events.AddingObserver` | Same spot as the old patches. UsingBreakneckSpeeds keeps EXILED's default (IsAllowed starts false while on cooldown). |
+| `Scp173.PlacingTantrum` | `Scp173Events.CreatingTantrum` | Pilot migration. |
+| `Scp173.RemovedObserver` | `Scp173Events.RemovedObserver` | Same spot as the old patches. UsingBreakneckSpeeds keeps EXILED's default (IsAllowed starts false while on cooldown). |
+| `Scp173.UsingBreakneckSpeeds` | `Scp173Events.BreakneckSpeedChanging` | Same spot as the old patch. Turning on keeps EXILED's default (IsAllowed starts false while on cooldown). Turning off now starts allowed: it also runs from ResetObject during a role change, when EXILED's cached role may already be the new one. |
+| `Scp3114.Revealed` | `Scp3114Events.Revealed` | Same spots (Identity.Update = automatic, Reveal.ServerProcessCmd = manual); IsManualReveal = !Forced. |
+| `Scp3114.Revealing` | `Scp3114Events.Revealing` | Same spots (Identity.Update = automatic, Reveal.ServerProcessCmd = manual); IsManualReveal = !Forced. An EXILED deny of the automatic reveal still extends the disguise and resends the identity; without that the game would retry every frame. |
+| `Scp914.UpgradingPickup` | `Scp914Events.ProcessingPickup` | Same spot; OutputPosition/KnobSetting/IsAllowed written back. |
+| `Scp939.Lunging` | `Scp939Events.Lunging` | Bridged from LabAPI Lunging filtered to Scp939LungeState.Triggered (fires on the state change instead of at the start of TriggerLunge). |
+| `Scp939.PlacedAmnesticCloud` | `Scp939Events.CreatedAmnesticCloud` | Same spot (after ServerSetup). |
+| `Server.LocalReporting` | `PlayerEvents.ReportingPlayer` | Same spot. Reason write-back now works (old patch stored into the `reason` arg, but 15.0 reads a closure field). ServerPort = ServerConsole.PortToReport. |
+| `Server.ReportingCheater` | `PlayerEvents.ReportingCheater` | Same spot. Reason write-back now works (old patch stored into the `reason` arg, but 15.0 reads a closure field). ServerPort = ServerConsole.PortToReport. |
+| `Server.RestartingRound` | `ServerEvents.RoundRestarted` | LabAPI RoundRestarted fires at the start of ServerRestartRound, after the NetworkServer.active check (old prefix fired before it). Signature unchanged. |
+| `Server.SelectingRespawnTeam` | `ServerEvents.WaveTeamSelecting` | Fires before _nextWave is stored (old patch fired just after); Wave written back as SpawnableWaveBase. |
+| `Warhead.ChangingLeverStatus` | `PlayerEvents.InteractingWarheadLever` | CurrentState = !LabAPI Enabled. |
+| `Warhead.DeadmanSwitchInitiating` | `ServerEvents.DeadmanSequenceActivating` | On deny the game now calls DeadmanSwitch.Reset(true) (old patch just returned). |
+| `Warhead.Detonated` | `WarheadEvents.Detonated` | Same spot (after RpcDetonate). OnDetonated now takes WarheadDetonatedEventArgs. |
+| `Warhead.Detonating` | `WarheadEvents.Detonating` | Fires inside LabAPI event (after LabAPI's player lookup). EXILED deny still resets countdown (kept in bridge, only when EXILED flips allow->deny). |
+| `Warhead.Starting` | `WarheadEvents.Starting` | None: same call site. |
+| `Warhead.Stopping` | `WarheadEvents.Stopping` | Pilot migration. |
 
-- [Events/Item/ChangingAttachments.cs](EXILED/Exiled.Events/Patches/Events/Item/ChangingAttachments.cs)
-- [Events/Item/Inspect.cs](EXILED/Exiled.Events/Patches/Events/Item/Inspect.cs)
-- [Events/Item/KeycardInteracting.cs](EXILED/Exiled.Events/Patches/Events/Item/KeycardInteracting.cs)
-- [Events/Item/ReceivingPreference.cs](EXILED/Exiled.Events/Patches/Events/Item/ReceivingPreference.cs)
-- [Events/Map/Decontaminating.cs](EXILED/Exiled.Events/Patches/Events/Map/Decontaminating.cs)
-- [Events/Map/ElevatorSequencesUpdated.cs](EXILED/Exiled.Events/Patches/Events/Map/ElevatorSequencesUpdated.cs)
-- [Events/Map/GeneratorActivating.cs](EXILED/Exiled.Events/Patches/Events/Map/GeneratorActivating.cs)
-- [Events/Player/ActivatingWarheadPanel.cs](EXILED/Exiled.Events/Patches/Events/Player/ActivatingWarheadPanel.cs)
-- [Events/Player/Aiming.cs](EXILED/Exiled.Events/Patches/Events/Player/Aiming.cs)
-- [Events/Player/ChangedItem.cs](EXILED/Exiled.Events/Patches/Events/Player/ChangedItem.cs)
-- [Events/Player/ChangedRoom.cs](EXILED/Exiled.Events/Patches/Events/Player/ChangedRoom.cs)
-- [Events/Player/ChangingDisruptorMode.cs](EXILED/Exiled.Events/Patches/Events/Player/ChangingDisruptorMode.cs)
-- [Events/Player/ChangingGroup.cs](EXILED/Exiled.Events/Patches/Events/Player/ChangingGroup.cs)
-- [Events/Player/ChangingMoveState.cs](EXILED/Exiled.Events/Patches/Events/Player/ChangingMoveState.cs)
-- [Events/Player/ChangingNickname.cs](EXILED/Exiled.Events/Patches/Events/Player/ChangingNickname.cs)
-- [Events/Player/ChangingSpectatedPlayerPatch.cs](EXILED/Exiled.Events/Patches/Events/Player/ChangingSpectatedPlayerPatch.cs)
-- [Events/Player/DamagingDoor.cs](EXILED/Exiled.Events/Patches/Events/Player/DamagingDoor.cs)
-- [Events/Player/DamagingWindow.cs](EXILED/Exiled.Events/Patches/Events/Player/DamagingWindow.cs)
-- [Events/Player/DroppingAmmo.cs](EXILED/Exiled.Events/Patches/Events/Player/DroppingAmmo.cs)
-- [Events/Player/DryFire.cs](EXILED/Exiled.Events/Patches/Events/Player/DryFire.cs)
-- [Events/Player/EnteringPocketDimension.cs](EXILED/Exiled.Events/Patches/Events/Player/EnteringPocketDimension.cs)
-- [Events/Player/EnteringSinkholeEnvironmentalHazard.cs](EXILED/Exiled.Events/Patches/Events/Player/EnteringSinkholeEnvironmentalHazard.cs)
-- [Events/Player/EnteringTantrumEnvironmentalHazard.cs](EXILED/Exiled.Events/Patches/Events/Player/EnteringTantrumEnvironmentalHazard.cs)
-- [Events/Player/ExitingSinkholeEnvironmentalHazard.cs](EXILED/Exiled.Events/Patches/Events/Player/ExitingSinkholeEnvironmentalHazard.cs)
-- [Events/Player/ExitingTantrumEnvironmentalHazard.cs](EXILED/Exiled.Events/Patches/Events/Player/ExitingTantrumEnvironmentalHazard.cs)
-- [Events/Player/InteractingElevator.cs](EXILED/Exiled.Events/Patches/Events/Player/InteractingElevator.cs)
-- [Events/Player/IntercomSpeaking.cs](EXILED/Exiled.Events/Patches/Events/Player/IntercomSpeaking.cs)
-- [Events/Player/IssuingMute.cs](EXILED/Exiled.Events/Patches/Events/Player/IssuingMute.cs)
-- [Events/Player/Left.cs](EXILED/Exiled.Events/Patches/Events/Player/Left.cs)
-- [Events/Player/ReceivingStatusEffect.cs](EXILED/Exiled.Events/Patches/Events/Player/ReceivingStatusEffect.cs)
-- [Events/Player/RevokingMute.cs](EXILED/Exiled.Events/Patches/Events/Player/RevokingMute.cs)
-- [Events/Player/SendingAdminChatMessage.cs](EXILED/Exiled.Events/Patches/Events/Player/SendingAdminChatMessage.cs)
-- [Events/Player/Spawning.cs](EXILED/Exiled.Events/Patches/Events/Player/Spawning.cs)
-- [Events/Player/ThrownProjectile.cs](EXILED/Exiled.Events/Patches/Events/Player/ThrownProjectile.cs)
-- [Events/Player/TogglingFlashlight.cs](EXILED/Exiled.Events/Patches/Events/Player/TogglingFlashlight.cs)
-- [Events/Player/TogglingWeaponFlashlight.cs](EXILED/Exiled.Events/Patches/Events/Player/TogglingWeaponFlashlight.cs)
-- [Events/Player/UsedItemByHolstering.cs](EXILED/Exiled.Events/Patches/Events/Player/UsedItemByHolstering.cs)
-- [Events/Player/UsingRadioBattery.cs](EXILED/Exiled.Events/Patches/Events/Player/UsingRadioBattery.cs)
-- [Events/Scp049/Attacking.cs](EXILED/Exiled.Events/Patches/Events/Scp049/Attacking.cs)
-- [Events/Scp049/FinishingRecall.cs](EXILED/Exiled.Events/Patches/Events/Scp049/FinishingRecall.cs)
-- [Events/Scp049/StartingRecall.cs](EXILED/Exiled.Events/Patches/Events/Scp049/StartingRecall.cs)
-- [Events/Scp0492/Consuming.cs](EXILED/Exiled.Events/Patches/Events/Scp0492/Consuming.cs)
-- [Events/Scp079/GainingExperience.cs](EXILED/Exiled.Events/Patches/Events/Scp079/GainingExperience.cs)
-- [Events/Scp079/Lost.cs](EXILED/Exiled.Events/Patches/Events/Scp079/Lost.cs)
-- [Events/Scp079/Recontain.cs](EXILED/Exiled.Events/Patches/Events/Scp079/Recontain.cs)
-- [Events/Scp079/Recontaining.cs](EXILED/Exiled.Events/Patches/Events/Scp079/Recontaining.cs)
-- [Events/Scp096/Charging.cs](EXILED/Exiled.Events/Patches/Events/Scp096/Charging.cs)
-- [Events/Scp096/Enraging.cs](EXILED/Exiled.Events/Patches/Events/Scp096/Enraging.cs)
-- [Events/Scp096/StartPryingGate.cs](EXILED/Exiled.Events/Patches/Events/Scp096/StartPryingGate.cs)
-- [Events/Scp096/TryingNotToCry.cs](EXILED/Exiled.Events/Patches/Events/Scp096/TryingNotToCry.cs)
-- [Events/Scp106/Attacking.cs](EXILED/Exiled.Events/Patches/Events/Scp106/Attacking.cs)
-- [Events/Scp106/Teleporting.cs](EXILED/Exiled.Events/Patches/Events/Scp106/Teleporting.cs)
-- [Events/Scp1509/Resurrecting.cs](EXILED/Exiled.Events/Patches/Events/Scp1509/Resurrecting.cs)
-- [Events/Scp173/Observers.cs](EXILED/Exiled.Events/Patches/Events/Scp173/Observers.cs)
-- [Events/Scp173/UsingBreakneckSpeeds.cs](EXILED/Exiled.Events/Patches/Events/Scp173/UsingBreakneckSpeeds.cs)
-- [Events/Scp3114/Dancing.cs](EXILED/Exiled.Events/Patches/Events/Scp3114/Dancing.cs)
-- [Events/Scp3114/Disguising.cs](EXILED/Exiled.Events/Patches/Events/Scp3114/Disguising.cs)
-- [Events/Scp3114/Revealing.cs](EXILED/Exiled.Events/Patches/Events/Scp3114/Revealing.cs)
-- [Events/Scp3114/Strangling.cs](EXILED/Exiled.Events/Patches/Events/Scp3114/Strangling.cs)
-- [Events/Scp330/InteractingScp330.cs](EXILED/Exiled.Events/Patches/Events/Scp330/InteractingScp330.cs)
-- [Events/Scp914/UpgradedPickup.cs](EXILED/Exiled.Events/Patches/Events/Scp914/UpgradedPickup.cs)
-- [Events/Scp914/UpgradedPlayer.cs](EXILED/Exiled.Events/Patches/Events/Scp914/UpgradedPlayer.cs)
-- [Events/Scp914/UpgradingPickup.cs](EXILED/Exiled.Events/Patches/Events/Scp914/UpgradingPickup.cs)
-- [Events/Scp939/Clawed.cs](EXILED/Exiled.Events/Patches/Events/Scp939/Clawed.cs)
-- [Events/Scp939/Lunge.cs](EXILED/Exiled.Events/Patches/Events/Scp939/Lunge.cs)
-- [Events/Scp939/PlacedAmnesticCloud.cs](EXILED/Exiled.Events/Patches/Events/Scp939/PlacedAmnesticCloud.cs)
-- [Events/Server/CompletingObjective.cs](EXILED/Exiled.Events/Patches/Events/Server/CompletingObjective.cs)
-- [Events/Server/Reporting.cs](EXILED/Exiled.Events/Patches/Events/Server/Reporting.cs)
-- [Events/Server/RestartingRound.cs](EXILED/Exiled.Events/Patches/Events/Server/RestartingRound.cs)
-- [Events/Server/SelectingRespawnTeam.cs](EXILED/Exiled.Events/Patches/Events/Server/SelectingRespawnTeam.cs)
-- [Events/Server/WaitingForPlayers.cs](EXILED/Exiled.Events/Patches/Events/Server/WaitingForPlayers.cs)
-- [Events/Warhead/ChangingLeverStatus.cs](EXILED/Exiled.Events/Patches/Events/Warhead/ChangingLeverStatus.cs)
-- [Events/Warhead/DeadmanSwitchStart.cs](EXILED/Exiled.Events/Patches/Events/Warhead/DeadmanSwitchStart.cs)
-- [Events/Warhead/Detonation.cs](EXILED/Exiled.Events/Patches/Events/Warhead/Detonation.cs)
-- [Events/Warhead/Starting.cs](EXILED/Exiled.Events/Patches/Events/Warhead/Starting.cs)
+## Deleted patch files (53)
 
-## Patch files that serve an A event but cannot be deleted yet (4)
+- Events/Item/ChangingAttachments.cs
+- Events/Item/Inspect.cs
+- Events/Item/ReceivingPreference.cs
+- Events/Map/Decontaminating.cs
+- Events/Map/ElevatorSequencesUpdated.cs
+- Events/Map/GeneratorActivating.cs
+- Events/Player/ActivatingWarheadPanel.cs
+- Events/Player/Aiming.cs
+- Events/Player/ChangedRoom.cs
+- Events/Player/ChangingDisruptorMode.cs
+- Events/Player/ChangingGroup.cs
+- Events/Player/ChangingMoveState.cs
+- Events/Player/ChangingNickname.cs
+- Events/Player/ChangingSpectatedPlayerPatch.cs
+- Events/Player/EnteringSinkholeEnvironmentalHazard.cs
+- Events/Player/EnteringTantrumEnvironmentalHazard.cs
+- Events/Player/ExitingSinkholeEnvironmentalHazard.cs
+- Events/Player/ExitingTantrumEnvironmentalHazard.cs
+- Events/Player/FlippingCoin.cs
+- Events/Player/IntercomSpeaking.cs
+- Events/Player/ReloadedAndUnloaded.cs
+- Events/Player/SendingAdminChatMessage.cs
+- Events/Player/Spawning.cs
+- Events/Player/TogglingFlashlight.cs
+- Events/Player/TogglingWeaponFlashlight.cs
+- Events/Player/UsingRadioBattery.cs
+- Events/Scp049/Attacking.cs
+- Events/Scp049/FinishingRecall.cs
+- Events/Scp049/StartingRecall.cs
+- Events/Scp0492/Consuming.cs
+- Events/Scp079/Recontain.cs
+- Events/Scp096/AddingTarget.cs
+- Events/Scp096/Charging.cs
+- Events/Scp096/Enraging.cs
+- Events/Scp096/StartPryingGate.cs
+- Events/Scp096/TryingNotToCry.cs
+- Events/Scp106/Attacking.cs
+- Events/Scp1509/Resurrecting.cs
+- Events/Scp173/Observers.cs
+- Events/Scp173/PlacingTantrum.cs
+- Events/Scp173/UsingBreakneckSpeeds.cs
+- Events/Scp3114/Revealing.cs
+- Events/Scp914/UpgradingPickup.cs
+- Events/Scp939/Lunge.cs
+- Events/Scp939/PlacedAmnesticCloud.cs
+- Events/Server/Reporting.cs
+- Events/Server/RestartingRound.cs
+- Events/Server/SelectingRespawnTeam.cs
+- Events/Warhead/ChangingLeverStatus.cs
+- Events/Warhead/DeadmanSwitchStart.cs
+- Events/Warhead/Detonation.cs
+- Events/Warhead/Starting.cs
+- Events/Warhead/Stopping.cs
 
-- [Events/Player/DroppingItem.cs](EXILED/Exiled.Events/Patches/Events/Player/DroppingItem.cs): also serves `Player.DroppingNothing` (C)
-- [Events/Player/DyingAndDied.cs](EXILED/Exiled.Events/Patches/Events/Player/DyingAndDied.cs): also serves `Player.Died` (B)
-- [Events/Player/Hurting.cs](EXILED/Exiled.Events/Patches/Events/Player/Hurting.cs): also serves `Player.Hurt` (B)
-- [Events/Player/SpawningRagdoll.cs](EXILED/Exiled.Events/Patches/Events/Player/SpawningRagdoll.cs): also serves `Player.SpawningRagdoll` (B)
+## Patch files trimmed to their B/C part (5)
+
+- [Events/Player/Hurt.cs](EXILED/Exiled.Events/Patches/Events/Player/Hurt.cs) (was `Hurting.cs`): only `Player.Hurt` (B). Also fixed for 15.0: `HandlerOutput` was stored into local 1, which is now the damage-processing role; the handler output is local 3.
+- [Events/Player/Died.cs](EXILED/Exiled.Events/Patches/Events/Player/Died.cs) (was `DyingAndDied.cs`): only `Player.Died` (B). Also fixed for 15.0: it replaced the first `pop` (now the `OnAnyPlayerDied` null-check) instead of the one after `ServerSpawnRagdoll`, and its early exit jumped to `ret` with an empty stack although `KillPlayer` now returns `bool`.
+- [Events/Player/DroppingNothing.cs](EXILED/Exiled.Events/Patches/Events/Player/DroppingNothing.cs) (was `DroppingItem.cs`): only `Player.DroppingNothing` (C). The old patch was broken on 15.0: `CmdDropItem` only forwards to `ServerDropItem`, so the `Stloc_2` anchor was missing and the DroppedItem block was inserted at index 0, reading a null local on every drop.
+- [Events/Player/SpawningRagdoll.cs](EXILED/Exiled.Events/Patches/Events/Player/SpawningRagdoll.cs): only `Player.SpawningRagdoll` (B).
+- [Events/Scp1509/TriggeringAttack.cs](EXILED/Exiled.Events/Patches/Events/Scp1509/TriggeringAttack.cs) (was `InspectingAndTriggeringAttack.cs`): only `Scp1509.TriggeringAttack` (C).
+
+[Events/Player/UsedItemByHolstering.cs](EXILED/Exiled.Events/Patches/Events/Player/UsedItemByHolstering.cs) stays: LabAPI has no event for using up an item by holstering it.
+
+## Patches that fail on the 15.0 game build (17)
+
+Found on 2026-12-11 by running each EXILED transpiler against the 15.0 `Northwood.SCPSL.dll` outside the game and checking the IL it returns: stack depth at every branch and `ret`, missing members, and exceptions thrown by the transpiler. None of these files were changed by the migration; they came in with the 15.0 import. A patch in this list either cannot be applied or does not run its event. The check does not catch a patch that produces valid IL in the wrong place (the old `DroppingItem` patch was like that), and it skipped 13 patch classes that declare their targets on methods.
+
+| Patch | Target | Problem |
+|---|---|---|
+| [Map/AnnouncingScpTermination](EXILED/Exiled.Events/Patches/Events/Map/AnnouncingScpTermination.cs) | `CassieScpTerminationAnnouncement.OnStartedPlaying` | Invalid IL: stack depth does not match at a branch or `ret`. |
+| [Player/Banning](EXILED/Exiled.Events/Patches/Events/Player/Banning.cs) | `BanPlayer.BanUser` | Invalid IL: stack depth does not match at a branch or `ret`. |
+| [Player/DamagingDoor](EXILED/Exiled.Events/Patches/Events/Player/DamagingDoor.cs) | `BreakableDoor.ServerDamage` | Invalid IL: stack depth does not match at a branch or `ret`. |
+| [Player/DamagingWindow](EXILED/Exiled.Events/Patches/Events/Player/DamagingWindow.cs) | `BreakableGlass.Damage` | Invalid IL: stack depth does not match at a branch or `ret`. |
+| [Player/PreAuthenticating](EXILED/Exiled.Events/Patches/Events/Player/PreAuthenticating.cs) | `ProcessConnectionRequest` | The anchor instruction was not found (index -1). |
+| [Player/ProcessDisarmMessage](EXILED/Exiled.Events/Patches/Events/Player/ProcessDisarmMessage.cs) | `DisarmingHandlers.ServerProcessDisarmMessage` | Invalid IL: stack depth does not match at a branch or `ret`. |
+| [Player/ReceivingGunSound](EXILED/Exiled.Events/Patches/Events/Player/ReceivingGunSound.cs) | `<ServerSendToNearbyPlayers>b__0` | A field or method the transpiler looks up no longer exists. |
+| [Player/SendingGunSound](EXILED/Exiled.Events/Patches/Events/Player/SendingGunSound.cs) | `AudioModule.ServerSendToNearbyPlayers` | A field or method the transpiler looks up no longer exists. |
+| [Player/SendingValidGameConsoleCommand](EXILED/Exiled.Events/Patches/Events/Player/SendingValidGameConsoleCommand.cs) | `QueryProcessor.ProcessGameConsoleQuery` | Invalid IL: stack depth does not match at a branch or `ret`. |
+| [Scp173/BeingObserved](EXILED/Exiled.Events/Patches/Events/Scp173/BeingObserved.cs) | `Scp173ObserversTracker.IsObservedBy` | Invalid IL: stack depth does not match at a branch or `ret`. |
+| [Scp2536/FoundPosition](EXILED/Exiled.Events/Patches/Events/Scp2536/FoundPosition.cs) | `Scp2536Controller.ServerFindTarget` | Invalid IL: stack depth does not match at a branch or `ret`. |
+| [Scp914/UpgradingPlayer](EXILED/Exiled.Events/Patches/Events/Scp914/UpgradingPlayer.cs) | `Scp914Upgrader.ProcessPlayer` | Invalid IL: stack depth does not match at a branch or `ret`. |
+| [Scp939/Focus](EXILED/Exiled.Events/Patches/Events/Scp939/Focus.cs) | `ServerProcessCmd` | The anchor instruction was not found (index -1). |
+| [Scp939/SavingVoice](EXILED/Exiled.Events/Patches/Events/Scp939/SavingVoice.cs) | `KillAssistTracker<T>.OnAnyPlayerKilled` | Invalid IL: stack depth does not match at a branch or `ret`. |
+| [Fixes/Fix106RegenerationWithScp244](EXILED/Exiled.Events/Patches/Fixes/Fix106RegenerationWithScp244.cs) | `Update` | The transpiler threw outside the game; may need the game runtime, so check by hand. |
+| [Fixes/FixScp1507DestroyingDoor](EXILED/Exiled.Events/Patches/Fixes/FixScp1507DestroyingDoor.cs) | `TryAttackDoor` | The anchor instruction was not found (index -1). |
+| [Fixes/GrenadePropertiesFix](EXILED/Exiled.Events/Patches/Fixes/GrenadePropertiesFix.cs) | `ThrowableItem.ServerThrow` | Invalid IL: stack depth does not match at a branch or `ret`. |

@@ -9,6 +9,8 @@ namespace Exiled.Events.Handlers
 {
     using Exiled.Events.EventArgs.Scp1509;
     using Exiled.Events.Features;
+
+    using LabApi.Events.Arguments.PlayerEvents;
 #pragma warning disable SA1623
 
     /// <summary>
@@ -35,7 +37,19 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before player is resurrected.
         /// </summary>
-        /// <param name="ev">The <see cref="ResurrectingEventArgs"/> instance.</param>
-        public static void OnResurrecting(ResurrectingEventArgs ev) => Resurrecting.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerScp1509ResurrectingEventArgs"/> instance.</param>
+        public static void OnResurrecting(PlayerScp1509ResurrectingEventArgs ev)
+        {
+            // EXILED only raised this when someone is actually revived.
+            // The game skips the revive when the role is None, after this event.
+            if (!Resurrecting.Patched || ev.RevivedPlayer == null || ev.RespawnRole == PlayerRoles.RoleTypeId.None)
+                return;
+
+            ResurrectingEventArgs exiledEv = new(API.Features.Player.Get(ev.RevivedPlayer.ReferenceHub), API.Features.Player.Get(ev.KilledPlayer?.ReferenceHub), ev.RespawnRole, ev.Item.Base, ev.IsAllowed);
+            Resurrecting.InvokeSafely(exiledEv);
+
+            ev.RespawnRole = exiledEv.NewRole;
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
     }
 }

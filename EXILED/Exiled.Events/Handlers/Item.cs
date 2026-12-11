@@ -14,6 +14,9 @@ namespace Exiled.Events.Handlers
     using Exiled.Events.Features;
 
     using InventorySystem.Items;
+    using InventorySystem.Items.Firearms.Attachments;
+
+    using LabApi.Events.Arguments.PlayerEvents;
 
     /// <summary>
     /// Item related events.
@@ -130,14 +133,44 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before item attachments are changed.
         /// </summary>
-        /// <param name="ev">The <see cref="ChangingAttachmentsEventArgs" /> instance.</param>
-        public static void OnChangingAttachments(ChangingAttachmentsEventArgs ev) => ChangingAttachments.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerChangingAttachmentsEventArgs" /> instance.</param>
+        public static void OnChangingAttachments(PlayerChangingAttachmentsEventArgs ev)
+        {
+            if (!ChangingAttachments.Patched)
+                return;
+
+            AttachmentsChangeRequest request = new()
+            {
+                WeaponSerial = ev.FirearmItem.Serial,
+                AttachmentsCode = ev.NewAttachments,
+            };
+
+            ChangingAttachmentsEventArgs exiledEv = new(request)
+            {
+                IsAllowed = ev.IsAllowed,
+            };
+
+            ChangingAttachments.InvokeSafely(exiledEv);
+
+            ev.NewAttachments = exiledEv.NewCode;
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called before receiving a preference.
         /// </summary>
-        /// <param name="ev">The <see cref="ReceivingPreferenceEventArgs" /> instance.</param>
-        public static void OnReceivingPreference(ReceivingPreferenceEventArgs ev) => ReceivingPreference.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerSendingAttachmentsPrefsEventArgs" /> instance.</param>
+        public static void OnReceivingPreference(PlayerSendingAttachmentsPrefsEventArgs ev)
+        {
+            if (!ReceivingPreference.Patched)
+                return;
+
+            ReceivingPreferenceEventArgs exiledEv = new(API.Features.Player.Get(ev.Player?.ReferenceHub), ev.FirearmType, ev.OldAttachments, ev.NewAttachments, ev.IsAllowed);
+            ReceivingPreference.InvokeSafely(exiledEv);
+
+            ev.NewAttachments = exiledEv.NewCode;
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called before keycard interacts with a door.
@@ -178,14 +211,50 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before item inspection is started.
         /// </summary>
-        /// <param name="ev">The <see cref="InspectingItemEventArgs"/> instance.</param>
-        public static void OnInspectingItem(InspectingItemEventArgs ev) => InspectingItem.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerInspectingItemEventArgs"/> instance.</param>
+        public static void OnInspectingItem(PlayerInspectingItemEventArgs ev)
+        {
+            if (!InspectingItem.Patched)
+                return;
+
+            ev.IsAllowed = InvokeInspecting(ev.Item.Base, ev.IsAllowed);
+        }
 
         /// <summary>
-        /// Called before item inspection is started.
+        /// Called before keycard inspection is started.
         /// </summary>
-        /// <param name="ev">The <see cref="InspectedItemEventArgs"/> instance.</param>
-        public static void OnInspectedItem(InspectedItemEventArgs ev) => InspectedItem.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerInspectingKeycardEventArgs"/> instance.</param>
+        public static void OnInspectingItem(PlayerInspectingKeycardEventArgs ev)
+        {
+            if (!InspectingItem.Patched)
+                return;
+
+            ev.IsAllowed = InvokeInspecting(ev.KeycardItem.Base, ev.IsAllowed);
+        }
+
+        /// <summary>
+        /// Called after item inspection is started.
+        /// </summary>
+        /// <param name="ev">The <see cref="PlayerInspectedItemEventArgs"/> instance.</param>
+        public static void OnInspectedItem(PlayerInspectedItemEventArgs ev)
+        {
+            if (!InspectedItem.Patched)
+                return;
+
+            InspectedItem.InvokeSafely(new InspectedItemEventArgs(ev.Item.Base));
+        }
+
+        /// <summary>
+        /// Called after keycard inspection is started.
+        /// </summary>
+        /// <param name="ev">The <see cref="PlayerInspectedKeycardEventArgs"/> instance.</param>
+        public static void OnInspectedItem(PlayerInspectedKeycardEventArgs ev)
+        {
+            if (!InspectedItem.Patched)
+                return;
+
+            InspectedItem.InvokeSafely(new InspectedItemEventArgs(ev.KeycardItem.Base));
+        }
 
         /// <summary>
         /// Called before a marshmallow man punches.
@@ -198,5 +267,13 @@ namespace Exiled.Events.Handlers
         /// </summary>
         /// <param name="ev">The <see cref="CacklingEventArgs"/> instance.</param>
         public static void OnCackling(CacklingEventArgs ev) => Cackling.InvokeSafely(ev);
+
+        private static bool InvokeInspecting(ItemBase item, bool isAllowed)
+        {
+            InspectingItemEventArgs exiledEv = new(item, isAllowed);
+            InspectingItem.InvokeSafely(exiledEv);
+
+            return exiledEv.IsAllowed;
+        }
     }
 }
