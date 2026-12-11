@@ -333,11 +333,13 @@ namespace Exiled.API.Features.Ragdoll
 
             basicRagdoll.NetworkInfo = networkInfo;
 
-            ragdoll = basicRagdoll is BaseScp3114Ragdoll scp3114Ragdoll ? new Scp3114Ragdoll(scp3114Ragdoll) : new Ragdoll(basicRagdoll)
-            {
-                Position = networkInfo.StartRelativePosition.Position,
-                Rotation = RelativePositioning.WaypointBase.GetWorldRotation(networkInfo.StartRelativePosition.WaypointId, networkInfo.StartRelativeRotation),
-            };
+            ragdoll = basicRagdoll is BaseScp3114Ragdoll scp3114Ragdoll
+                ? new Scp3114Ragdoll(scp3114Ragdoll)
+                : new Ragdoll(basicRagdoll)
+                {
+                    Position = networkInfo.StartRelativePosition.Position,
+                    Rotation = WaypointBase.GetWorldRotation(networkInfo.StartRelativePosition.WaypointId, networkInfo.StartRelativeRotation),
+                };
 
             return true;
         }

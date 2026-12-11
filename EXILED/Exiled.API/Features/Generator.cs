@@ -34,11 +34,11 @@ namespace Exiled.API.Features
         /// <summary>
         /// Initializes a new instance of the <see cref="Generator"/> class.
         /// </summary>
-        /// <param name="scp079Generator">The <see cref="Scp079Generator"/>.</param>
-        internal Generator(Scp079Generator scp079Generator)
+        /// <param name="generator">The <see cref="Scp079Generator"/>.</param>
+        internal Generator(Scp079Generator generator)
         {
-            Base = scp079Generator;
-            Scp079GeneratorToGenerator.Add(scp079Generator, this);
+            Base = generator;
+            Scp079GeneratorToGenerator.Add(generator, this);
         }
 
         /// <summary>
@@ -67,7 +67,7 @@ namespace Exiled.API.Features
         public Room Room => field ??= Room.FindParentRoom(GameObject);
 
         /// <summary>
-        /// Gets or sets the generator' state.
+        /// Gets or sets the generator's state.
         /// </summary>
         public GeneratorState State
         {
@@ -211,7 +211,7 @@ namespace Exiled.API.Features
             set
             {
                 Base.transform.position = value;
-                ((IStructureSync)this).Respawn();
+                Map.Respawn(Base);
             }
         }
 
@@ -223,13 +223,10 @@ namespace Exiled.API.Features
             get => Base.transform.rotation;
             set
             {
-                Base.transform.rotation = Quaternion.Euler(0, value.eulerAngles.y, 0);
-                ((IStructureSync)this).Respawn();
+                Base.transform.rotation = value;
+                Map.Respawn(Base);
             }
         }
-
-        /// <inheritdoc cref="IStructureSync.PositionSync"/>
-        public SpawnableStructure PositionSync => Base;
 
         /// <summary>
         /// Gets or sets the required permissions to interact with the generator.
@@ -262,7 +259,7 @@ namespace Exiled.API.Features
         /// <param name="state">The <see cref="GeneratorState"/> to search for.</param>
         /// <returns>The <see cref="Generator"/> with the given <see cref="GeneratorState"/> or <see langword="null"/> if not found.</returns>
         public static IEnumerable<Generator> Get(GeneratorState state)
-            => List.Where(generator => GeneratorBase.HasFlag(generator.Base.Network_flags, (Scp079Generator.GeneratorFlags)state));
+            => List.Where(generator => GeneratorBase.HasFlag(generator.Base.Network_flags, (GeneratorBase.GeneratorFlags)state));
 
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Generator"/> filtered based on a predicate.
@@ -316,7 +313,7 @@ namespace Exiled.API.Features
         /// Denies the unlock.
         /// </summary>
         /// <param name="doorPermission">.</param>
-        public void DenyUnlock(KeycardPermissions doorPermission) => Base.RpcDenied((Interactables.Interobjects.DoorUtils.DoorPermissionFlags)doorPermission);
+        public void DenyUnlock(KeycardPermissions doorPermission) => Base.RpcDenied((DoorPermissionFlags)doorPermission);
 
         /// <summary>
         /// Denies the unlock and resets the interaction cooldown.

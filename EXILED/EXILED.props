@@ -20,7 +20,7 @@
     <PublicBeta>false</PublicBeta>
 
     <HarmonyVersion>2.4.3</HarmonyVersion>
-    <StyleCopVersion>1.2.0.556</StyleCopVersion>
+    <StyleCopVersion>1.4.47-beta</StyleCopVersion>
     <SemanticVersioningVersion>2.0.2</SemanticVersioningVersion>
     <AssemblyPublicizerVersion>0.4.3</AssemblyPublicizerVersion>
 
@@ -50,7 +50,7 @@
       <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
 
-    <PropertyGroup>
-        <AssemblySearchPaths>$(AssemblySearchPaths);$(EXILED_REFERENCES)</AssemblySearchPaths>
-    </PropertyGroup>
+  <PropertyGroup>
+      <AssemblySearchPaths>$(AssemblySearchPaths);$(EXILED_REFERENCES)</AssemblySearchPaths>
+  </PropertyGroup>
 </Project>
