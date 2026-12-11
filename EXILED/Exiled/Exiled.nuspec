@@ -23,7 +23,7 @@
 
   <files>
     <!-- Project files -->
-    <file src="..\References\Assembly-CSharp-Publicized.dll" target="lib\net48" />
+    <file src="..\References\Assembly-CSharp.dll" target="lib\net48" />
     <file src="..\References\CommandSystem.Core.dll" target="lib\net48" />
     <file src="..\References\NorthwoodLib.dll" target="lib\net48" />
     <file src="..\References\LabAPI.dll" target="lib\net48" />

@@ -13,6 +13,8 @@ namespace Exiled.API.Features.DamageHandlers
 
     using Exiled.API.Extensions;
 
+    using InventorySystem.Items;
+
     using Items;
 
     using PlayerStatsSystem;

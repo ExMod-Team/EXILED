@@ -75,7 +75,7 @@ namespace Exiled.Events.Patches.Events.Warhead
 
             const int offset = 1;
             int index = newInstructions.FindIndex(
-                instruction => instruction.Calls(Method(typeof(AlphaWarheadController), nameof(AlphaWarheadController.RpcShake)))) + offset;
+                instruction => instruction.Calls(Method(typeof(AlphaWarheadController), nameof(AlphaWarheadController.RpcDetonate)))) + offset;
 
             newInstructions.InsertRange(
                 index,

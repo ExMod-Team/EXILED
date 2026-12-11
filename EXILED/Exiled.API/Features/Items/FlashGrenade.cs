@@ -12,6 +12,7 @@ namespace Exiled.API.Features.Items
     using Exiled.API.Features.Pickups.Projectiles;
 
     using InventorySystem.Items;
+    using InventorySystem.Items.Identifiers;
     using InventorySystem.Items.Pickups;
     using InventorySystem.Items.ThrowableProjectiles;
 
@@ -68,7 +69,7 @@ namespace Exiled.API.Features.Items
         }
 
         /// <summary>
-        /// Gets or sets the how mush the flash grenade going to be intensified when explode at <see cref="RoomType.Surface"/>.
+        /// Gets or sets the how mush the flash grenade going to be intensified when explode at <see cref="ZoneType.Surface"/>.
         /// </summary>
         public float SurfaceDistanceIntensifier
         {

@@ -105,7 +105,7 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Gets the <see cref="Ragdoll"/> that SCP-049-2 is currently consuming. Will be <see langword="null"/> if <see cref="IsConsuming"/> is <see langword="false"/>.
         /// </summary>
-        public Ragdoll RagdollConsuming => Features.Ragdoll.Get(ConsumeAbility.CurRagdoll);
+        public Ragdoll.Ragdoll RagdollConsuming => Features.Ragdoll.Ragdoll.Get(ConsumeAbility.CurRagdoll);
 
         /// <summary>
         /// Gets the amount of time in between SCP-049-2 attacks.
@@ -115,7 +115,7 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Returns a <see langword="bool"/> indicating whether SCP-049-2 is close enough to a ragdoll to consume it.
         /// </summary>
-        /// <remarks>This method only returns whether SCP-049-2 is close enough to the body to consume it; the body may have been consumed previously. Make sure to check <see cref="Ragdoll.IsConsumed"/> to ensure the body can be consumed.</remarks>
+        /// <remarks>This method only returns whether SCP-049-2 is close enough to the body to consume it; the body may have been consumed previously. Make sure to check <see cref="Ragdoll.Ragdoll.IsConsumed"/> to ensure the body can be consumed.</remarks>
         /// <param name="ragdoll">The ragdoll to check.</param>
         /// <returns><see langword="true"/> if close enough to consume the body; otherwise, <see langword="false"/>.</returns>
         public bool IsInConsumeRange(BasicRagdoll ragdoll) => ragdoll != null && ConsumeAbility.IsCloseEnough(Owner.Position, ragdoll.transform.position);
@@ -123,9 +123,9 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Returns a <see langword="bool"/> indicating whether SCP-049-2 is close enough to a ragdoll to consume it.
         /// </summary>
-        /// <remarks>This method only returns whether SCP-049-2 is close enough to the body to consume it; the body may have been consumed previously. Make sure to check <see cref="Ragdoll.IsConsumed"/> to ensure the body can be consumed.</remarks>
+        /// <remarks>This method only returns whether SCP-049-2 is close enough to the body to consume it; the body may have been consumed previously. Make sure to check <see cref="Ragdoll.Ragdoll.IsConsumed"/> to ensure the body can be consumed.</remarks>
         /// <param name="ragdoll">The ragdoll to check.</param>
         /// <returns><see langword="true"/> if close enough to consume the body; otherwise, <see langword="false"/>.</returns>
-        public bool IsInConsumeRange(Ragdoll ragdoll) => ragdoll is not null && IsInConsumeRange(ragdoll.Base);
+        public bool IsInConsumeRange(Ragdoll.Ragdoll ragdoll) => ragdoll is not null && IsInConsumeRange(ragdoll.Base);
     }
 }

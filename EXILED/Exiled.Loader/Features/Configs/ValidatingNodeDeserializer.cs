@@ -32,11 +32,11 @@ namespace Exiled.Loader.Features.Configs
         }
 
         /// <inheritdoc cref="INodeDeserializer"/>
-        public bool Deserialize(IParser parser, Type expectedType, Func<IParser, Type, object> nestedObjectDeserializer, out object value)
+        public bool Deserialize(IParser reader, Type expectedType, Func<IParser, Type, object> nestedObjectDeserializer, out object value)
         {
             try
             {
-                if (nodeDeserializer.Deserialize(parser, expectedType, nestedObjectDeserializer, out value))
+                if (nodeDeserializer.Deserialize(reader, expectedType, nestedObjectDeserializer, out value))
                 {
                     if (value is null)
                         Log.Error("Null value");
