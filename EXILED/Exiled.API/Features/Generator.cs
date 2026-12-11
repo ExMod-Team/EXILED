@@ -27,7 +27,7 @@ namespace Exiled.API.Features
     public class Generator : IWrapper<Scp079Generator>, IWorldSpace
     {
         /// <summary>
-        /// A <see cref="List{T}"/> of <see cref="Scp079Generator"/> on the map.
+        /// A <see cref="List{T}"/> of <see cref="Generator"/> on the map.
         /// </summary>
         internal static readonly Dictionary<Scp079Generator, Generator> Scp079GeneratorToGenerator = new(new ComponentsEqualityComparer());
 
