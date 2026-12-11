@@ -152,7 +152,7 @@ namespace Exiled.API.Features
                 if (string.IsNullOrEmpty(groupId) || patchGroup.GroupId != groupId)
                     continue;
 
-            Unpatch:
+           Unpatch:
                 bool hasMethodBody = methodBase.HasMethodBody();
                 if (hasMethodBody)
                 {
