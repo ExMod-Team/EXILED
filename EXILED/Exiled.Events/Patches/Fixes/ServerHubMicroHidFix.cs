@@ -12,6 +12,7 @@ namespace Exiled.Events.Patches.Fixes
 
     using HarmonyLib;
 
+    using InventorySystem.Items;
     using InventorySystem.Items.Autosync;
     using InventorySystem.Items.MicroHID.Modules;
 

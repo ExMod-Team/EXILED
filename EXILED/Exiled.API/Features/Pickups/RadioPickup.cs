@@ -10,6 +10,8 @@ namespace Exiled.API.Features.Pickups
     using Exiled.API.Enums;
     using Exiled.API.Interfaces;
 
+    using InventorySystem.Items;
+
     using BaseRadio = InventorySystem.Items.Radio.RadioPickup;
 
     /// <summary>

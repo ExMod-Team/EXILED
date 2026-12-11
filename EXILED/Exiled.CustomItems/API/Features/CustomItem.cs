@@ -27,6 +27,7 @@ namespace Exiled.CustomItems.API.Features
     using Exiled.Events.EventArgs.Scp914;
     using Exiled.Loader;
 
+    using InventorySystem.Items;
     using InventorySystem.Items.Pickups;
 
     using MEC;

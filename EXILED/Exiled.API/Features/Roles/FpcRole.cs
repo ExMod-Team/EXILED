@@ -291,7 +291,7 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Gets a voice module for this role.
         /// </summary>
-        public VoiceModuleBase VoiceModule => FirstPersonController.VoiceModule;
+        public virtual VoiceModuleBase VoiceModule => FirstPersonController.VoiceModule;
 
         /// <summary>
         /// Gets a <see cref="VisibilityController"/> for this role.

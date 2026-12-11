@@ -20,15 +20,9 @@ namespace Exiled.Events.EventArgs.Player
         /// <summary>
         /// Initializes a new instance of the <see cref="ChangedRatioEventArgs"/> class.
         /// </summary>
-        /// <param name="player">The player who is changed ratio.
-        /// <inheritdoc cref="Player" />
-        /// </param>
-        /// <param name="oldratio">Old aspect ratio of the player.
-        /// <inheritdoc cref="float" />
-        /// </param>
-        /// <param name="newratio">New aspect ratio of the player.
-        /// <inheritdoc cref="float" />
-        /// </param>
+        /// <param name="player">The player who is changed ratio.</param>
+        /// <param name="oldratio">Old aspect ratio of the player.</param>
+        /// <param name="newratio">New aspect ratio of the player.</param>
         public ChangedRatioEventArgs(ReferenceHub player, float oldratio, float newratio)
         {
             Player = Player.Get(player);
