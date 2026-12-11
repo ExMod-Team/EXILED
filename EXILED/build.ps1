@@ -48,7 +48,14 @@ if ($BuildNuGet) {
     $Version = GetSolutionVersion
     $Year = [System.DateTime]::Now.ToString('yyyy')
 
+    $LicenseDirectory = Join-Path $PSScriptRoot 'obj/nuget'
+    New-Item -ItemType Directory -Path $LicenseDirectory -Force -ErrorAction Stop | Out-Null
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot '../LICENSE') -Destination (Join-Path $LicenseDirectory 'LICENSE.txt') -Force -ErrorAction Stop
+
     Write-Host "Generating NuGet package for version $Version"
 
     nuget pack Exiled/Exiled.nuspec -Version $Version -Properties Year=$Year
+    if ($LASTEXITCODE -ne 0) {
+        exit $LASTEXITCODE
+    }
 }

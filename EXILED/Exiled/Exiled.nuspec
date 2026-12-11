@@ -22,7 +22,7 @@
   </metadata>
 
   <files>
-    <file src="..\..\LICENSE" target="LICENSE.txt" />
+    <file src="..\obj\nuget\LICENSE.txt" target="" />
     <file src="..\..\.github\README.md" target="\" />
 
     <!-- Project files -->
