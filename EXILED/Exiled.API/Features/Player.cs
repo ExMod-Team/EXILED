@@ -4125,7 +4125,7 @@ namespace Exiled.API.Features
                 nameof(TeslaGate) => TeslaGate.List.GetRandomValue(),
                 nameof(Player) => Dictionary.Values.GetRandomValue(),
                 nameof(Pickup) => Pickup.BaseToPickup.GetRandomValue().Value,
-                nameof(Ragdoll) => Ragdoll.List.GetRandomValue(),
+                nameof(Ragdoll) => Ragdoll.Ragdoll.List.GetRandomValue(),
                 nameof(Locker) => Lockers.Locker.Random().Base,
                 nameof(Generator) => Generator.List.GetRandomValue(),
                 nameof(Window) => Window.List.GetRandomValue(),
