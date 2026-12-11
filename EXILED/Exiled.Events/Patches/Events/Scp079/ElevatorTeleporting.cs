@@ -7,6 +7,13 @@
 
 namespace Exiled.Events.Patches.Events.Scp079
 {
+    using System.Collections.Generic;
+    using System.Reflection.Emit;
+
+    using API.Features.Pools;
+
+    using EventArgs.Scp079;
+
     using Exiled.Events.Attributes;
     using Exiled.Events.Handlers;
 
@@ -15,6 +22,12 @@ namespace Exiled.Events.Patches.Events.Scp079
     using Mirror;
 
     using PlayerRoles.PlayableScps.Scp079;
+    using PlayerRoles.PlayableScps.Scp079.Cameras;
+    using PlayerRoles.Subroutines;
+
+    using static HarmonyLib.AccessTools;
+
+    using Player = API.Features.Player;
 
     /// <summary>
     /// Patches <see cref="Scp079ElevatorStateChanger.ServerProcessCmd(NetworkReader)" />.
@@ -24,8 +37,6 @@ namespace Exiled.Events.Patches.Events.Scp079
     [HarmonyPatch(typeof(Scp079ElevatorStateChanger), nameof(Scp079ElevatorStateChanger.ServerProcessCmd))]
     internal static class ElevatorTeleporting
     {
-        /*
-        * TODO: Fix SCP-079 Camera Events.
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator)
         {
             List<CodeInstruction> newInstructions = ListPool<CodeInstruction>.Pool.Get(instructions);
@@ -40,7 +51,7 @@ namespace Exiled.Events.Patches.Events.Scp079
             {
                 // Player.Get(base.Owner)
                 new CodeInstruction(OpCodes.Ldarg_0).MoveLabelsFrom(newInstructions[index]),
-                new(OpCodes.Call, PropertyGetter(typeof(StandardSubroutine<Scp079Role>), nameof(StandardSubroutine<Scp079Role>.Owner))),
+                new(OpCodes.Call, PropertyGetter(typeof(StandardSubroutine<Scp079Role>), nameof(StandardSubroutine<>.Owner))),
                 new(OpCodes.Call, Method(typeof(Player), nameof(Player.Get), new[] { typeof(ReferenceHub) })),
 
                 // base.CurrentCamSync.CurrentCamera.Room
@@ -91,6 +102,5 @@ namespace Exiled.Events.Patches.Events.Scp079
 
             ListPool<CodeInstruction>.Pool.Return(newInstructions);
         }
-        */
     }
 }

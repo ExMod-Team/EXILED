@@ -7,6 +7,13 @@
 
 namespace Exiled.Events.Patches.Events.Map
 {
+    using System.Collections.Generic;
+    using System.Reflection.Emit;
+
+    using API.Features.Pools;
+
+    using EventArgs.Map;
+
     using Exiled.Events.Attributes;
 
     using Handlers;
@@ -15,31 +22,33 @@ namespace Exiled.Events.Patches.Events.Map
 
     using LightContainmentZoneDecontamination;
 
+    using static HarmonyLib.AccessTools;
+
     /// <summary>
-    /// Patches <see cref="DecontaminationController.UpdateSpeaker" />.
+    /// Patches <see cref="DecontaminationController.UpdateCountdown" />.
     /// Adds the <see cref="AnnouncingDecontamination" /> event.
     /// </summary>
     [EventPatch(typeof(Map), nameof(Map.AnnouncingDecontamination))]
-    [HarmonyPatch(typeof(DecontaminationController), nameof(DecontaminationController.UpdateSpeaker))]
+    [HarmonyPatch(typeof(DecontaminationController), nameof(DecontaminationController.UpdateCountdown))]
     internal static class AnnouncingDecontamination
     {
-        /*
-         * TODO: Fix DecontaminationController Events.
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {
             List<CodeInstruction> newInstructions = ListPool<CodeInstruction>.Pool.Get(instructions);
 
+            int index = newInstructions.FindLastIndex(x => x.opcode == OpCodes.Newobj);
+
             newInstructions.InsertRange(
-                0,
+                index,
                 new CodeInstruction[]
                 {
-                    // this._nextPhase
-                    new(OpCodes.Ldarg_0),
-                    new(OpCodes.Ldfld, Field(typeof(DecontaminationController), nameof(DecontaminationController._currentPhase))),
+                    // this.DecontaminationPhases.IndexOf(this._currentPhase)
+                    new(OpCodes.Dup),
 
-                    // this._curFunction
+                    // this._currentPhase.Function
                     new(OpCodes.Ldarg_0),
                     new(OpCodes.Ldfld, Field(typeof(DecontaminationController), nameof(DecontaminationController._currentPhase))),
+                    new(OpCodes.Ldfld, Field(typeof(DecontaminationPhase), nameof(DecontaminationPhase.Function))),
 
                     // AnnouncingDecontaminationEventArgs ev = new(int, PhaseFunction)
                     new(OpCodes.Newobj, GetDeclaredConstructors(typeof(AnnouncingDecontaminationEventArgs))[0]),
@@ -53,6 +62,5 @@ namespace Exiled.Events.Patches.Events.Map
 
             ListPool<CodeInstruction>.Pool.Return(newInstructions);
         }
-        */
     }
 }
