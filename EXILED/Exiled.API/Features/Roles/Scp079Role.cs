@@ -538,8 +538,9 @@ namespace Exiled.API.Features.Roles
         /// <param name="door">The door to get the cost to modify.</param>
         /// <param name="action">The action.</param>
         /// <returns>The cost to modify the door.</returns>
-        public int GetCost(Door door, DoorAction action) => action is DoorAction.Locked or DoorAction.Unlocked ? DoorLockChanger.GetCostForDoor(action, door.Base) :
-            DoorStateChanger.GetCostForDoor(action, door.Base);
+        public int GetCost(Door door, DoorAction action) => action is DoorAction.Locked or DoorAction.Unlocked
+            ? DoorLockChanger.GetCostForDoor(action, door.Base)
+            : DoorStateChanger.GetCostForDoor(action, door.Base);
 
         /// <summary>
         /// Blackout the current room.
@@ -602,7 +603,7 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Trigger the Lockdown Room Ability to lock the current room.
         /// </summary>
-        public void LockdownRoom() => LockdownRoomAbility.ServerInitLockdown(Owner.CurrentRoom.Identifier);
+        public void LockdownRoom() => LockdownRoomAbility.ServerInitLockdown(Camera.Room.Identifier);
 
         /// <summary>
         /// Cancels the Actual Lockdown.

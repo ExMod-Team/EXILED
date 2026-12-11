@@ -79,6 +79,10 @@ namespace Exiled.API.Features.Lockers
             set
             {
                 Base.transform.position = value;
+                if (Type is LockerType.MicroHid or LockerType.Scp127Pedestal)
+                    return;
+
+                Map.Respawn(Base);
             }
         }
 
@@ -90,7 +94,11 @@ namespace Exiled.API.Features.Lockers
             get => Base.transform.rotation;
             set
             {
-                Base.transform.rotation = Quaternion.Euler(0, value.eulerAngles.y, 0);
+                Base.transform.rotation = value;
+                if (Type is LockerType.MicroHid or LockerType.Scp127Pedestal)
+                    return;
+
+                Map.Respawn(Base);
             }
         }
 

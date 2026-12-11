@@ -77,33 +77,20 @@ namespace Exiled.API.Features
             get
             {
                 if (DecontaminationController.Singleton.DecontaminationOverride is DecontaminationStatus.Disabled)
-                {
                     return DecontaminationState.Disabled;
-                }
 
                 if (DecontaminationController.Singleton._currentPhase.Function == PhaseFunction.Final)
-                {
                     return DecontaminationState.Finish;
-                }
 
-                switch (DecontaminationController.Singleton._currentPhase.SubtitleType)
+                return DecontaminationController.Singleton._currentPhase.SubtitleType switch
                 {
-                    case Subtitles.SubtitleType.DecontaminationStart:
-                        return DecontaminationState.Start;
-                    case Subtitles.SubtitleType.DecontaminationMinutes:
-                        // TODO: Add Minutes here.
-                        break;
-                    case Subtitles.SubtitleType.Decontamination1Minute:
-                        return DecontaminationState.Remain1Minute;
-                    case Subtitles.SubtitleType.DecontaminationCountdown:
-                        return DecontaminationState.Countdown;
-                    case Subtitles.SubtitleType.DecontaminationLockdown:
-                        return DecontaminationState.Lockdown;
-                    default:
-                        break;
-                }
-
-                return DecontaminationState.Disabled;
+                    Subtitles.SubtitleType.DecontaminationStart => DecontaminationState.Start,
+                    Subtitles.SubtitleType.DecontaminationMinutes => (DecontaminationState)DecontaminationController.Singleton.DecontaminationPhases.IndexOf(DecontaminationController.Singleton._currentPhase),
+                    Subtitles.SubtitleType.Decontamination1Minute => DecontaminationState.Remain1Minute,
+                    Subtitles.SubtitleType.DecontaminationCountdown => DecontaminationState.Countdown,
+                    Subtitles.SubtitleType.DecontaminationLockdown => DecontaminationState.Lockdown,
+                    _ => DecontaminationState.Disabled,
+                };
             }
         }
 
@@ -113,7 +100,7 @@ namespace Exiled.API.Features
         /// <returns>
         /// The remaining time in seconds for the decontamination process.
         /// </returns>
-        public static float RemainingDecontaminationTime => Mathf.Max(0, (float)(DecontaminationController.Singleton.DecontaminationPhases[DecontaminationController.Singleton.DecontaminationPhases.Length - 1].TimeTrigger - DecontaminationController.ElapsedTime));
+        public static float RemainingDecontaminationTime => Mathf.Max(0, DecontaminationController.Singleton.DecontaminationPhases[DecontaminationController.Singleton.DecontaminationPhases.Length - 1].TimeTrigger - DecontaminationController.ElapsedTime);
 
         /// <summary>
         /// Gets all <see cref="PocketDimensionTeleport"/> objects.
@@ -606,6 +593,20 @@ namespace Exiled.API.Features
 
             SqueakSpawner.NetworksyncSpawn = mice;
             SqueakSpawner.SyncMouseSpawn(0, SqueakSpawner.NetworksyncSpawn);
+        }
+
+        /// <summary>
+        /// Respawns a base game structure.
+        /// </summary>
+        /// <param name="structure">The base game structure to respawn.</param>
+        /// <remarks>Called after every position or rotation change.</remarks>
+        internal static void Respawn(NetworkBehaviour structure)
+        {
+            if (!NetworkServer.spawned.ContainsKey(structure.netId))
+                return;
+
+            NetworkServer.UnSpawn(structure.gameObject);
+            NetworkServer.Spawn(structure.gameObject);
         }
 
         /// <summary>

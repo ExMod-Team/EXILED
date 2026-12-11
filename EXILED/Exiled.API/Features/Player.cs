@@ -918,9 +918,9 @@ namespace Exiled.API.Features
                 if (value.HasFlag(WearableElementType.ArmorDefault))
                 {
                     ItemType displayedArmor = value.HasFlag(WearableElementType.ArmorLight) ? ItemType.ArmorLight :
-                        value.HasFlag(WearableElementType.ArmorCombat) ? ItemType.ArmorCombat :
-                        value.HasFlag(WearableElementType.ArmorHeavy) ? ItemType.ArmorHeavy :
-                        CurrentArmor?.Type ?? ItemType.None;
+                                              value.HasFlag(WearableElementType.ArmorCombat) ? ItemType.ArmorCombat :
+                                              value.HasFlag(WearableElementType.ArmorHeavy) ? ItemType.ArmorHeavy :
+                                              CurrentArmor?.Type ?? ItemType.None;
 
                     if (displayedArmor is not ItemType.None)
                         WearableSync.PayloadWriter.WriteSByte((sbyte)displayedArmor);
@@ -1947,8 +1947,10 @@ namespace Exiled.API.Features
         /// Adds a <see cref="Func{Player, RoleData}"/> from a <see cref="Player"/> to a <see cref="RoleTypeId"/> that is used every time this players role changes.
         /// </summary>
         /// <param name="generator">The function that determines if this players role will be faked (to a viewer) after their role changes.</param>
-        /// <remarks>The first Func in <see cref="FakeRoleGenerator"/> that returns a RoleData that is not <see cref="RoleData.None"/> will be used for faking appearance.
-        /// <para>An example use case would be to make a scientist appear as a Class-D to all other Class-D, that Func would look like:
+        /// <remarks>
+        /// The first Func in <see cref="FakeRoleGenerator"/> that returns a RoleData that is not <see cref="RoleData.None"/> will be used for faking appearance.
+        /// <para>
+        /// An example use case would be to make a scientist appear as a Class-D to all other Class-D, that Func would look like:
         /// <code>
         /// player => player.Role.Team is Team.ClassD ? new RoleData(RoleTypeId.ClassD) : RoleData.None
         /// </code>
@@ -3261,7 +3263,7 @@ namespace Exiled.API.Features
         /// <param name="candyType">The <see cref="CandyKindID"/> to remove.</param>
         /// <param name="removeAll">Remove all candy of that type.</param>
         /// <returns><see langword="true"/> if a candy was removed.</returns>
-        public bool TryRemoveCandу(CandyKindID candyType, bool removeAll = false)
+        public bool TryRemoveCandy(CandyKindID candyType, bool removeAll = false)
         {
             foreach (Item item in Items)
             {
@@ -3980,18 +3982,12 @@ namespace Exiled.API.Features
             if (newPort != 0)
                 roundRestartType = newPort == Server.Port && roundRestartType is RoundRestartType.RedirectRestart ? RoundRestartType.ServerRebootRestart : RoundRestartType.RedirectRestart;
 
-            RoundRestartMessage roundRestart = new();
-            switch (roundRestartType)
+            RoundRestartMessage roundRestart = roundRestartType switch
             {
-                case RoundRestartType.ServerRebootRestart:
-                    roundRestart = new(delay);
-                    break;
-                case RoundRestartType.RedirectRestart:
-                    roundRestart = new(newPort, delay);
-                    break;
-                default:
-                    break;
-            }
+                RoundRestartType.ServerRebootRestart => new RoundRestartMessage(delay),
+                RoundRestartType.RedirectRestart => new RoundRestartMessage(newPort, delay),
+                _ => new RoundRestartMessage(),
+            };
 
             Connection.Send(roundRestart);
         }

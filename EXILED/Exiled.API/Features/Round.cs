@@ -224,7 +224,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Restarts the round silently.
         /// </summary>
-        public static void RestartSilently() => Restart(true, ServerStatic.NextRoundAction.DoNothing);
+        public static void RestartSilently() => Restart(true);
 
         /// <summary>
         /// Forces the round to end, regardless of which factions are alive.

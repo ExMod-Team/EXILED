@@ -78,6 +78,7 @@ namespace Exiled.API.Features
             set
             {
                 Base.transform.position = value;
+                Map.Respawn(Base);
             }
         }
 
@@ -90,7 +91,8 @@ namespace Exiled.API.Features
             get => Base.transform.rotation;
             set
             {
-                Base.transform.rotation = Quaternion.Euler(0, value.eulerAngles.y, 0);
+                Base.transform.rotation = value;
+                Map.Respawn(Base);
             }
         }
 
