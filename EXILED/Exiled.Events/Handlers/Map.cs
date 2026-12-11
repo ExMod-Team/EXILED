@@ -173,19 +173,21 @@ namespace Exiled.Events.Handlers
         public static void OnGeneratorActivating(LabApi.Events.Arguments.ServerEvents.GeneratorActivatingEventArgs ev)
         {
             // EXILED only wraps SCP-079 generators; emergency generators do not raise this event.
-            if (!GeneratorActivating.Patched || ev.Generator.Base is not Scp079Generator generator)
+            // The old patch sat in the Engaged setter, which the game only reaches after LabAPI allowed. A LabAPI deny does not
+            // restart the lever delay, so the game raises this again every frame; skipping it keeps EXILED handlers from seeing that.
+            if (!GeneratorActivating.Patched || !ev.IsAllowed || ev.Generator.Base is not Scp079Generator generator)
                 return;
 
-            bool wasAllowed = ev.IsAllowed;
-
-            GeneratorActivatingEventArgs exiledEv = new(generator, ev.IsAllowed);
+            GeneratorActivatingEventArgs exiledEv = new(generator);
             GeneratorActivating.InvokeSafely(exiledEv);
 
-            ev.IsAllowed = exiledEv.IsAllowed;
+            if (exiledEv.IsAllowed)
+                return;
 
-            // The game raises this every frame while the generator is ready. On an EXILED deny, restart the lever delay as the removed EXILED patch did.
-            if (wasAllowed && !exiledEv.IsAllowed)
-                generator._leverStopwatch.Restart();
+            ev.IsAllowed = false;
+
+            // On an EXILED deny, restart the lever delay as the removed EXILED patch did; otherwise the game would raise this every frame.
+            generator._leverStopwatch.Restart();
         }
 
         /// <summary>

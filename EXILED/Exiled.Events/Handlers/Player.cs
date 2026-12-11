@@ -1625,8 +1625,20 @@ namespace Exiled.Events.Handlers
             SendingAdminChatMessageEventsArgs exiledEv = new(API.Features.Player.Get(ev.Sender), ev.Message, ev.IsAllowed);
             SendingAdminChatMessage.InvokeSafely(exiledEv);
 
-            ev.Message = exiledEv.Message;
             ev.IsAllowed = exiledEv.IsAllowed;
+
+            if (exiledEv.Message == ev.Message)
+                return;
+
+            // The game drops empty messages and cuts long ones before LabAPI's event, then sends ev.Message as it is.
+            // Check a message an EXILED plugin rewrote the same way, as the removed EXILED patch ran before those checks.
+            if (string.IsNullOrWhiteSpace(exiledEv.Message?.Replace("@", string.Empty)))
+            {
+                ev.IsAllowed = false;
+                return;
+            }
+
+            ev.Message = exiledEv.Message.Length > 2000 ? exiledEv.Message.Substring(0, 2000) + "..." : exiledEv.Message;
         }
 
         /// <summary>
