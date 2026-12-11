@@ -43,8 +43,18 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Invokes after 049-2 gets his benefits from consumed ability.
         /// </summary>
-        /// <param name="ev"><inheritdoc cref="ConsumedCorpseEventArgs"/> instance.</param>
-        public static void OnConsumedCorpse(ConsumedCorpseEventArgs ev) => ConsumedCorpse.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="Scp0492ConsumingCorpseEventArgs"/> instance.</param>
+        public static void OnConsumedCorpse(Scp0492ConsumingCorpseEventArgs ev)
+        {
+            if (!ConsumedCorpse.Patched)
+                return;
+
+            // The game heals by LabAPI's HealAmount right after this event, so ConsumeHeal is written back to it.
+            ConsumedCorpseEventArgs exiledEv = new(ev.Player.ReferenceHub, ev.Ragdoll?.Base) { ConsumeHeal = ev.HealAmount };
+            ConsumedCorpse.InvokeSafely(exiledEv);
+
+            ev.HealAmount = exiledEv.ConsumeHeal;
+        }
 
         /// <summary>
         /// Invokes before 049-2 gets his benefits from consuming ability.

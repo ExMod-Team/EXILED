@@ -15,6 +15,7 @@ namespace Exiled.Events.Handlers
 
     using InventorySystem.Items;
     using InventorySystem.Items.Firearms.Attachments;
+    using InventorySystem.Items.Jailbird;
 
     using LabApi.Events.Arguments.PlayerEvents;
 
@@ -179,22 +180,52 @@ namespace Exiled.Events.Handlers
         public static void OnKeycardInteracting(KeycardInteractingEventArgs ev) => KeycardInteracting.InvokeSafely(ev);
 
         /// <summary>
-        /// Called before a melee item is swung.
+        /// Called before the server processes a <see cref="API.Features.Items.Jailbird"/> message: raises <see cref="Swinging"/>, <see cref="ChargingJailbird"/> or <see cref="JailbirdChargeComplete"/>.
         /// </summary>
-        /// <param name="ev">The <see cref="SwingingEventArgs"/> instance.</param>
-        public static void OnSwinging(SwingingEventArgs ev) => Swinging.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerProcessingJailbirdMessageEventArgs"/> instance.</param>
+        public static void OnProcessingJailbirdMessage(PlayerProcessingJailbirdMessageEventArgs ev)
+        {
+            if (ev.JailbirdItem?.Base is not JailbirdItem jailbird)
+                return;
 
-        /// <summary>
-        /// Called before a <see cref="API.Features.Items.Jailbird"/> that is being charged.
-        /// </summary>
-        /// <param name="ev">The <see cref="ChargingJailbirdEventArgs"/> instance.</param>
-        public static void OnChargingJailbird(ChargingJailbirdEventArgs ev) => ChargingJailbird.InvokeSafely(ev);
+            switch (ev.Message)
+            {
+                case JailbirdMessageType.AttackTriggered when Swinging.Patched:
+                    SwingingEventArgs swingingEv = new(ev.Player.ReferenceHub, jailbird, ev.IsAllowed);
+                    Swinging.InvokeSafely(swingingEv);
 
-        /// <summary>
-        /// Called after a <see cref="API.Features.Items.Jailbird"/> finish charging.
-        /// </summary>
-        /// <param name="ev">The <see cref="ChargingJailbirdEventArgs"/> instance.</param>
-        public static void OnJailbirdChargeComplete(JailbirdChargeCompleteEventArgs ev) => JailbirdChargeComplete.InvokeSafely(ev);
+                    ev.IsAllowed = swingingEv.IsAllowed;
+                    break;
+
+                case JailbirdMessageType.ChargeLoadTriggered when ChargingJailbird.Patched:
+                    ChargingJailbirdEventArgs chargingEv = new(ev.Player.ReferenceHub, jailbird, ev.IsAllowed);
+                    ChargingJailbird.InvokeSafely(chargingEv);
+
+                    // Same as the old patch: on deny, take the jailbird out of the hand and equip it again.
+                    if (ev.IsAllowed && !chargingEv.IsAllowed)
+                    {
+                        chargingEv.Player.RemoveHeldItem(destroy: false);
+                        chargingEv.Player.CurrentItem = chargingEv.Item;
+                    }
+
+                    ev.IsAllowed = chargingEv.IsAllowed;
+                    break;
+
+                case JailbirdMessageType.ChargeStarted when JailbirdChargeComplete.Patched:
+                    JailbirdChargeCompleteEventArgs chargeCompleteEv = new(ev.Player.ReferenceHub, jailbird, ev.IsAllowed);
+                    JailbirdChargeComplete.InvokeSafely(chargeCompleteEv);
+
+                    // Same as the old patch: on deny, take the jailbird out of the hand and give it back unequipped.
+                    if (ev.IsAllowed && !chargeCompleteEv.IsAllowed)
+                    {
+                        chargeCompleteEv.Player.RemoveHeldItem(destroy: false);
+                        chargeCompleteEv.Player.AddItem(chargeCompleteEv.Item);
+                    }
+
+                    ev.IsAllowed = chargeCompleteEv.IsAllowed;
+                    break;
+            }
+        }
 
         /// <summary>
         /// Called before radio pickup is draining battery.

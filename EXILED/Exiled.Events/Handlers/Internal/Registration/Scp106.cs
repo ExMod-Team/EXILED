@@ -18,6 +18,7 @@ namespace Exiled.Events.Handlers.Internal.Registration
         public static void Register()
         {
             LabApi.Events.Handlers.Scp106Events.Attacking += Handlers.Scp106.OnAttacking;
+            LabApi.Events.Handlers.Scp106Events.ChangingStalkMode += Handlers.Scp106.OnExitStalking;
         }
 
         /// <summary>
@@ -26,6 +27,7 @@ namespace Exiled.Events.Handlers.Internal.Registration
         public static void Unregister()
         {
             LabApi.Events.Handlers.Scp106Events.Attacking -= Handlers.Scp106.OnAttacking;
+            LabApi.Events.Handlers.Scp106Events.ChangingStalkMode -= Handlers.Scp106.OnExitStalking;
         }
     }
 }

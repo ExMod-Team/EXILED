@@ -23,6 +23,7 @@ namespace Exiled.Events.Handlers.Internal.Registration
             LabApi.Events.Handlers.PlayerEvents.InspectingKeycard += Handlers.Item.OnInspectingItem;
             LabApi.Events.Handlers.PlayerEvents.InspectedItem += Handlers.Item.OnInspectedItem;
             LabApi.Events.Handlers.PlayerEvents.InspectedKeycard += Handlers.Item.OnInspectedItem;
+            LabApi.Events.Handlers.PlayerEvents.ProcessingJailbirdMessage += Handlers.Item.OnProcessingJailbirdMessage;
         }
 
         /// <summary>
@@ -36,6 +37,7 @@ namespace Exiled.Events.Handlers.Internal.Registration
             LabApi.Events.Handlers.PlayerEvents.InspectingKeycard -= Handlers.Item.OnInspectingItem;
             LabApi.Events.Handlers.PlayerEvents.InspectedItem -= Handlers.Item.OnInspectedItem;
             LabApi.Events.Handlers.PlayerEvents.InspectedKeycard -= Handlers.Item.OnInspectedItem;
+            LabApi.Events.Handlers.PlayerEvents.ProcessingJailbirdMessage -= Handlers.Item.OnProcessingJailbirdMessage;
         }
     }
 }

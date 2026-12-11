@@ -48,6 +48,32 @@ namespace Exiled.Events.Handlers.Internal.Registration
             LabApi.Events.Handlers.PlayerEvents.DroppingItem += Handlers.Player.OnDroppingItem;
             LabApi.Events.Handlers.PlayerEvents.DroppedItem += Handlers.Player.OnDroppedItem;
             LabApi.Events.Handlers.PlayerEvents.UsedItem += Handlers.Player.OnUsedItem;
+            LabApi.Events.Handlers.PlayerEvents.ActivatingGenerator += Handlers.Player.OnActivatingGenerator;
+            LabApi.Events.Handlers.PlayerEvents.ClosingGenerator += Handlers.Player.OnClosingGenerator;
+            LabApi.Events.Handlers.PlayerEvents.OpeningGenerator += Handlers.Player.OnOpeningGenerator;
+            LabApi.Events.Handlers.PlayerEvents.DeactivatingGenerator += Handlers.Player.OnStoppingGenerator;
+            LabApi.Events.Handlers.PlayerEvents.UnlockingGenerator += Handlers.Player.OnUnlockingGenerator;
+            LabApi.Events.Handlers.PlayerEvents.UsingItem += Handlers.Player.OnUsingItem;
+            LabApi.Events.Handlers.PlayerEvents.CancellingUsingItem += Handlers.Player.OnCancellingItemUse;
+            LabApi.Events.Handlers.PlayerEvents.CancelledUsingItem += Handlers.Player.OnCancelledItemUse;
+            LabApi.Events.Handlers.PlayerEvents.ItemUsageEffectsApplying += Handlers.Player.OnUsingItemCompleted;
+            LabApi.Events.Handlers.PlayerEvents.PickingUpItem += Handlers.Player.OnPickingUpItem;
+            LabApi.Events.Handlers.PlayerEvents.PickingUpAmmo += Handlers.Player.OnPickingUpAmmo;
+            LabApi.Events.Handlers.PlayerEvents.PickingUpArmor += Handlers.Player.OnPickingUpArmor;
+            LabApi.Events.Handlers.PlayerEvents.PickingUpScp330 += Handlers.Player.OnPickingUpScp330;
+            LabApi.Events.Handlers.PlayerEvents.LeavingPocketDimension += Handlers.Player.OnFailingEscapePocketDimension;
+            LabApi.Events.Handlers.PlayerEvents.StayingInHazard += Handlers.Player.OnStayingOnEnvironmentalHazard;
+            LabApi.Events.Handlers.PlayerEvents.ChangingRadioRange += Handlers.Player.OnChangingRadioPreset;
+            LabApi.Events.Handlers.PlayerEvents.Escaping += Handlers.Player.OnEscaping;
+            LabApi.Events.Handlers.PlayerEvents.Escaped += Handlers.Player.OnEscaped;
+            LabApi.Events.Handlers.PlayerEvents.Cuffing += Handlers.Player.OnHandcuffing;
+            LabApi.Events.Handlers.PlayerEvents.Uncuffing += Handlers.Player.OnRemovingHandcuffs;
+            LabApi.Events.Handlers.PlayerEvents.Uncuffed += Handlers.Player.OnRemovedHandcuffs;
+            LabApi.Events.Handlers.PlayerEvents.InteractingLocker += Handlers.Player.OnInteractingLocker;
+            LabApi.Events.Handlers.PlayerEvents.TogglingNoclip += Handlers.Player.OnTogglingNoClip;
+            LabApi.Events.Handlers.PlayerEvents.TogglingRadio += Handlers.Player.OnTogglingRadio;
+            LabApi.Events.Handlers.PlayerEvents.ReceivingVoiceMessage += Handlers.Player.OnReceivingVoiceMessage;
+            LabApi.Events.Handlers.PlayerEvents.SendingVoiceMessage += Handlers.Player.OnVoiceChatting;
         }
 
         /// <summary>
@@ -86,6 +112,32 @@ namespace Exiled.Events.Handlers.Internal.Registration
             LabApi.Events.Handlers.PlayerEvents.DroppingItem -= Handlers.Player.OnDroppingItem;
             LabApi.Events.Handlers.PlayerEvents.DroppedItem -= Handlers.Player.OnDroppedItem;
             LabApi.Events.Handlers.PlayerEvents.UsedItem -= Handlers.Player.OnUsedItem;
+            LabApi.Events.Handlers.PlayerEvents.ActivatingGenerator -= Handlers.Player.OnActivatingGenerator;
+            LabApi.Events.Handlers.PlayerEvents.ClosingGenerator -= Handlers.Player.OnClosingGenerator;
+            LabApi.Events.Handlers.PlayerEvents.OpeningGenerator -= Handlers.Player.OnOpeningGenerator;
+            LabApi.Events.Handlers.PlayerEvents.DeactivatingGenerator -= Handlers.Player.OnStoppingGenerator;
+            LabApi.Events.Handlers.PlayerEvents.UnlockingGenerator -= Handlers.Player.OnUnlockingGenerator;
+            LabApi.Events.Handlers.PlayerEvents.UsingItem -= Handlers.Player.OnUsingItem;
+            LabApi.Events.Handlers.PlayerEvents.CancellingUsingItem -= Handlers.Player.OnCancellingItemUse;
+            LabApi.Events.Handlers.PlayerEvents.CancelledUsingItem -= Handlers.Player.OnCancelledItemUse;
+            LabApi.Events.Handlers.PlayerEvents.ItemUsageEffectsApplying -= Handlers.Player.OnUsingItemCompleted;
+            LabApi.Events.Handlers.PlayerEvents.PickingUpItem -= Handlers.Player.OnPickingUpItem;
+            LabApi.Events.Handlers.PlayerEvents.PickingUpAmmo -= Handlers.Player.OnPickingUpAmmo;
+            LabApi.Events.Handlers.PlayerEvents.PickingUpArmor -= Handlers.Player.OnPickingUpArmor;
+            LabApi.Events.Handlers.PlayerEvents.PickingUpScp330 -= Handlers.Player.OnPickingUpScp330;
+            LabApi.Events.Handlers.PlayerEvents.LeavingPocketDimension -= Handlers.Player.OnFailingEscapePocketDimension;
+            LabApi.Events.Handlers.PlayerEvents.StayingInHazard -= Handlers.Player.OnStayingOnEnvironmentalHazard;
+            LabApi.Events.Handlers.PlayerEvents.ChangingRadioRange -= Handlers.Player.OnChangingRadioPreset;
+            LabApi.Events.Handlers.PlayerEvents.Escaping -= Handlers.Player.OnEscaping;
+            LabApi.Events.Handlers.PlayerEvents.Escaped -= Handlers.Player.OnEscaped;
+            LabApi.Events.Handlers.PlayerEvents.Cuffing -= Handlers.Player.OnHandcuffing;
+            LabApi.Events.Handlers.PlayerEvents.Uncuffing -= Handlers.Player.OnRemovingHandcuffs;
+            LabApi.Events.Handlers.PlayerEvents.Uncuffed -= Handlers.Player.OnRemovedHandcuffs;
+            LabApi.Events.Handlers.PlayerEvents.InteractingLocker -= Handlers.Player.OnInteractingLocker;
+            LabApi.Events.Handlers.PlayerEvents.TogglingNoclip -= Handlers.Player.OnTogglingNoClip;
+            LabApi.Events.Handlers.PlayerEvents.TogglingRadio -= Handlers.Player.OnTogglingRadio;
+            LabApi.Events.Handlers.PlayerEvents.ReceivingVoiceMessage -= Handlers.Player.OnReceivingVoiceMessage;
+            LabApi.Events.Handlers.PlayerEvents.SendingVoiceMessage -= Handlers.Player.OnVoiceChatting;
         }
     }
 }

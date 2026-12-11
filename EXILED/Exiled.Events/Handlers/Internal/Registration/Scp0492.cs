@@ -18,6 +18,7 @@ namespace Exiled.Events.Handlers.Internal.Registration
         public static void Register()
         {
             LabApi.Events.Handlers.Scp0492Events.StartingConsumingCorpse += Handlers.Scp0492.OnConsumingCorpse;
+            LabApi.Events.Handlers.Scp0492Events.ConsumingCorpse += Handlers.Scp0492.OnConsumedCorpse;
         }
 
         /// <summary>
@@ -26,6 +27,7 @@ namespace Exiled.Events.Handlers.Internal.Registration
         public static void Unregister()
         {
             LabApi.Events.Handlers.Scp0492Events.StartingConsumingCorpse -= Handlers.Scp0492.OnConsumingCorpse;
+            LabApi.Events.Handlers.Scp0492Events.ConsumingCorpse -= Handlers.Scp0492.OnConsumedCorpse;
         }
     }
 }

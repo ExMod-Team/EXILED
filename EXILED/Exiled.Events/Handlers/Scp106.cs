@@ -69,7 +69,17 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before SCP-106 exit the stalk ability.
         /// </summary>
-        /// <param name="ev">The <see cref="ExitStalkingEventArgs"/> instance.</param>
-        public static void OnExitStalking(ExitStalkingEventArgs ev) => ExitStalking.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="Scp106ChangingStalkModeEventArgs"/> instance.</param>
+        public static void OnExitStalking(Scp106ChangingStalkModeEventArgs ev)
+        {
+            // LabAPI fires for both directions; EXILED's event is only the exit.
+            if (!ExitStalking.Patched || ev.IsStalkActive)
+                return;
+
+            ExitStalkingEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), ev.IsAllowed);
+            ExitStalking.InvokeSafely(exiledEv);
+
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
     }
 }
