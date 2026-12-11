@@ -22,34 +22,34 @@ namespace Exiled.API.Features
     using UnityEngine;
 
     /// <summary>
-    /// Wrapper class for <see cref="GeneratorBase"/>.
+    /// Wrapper class for <see cref="Scp079Generator"/>.
     /// </summary>
-    public class Generator : IWrapper<GeneratorBase>, IWorldSpace
+    public class Generator : IWrapper<Scp079Generator>, IWorldSpace
     {
         /// <summary>
-        /// A <see cref="List{T}"/> of <see cref="Generator"/> on the map.
+        /// A <see cref="List{T}"/> of <see cref="Scp079Generator"/> on the map.
         /// </summary>
-        internal static readonly Dictionary<GeneratorBase, Generator> GeneratorBaseToGenerator = new(new ComponentsEqualityComparer());
+        internal static readonly Dictionary<Scp079Generator, Generator> Scp079GeneratorToGenerator = new(new ComponentsEqualityComparer());
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Generator"/> class.
         /// </summary>
-        /// <param name="generator">The <see cref="GeneratorBase"/>.</param>
-        internal Generator(GeneratorBase generator)
+        /// <param name="generator">The <see cref="Scp079Generator"/>.</param>
+        internal Generator(Scp079Generator generator)
         {
             Base = generator;
-            GeneratorBaseToGenerator.Add(generator, this);
+            Scp079GeneratorToGenerator.Add(generator, this);
         }
 
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Generator"/> which contains all the <see cref="Generator"/> instances.
         /// </summary>
-        public static IReadOnlyCollection<Generator> List => GeneratorBaseToGenerator.Values;
+        public static IReadOnlyCollection<Generator> List => Scp079GeneratorToGenerator.Values;
 
         /// <summary>
-        /// Gets the base <see cref="GeneratorBase"/>.
+        /// Gets the base <see cref="Scp079Generator"/>.
         /// </summary>
-        public GeneratorBase Base { get; }
+        public Scp079Generator Base { get; }
 
         /// <summary>
         /// Gets the <see cref="UnityEngine.GameObject"/> of the generator.
@@ -238,19 +238,19 @@ namespace Exiled.API.Features
         }
 
         /// <summary>
-        /// Gets the <see cref="Generator"/> belonging to the <see cref="GeneratorBase"/>, if any.
+        /// Gets the <see cref="Generator"/> belonging to the <see cref="Scp079Generator"/>, if any.
         /// </summary>
-        /// <param name="generatorBase">The <see cref="GeneratorBase"/> instance.</param>
+        /// <param name="scp079Generator">The <see cref="Scp079Generator"/> instance.</param>
         /// <returns>A <see cref="Generator"/> or <see langword="null"/> if not found.</returns>
-        public static Generator Get(GeneratorBase generatorBase)
+        public static Generator Get(Scp079Generator scp079Generator)
         {
-            if (generatorBase == null)
+            if (scp079Generator == null)
                 return null;
 
-            if (GeneratorBaseToGenerator.TryGetValue(generatorBase, out Generator generator))
+            if (Scp079GeneratorToGenerator.TryGetValue(scp079Generator, out Generator generator))
                 return generator;
 
-            return new(generatorBase);
+            return new(scp079Generator);
         }
 
         /// <summary>
@@ -269,14 +269,14 @@ namespace Exiled.API.Features
         public static IEnumerable<Generator> Get(Func<Generator, bool> predicate) => List.Where(predicate);
 
         /// <summary>
-        /// Try-get a <see cref="Generator"/> belonging to the <see cref="GeneratorBase"/>, if any.
+        /// Try-get a <see cref="Generator"/> belonging to the <see cref="Scp079Generator"/>, if any.
         /// </summary>
-        /// <param name="generatorBase">The <see cref="GeneratorBase"/> instance.</param>
+        /// <param name="scp079Generator">The <see cref="Scp079Generator"/> instance.</param>
         /// <param name="generator">A <see cref="Generator"/> or <see langword="null"/> if not found.</param>
         /// <returns>Whether a generator was found.</returns>
-        public static bool TryGet(GeneratorBase generatorBase, out Generator generator)
+        public static bool TryGet(Scp079Generator scp079Generator, out Generator generator)
         {
-            generator = Get(generatorBase);
+            generator = Get(scp079Generator);
             return generator is not null;
         }
 
