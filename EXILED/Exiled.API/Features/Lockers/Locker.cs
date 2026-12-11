@@ -18,8 +18,6 @@ namespace Exiled.API.Features.Lockers
 
     using InventorySystem.Items;
 
-    using MapGeneration.Distributors;
-
     using UnityEngine;
 
     using BaseLocker = MapGeneration.Distributors.Locker;
@@ -81,7 +79,10 @@ namespace Exiled.API.Features.Lockers
             set
             {
                 Base.transform.position = value;
-                ((IStructureSync)this).Respawn();
+                if (Type is LockerType.MicroHid or LockerType.Scp127Pedestal)
+                    return;
+
+                Map.Respawn(Base);
             }
         }
 
@@ -93,13 +94,13 @@ namespace Exiled.API.Features.Lockers
             get => Base.transform.rotation;
             set
             {
-                Base.transform.rotation = Quaternion.Euler(0, value.eulerAngles.y, 0);
-                ((IStructureSync)this).Respawn();
+                Base.transform.rotation = value;
+                if (Type is LockerType.MicroHid or LockerType.Scp127Pedestal)
+                    return;
+
+                Map.Respawn(Base);
             }
         }
-
-        /// <inheritdoc cref="IStructureSync.PositionSync"/>
-        public SpawnableStructure PositionSync => Base;
 
         /// <summary>
         /// Gets the <see cref="Features.Room"/> in which the <see cref="Locker"/> is located.

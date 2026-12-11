@@ -210,9 +210,9 @@ namespace Exiled.API.Features.Core
         public static Type FindObjectDefinedTypeByName(string name, bool ignoreAbstractTypes = true)
         {
             Type[] assemblyTypes =
-                ignoreAbstractTypes ?
-                Assembly.GetExecutingAssembly().GetTypes().Where(t => !t.IsAbstract).ToArray() :
-                Assembly.GetExecutingAssembly().GetTypes();
+                ignoreAbstractTypes
+                    ? Assembly.GetExecutingAssembly().GetTypes().Where(t => !t.IsAbstract).ToArray()
+                    : Assembly.GetExecutingAssembly().GetTypes();
 
             List<int> matches = new();
             matches.AddRange(assemblyTypes.Select(type => LevenshteinDistance(type.Name, name)));

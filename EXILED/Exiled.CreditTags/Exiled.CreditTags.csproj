@@ -21,14 +21,14 @@
 
     <ItemGroup>
         <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="$(AssemblyPublicizerVersion)" PrivateAssets="all" ExcludeAssets="runtime" ReferenceOutputAssembly="false" Private="true" />
-        <PackageReference Include="StyleCop.Analyzers.Unstable" Version="$(StyleCopVersion)" IncludeAssets="All" PrivateAssets="All" />
+        <PackageReference Include="StyleCop.Analyzers" Version="$(StyleCopVersion)" IncludeAssets="All" PrivateAssets="All" />
         <PackageReference Include="Lib.Harmony" Version="$(HarmonyVersion)" />
     </ItemGroup>
 
     <ItemGroup>
         <Reference Include="Assembly-CSharp" Private="false" />
         <Reference Include="CommandSystem.Core" Private="false" />
-        <Reference Include="DigitalDust"  Private="false" />
+        <Reference Include="DigitalDust" Private="false" />
         <Reference Include="LabApi" Private="false" />
         <Reference Include="Mirror" Private="false" />
         <Reference Include="Northwood.SCPSL" Publicize="true" Private="false" />
