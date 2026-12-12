@@ -72,7 +72,6 @@ namespace Exiled.Events.Handlers
         /// <param name="ev">The <see cref="Scp106ChangingStalkModeEventArgs"/> instance.</param>
         public static void OnExitStalking(Scp106ChangingStalkModeEventArgs ev)
         {
-            // LabAPI fires for both directions; EXILED's event is only the exit.
             if (!ExitStalking.Patched || ev.IsStalkActive)
                 return;
 

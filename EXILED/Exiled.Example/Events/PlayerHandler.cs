@@ -86,7 +86,7 @@ namespace Exiled.Example.Events
             Log.Info($"{ev.Player.Nickname} is activating SCP-914!");
         }
 
-        /// <inheritdoc cref="Exiled.Events.Handlers.Player.OnFailingEscapePocketDimension(LabApi.Events.Arguments.PlayerEvents.PlayerLeavingPocketDimensionEventArgs)"/>
+        /// <inheritdoc cref="Exiled.Events.Handlers.Player.OnFailingEscapePocketDimension(PlayerLeavingPocketDimensionEventArgs)"/>
         public void OnFailingEscapePocketDimension(FailingEscapePocketDimensionEventArgs ev)
         {
             Log.Info($"{ev.Player.Nickname} is failing to escape from the pocket dimension!");
@@ -139,14 +139,14 @@ namespace Exiled.Example.Events
             Log.Info($"{ev.UserId} is pre-authenticating from {ev.Country} ({ev.Request.RemoteEndPoint}) with flags {ev.Flags}!");
         }
 
-        /// <inheritdoc cref="Exiled.Events.Handlers.Player.OnPickingUpItem(LabApi.Events.Arguments.PlayerEvents.PlayerPickingUpItemEventArgs)"/>
+        /// <inheritdoc cref="Exiled.Events.Handlers.Player.OnPickingUpItem(PlayerPickingUpItemEventArgs)"/>
         public void OnPickingUpItem(PickingUpItemEventArgs ev)
         {
             Log.Info($"{ev.Player.Nickname} has picked up a {ev.Pickup.Type}! Weight: {ev.Pickup.Weight} Serial: {ev.Pickup.Serial}.");
             Log.Warn($"{ev.Pickup.Base.Info.Serial} -- {ev.Pickup.Base.NetworkInfo.Serial}");
         }
 
-        /// <inheritdoc cref="Exiled.Events.Handlers.Player.OnUsingItem(LabApi.Events.Arguments.PlayerEvents.PlayerUsingItemEventArgs)"/>
+        /// <inheritdoc cref="Exiled.Events.Handlers.Player.OnUsingItem(PlayerUsingItemEventArgs)"/>
         public void OnUsingItem(UsingItemEventArgs ev)
         {
             Log.Info($"{ev.Player.Nickname} is trying to use {ev.Item.Type}.");
@@ -188,7 +188,7 @@ namespace Exiled.Example.Events
             Log.Info($"SCP-914 is processing {ev.Player.Nickname} on {ev.KnobSetting}. Upgrade Items: {ev.UpgradeItems} Held Items only: {ev.HeldOnly}");
         }
 
-        /// <inheritdoc cref="Exiled.Events.Handlers.Player.OnDroppingItem(LabApi.Events.Arguments.PlayerEvents.PlayerDroppingItemEventArgs)"/>
+        /// <inheritdoc cref="Exiled.Events.Handlers.Player.OnDroppingItem(PlayerDroppingItemEventArgs)"/>
         public void OnDroppingItem(DroppingItemEventArgs ev)
         {
             Log.Info($"{ev.Player.Nickname} is dropping {ev.Item.Type}!");
@@ -207,7 +207,7 @@ namespace Exiled.Example.Events
             }
         }
 
-        /// <inheritdoc cref="Exiled.Events.Handlers.Player.OnEscaping(LabApi.Events.Arguments.PlayerEvents.PlayerEscapingEventArgs)"/>
+        /// <inheritdoc cref="Exiled.Events.Handlers.Player.OnEscaping(PlayerEscapingEventArgs)"/>
         public void OnEscaping(EscapingEventArgs ev)
         {
             if (ev.Player.Role == RoleTypeId.Scientist)

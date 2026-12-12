@@ -14,6 +14,7 @@ namespace Exiled.API.Features.Audio.PcmSources
     using Exiled.API.Structs.Audio;
 
     using LabApi.Events.Arguments.PlayerEvents;
+    using LabApi.Events.Handlers;
 
     using VoiceChat;
     using VoiceChat.Codec;
@@ -48,7 +49,7 @@ namespace Exiled.API.Features.Audio.PcmSources
                 Duration = double.PositiveInfinity,
             };
 
-            LabApi.Events.Handlers.PlayerEvents.SendingVoiceMessage += OnVoiceChatting;
+            PlayerEvents.SendingVoiceMessage += OnVoiceChatting;
         }
 
         /// <summary>
@@ -97,7 +98,7 @@ namespace Exiled.API.Features.Audio.PcmSources
         /// <inheritdoc/>
         public void Dispose()
         {
-            LabApi.Events.Handlers.PlayerEvents.SendingVoiceMessage -= OnVoiceChatting;
+            PlayerEvents.SendingVoiceMessage -= OnVoiceChatting;
             decoder?.Dispose();
         }
 

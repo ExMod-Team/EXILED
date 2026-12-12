@@ -12,7 +12,7 @@ namespace Exiled.API.Extensions
     using MapGeneration.Distributors;
 
     /// <summary>
-    /// A set of extensions for <see cref="Enums.LockerType"/>.
+    /// A set of extensions for <see cref="LockerType"/>.
     /// </summary>
     public static class LockerExtensions
     {

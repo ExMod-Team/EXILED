@@ -20,7 +20,6 @@ namespace Exiled.Events.Patches.Generic
     /// Patches <see cref="FpcStateProcessor.ServerRegenRate"/>.
     /// Implements <see cref="FpcRole.StaminaRegenMultiplier"/>.
     /// </summary>
-    /// <remarks>Since 15.0 the game no longer reads <see cref="InventorySystem.Inventory.StaminaRegenMultiplier"/> (it always returns 1).</remarks>
     [HarmonyPatch(typeof(FpcStateProcessor), nameof(FpcStateProcessor.ServerRegenRate), MethodType.Getter)]
     internal class StaminaRegen
     {

@@ -266,7 +266,7 @@ namespace Exiled.API.Features
         /// <param name="state">The <see cref="GeneratorState"/> to search for.</param>
         /// <returns>The <see cref="EmergencyGenerator"/> with the given <see cref="GeneratorState"/> or <see langword="null"/> if not found.</returns>
         public static IEnumerable<EmergencyGenerator> Get(GeneratorState state)
-            => List.Where(emergencyGenerator => GeneratorBase.HasFlag(emergencyGenerator.Base.Network_flags, (BaseEmergencyGenerator.GeneratorFlags)state));
+            => List.Where(emergencyGenerator => GeneratorBase.HasFlag(emergencyGenerator.Base.Network_flags, (GeneratorBase.GeneratorFlags)state));
 
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="EmergencyGenerator"/> filtered based on a predicate.
@@ -320,7 +320,7 @@ namespace Exiled.API.Features
         /// Denies the unlock.
         /// </summary>
         /// <param name="doorPermission">.</param>
-        public void DenyUnlock(KeycardPermissions doorPermission) => Base.RpcDenied((Interactables.Interobjects.DoorUtils.DoorPermissionFlags)doorPermission);
+        public void DenyUnlock(KeycardPermissions doorPermission) => Base.RpcDenied((DoorPermissionFlags)doorPermission);
 
         /// <summary>
         /// Denies the unlock and resets the interaction cooldown.

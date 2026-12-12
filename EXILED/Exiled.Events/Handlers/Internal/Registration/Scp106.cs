@@ -7,6 +7,8 @@
 
 namespace Exiled.Events.Handlers.Internal.Registration
 {
+    using LabApi.Events.Handlers;
+
     /// <summary>
     /// Registers the <see cref="Handlers.Scp106"/> methods that are fed by LabAPI events and game delegates.
     /// </summary>
@@ -17,8 +19,8 @@ namespace Exiled.Events.Handlers.Internal.Registration
         /// </summary>
         public static void Register()
         {
-            LabApi.Events.Handlers.Scp106Events.Attacking += Handlers.Scp106.OnAttacking;
-            LabApi.Events.Handlers.Scp106Events.ChangingStalkMode += Handlers.Scp106.OnExitStalking;
+            Scp106Events.Attacking += Handlers.Scp106.OnAttacking;
+            Scp106Events.ChangingStalkMode += Handlers.Scp106.OnExitStalking;
         }
 
         /// <summary>
@@ -26,8 +28,8 @@ namespace Exiled.Events.Handlers.Internal.Registration
         /// </summary>
         public static void Unregister()
         {
-            LabApi.Events.Handlers.Scp106Events.Attacking -= Handlers.Scp106.OnAttacking;
-            LabApi.Events.Handlers.Scp106Events.ChangingStalkMode -= Handlers.Scp106.OnExitStalking;
+            Scp106Events.Attacking -= Handlers.Scp106.OnAttacking;
+            Scp106Events.ChangingStalkMode -= Handlers.Scp106.OnExitStalking;
         }
     }
 }

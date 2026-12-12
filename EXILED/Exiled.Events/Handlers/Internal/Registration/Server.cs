@@ -7,6 +7,8 @@
 
 namespace Exiled.Events.Handlers.Internal.Registration
 {
+    using LabApi.Events.Handlers;
+
     using PlayerRoles.RoleAssign;
 
     using Respawning;
@@ -25,10 +27,10 @@ namespace Exiled.Events.Handlers.Internal.Registration
             CharacterClassManager.OnRoundStarted += Handlers.Server.OnRoundStarted;
             WaveManager.OnWaveSpawned += Handlers.Server.OnRespawnedTeam;
 
-            LabApi.Events.Handlers.ServerEvents.RoundRestarted += Handlers.Server.OnRestartingRound;
-            LabApi.Events.Handlers.ServerEvents.WaveTeamSelecting += Handlers.Server.OnSelectingRespawnTeam;
-            LabApi.Events.Handlers.PlayerEvents.ReportingCheater += Handlers.Server.OnReportingCheater;
-            LabApi.Events.Handlers.PlayerEvents.ReportingPlayer += Handlers.Server.OnLocalReporting;
+            ServerEvents.RoundRestarted += Handlers.Server.OnRestartingRound;
+            ServerEvents.WaveTeamSelecting += Handlers.Server.OnSelectingRespawnTeam;
+            PlayerEvents.ReportingCheater += Handlers.Server.OnReportingCheater;
+            PlayerEvents.ReportingPlayer += Handlers.Server.OnLocalReporting;
         }
 
         /// <summary>
@@ -40,10 +42,10 @@ namespace Exiled.Events.Handlers.Internal.Registration
             CharacterClassManager.OnRoundStarted -= Handlers.Server.OnRoundStarted;
             WaveManager.OnWaveSpawned -= Handlers.Server.OnRespawnedTeam;
 
-            LabApi.Events.Handlers.ServerEvents.RoundRestarted -= Handlers.Server.OnRestartingRound;
-            LabApi.Events.Handlers.ServerEvents.WaveTeamSelecting -= Handlers.Server.OnSelectingRespawnTeam;
-            LabApi.Events.Handlers.PlayerEvents.ReportingCheater -= Handlers.Server.OnReportingCheater;
-            LabApi.Events.Handlers.PlayerEvents.ReportingPlayer -= Handlers.Server.OnLocalReporting;
+            ServerEvents.RoundRestarted -= Handlers.Server.OnRestartingRound;
+            ServerEvents.WaveTeamSelecting -= Handlers.Server.OnSelectingRespawnTeam;
+            PlayerEvents.ReportingCheater -= Handlers.Server.OnReportingCheater;
+            PlayerEvents.ReportingPlayer -= Handlers.Server.OnLocalReporting;
         }
     }
 }

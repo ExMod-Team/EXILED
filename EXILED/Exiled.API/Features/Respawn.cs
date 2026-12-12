@@ -117,7 +117,7 @@ namespace Exiled.API.Features
         /// <param name="spawnableWaveBase">The found <see cref="SpawnableWaveBase"/>.</param>
         /// <typeparam name="T">Type of <see cref="SpawnableWaveBase"/>.</typeparam>
         /// <returns><c>true</c> if <paramref name="spawnableWaveBase"/> was successfully found. Otherwise, <c>false</c>.</returns>
-        /// <seealso cref="TryGetWaveBases(PlayerRoles.Faction,out System.Collections.Generic.IEnumerable{Respawning.Waves.SpawnableWaveBase})"/>
+        /// <seealso cref="TryGetWaveBases(Faction,out IEnumerable{SpawnableWaveBase})"/>
         public static bool TryGetWaveBase<T>(out T spawnableWaveBase)
             where T : SpawnableWaveBase => WaveManager.TryGet(out spawnableWaveBase);
 
@@ -127,7 +127,7 @@ namespace Exiled.API.Features
         /// <param name="spawnableFaction">A <see cref="SpawnableFaction"/> determining which wave to search for.</param>
         /// <param name="spawnableWaveBase">The found <see cref="SpawnableWaveBase"/>.</param>
         /// <returns><c>true</c> if <paramref name="spawnableWaveBase"/> was successfully found. Otherwise, <c>false</c>.</returns>
-        /// <seealso cref="TryGetWaveBases(PlayerRoles.Faction,out System.Collections.Generic.IEnumerable{Respawning.Waves.SpawnableWaveBase})"/>
+        /// <seealso cref="TryGetWaveBases(Faction,out IEnumerable{SpawnableWaveBase})"/>
         public static bool TryGetWaveBase(SpawnableFaction spawnableFaction, out SpawnableWaveBase spawnableWaveBase)
         {
             spawnableWaveBase = WaveManager.Waves.Find(x => x.GetSpawnableFaction() == spawnableFaction);

@@ -278,11 +278,7 @@ namespace Exiled.Events.Handlers
             if (!SelectingRespawnTeam.Patched)
                 return;
 
-            SelectingRespawnTeamEventArgs exiledEv = new(ev.Wave)
-            {
-                IsAllowed = ev.IsAllowed,
-            };
-
+            SelectingRespawnTeamEventArgs exiledEv = new(ev.Wave) { IsAllowed = ev.IsAllowed };
             SelectingRespawnTeam.InvokeSafely(exiledEv);
 
             ev.Wave = exiledEv.Wave.Base;

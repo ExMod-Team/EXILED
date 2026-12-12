@@ -7,6 +7,8 @@
 
 namespace Exiled.Events.Handlers.Internal.Registration
 {
+    using LabApi.Events.Handlers;
+
     /// <summary>
     /// Registers the <see cref="Handlers.Scp079"/> methods that are fed by LabAPI events and game delegates.
     /// </summary>
@@ -17,7 +19,7 @@ namespace Exiled.Events.Handlers.Internal.Registration
         /// </summary>
         public static void Register()
         {
-            LabApi.Events.Handlers.Scp079Events.Recontained += Handlers.Scp079.OnRecontained;
+            Scp079Events.Recontained += Handlers.Scp079.OnRecontained;
         }
 
         /// <summary>
@@ -25,7 +27,7 @@ namespace Exiled.Events.Handlers.Internal.Registration
         /// </summary>
         public static void Unregister()
         {
-            LabApi.Events.Handlers.Scp079Events.Recontained -= Handlers.Scp079.OnRecontained;
+            Scp079Events.Recontained -= Handlers.Scp079.OnRecontained;
         }
     }
 }

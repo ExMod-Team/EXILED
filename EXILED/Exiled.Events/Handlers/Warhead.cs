@@ -91,7 +91,6 @@ namespace Exiled.Events.Handlers
             if (!ChangingLeverStatus.Patched)
                 return;
 
-            // LabAPI gives the state the lever switches to; EXILED exposes the state before the switch.
             ChangingLeverStatusEventArgs exiledEv = new(API.Features.Player.Get(ev.Player?.ReferenceHub), !ev.Enabled, ev.IsAllowed);
             ChangingLeverStatus.InvokeSafely(exiledEv);
 
@@ -143,10 +142,9 @@ namespace Exiled.Events.Handlers
 
             ev.IsAllowed = exiledEv.IsAllowed;
 
-            if (!wasAllowed || exiledEv.IsAllowed)
+            if (ev.IsAllowed)
                 return;
 
-            // Same as the removed EXILED patch: reset the countdown when an EXILED plugin cancels the detonation.
             AlphaWarheadController controller = AlphaWarheadController.Singleton;
             controller.Info.StartTime = 0.0;
             controller.NetworkInfo = controller.Info;

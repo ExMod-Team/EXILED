@@ -7,6 +7,8 @@
 
 namespace Exiled.Events.Handlers.Internal.Registration
 {
+    using LabApi.Events.Handlers;
+
     /// <summary>
     /// Registers the <see cref="Handlers.Scp096"/> methods that are fed by LabAPI events and game delegates.
     /// </summary>
@@ -17,11 +19,11 @@ namespace Exiled.Events.Handlers.Internal.Registration
         /// </summary>
         public static void Register()
         {
-            LabApi.Events.Handlers.Scp096Events.AddingTarget += Handlers.Scp096.OnAddingTarget;
-            LabApi.Events.Handlers.Scp096Events.Enraging += Handlers.Scp096.OnEnraging;
-            LabApi.Events.Handlers.Scp096Events.PryingGate += Handlers.Scp096.OnStartPryingGate;
-            LabApi.Events.Handlers.Scp096Events.Charging += Handlers.Scp096.OnCharging;
-            LabApi.Events.Handlers.Scp096Events.TryingNotToCry += Handlers.Scp096.OnTryingNotToCry;
+            Scp096Events.AddingTarget += Handlers.Scp096.OnAddingTarget;
+            Scp096Events.Enraging += Handlers.Scp096.OnEnraging;
+            Scp096Events.PryingGate += Handlers.Scp096.OnStartPryingGate;
+            Scp096Events.Charging += Handlers.Scp096.OnCharging;
+            Scp096Events.TryingNotToCry += Handlers.Scp096.OnTryingNotToCry;
         }
 
         /// <summary>
@@ -29,11 +31,11 @@ namespace Exiled.Events.Handlers.Internal.Registration
         /// </summary>
         public static void Unregister()
         {
-            LabApi.Events.Handlers.Scp096Events.AddingTarget -= Handlers.Scp096.OnAddingTarget;
-            LabApi.Events.Handlers.Scp096Events.Enraging -= Handlers.Scp096.OnEnraging;
-            LabApi.Events.Handlers.Scp096Events.PryingGate -= Handlers.Scp096.OnStartPryingGate;
-            LabApi.Events.Handlers.Scp096Events.Charging -= Handlers.Scp096.OnCharging;
-            LabApi.Events.Handlers.Scp096Events.TryingNotToCry -= Handlers.Scp096.OnTryingNotToCry;
+            Scp096Events.AddingTarget -= Handlers.Scp096.OnAddingTarget;
+            Scp096Events.Enraging -= Handlers.Scp096.OnEnraging;
+            Scp096Events.PryingGate -= Handlers.Scp096.OnStartPryingGate;
+            Scp096Events.Charging -= Handlers.Scp096.OnCharging;
+            Scp096Events.TryingNotToCry -= Handlers.Scp096.OnTryingNotToCry;
         }
     }
 }

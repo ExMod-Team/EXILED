@@ -24,7 +24,7 @@ namespace Exiled.Events.Patches.Events.Scp3114
 
     /// <summary>
     /// Patches <see cref="Scp3114Slap.DamagePlayers" />.
-    /// Adds the <see cref="Handlers.Scp3114.Slapped" /> event.
+    /// Adds the <see cref="Scp3114.Slapped" /> event.
     /// </summary>
     [EventPatch(typeof(Scp3114), nameof(Scp3114.Slapped))]
     [HarmonyPatch(typeof(Scp3114Slap), nameof(Scp3114Slap.DamagePlayers))]

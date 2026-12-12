@@ -7,6 +7,8 @@
 
 namespace Exiled.Events.Handlers.Internal.Registration
 {
+    using LabApi.Events.Handlers;
+
     /// <summary>
     /// Registers the <see cref="Handlers.Item"/> methods that are fed by LabAPI events and game delegates.
     /// </summary>
@@ -17,13 +19,13 @@ namespace Exiled.Events.Handlers.Internal.Registration
         /// </summary>
         public static void Register()
         {
-            LabApi.Events.Handlers.PlayerEvents.ChangingAttachments += Handlers.Item.OnChangingAttachments;
-            LabApi.Events.Handlers.PlayerEvents.SendingAttachmentsPrefs += Handlers.Item.OnReceivingPreference;
-            LabApi.Events.Handlers.PlayerEvents.InspectingItem += Handlers.Item.OnInspectingItem;
-            LabApi.Events.Handlers.PlayerEvents.InspectingKeycard += Handlers.Item.OnInspectingItem;
-            LabApi.Events.Handlers.PlayerEvents.InspectedItem += Handlers.Item.OnInspectedItem;
-            LabApi.Events.Handlers.PlayerEvents.InspectedKeycard += Handlers.Item.OnInspectedItem;
-            LabApi.Events.Handlers.PlayerEvents.ProcessingJailbirdMessage += Handlers.Item.OnProcessingJailbirdMessage;
+            PlayerEvents.ChangingAttachments += Handlers.Item.OnChangingAttachments;
+            PlayerEvents.SendingAttachmentsPrefs += Handlers.Item.OnReceivingPreference;
+            PlayerEvents.InspectingItem += Handlers.Item.OnInspectingItem;
+            PlayerEvents.InspectingKeycard += Handlers.Item.OnInspectingItem;
+            PlayerEvents.InspectedItem += Handlers.Item.OnInspectedItem;
+            PlayerEvents.InspectedKeycard += Handlers.Item.OnInspectedItem;
+            PlayerEvents.ProcessingJailbirdMessage += Handlers.Item.OnProcessingJailbirdMessage;
         }
 
         /// <summary>
@@ -31,13 +33,13 @@ namespace Exiled.Events.Handlers.Internal.Registration
         /// </summary>
         public static void Unregister()
         {
-            LabApi.Events.Handlers.PlayerEvents.ChangingAttachments -= Handlers.Item.OnChangingAttachments;
-            LabApi.Events.Handlers.PlayerEvents.SendingAttachmentsPrefs -= Handlers.Item.OnReceivingPreference;
-            LabApi.Events.Handlers.PlayerEvents.InspectingItem -= Handlers.Item.OnInspectingItem;
-            LabApi.Events.Handlers.PlayerEvents.InspectingKeycard -= Handlers.Item.OnInspectingItem;
-            LabApi.Events.Handlers.PlayerEvents.InspectedItem -= Handlers.Item.OnInspectedItem;
-            LabApi.Events.Handlers.PlayerEvents.InspectedKeycard -= Handlers.Item.OnInspectedItem;
-            LabApi.Events.Handlers.PlayerEvents.ProcessingJailbirdMessage -= Handlers.Item.OnProcessingJailbirdMessage;
+            PlayerEvents.ChangingAttachments -= Handlers.Item.OnChangingAttachments;
+            PlayerEvents.SendingAttachmentsPrefs -= Handlers.Item.OnReceivingPreference;
+            PlayerEvents.InspectingItem -= Handlers.Item.OnInspectingItem;
+            PlayerEvents.InspectingKeycard -= Handlers.Item.OnInspectingItem;
+            PlayerEvents.InspectedItem -= Handlers.Item.OnInspectedItem;
+            PlayerEvents.InspectedKeycard -= Handlers.Item.OnInspectedItem;
+            PlayerEvents.ProcessingJailbirdMessage -= Handlers.Item.OnProcessingJailbirdMessage;
         }
     }
 }

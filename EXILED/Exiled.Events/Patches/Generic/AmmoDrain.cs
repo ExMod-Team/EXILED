@@ -32,12 +32,12 @@ namespace Exiled.Events.Patches.Generic
     internal class AmmoDrainAutomatic
     {
         /// <summary>
-        /// Constructs instructions for modifying ammo by <see cref="Exiled.API.Features.Items.Firearm.AmmoDrain"/>.
+        /// Constructs instructions for modifying ammo by <see cref="API.Features.Items.Firearm.AmmoDrain"/>.
         /// </summary>
         /// <param name="firearm">Firearm local variable.</param>
         /// <param name="ammoDrain">AmmoDrain local variable..</param>
         /// <param name="continueLabel">Label for help.</param>
-        /// <returns>Instructions for <see cref="Exiled.API.Features.Items.Firearm.AmmoDrain"/>.</returns>
+        /// <returns>Instructions for <see cref="API.Features.Items.Firearm.AmmoDrain"/>.</returns>
         internal static IEnumerable<CodeInstruction> GetInstructions(LocalBuilder firearm, LocalBuilder ammoDrain, Label continueLabel)
         {
             // set ammoDrain to 1 by default

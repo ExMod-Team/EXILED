@@ -7,6 +7,8 @@
 
 namespace Exiled.Events.Handlers.Internal.Registration
 {
+    using LabApi.Events.Handlers;
+
     /// <summary>
     /// Registers the <see cref="Handlers.Scp939"/> methods that are fed by LabAPI events and game delegates.
     /// </summary>
@@ -17,8 +19,8 @@ namespace Exiled.Events.Handlers.Internal.Registration
         /// </summary>
         public static void Register()
         {
-            LabApi.Events.Handlers.Scp939Events.Lunging += Handlers.Scp939.OnLunging;
-            LabApi.Events.Handlers.Scp939Events.CreatedAmnesticCloud += Handlers.Scp939.OnPlacedAmnesticCloud;
+            Scp939Events.Lunging += Handlers.Scp939.OnLunging;
+            Scp939Events.CreatedAmnesticCloud += Handlers.Scp939.OnPlacedAmnesticCloud;
         }
 
         /// <summary>
@@ -26,8 +28,8 @@ namespace Exiled.Events.Handlers.Internal.Registration
         /// </summary>
         public static void Unregister()
         {
-            LabApi.Events.Handlers.Scp939Events.Lunging -= Handlers.Scp939.OnLunging;
-            LabApi.Events.Handlers.Scp939Events.CreatedAmnesticCloud -= Handlers.Scp939.OnPlacedAmnesticCloud;
+            Scp939Events.Lunging -= Handlers.Scp939.OnLunging;
+            Scp939Events.CreatedAmnesticCloud -= Handlers.Scp939.OnPlacedAmnesticCloud;
         }
     }
 }

@@ -209,8 +209,8 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before decontaminating the light containment zone.
         /// </summary>
-        /// <param name="ev">The <see cref="LabApi.Events.Arguments.ServerEvents.LczDecontaminationStartingEventArgs"/> instance.</param>
-        public static void OnDecontaminating(LabApi.Events.Arguments.ServerEvents.LczDecontaminationStartingEventArgs ev)
+        /// <param name="ev">The <see cref="LczDecontaminationStartingEventArgs"/> instance.</param>
+        public static void OnDecontaminating(LczDecontaminationStartingEventArgs ev)
         {
             if (!Decontaminating.Patched)
                 return;
@@ -224,8 +224,8 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called after an elevator sequence is updated.
         /// </summary>
-        /// <param name="ev">The <see cref="LabApi.Events.Arguments.ServerEvents.ElevatorSequenceChangedEventArgs"/> instance.</param>
-        public static void OnElevatorSequencesUpdated(LabApi.Events.Arguments.ServerEvents.ElevatorSequenceChangedEventArgs ev)
+        /// <param name="ev">The <see cref="ElevatorSequenceChangedEventArgs"/> instance.</param>
+        public static void OnElevatorSequencesUpdated(ElevatorSequenceChangedEventArgs ev)
         {
             if (!ElevatorSequencesUpdated.Patched)
                 return;
@@ -319,8 +319,8 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before grenade explosion effect is spawned.
         /// </summary>
-        /// <param name="ev">The <see cref="LabApi.Events.Arguments.ServerEvents.ProjectileExplodingEventArgs"/> instance.</param>
-        public static void OnSpawningGrenadeEffect(LabApi.Events.Arguments.ServerEvents.ProjectileExplodingEventArgs ev)
+        /// <param name="ev">The <see cref="ProjectileExplodingEventArgs"/> instance.</param>
+        public static void OnSpawningGrenadeEffect(ProjectileExplodingEventArgs ev)
         {
             if (!SpawningGrenadeEffect.Patched)
                 return;

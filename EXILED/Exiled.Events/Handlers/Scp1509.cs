@@ -40,8 +40,6 @@ namespace Exiled.Events.Handlers
         /// <param name="ev">The <see cref="PlayerScp1509ResurrectingEventArgs"/> instance.</param>
         public static void OnResurrecting(PlayerScp1509ResurrectingEventArgs ev)
         {
-            // EXILED only raised this when someone is actually revived.
-            // The game skips the revive when the role is None, after this event.
             if (!Resurrecting.Patched || ev.RevivedPlayer == null || ev.RespawnRole == PlayerRoles.RoleTypeId.None)
                 return;
 

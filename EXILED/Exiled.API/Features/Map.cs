@@ -484,8 +484,8 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="position">The position of the decal.</param>
         /// <param name="sourcePosition">The raycast origin used to determine the decal's orientation.</param>
-        /// <param name="decalType">The <see cref="Decals.DecalPoolType"/>.</param>
-        /// <param name="firearmType">The <see cref="Enums.FirearmType"/> to use.</param>
+        /// <param name="decalType">The <see cref="DecalPoolType"/>.</param>
+        /// <param name="firearmType">The <see cref="FirearmType"/> to use.</param>
         /// <returns><see langword="true"/> if the decal was successfully spawned; otherwise, <see langword="false"/>.</returns>
         public static bool SpawnDecal(Vector3 position, Vector3 sourcePosition, DecalPoolType decalType, FirearmType firearmType = FirearmType.Com15)
         {

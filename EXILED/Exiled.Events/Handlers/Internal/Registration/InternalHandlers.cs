@@ -7,9 +7,13 @@
 
 namespace Exiled.Events.Handlers.Internal.Registration
 {
+    using AdminToys;
+
     using Exiled.API.Features.Core.UserSettings;
 
     using InventorySystem.Items.Pickups;
+
+    using MapGeneration;
 
     using PlayerRoles.FirstPersonControl.NetworkMessages;
     using PlayerRoles.Ragdolls;
@@ -44,7 +48,7 @@ namespace Exiled.Events.Handlers.Internal.Registration
             // Server lifecycle
             CustomNetworkManager.OnClientStart += ClientStarted.OnClientStarted;
             SceneManager.sceneUnloaded += SceneUnloaded.OnSceneUnloaded;
-            MapGeneration.SeedSynchronizer.OnGenerationFinished += MapGenerated.OnMapGenerated;
+            SeedSynchronizer.OnGenerationFinished += MapGenerated.OnMapGenerated;
 
             // Grenades
             Handlers.Map.ChangedIntoGrenade += ExplodingGrenade.OnChangedIntoGrenade;
@@ -54,8 +58,8 @@ namespace Exiled.Events.Handlers.Internal.Registration
             RagdollManager.OnRagdollRemoved += RagdollList.OnRemovedRagdoll;
             ItemPickupBase.OnPickupAdded += PickupEvent.OnSpawnedPickup;
             ItemPickupBase.OnPickupDestroyed += PickupEvent.OnRemovedPickup;
-            AdminToys.AdminToyBase.OnAdded += AdminToyList.OnAddedAdminToys;
-            AdminToys.AdminToyBase.OnRemoved += AdminToyList.OnRemovedAdminToys;
+            AdminToyBase.OnAdded += AdminToyList.OnAddedAdminToys;
+            AdminToyBase.OnRemoved += AdminToyList.OnRemovedAdminToys;
 
             // Server-specific settings
             ServerSpecificSettingsSync.ServerOnSettingValueReceived += SettingBase.OnSettingUpdated;
@@ -81,7 +85,7 @@ namespace Exiled.Events.Handlers.Internal.Registration
             // Server lifecycle
             CustomNetworkManager.OnClientStart -= ClientStarted.OnClientStarted;
             SceneManager.sceneUnloaded -= SceneUnloaded.OnSceneUnloaded;
-            MapGeneration.SeedSynchronizer.OnGenerationFinished -= MapGenerated.OnMapGenerated;
+            SeedSynchronizer.OnGenerationFinished -= MapGenerated.OnMapGenerated;
 
             // Grenades
             Handlers.Map.ChangedIntoGrenade -= ExplodingGrenade.OnChangedIntoGrenade;
@@ -91,8 +95,8 @@ namespace Exiled.Events.Handlers.Internal.Registration
             RagdollManager.OnRagdollRemoved -= RagdollList.OnRemovedRagdoll;
             ItemPickupBase.OnPickupAdded -= PickupEvent.OnSpawnedPickup;
             ItemPickupBase.OnPickupDestroyed -= PickupEvent.OnRemovedPickup;
-            AdminToys.AdminToyBase.OnAdded -= AdminToyList.OnAddedAdminToys;
-            AdminToys.AdminToyBase.OnRemoved -= AdminToyList.OnRemovedAdminToys;
+            AdminToyBase.OnAdded -= AdminToyList.OnAddedAdminToys;
+            AdminToyBase.OnRemoved -= AdminToyList.OnRemovedAdminToys;
 
             // Server-specific settings
             ServerSpecificSettingsSync.ServerOnSettingValueReceived -= SettingBase.OnSettingUpdated;

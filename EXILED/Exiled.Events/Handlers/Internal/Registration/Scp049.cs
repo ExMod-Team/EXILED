@@ -7,6 +7,8 @@
 
 namespace Exiled.Events.Handlers.Internal.Registration
 {
+    using LabApi.Events.Handlers;
+
     /// <summary>
     /// Registers the <see cref="Handlers.Scp049"/> methods that are fed by LabAPI events and game delegates.
     /// </summary>
@@ -17,9 +19,9 @@ namespace Exiled.Events.Handlers.Internal.Registration
         /// </summary>
         public static void Register()
         {
-            LabApi.Events.Handlers.Scp049Events.ResurrectingBody += Handlers.Scp049.OnFinishingRecall;
-            LabApi.Events.Handlers.Scp049Events.StartingResurrection += Handlers.Scp049.OnStartingRecall;
-            LabApi.Events.Handlers.Scp049Events.Attacking += Handlers.Scp049.OnAttacking;
+            Scp049Events.ResurrectingBody += Handlers.Scp049.OnFinishingRecall;
+            Scp049Events.StartingResurrection += Handlers.Scp049.OnStartingRecall;
+            Scp049Events.Attacking += Handlers.Scp049.OnAttacking;
         }
 
         /// <summary>
@@ -27,9 +29,9 @@ namespace Exiled.Events.Handlers.Internal.Registration
         /// </summary>
         public static void Unregister()
         {
-            LabApi.Events.Handlers.Scp049Events.ResurrectingBody -= Handlers.Scp049.OnFinishingRecall;
-            LabApi.Events.Handlers.Scp049Events.StartingResurrection -= Handlers.Scp049.OnStartingRecall;
-            LabApi.Events.Handlers.Scp049Events.Attacking -= Handlers.Scp049.OnAttacking;
+            Scp049Events.ResurrectingBody -= Handlers.Scp049.OnFinishingRecall;
+            Scp049Events.StartingResurrection -= Handlers.Scp049.OnStartingRecall;
+            Scp049Events.Attacking -= Handlers.Scp049.OnAttacking;
         }
     }
 }

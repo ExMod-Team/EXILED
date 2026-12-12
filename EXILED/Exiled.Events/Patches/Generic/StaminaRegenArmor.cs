@@ -19,7 +19,6 @@ namespace Exiled.Events.Patches.Generic
     /// Patches <see cref="FpcStateProcessor.ServerRegenRate"/>.
     /// Implements <see cref="Armor.StaminaRegenMultiplier"/>.
     /// </summary>
-    /// <remarks>Since 15.0 the game no longer reads <see cref="InventorySystem.Items.Armor.BodyArmor.StaminaRegenMultiplier"/> (it always returns 1).</remarks>
     [HarmonyPatch(typeof(FpcStateProcessor), nameof(FpcStateProcessor.ServerRegenRate), MethodType.Getter)]
     internal class StaminaRegenArmor
     {

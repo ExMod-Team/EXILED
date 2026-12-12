@@ -7,6 +7,8 @@
 
 namespace Exiled.Events.Handlers.Internal.Registration
 {
+    using LabApi.Events.Handlers;
+
     /// <summary>
     /// Registers the <see cref="Handlers.Scp173"/> methods that are fed by LabAPI events and game delegates.
     /// </summary>
@@ -17,10 +19,10 @@ namespace Exiled.Events.Handlers.Internal.Registration
         /// </summary>
         public static void Register()
         {
-            LabApi.Events.Handlers.Scp173Events.CreatingTantrum += Handlers.Scp173.OnPlacingTantrum;
-            LabApi.Events.Handlers.Scp173Events.BreakneckSpeedChanging += Handlers.Scp173.OnUsingBreakneckSpeeds;
-            LabApi.Events.Handlers.Scp173Events.AddingObserver += Handlers.Scp173.OnAddingObserver;
-            LabApi.Events.Handlers.Scp173Events.RemovedObserver += Handlers.Scp173.OnRemovedObserver;
+            Scp173Events.CreatingTantrum += Handlers.Scp173.OnPlacingTantrum;
+            Scp173Events.BreakneckSpeedChanging += Handlers.Scp173.OnUsingBreakneckSpeeds;
+            Scp173Events.AddingObserver += Handlers.Scp173.OnAddingObserver;
+            Scp173Events.RemovedObserver += Handlers.Scp173.OnRemovedObserver;
         }
 
         /// <summary>
@@ -28,10 +30,10 @@ namespace Exiled.Events.Handlers.Internal.Registration
         /// </summary>
         public static void Unregister()
         {
-            LabApi.Events.Handlers.Scp173Events.CreatingTantrum -= Handlers.Scp173.OnPlacingTantrum;
-            LabApi.Events.Handlers.Scp173Events.BreakneckSpeedChanging -= Handlers.Scp173.OnUsingBreakneckSpeeds;
-            LabApi.Events.Handlers.Scp173Events.AddingObserver -= Handlers.Scp173.OnAddingObserver;
-            LabApi.Events.Handlers.Scp173Events.RemovedObserver -= Handlers.Scp173.OnRemovedObserver;
+            Scp173Events.CreatingTantrum -= Handlers.Scp173.OnPlacingTantrum;
+            Scp173Events.BreakneckSpeedChanging -= Handlers.Scp173.OnUsingBreakneckSpeeds;
+            Scp173Events.AddingObserver -= Handlers.Scp173.OnAddingObserver;
+            Scp173Events.RemovedObserver -= Handlers.Scp173.OnRemovedObserver;
         }
     }
 }

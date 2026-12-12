@@ -7,6 +7,8 @@
 
 namespace Exiled.Events.Handlers.Internal.Registration
 {
+    using LabApi.Events.Handlers;
+
     /// <summary>
     /// Registers the <see cref="Handlers.Scp127"/> methods that are fed by LabAPI events and game delegates.
     /// </summary>
@@ -17,10 +19,10 @@ namespace Exiled.Events.Handlers.Internal.Registration
         /// </summary>
         public static void Register()
         {
-            LabApi.Events.Handlers.Scp127Events.Talking += Handlers.Scp127.OnTalking;
-            LabApi.Events.Handlers.Scp127Events.Talked += Handlers.Scp127.OnTalked;
-            LabApi.Events.Handlers.Scp127Events.GainingExperience += Handlers.Scp127.OnGainingExperience;
-            LabApi.Events.Handlers.Scp127Events.GainExperience += Handlers.Scp127.OnGainedExperience;
+            Scp127Events.Talking += Handlers.Scp127.OnTalking;
+            Scp127Events.Talked += Handlers.Scp127.OnTalked;
+            Scp127Events.GainingExperience += Handlers.Scp127.OnGainingExperience;
+            Scp127Events.GainExperience += Handlers.Scp127.OnGainedExperience;
         }
 
         /// <summary>
@@ -28,10 +30,10 @@ namespace Exiled.Events.Handlers.Internal.Registration
         /// </summary>
         public static void Unregister()
         {
-            LabApi.Events.Handlers.Scp127Events.Talking -= Handlers.Scp127.OnTalking;
-            LabApi.Events.Handlers.Scp127Events.Talked -= Handlers.Scp127.OnTalked;
-            LabApi.Events.Handlers.Scp127Events.GainingExperience -= Handlers.Scp127.OnGainingExperience;
-            LabApi.Events.Handlers.Scp127Events.GainExperience -= Handlers.Scp127.OnGainedExperience;
+            Scp127Events.Talking -= Handlers.Scp127.OnTalking;
+            Scp127Events.Talked -= Handlers.Scp127.OnTalked;
+            Scp127Events.GainingExperience -= Handlers.Scp127.OnGainingExperience;
+            Scp127Events.GainExperience -= Handlers.Scp127.OnGainedExperience;
         }
     }
 }

@@ -190,7 +190,7 @@ namespace Exiled.API.Features
         public static void CustomScpTermination(string scpNumber, CustomHandler info)
         {
             if (info is null)
-                throw new System.ArgumentNullException(nameof(info));
+                throw new ArgumentNullException(nameof(info));
 
             string result = "SCP " + scpNumber;
             if (info.Attacker is null)

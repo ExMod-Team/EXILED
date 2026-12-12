@@ -63,11 +63,7 @@ namespace Exiled.Events.Handlers
             if (!UpgradingPickup.Patched)
                 return;
 
-            UpgradingPickupEventArgs exiledEv = new(ev.Pickup.Base, ev.NewPosition, ev.KnobSetting)
-            {
-                IsAllowed = ev.IsAllowed,
-            };
-
+            UpgradingPickupEventArgs exiledEv = new(ev.Pickup.Base, ev.NewPosition, ev.KnobSetting) { IsAllowed = ev.IsAllowed };
             UpgradingPickup.InvokeSafely(exiledEv);
 
             ev.NewPosition = exiledEv.OutputPosition;

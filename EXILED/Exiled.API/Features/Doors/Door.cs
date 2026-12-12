@@ -30,7 +30,7 @@ namespace Exiled.API.Features.Doors
     using Breakable = BreakableDoor;
     using Checkpoint = CheckpointDoor;
     using Elevator = ElevatorDoor;
-    using KeycardPermissions = Exiled.API.Enums.KeycardPermissions;
+    using KeycardPermissions = Enums.KeycardPermissions;
 
     /// <summary>
     /// A wrapper class for <see cref="DoorVariant"/>.

@@ -93,7 +93,6 @@ namespace Exiled.Events.Handlers
         /// <param name="ev">The <see cref="Scp939LungingEventArgs" /> instance.</param>
         public static void OnLunging(Scp939LungingEventArgs ev)
         {
-            // LabAPI raises this for every lunge state change; EXILED only for the trigger.
             if (!Lunging.Patched || ev.LungeState != PlayerRoles.PlayableScps.Scp939.Scp939LungeState.Triggered)
                 return;
 

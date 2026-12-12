@@ -7,6 +7,8 @@
 
 namespace Exiled.Events.Handlers.Internal.Registration
 {
+    using LabApi.Events.Handlers;
+
     /// <summary>
     /// Registers the <see cref="Handlers.Map"/> methods that are fed by LabAPI events and game delegates.
     /// </summary>
@@ -17,11 +19,11 @@ namespace Exiled.Events.Handlers.Internal.Registration
         /// </summary>
         public static void Register()
         {
-            LabApi.Events.Handlers.ServerEvents.ProjectileExploding += Handlers.Map.OnSpawningGrenadeEffect;
-            LabApi.Events.Handlers.ServerEvents.GeneratorActivating += Handlers.Map.OnGeneratorActivating;
-            LabApi.Events.Handlers.ServerEvents.LczDecontaminationAnnounced += Handlers.Map.OnAnnouncingDecontamination;
-            LabApi.Events.Handlers.ServerEvents.LczDecontaminationStarting += Handlers.Map.OnDecontaminating;
-            LabApi.Events.Handlers.ServerEvents.ElevatorSequenceChanged += Handlers.Map.OnElevatorSequencesUpdated;
+            ServerEvents.ProjectileExploding += Handlers.Map.OnSpawningGrenadeEffect;
+            ServerEvents.GeneratorActivating += Handlers.Map.OnGeneratorActivating;
+            ServerEvents.LczDecontaminationAnnounced += Handlers.Map.OnAnnouncingDecontamination;
+            ServerEvents.LczDecontaminationStarting += Handlers.Map.OnDecontaminating;
+            ServerEvents.ElevatorSequenceChanged += Handlers.Map.OnElevatorSequencesUpdated;
         }
 
         /// <summary>
@@ -29,11 +31,11 @@ namespace Exiled.Events.Handlers.Internal.Registration
         /// </summary>
         public static void Unregister()
         {
-            LabApi.Events.Handlers.ServerEvents.ProjectileExploding -= Handlers.Map.OnSpawningGrenadeEffect;
-            LabApi.Events.Handlers.ServerEvents.GeneratorActivating -= Handlers.Map.OnGeneratorActivating;
-            LabApi.Events.Handlers.ServerEvents.LczDecontaminationAnnounced -= Handlers.Map.OnAnnouncingDecontamination;
-            LabApi.Events.Handlers.ServerEvents.LczDecontaminationStarting -= Handlers.Map.OnDecontaminating;
-            LabApi.Events.Handlers.ServerEvents.ElevatorSequenceChanged -= Handlers.Map.OnElevatorSequencesUpdated;
+            ServerEvents.ProjectileExploding -= Handlers.Map.OnSpawningGrenadeEffect;
+            ServerEvents.GeneratorActivating -= Handlers.Map.OnGeneratorActivating;
+            ServerEvents.LczDecontaminationAnnounced -= Handlers.Map.OnAnnouncingDecontamination;
+            ServerEvents.LczDecontaminationStarting -= Handlers.Map.OnDecontaminating;
+            ServerEvents.ElevatorSequenceChanged -= Handlers.Map.OnElevatorSequencesUpdated;
         }
     }
 }

@@ -7,6 +7,8 @@
 
 namespace Exiled.Events.Handlers.Internal.Registration
 {
+    using LabApi.Events.Handlers;
+
     /// <summary>
     /// Registers the <see cref="Handlers.Scp3114"/> methods that are fed by LabAPI events and game delegates.
     /// </summary>
@@ -17,8 +19,8 @@ namespace Exiled.Events.Handlers.Internal.Registration
         /// </summary>
         public static void Register()
         {
-            LabApi.Events.Handlers.Scp3114Events.Revealing += Handlers.Scp3114.OnRevealing;
-            LabApi.Events.Handlers.Scp3114Events.Revealed += Handlers.Scp3114.OnRevealed;
+            Scp3114Events.Revealing += Handlers.Scp3114.OnRevealing;
+            Scp3114Events.Revealed += Handlers.Scp3114.OnRevealed;
         }
 
         /// <summary>
@@ -26,8 +28,8 @@ namespace Exiled.Events.Handlers.Internal.Registration
         /// </summary>
         public static void Unregister()
         {
-            LabApi.Events.Handlers.Scp3114Events.Revealing -= Handlers.Scp3114.OnRevealing;
-            LabApi.Events.Handlers.Scp3114Events.Revealed -= Handlers.Scp3114.OnRevealed;
+            Scp3114Events.Revealing -= Handlers.Scp3114.OnRevealing;
+            Scp3114Events.Revealed -= Handlers.Scp3114.OnRevealed;
         }
     }
 }

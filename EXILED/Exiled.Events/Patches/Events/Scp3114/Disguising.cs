@@ -65,7 +65,7 @@ namespace Exiled.Events.Patches.Events.Scp3114
                 new(OpCodes.Dup),
 
                 // Handlers.Scp3114.OnDisguising(ev);
-                new(OpCodes.Call, Method(typeof(Handlers.Scp3114), nameof(Handlers.Scp3114.OnDisguising))),
+                new(OpCodes.Call, Method(typeof(Scp3114), nameof(Handlers.Scp3114.OnDisguising))),
 
                 // if (!ev.IsAllowed)
                 //      return;
@@ -88,7 +88,7 @@ namespace Exiled.Events.Patches.Events.Scp3114
                 new(OpCodes.Newobj, GetDeclaredConstructors(typeof(DisguisedEventArgs))[0]),
 
                 // Handlers.Scp3114.OnDisguised(ev);
-                new(OpCodes.Call, Method(typeof(Handlers.Scp3114), nameof(Handlers.Scp3114.OnDisguised))),
+                new(OpCodes.Call, Method(typeof(Scp3114), nameof(Handlers.Scp3114.OnDisguised))),
             });
 
             newInstructions[newInstructions.Count - 1].WithLabels(retLabel);

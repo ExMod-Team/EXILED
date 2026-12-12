@@ -22,9 +22,7 @@ namespace Exiled.Events.Patches.Generic
         private static bool Prefix(ref ReferenceHub hub)
         {
             foreach (KeyValuePair<uint, WearableSyncMessage> item in WearableSync.Database)
-            {
                 hub.connectionToClient.Send(item.Value);
-            }
 
             return false;
         }

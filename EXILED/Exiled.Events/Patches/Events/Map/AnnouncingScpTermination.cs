@@ -21,7 +21,7 @@ namespace Exiled.Events.Patches.Events.Map
 
     using static HarmonyLib.AccessTools;
 
-    using Map = Exiled.Events.Handlers.Map;
+    using Map = Handlers.Map;
     using Player = API.Features.Player;
 
     /// <summary>

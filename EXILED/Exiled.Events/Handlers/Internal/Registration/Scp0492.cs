@@ -7,6 +7,8 @@
 
 namespace Exiled.Events.Handlers.Internal.Registration
 {
+    using LabApi.Events.Handlers;
+
     /// <summary>
     /// Registers the <see cref="Handlers.Scp0492"/> methods that are fed by LabAPI events and game delegates.
     /// </summary>
@@ -17,8 +19,8 @@ namespace Exiled.Events.Handlers.Internal.Registration
         /// </summary>
         public static void Register()
         {
-            LabApi.Events.Handlers.Scp0492Events.StartingConsumingCorpse += Handlers.Scp0492.OnConsumingCorpse;
-            LabApi.Events.Handlers.Scp0492Events.ConsumingCorpse += Handlers.Scp0492.OnConsumedCorpse;
+            Scp0492Events.StartingConsumingCorpse += Handlers.Scp0492.OnConsumingCorpse;
+            Scp0492Events.ConsumingCorpse += Handlers.Scp0492.OnConsumedCorpse;
         }
 
         /// <summary>
@@ -26,8 +28,8 @@ namespace Exiled.Events.Handlers.Internal.Registration
         /// </summary>
         public static void Unregister()
         {
-            LabApi.Events.Handlers.Scp0492Events.StartingConsumingCorpse -= Handlers.Scp0492.OnConsumingCorpse;
-            LabApi.Events.Handlers.Scp0492Events.ConsumingCorpse -= Handlers.Scp0492.OnConsumedCorpse;
+            Scp0492Events.StartingConsumingCorpse -= Handlers.Scp0492.OnConsumingCorpse;
+            Scp0492Events.ConsumingCorpse -= Handlers.Scp0492.OnConsumedCorpse;
         }
     }
 }

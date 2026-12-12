@@ -9,6 +9,8 @@ namespace Exiled.Events.Handlers
 {
 #pragma warning disable SA1623 // Property summary documentation should match accessors
 
+    using API.Features.Items;
+
     using Exiled.Events.EventArgs.Item;
 
     using Exiled.Events.Features;
@@ -42,7 +44,7 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Invoked before a keycard interacts with a door.
         /// </summary>
-        /// <seealso cref="Handlers.Player.InteractingDoor"/>
+        /// <seealso cref="Player.InteractingDoor"/>
         public static Event<KeycardInteractingEventArgs> KeycardInteracting { get; set; } = new();
 
         /// <summary>
@@ -51,12 +53,12 @@ namespace Exiled.Events.Handlers
         public static Event<SwingingEventArgs> Swinging { get; set; } = new();
 
         /// <summary>
-        /// Invoked when a <see cref="API.Features.Items.Jailbird"/> starts charging.
+        /// Invoked when a <see cref="Jailbird"/> starts charging.
         /// </summary>
         public static Event<ChargingJailbirdEventArgs> ChargingJailbird { get; set; } = new();
 
         /// <summary>
-        /// Invoked after a <see cref="API.Features.Items.Jailbird"/> finishes charging.
+        /// Invoked after a <see cref="Jailbird"/> finishes charging.
         /// </summary>
         public static Event<JailbirdChargeCompleteEventArgs> JailbirdChargeComplete { get; set; } = new();
 
@@ -87,12 +89,12 @@ namespace Exiled.Events.Handlers
         public static Event<DisruptorFiringEventArgs> DisruptorFiring { get; set; } = new();
 
         /// <summary>
-        /// Invoked before the Jailbird's <see cref="InventorySystem.Items.Jailbird.JailbirdWearState"/> is changed.
+        /// Invoked before the Jailbird's <see cref="JailbirdWearState"/> is changed.
         /// </summary>
         public static Event<JailbirdChangingWearStateEventArgs> JailbirdChangingWearState { get; set; } = new();
 
         /// <summary>
-        /// Invoked after the Jailbird's <see cref="InventorySystem.Items.Jailbird.JailbirdWearState"/> is changed.
+        /// Invoked after the Jailbird's <see cref="JailbirdWearState"/> is changed.
         /// </summary>
         public static Event<JailbirdChangedWearStateEventArgs> JailbirdChangedWearState { get; set; } = new();
 
@@ -107,13 +109,13 @@ namespace Exiled.Events.Handlers
         public static Event<CacklingEventArgs> Cackling { get; set; } = new();
 
         /// <summary>
-        /// Called before the Jailbird's <see cref="InventorySystem.Items.Jailbird.JailbirdWearState"/> is changed.
+        /// Called before the Jailbird's <see cref="JailbirdWearState"/> is changed.
         /// </summary>
         /// <param name="ev">The <see cref="JailbirdChangingWearStateEventArgs"/> instance.</param>
         public static void OnJailbirdStateChanging(JailbirdChangingWearStateEventArgs ev) => JailbirdChangingWearState.InvokeSafely(ev);
 
         /// <summary>
-        /// Called after the Jailbird's <see cref="InventorySystem.Items.Jailbird.JailbirdWearState"/> is changed.
+        /// Called after the Jailbird's <see cref="JailbirdWearState"/> is changed.
         /// </summary>
         /// <param name="ev">The <see cref="JailbirdChangedWearStateEventArgs"/> instance.</param>
         public static void OnJailbirdStateChanged(JailbirdChangedWearStateEventArgs ev) => JailbirdChangedWearState.InvokeSafely(ev);
@@ -180,7 +182,7 @@ namespace Exiled.Events.Handlers
         public static void OnKeycardInteracting(KeycardInteractingEventArgs ev) => KeycardInteracting.InvokeSafely(ev);
 
         /// <summary>
-        /// Called before the server processes a <see cref="API.Features.Items.Jailbird"/> message: raises <see cref="Swinging"/>, <see cref="ChargingJailbird"/> or <see cref="JailbirdChargeComplete"/>.
+        /// Called before the server processes a <see cref="Jailbird"/> message: raises <see cref="Swinging"/>, <see cref="ChargingJailbird"/> or <see cref="JailbirdChargeComplete"/>.
         /// </summary>
         /// <param name="ev">The <see cref="PlayerProcessingJailbirdMessageEventArgs"/> instance.</param>
         public static void OnProcessingJailbirdMessage(PlayerProcessingJailbirdMessageEventArgs ev)
@@ -201,7 +203,6 @@ namespace Exiled.Events.Handlers
                     ChargingJailbirdEventArgs chargingEv = new(ev.Player.ReferenceHub, jailbird, ev.IsAllowed);
                     ChargingJailbird.InvokeSafely(chargingEv);
 
-                    // Same as the old patch: on deny, take the jailbird out of the hand and equip it again.
                     if (ev.IsAllowed && !chargingEv.IsAllowed)
                     {
                         chargingEv.Player.RemoveHeldItem(destroy: false);
@@ -215,7 +216,6 @@ namespace Exiled.Events.Handlers
                     JailbirdChargeCompleteEventArgs chargeCompleteEv = new(ev.Player.ReferenceHub, jailbird, ev.IsAllowed);
                     JailbirdChargeComplete.InvokeSafely(chargeCompleteEv);
 
-                    // Same as the old patch: on deny, take the jailbird out of the hand and give it back unequipped.
                     if (ev.IsAllowed && !chargeCompleteEv.IsAllowed)
                     {
                         chargeCompleteEv.Player.RemoveHeldItem(destroy: false);
