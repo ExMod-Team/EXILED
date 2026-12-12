@@ -99,16 +99,6 @@ namespace Exiled.API.Features
         /// <param name="prefabType">The <see cref="PrefabType"/>.</param>
         /// <param name="position">The <see cref="Vector3"/> position where the <see cref="GameObject"/> will spawn.</param>
         /// <param name="rotation">The <see cref="Quaternion"/> rotation of the <see cref="GameObject"/>.</param>
-        /// <returns>Returns the <see cref="GameObject"/> instantied.</returns>
-        [Obsolete("This method will be removed in Exiled 10 in favour of overload with more parameters")]
-        public static GameObject Spawn(PrefabType prefabType, Vector3 position, Quaternion? rotation) => Spawn(prefabType, position, rotation, true);
-
-        /// <summary>
-        /// Spawns the <see cref="GameObject"/> of the specified <see cref="PrefabType"/>.
-        /// </summary>
-        /// <param name="prefabType">The <see cref="PrefabType"/>.</param>
-        /// <param name="position">The <see cref="Vector3"/> position where the <see cref="GameObject"/> will spawn.</param>
-        /// <param name="rotation">The <see cref="Quaternion"/> rotation of the <see cref="GameObject"/>.</param>
         /// <param name="spawn">Whether the <see cref="PrefabType"/> should be initially spawned.</param>
         /// <returns>Returns the <see cref="GameObject"/> instantied.</returns>
         public static GameObject Spawn(PrefabType prefabType, Vector3 position = default, Quaternion? rotation = null, bool spawn = true)
@@ -136,19 +126,6 @@ namespace Exiled.API.Features
 
             return newGameObject;
         }
-
-        /// <summary>
-        /// Spawns the <see cref="GameObject"/> of the specified <see cref="PrefabType"/>.
-        /// </summary>
-        /// <param name="prefabType">The <see cref="PrefabType"/>.</param>
-        /// <param name="position">The <see cref="Vector3"/> position where the <see cref="GameObject"/> will spawn.</param>
-        /// <param name="rotation">The <see cref="Quaternion"/> rotation of the <see cref="GameObject"/>.</param>
-        /// <typeparam name="T">The <see cref="Component"/> type.</typeparam>
-        /// <returns>Returns the <see cref="Component"/> of the <see cref="GameObject"/>.</returns>
-        [Obsolete("This method will be removed in Exiled 10 in favour of overload with more parameters")]
-        public static T Spawn<T>(PrefabType prefabType, Vector3 position, Quaternion? rotation)
-            where T : Component
-            => Spawn<T>(prefabType, position, rotation, true);
 
         /// <summary>
         /// Spawns the <see cref="GameObject"/> of the specified <see cref="PrefabType"/>.

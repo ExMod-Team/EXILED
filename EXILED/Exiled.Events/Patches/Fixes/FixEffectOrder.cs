@@ -83,7 +83,7 @@ namespace Exiled.Events.Patches.Fixes
             int offset = 6;
             if (newInstructions[intensityCallIndex - offset].opcode == OpCodes.Dup)
             {
-                // specific to Yellow candy that get it's Instance from a OpCodes.Dup
+                // Specific to Yellow candy that get it's Instance from a OpCodes.Dup
                 newInstructions.RemoveAt(intensityCallIndex);
                 newInstructions.RemoveAt(intensityCallIndex - offset);
             }

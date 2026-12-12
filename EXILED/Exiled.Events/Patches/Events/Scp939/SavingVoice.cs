@@ -17,6 +17,7 @@ namespace Exiled.Events.Patches.Events.Scp939
 
     using HarmonyLib;
 
+    using PlayerRoles.PlayableScps.Scp939;
     using PlayerRoles.PlayableScps.Scp939.Mimicry;
     using PlayerRoles.Subroutines;
 
@@ -25,11 +26,11 @@ namespace Exiled.Events.Patches.Events.Scp939
     using static HarmonyLib.AccessTools;
 
     /// <summary>
-    /// Patches <see cref="KillAssistTracker{T}.OnAnyPlayerKilled(ReferenceHub, DamageHandlerBase)" />
+    /// Patches <see cref="MimicryRecorder.OnKillAssist(ReferenceHub, DamageHandlerBase)" />
     /// to add the <see cref="Scp939.SavingVoice" /> event.
     /// </summary>
     [EventPatch(typeof(Scp939), nameof(Scp939.SavingVoice))]
-    [HarmonyPatch(typeof(MimicryRecorder), nameof(MimicryRecorder.OnAnyPlayerKilled))]
+    [HarmonyPatch(typeof(MimicryRecorder), nameof(MimicryRecorder.OnKillAssist))]
     internal static class SavingVoice
     {
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator)
@@ -38,14 +39,15 @@ namespace Exiled.Events.Patches.Events.Scp939
 
             Label ret = generator.DefineLabel();
 
-            int offset = 3;
-            int index = newInstructions.FindIndex(i => i.operand == (object)Method(typeof(MimicryRecorder), nameof(MimicryRecorder.IsPrivacyAccepted))) + offset;
+            // Since 15.0 the kill checks (attacked recently, killed by an SCP) run in KillAssistTracker<T>.OnAnyPlayerKilled,
+            // which then calls this override to save the voice.
+            int index = 0;
 
             newInstructions.InsertRange(index, new[]
             {
                 // this.Owner
                 new CodeInstruction(OpCodes.Ldarg_0).MoveLabelsFrom(newInstructions[index]),
-                new(OpCodes.Callvirt, PropertyGetter(typeof(MimicryRecorder), nameof(MimicryRecorder.Owner))),
+                new(OpCodes.Call, PropertyGetter(typeof(StandardSubroutine<Scp939Role>), nameof(StandardSubroutine<Scp939Role>.Owner))),
 
                 // ply
                 new CodeInstruction(OpCodes.Ldarg_1),

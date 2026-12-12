@@ -81,14 +81,14 @@ namespace Exiled.API.Enums
         Scp127Large,
 
         /// <summary>
-        /// Represents the window in <see cref="RoomType.EzGateA"/>.
+        /// Represents the window in <see cref="RoomType.EzGateB"/>.
         /// </summary>
-        GateAPit,
+        GateBSecurity,
 
         /// <summary>
-        /// Represents the window in <see cref="RoomType.EzGateA"/>.
+        /// Represents the window in <see cref="RoomType.EzGateB"/>.
         /// </summary>
-        GateAArmory,
+        GateBHallway,
 
         /// <summary>
         /// Represents the window in <see cref="RoomType.HczLoadingBay"/>.

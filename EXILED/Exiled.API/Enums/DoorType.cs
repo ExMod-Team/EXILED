@@ -329,7 +329,7 @@ namespace Exiled.API.Enums
         ServerRoomCloset,
 
         /// <summary>
-        /// Represents the checkpoint that handle door for <see cref="DoorType.Scp106Primary"/> and <see cref="DoorType.Scp106Secondary"/>.
+        /// Represents the checkpoint that handle door for <see cref="Scp106Primary"/> and <see cref="Scp106Secondary"/>.
         /// </summary>
         Scp106Checkpoint,
 
@@ -432,5 +432,25 @@ namespace Exiled.API.Enums
         /// Represents any MiniWaveElevator Door.
         /// </summary>
         ElevatorSurfaceMiniwaveSpawn,
+
+        /// <summary>
+        /// Represents Door.
+        /// </summary>
+        Lcz914Down,
+
+        /// <summary>
+        /// Represents Door.
+        /// </summary>
+        Lcz914Up,
+
+        /// <summary>
+        /// Represents Door.
+        /// </summary>
+        EzGateBSecurity,
+
+        /// <summary>
+        /// Represents Door.
+        /// </summary>
+        EzGateBHallway,
     }
 }

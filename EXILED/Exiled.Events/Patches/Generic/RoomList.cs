@@ -20,8 +20,6 @@ namespace Exiled.Events.Patches.Generic
 
     using MapGeneration;
 
-    using UnityEngine;
-
     using static HarmonyLib.AccessTools;
 
     /// <summary>
@@ -34,13 +32,12 @@ namespace Exiled.Events.Patches.Generic
         {
             List<CodeInstruction> newInstructions = ListPool<CodeInstruction>.Pool.Get(codeInstructions);
 
-            // Room.Get(gameObject).InternalCreate();
+            // Room.Get(this).InternalCreate();
             newInstructions.InsertRange(
                 0,
                 new CodeInstruction[]
                 {
                     new(OpCodes.Ldarg_0),
-                    new(OpCodes.Callvirt, PropertyGetter(typeof(Component), nameof(Component.gameObject))),
                     new(OpCodes.Callvirt, Method(typeof(Room), nameof(Room.CreateComponent))),
                 });
 

@@ -22,9 +22,19 @@ namespace Exiled.Events.EventArgs.Scp079
         /// </summary>
         /// <param name="recontainer">The <see cref="BreakableGlass"/> instance.</param>
         public RecontainingEventArgs(BreakableGlass recontainer)
+            : this(recontainer, !recontainer.LastAttacker.IsSet)
+        {
+        }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="RecontainingEventArgs" /> class.
+        /// </summary>
+        /// <param name="recontainer">The <see cref="BreakableGlass"/> instance.</param>
+        /// <param name="isAutomatic"><inheritdoc cref="IsAutomatic"/></param>
+        public RecontainingEventArgs(BreakableGlass recontainer, bool isAutomatic)
         {
             Player = Player.Get(recontainer.LastAttacker.Hub);
-            IsAutomatic = recontainer.LastAttacker.IsSet;
+            IsAutomatic = isAutomatic;
         }
 
         /// <summary>

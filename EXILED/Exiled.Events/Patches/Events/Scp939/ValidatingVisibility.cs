@@ -42,13 +42,16 @@ namespace Exiled.Events.Patches.Events.Scp939
             Label ret = generator.DefineLabel();
             Label end = generator.DefineLabel();
 
-            int index = newInstructions.FindIndex(i => i.LoadsConstant(0));
+            // if (!base.ValidateVisibility(hub)) return false;
+            int index = newInstructions.FindIndex(i => i.Calls(Method(typeof(PlayerRoles.Visibility.VisibilityController), nameof(PlayerRoles.Visibility.VisibilityController.ValidateVisibility)))) + 2;
 
             newInstructions[index].labels.Add(ret);
 
             newInstructions.InsertRange(index, StaticCallEvent(generator, ev, ret, newInstructions[index], Scp939VisibilityState.None, false));
 
-            index = newInstructions.FindIndex(i => i.LoadsConstant(1));
+            // if (!HitboxIdentity.IsEnemy(this.Owner, hub)) return true;
+            // (anchored on the call: the first "ldc.i4.1" now is the one in the event block inserted above)
+            index = newInstructions.FindIndex(i => i.opcode == OpCodes.Call && i.operand is System.Reflection.MethodInfo { Name: nameof(HitboxIdentity.IsEnemy) } method && method.DeclaringType == typeof(HitboxIdentity)) + 2;
 
             newInstructions.InsertRange(index, StaticCallEvent(generator, ev, ret, newInstructions[index], Scp939VisibilityState.SeenAsScp));
 

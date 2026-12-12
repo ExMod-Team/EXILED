@@ -11,7 +11,6 @@ namespace Exiled.Events.Patches.Events.Player
     using System.Reflection.Emit;
 
     using Exiled.API.Features.Pools;
-    using Exiled.API.Features.Ragdoll;
     using Exiled.Events.Attributes;
     using Exiled.Events.EventArgs.Player;
 
@@ -29,10 +28,9 @@ namespace Exiled.Events.Patches.Events.Player
 
     /// <summary>
     /// Patches <see cref="RagdollManager.ServerSpawnRagdoll(ReferenceHub, DamageHandlerBase)" />.
-    /// <br>Adds the <see cref="Player.SpawningRagdoll" /> and <see cref="Player.SpawnedRagdoll"/> events.</br>
+    /// <br>Adds the <see cref="Player.SpawningRagdoll" /> event.</br>
     /// </summary>
     [EventPatch(typeof(Player), nameof(Player.SpawningRagdoll))]
-    [EventPatch(typeof(Player), nameof(Player.SpawnedRagdoll))]
     [HarmonyPatch(typeof(RagdollManager), nameof(RagdollManager.ServerSpawnRagdoll))]
     internal static class SpawningRagdoll
     {
@@ -104,29 +102,6 @@ namespace Exiled.Events.Patches.Events.Player
                 new(OpCodes.Ldloc_S, ev.LocalIndex),
                 new(OpCodes.Callvirt, PropertyGetter(typeof(SpawningRagdollEventArgs), nameof(SpawningRagdollEventArgs.Info))),
                 new(OpCodes.Callvirt, PropertySetter(typeof(BasicRagdoll), nameof(BasicRagdoll.NetworkInfo))),
-            });
-
-            newInstructions.InsertRange(newInstructions.Count - 2, new CodeInstruction[]
-            {
-                // ev.Player
-                new(OpCodes.Ldloc_S, ev.LocalIndex),
-                new(OpCodes.Callvirt, PropertyGetter(typeof(SpawningRagdollEventArgs), nameof(SpawningRagdollEventArgs.Player))),
-
-                // Ragdoll::Get(basicRagdoll)
-                new(OpCodes.Ldloc_1),
-                new(OpCodes.Call, Method(typeof(Ragdoll), nameof(Ragdoll.Get), new[] { typeof(BasicRagdoll) })),
-
-                // ev.Info
-                new(OpCodes.Ldloc_S, ev.LocalIndex),
-                new(OpCodes.Callvirt, PropertyGetter(typeof(SpawningRagdollEventArgs), nameof(SpawningRagdollEventArgs.Info))),
-
-                // ev.DamageHandlerBase
-                new(OpCodes.Ldloc_S, ev.LocalIndex),
-                new(OpCodes.Callvirt, PropertyGetter(typeof(SpawningRagdollEventArgs), nameof(SpawningRagdollEventArgs.DamageHandlerBase))),
-
-                // Player::OnSpawnedRagdoll(new SpawnedRagdollEventArgs(ev.Player, Ragdoll::Get(basicRagdoll), ev.Info, ev.DamageHandlerBase))
-                new(OpCodes.Newobj, GetDeclaredConstructors(typeof(SpawnedRagdollEventArgs))[0]),
-                new(OpCodes.Call, Method(typeof(Player), nameof(Player.OnSpawnedRagdoll))),
             });
 
             for (int z = 0; z < newInstructions.Count; z++)

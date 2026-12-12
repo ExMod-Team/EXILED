@@ -24,7 +24,7 @@ namespace Exiled.Events.Patches.Events.Scp3114
 
     /// <summary>
     ///     Patches <see cref="Scp3114VoiceLines.ServerPlayConditionally" />.
-    ///     Adds the <see cref="Handlers.Scp3114.VoiceLines" /> event.
+    ///     Adds the <see cref="Scp3114.VoiceLines" /> event.
     /// </summary>
     [EventPatch(typeof(Scp3114), nameof(Scp3114.VoiceLines))]
     [HarmonyPatch(typeof(Scp3114VoiceLines), nameof(Scp3114VoiceLines.ServerPlayConditionally))]

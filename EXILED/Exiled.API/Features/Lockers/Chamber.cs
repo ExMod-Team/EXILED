@@ -314,7 +314,14 @@ namespace Exiled.API.Features.Lockers
             if (Chambers.TryGetValue(chamber, out Chamber chmb))
                 return chmb;
 
-            return new(chamber, Locker.Get(x => x.Chambers.Any(x => x.Base == chamber)).FirstOrDefault());
+            Locker locker = Locker.Get(x => x.Chambers.Any(x => x.Base == chamber)).FirstOrDefault();
+            if (locker == null)
+            {
+                Log.Error($"Failed to find chamber for {chamber}!");
+                return null;
+            }
+
+            return new(chamber, locker);
         }
     }
 }

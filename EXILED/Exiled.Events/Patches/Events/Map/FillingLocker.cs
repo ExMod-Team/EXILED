@@ -40,13 +40,11 @@ namespace Exiled.Events.Patches.Events.Map
             int index = newInstructions.FindIndex(instruction => instruction.Calls(Method(typeof(List<ItemPickupBase>), nameof(List<ItemPickupBase>.Add), new[] { typeof(ItemPickupBase) }))) + offset;
 
             newInstructions.InsertRange(
-                index,
-                new[]
-                {
+                index, [
                     // FillingLockerEventArgs ev = new(ItemPickupBase, loockerChamber)
-                    new(OpCodes.Ldloc_S, 5),
+                    new CodeInstruction(OpCodes.Ldloc_S, 5).MoveLabelsFrom(newInstructions[index]),
                     new(OpCodes.Ldarg_0),
-                    new CodeInstruction(OpCodes.Newobj, GetDeclaredConstructors(typeof(FillingLockerEventArgs))[0]),
+                    new(OpCodes.Newobj, GetDeclaredConstructors(typeof(FillingLockerEventArgs))[0]),
                     new(OpCodes.Dup),
 
                     // Map.OnFillingLocker(ev)
@@ -56,7 +54,7 @@ namespace Exiled.Events.Patches.Events.Map
                     //     return;
                     new(OpCodes.Callvirt, PropertyGetter(typeof(FillingLockerEventArgs), nameof(FillingLockerEventArgs.IsAllowed))),
                     new(OpCodes.Brfalse_S, returnLabel),
-                });
+                ]);
 
             newInstructions[newInstructions.Count - 1].WithLabels(returnLabel);
 

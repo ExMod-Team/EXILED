@@ -28,7 +28,6 @@
         <Reference Include="Assembly-CSharp-firstpass" Private="false" />
         <Reference Include="CommandSystem.Core" Private="false" />
         <Reference Include="DigitalDust" Private="false" />
-        <Reference Include="DiscordGameSDK" Private="false" />
         <Reference Include="LabApi" Private="false" />
         <Reference Include="LiteNetLib4Mirror" Private="false" />
         <Reference Include="Pooling" Private="false" />
@@ -38,6 +37,7 @@
         <Reference Include="Northwood.Versioning" Private="false" />
         <Reference Include="NorthwoodLib" Private="false" />
         <Reference Include="Unity.TextMeshPro" Private="false" />
+        <Reference Include="Unity.RenderPipelines.HighDefinition.Runtime" Private="false" />
         <Reference Include="UnityEngine" Private="false" />
         <Reference Include="UnityEngine.AudioModule" Private="false" />
         <Reference Include="UnityEngine.AnimationModule" Private="false" />

@@ -42,7 +42,7 @@ namespace Exiled.Events.EventArgs.Player
         /// <summary>
         /// Gets the player in owner of the item.
         /// </summary>
-        public Exiled.API.Features.Player Player { get; }
+        public API.Features.Player Player { get; }
 
         /// <summary>
         /// Gets MicroHid item.

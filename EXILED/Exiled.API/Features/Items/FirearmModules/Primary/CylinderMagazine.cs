@@ -53,7 +53,7 @@ namespace Exiled.API.Features.Items.FirearmModules.Primary
         public override int ConstantMaxAmmo => CylinderModule._defaultCapacity;
 
         /// <summary>
-        /// Gets or sets an used <see cref="Exiled.API.Enums.AmmoType"/> for this magazine.
+        /// Gets or sets an used <see cref="Enums.AmmoType"/> for this magazine.
         /// </summary>
         public override AmmoType AmmoType
         {

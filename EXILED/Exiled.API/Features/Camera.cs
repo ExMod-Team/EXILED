@@ -16,8 +16,6 @@ namespace Exiled.API.Features
     using Exiled.API.Extensions;
     using Exiled.API.Interfaces;
 
-    using MapGeneration;
-
     using PlayerRoles.PlayableScps.Scp079;
     using PlayerRoles.PlayableScps.Scp079.Cameras;
     using PlayerRoles.PlayableScps.Scp079.GUI;
@@ -88,10 +86,15 @@ namespace Exiled.API.Features
             ["WARHEAD ARMORY"] = CameraType.HczWarheadArmory,
             ["WARHEAD CONTROL"] = CameraType.HczWarheadControl,
             ["WARHEAD HALLWAY"] = CameraType.HczWarheadHallway,
+            ["173 STAIRS"] = CameraType.Hcz173Stairs,
+            ["173 CONT CHAMBER"] = CameraType.Hcz173ContChamber,
 
             // Light Containment Zone
-            ["173 BOTTOM"] = CameraType.Lcz173Bottom,
-            ["173 HALL"] = CameraType.Lcz173Hall,
+            ["PT BOTTOM"] = CameraType.LczPtBottom,
+            ["PT HALL"] = CameraType.LczPtHall,
+            ["PT STAIRS"] = CameraType.LczPtStairs,
+            ["PT CONT CHAMBER"] = CameraType.LczPtContChamber,
+
             ["914 AIRLOCK"] = CameraType.Lcz914Airlock,
             ["914 ELEVATOR LOWER"] = CameraType.Lcz914ElevatorLower,
             ["914 ELEVATOR UPPER"] = CameraType.Lcz914ElevatorUpper,
@@ -111,10 +114,12 @@ namespace Exiled.API.Features
             ["GLASSROOM"] = CameraType.LczGlassroom,
             ["GLASSROOM ENTRY"] = CameraType.LczGlassroomEntry,
             ["GREENHOUSE"] = CameraType.LczGreenhouse,
+            ["GREENHOUSE 2"] = CameraType.LczGreenhouse2,
             ["LCZ CROSSING"] = CameraType.LczCrossing,
             ["LCZ CURVE"] = CameraType.LczCurve,
             ["LCZ ELEV SYS A"] = CameraType.LczElevSysA,
             ["LCZ ELEV SYS B"] = CameraType.LczElevSysB,
+            ["LCZ ELEV SYS C"] = CameraType.LczElevSysC,
             ["LCZ HALLWAY"] = CameraType.LczHallway,
             ["LCZ THREE-WAY"] = CameraType.LczThreeWay,
             ["PC OFFICE"] = CameraType.LczPcOffice,
@@ -367,14 +372,6 @@ namespace Exiled.API.Features
         public static Camera Get(ushort cameraId) => Scp079InteractableBase.TryGetInteractable(cameraId, out Scp079InteractableBase scp079) ? Get(scp079.gameObject) : null;
 
         /// <summary>
-        /// Gets a <see cref="Camera"/> given the specified <paramref name="cameraId"/>.
-        /// </summary>
-        /// <param name="cameraId">The camera id to be searched for.</param>
-        /// <returns>The <see cref="Camera"/> with the given id or <see langword="null"/> if not found.</returns>
-        [Obsolete("use Ushort instead of Uint", true)]
-        public static Camera Get(uint cameraId) => Get((ushort)cameraId);
-
-        /// <summary>
         /// Gets a <see cref="Camera"/> given the specified <paramref name="cameraName"/>.
         /// </summary>
         /// <param name="cameraName">The name of the camera.</param>
@@ -428,15 +425,6 @@ namespace Exiled.API.Features
         public static bool TryGet(ushort cameraId, out Camera result) => (result = Get(cameraId)) != null;
 
         /// <summary>
-        /// Gets a <see cref="Camera"/> given the specified <paramref name="cameraId"/>.
-        /// </summary>
-        /// <param name="cameraId">The id camera to be shearch.</param>
-        /// <param name="result">the result of <see cref="Camera"/>, if <paramref name="cameraId"/> is valid.</param>
-        /// <returns><see langword="true"/> if <see cref="Camera"/> is not <see langword="null"/>, or <see langword="false"/> if <see cref="Camera"/> is <see langword="null"/>.</returns>
-        [Obsolete("use Ushort instead of Uint", true)]
-        public static bool TryGet(uint cameraId, out Camera result) => (result = Get(cameraId)) != null;
-
-        /// <summary>
         /// Gets a <see cref="Camera"/> given the specified <paramref name="cameraName"/>.
         /// </summary>
         /// <param name="cameraName">The name of the camera.</param>
@@ -466,26 +454,6 @@ namespace Exiled.API.Features
         /// <returns>A string containing Camera-related data.</returns>
         public override string ToString() => $"({Type}) [{Room}] *{Name}* |{Id}| ={IsBeingUsed}=";
 
-        private CameraType GetCameraType()
-        {
-            if (NameToCameraType.ContainsKey(Name))
-                return NameToCameraType[Name];
-            return Base.Room.Name switch
-            {
-                RoomName.Hcz049 => Name switch
-                {
-                    "173 STAIRS" => CameraType.Hcz173Stairs,
-                    "173 CONT CHAMBER" => CameraType.Hcz173ContChamber,
-                    _ => CameraType.Unknown,
-                },
-                RoomName.Lcz173 => Name switch
-                {
-                    "173 STAIRS" => CameraType.Lcz173Stairs,
-                    "173 CONT CHAMBER" => CameraType.Lcz173ContChamber,
-                    _ => CameraType.Unknown,
-                },
-                _ => CameraType.Unknown,
-            };
-        }
+        private CameraType GetCameraType() => NameToCameraType.GetValueOrDefault(Name, CameraType.Unknown);
     }
 }

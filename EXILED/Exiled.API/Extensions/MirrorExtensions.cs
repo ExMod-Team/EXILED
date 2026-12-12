@@ -364,8 +364,8 @@ namespace Exiled.API.Extensions
         /// <param name="player">Target to spawn decal for.</param>
         /// <param name="position">The position of the decal.</param>
         /// <param name="sourcePosition">The raycast origin used to determine the decal's orientation.</param>
-        /// <param name="decalType">The <see cref="Decals.DecalPoolType"/>.</param>
-        /// <param name="firearmType">The <see cref="Enums.FirearmType"/> to use.</param>
+        /// <param name="decalType">The <see cref="DecalPoolType"/>.</param>
+        /// <param name="firearmType">The <see cref="FirearmType"/> to use.</param>
         /// <returns><see langword="true"/> if the decal was successfully spawned; otherwise, <see langword="false"/>.</returns>
         public static bool SpawnDecal(this Player player, Vector3 position, Vector3 sourcePosition, DecalPoolType decalType, FirearmType firearmType = FirearmType.Com15)
         {
@@ -406,8 +406,8 @@ namespace Exiled.API.Extensions
         /// <param name="targets">The targets for which to spawn the decal.</param>
         /// <param name="position">The position of the decal.</param>
         /// <param name="sourcePosition">The raycast origin used to determine the decal's orientation.</param>
-        /// <param name="decalType">The <see cref="Decals.DecalPoolType"/>.</param>
-        /// <param name="firearmType">The <see cref="Enums.FirearmType"/> to use.</param>
+        /// <param name="decalType">The <see cref="DecalPoolType"/>.</param>
+        /// <param name="firearmType">The <see cref="FirearmType"/> to use.</param>
         /// <returns><see langword="true"/> if the decal was successfully spawned; otherwise, <see langword="false"/>.</returns>
         public static bool SpawnDecal(this IEnumerable<Player> targets, Vector3 position, Vector3 sourcePosition, DecalPoolType decalType, FirearmType firearmType = FirearmType.Com15)
         {
@@ -762,7 +762,7 @@ namespace Exiled.API.Extensions
         /// Moves object for the player.
         /// </summary>
         /// <param name="player">Target to send.</param>
-        /// <param name="identity">The <see cref="Mirror.NetworkIdentity"/> to move.</param>
+        /// <param name="identity">The <see cref="NetworkIdentity"/> to move.</param>
         /// <param name="pos">The position to change.</param>
         public static void MoveNetworkIdentityObject(this Player player, NetworkIdentity identity, Vector3 pos)
         {
@@ -781,7 +781,7 @@ namespace Exiled.API.Extensions
         /// Scales an object for the specified player.
         /// </summary>
         /// <param name="player">Target to send.</param>
-        /// <param name="identity">The <see cref="Mirror.NetworkIdentity"/> to scale.</param>
+        /// <param name="identity">The <see cref="NetworkIdentity"/> to scale.</param>
         /// <param name="scale">The scale the object needs to be set to.</param>
         public static void ScaleNetworkIdentityObject(this Player player, NetworkIdentity identity, Vector3 scale)
         {
@@ -936,7 +936,7 @@ namespace Exiled.API.Extensions
         /// <summary>
         /// Scales an object for all players.
         /// </summary>
-        /// <param name="identity">The <see cref="Mirror.NetworkIdentity"/> to scale.</param>
+        /// <param name="identity">The <see cref="NetworkIdentity"/> to scale.</param>
         /// <param name="scale">The scale the object needs to be set to.</param>
         public static void ScaleNetworkIdentityObject(this NetworkIdentity identity, Vector3 scale)
         {

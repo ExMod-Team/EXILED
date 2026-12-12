@@ -86,7 +86,7 @@ namespace Exiled.API.Features.Items.FirearmModules.Primary
         }
 
         /// <summary>
-        /// Removes magazine from current <see cref="Exiled.API.Features.Items.Firearm"/>.
+        /// Removes magazine from current <see cref="Items.Firearm"/>.
         /// </summary>
         /// <remarks>
         /// Affects on actual ammo count.
@@ -95,7 +95,7 @@ namespace Exiled.API.Features.Items.FirearmModules.Primary
         public void RemoveMagazine() => MagazineModule.ServerRemoveMagazine();
 
         /// <summary>
-        /// Inserts current magazine from current <see cref="Exiled.API.Features.Items.Firearm"/>.
+        /// Inserts current magazine from current <see cref="Items.Firearm"/>.
         /// </summary>
         public void InsertMagazine() => MagazineModule.ServerInsertEmptyMagazine();
 

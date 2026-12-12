@@ -12,6 +12,8 @@ namespace Exiled.Events.Handlers
     using Exiled.Events.EventArgs.Scp079;
     using Exiled.Events.Features;
 
+    using LabApi.Events.Arguments.Scp079Events;
+
     /// <summary>
     /// SCP-079 related events.
     /// </summary>
@@ -149,8 +151,14 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called after SCP-079 is recontained.
         /// </summary>
-        /// <param name="ev">The <see cref="RecontainedEventArgs" /> instance.</param>
-        public static void OnRecontained(RecontainedEventArgs ev) => Recontained.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="Scp079RecontainedEventArgs" /> instance.</param>
+        public static void OnRecontained(Scp079RecontainedEventArgs ev)
+        {
+            if (!Recontained.Patched || API.Features.Recontainer.Base == null)
+                return;
+
+            Recontained.InvokeSafely(new RecontainedEventArgs(API.Features.Player.Get(ev.Player.ReferenceHub), API.Features.Recontainer.Base));
+        }
 
         /// <summary>
         /// Called before SCP-079 sends a ping.
