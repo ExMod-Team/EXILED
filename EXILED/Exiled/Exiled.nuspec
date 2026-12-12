@@ -9,7 +9,7 @@
     <copyright>Copyright © ExMod Team 2024 - $year$</copyright>
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
     <repository type="Git" url="https://github.com/Exmod-Team/EXILED" />
-    <license type="file">LICENSE.txt</license>
+    <license type="file">LICENSE</license>
     <readme>README.md</readme>
     <projectUrl>https://github.com/ExMod-Team/EXILED</projectUrl>
     <icon>images\Exiled_Icon.png</icon>
@@ -22,7 +22,7 @@
   </metadata>
 
   <files>
-    <file src="..\..\LICENSE" target="LICENSE.txt" />
+    <file src="..\..\LICENSE" target="LICENSE" />
     <file src="..\..\.github\README.md" target="\" />
 
     <!-- Project files -->
