@@ -52,13 +52,17 @@ namespace Exiled.Events.Patches.Events.Scp106
                     new(OpCodes.Callvirt, PropertyGetter(typeof(Scp106HuntersAtlasAbility), nameof(Scp106HuntersAtlasAbility.Owner))),
                     new(OpCodes.Call, Method(typeof(Player), nameof(Player.Get), new[] { typeof(ReferenceHub) })),
 
+                    // rawPosition
+                    new(OpCodes.Ldarg_0),
+                    new(OpCodes.Ldfld, Field(typeof(Scp106HuntersAtlasAbility), nameof(Scp106HuntersAtlasAbility._syncPos))),
+
                     // safePosition
                     new(OpCodes.Ldloc_0),
 
                     // true
                     new(OpCodes.Ldc_I4_1),
 
-                    // TeleportingEventArgs ev = new(player, safePosition, true);
+                    // TeleportingEventArgs ev = new(player, rawPosition, safePosition, true);
                     new(OpCodes.Newobj, GetDeclaredConstructors(typeof(TeleportingEventArgs))[0]),
                     new(OpCodes.Dup),
                     new(OpCodes.Dup),
