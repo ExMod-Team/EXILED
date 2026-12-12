@@ -1508,7 +1508,7 @@ namespace Exiled.API.Features
                         if (!player.IsVerified || player.Nickname is null)
                             continue;
 
-                        if (!player.Nickname.ToLower().Contains(args.ToLower()))
+                        if (player.Nickname.IndexOf(args, StringComparison.CurrentCultureIgnoreCase) < 0)
                             continue;
 
                         string secondString = player.Nickname;

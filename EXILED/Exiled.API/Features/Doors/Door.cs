@@ -383,10 +383,21 @@ namespace Exiled.API.Features.Doors
         /// <returns>The door closest to the provided position.</returns>
         public static Door GetClosest(Vector3 position, out float distance)
         {
-            Door doorToReturn = List.OrderBy(door => Vector3.Distance(position, door.Position)).FirstOrDefault();
+            Door closest = null;
+            float bestSquaredDistance = float.PositiveInfinity;
 
-            distance = Vector3.Distance(position, doorToReturn.Position);
-            return doorToReturn;
+            foreach (Door door in List)
+            {
+                float squaredDistance = (door.Position - position).sqrMagnitude;
+                if (closest is null || squaredDistance < bestSquaredDistance)
+                {
+                    closest = door;
+                    bestSquaredDistance = squaredDistance;
+                }
+            }
+
+            distance = Mathf.Sqrt(bestSquaredDistance);
+            return closest;
         }
 
         /// <summary>
