@@ -25,7 +25,7 @@ namespace Exiled.Events.EventArgs.Player
         public ConsumingItemEventArgs(ReferenceHub hub, InventorySystem.Items.Usables.Consumable item)
         {
             Player = Player.Get(hub);
-            Consumable = Item.Get(item) as Consumable;
+            Consumable = Item.Get<Consumable>(item);
         }
 
         /// <summary>

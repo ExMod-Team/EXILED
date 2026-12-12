@@ -59,13 +59,8 @@ namespace Exiled.API.Features
         /// <param name="translation">The translation should be show in the subtitles.</param>
         /// <param name="isHeld">Indicates whether C.A.S.S.I.E has to hold the message.</param>
         /// <param name="isNoisy">Indicates whether C.A.S.S.I.E has to make noises during the message.</param>
-        /// <param name="isSubtitles">Indicates whether C.A.S.S.I.E has to make subtitles.</param>
-#pragma warning disable IDE0060 // TODO: Deleted the unused param
-        public static void MessageTranslated(string message, string translation, bool isHeld = false, bool isNoisy = true, bool isSubtitles = true)
-#pragma warning restore IDE0060
-        {
+        public static void MessageTranslated(string message, string translation, bool isHeld = false, bool isNoisy = true) =>
             new CassieAnnouncement(new CassieTtsPayload(message, translation, isHeld), 0f, isNoisy ? 1 : 0).AddToQueue();
-        }
 
         /// <summary>
         /// Reproduce a glitchy C.A.S.S.I.E announcement.

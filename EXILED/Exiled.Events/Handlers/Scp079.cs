@@ -154,7 +154,7 @@ namespace Exiled.Events.Handlers
         /// <param name="ev">The <see cref="Scp079RecontainedEventArgs" /> instance.</param>
         public static void OnRecontained(Scp079RecontainedEventArgs ev)
         {
-            if (!Recontained.Patched || API.Features.Recontainer.Base == null)
+            if (!Recontained.Patched)
                 return;
 
             Recontained.InvokeSafely(new RecontainedEventArgs(API.Features.Player.Get(ev.Player.ReferenceHub), API.Features.Recontainer.Base));

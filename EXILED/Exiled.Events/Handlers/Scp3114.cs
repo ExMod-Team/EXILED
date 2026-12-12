@@ -116,7 +116,7 @@ namespace Exiled.Events.Handlers
 
             ev.IsAllowed = exiledEv.IsAllowed;
 
-            if (ev.Forced && wasAllowed && !exiledEv.IsAllowed && exiledEv.Scp3114 is { } scp3114)
+            if ((ev.Forced || wasAllowed) && !exiledEv.IsAllowed && exiledEv.Scp3114 is { } scp3114)
             {
                 scp3114.Identity.RemainingDuration.Trigger(scp3114.Identity._disguiseDurationSeconds);
                 scp3114.Identity.ServerResendIdentity();
