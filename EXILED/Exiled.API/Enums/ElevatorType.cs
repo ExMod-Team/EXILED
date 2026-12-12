@@ -40,6 +40,11 @@ namespace Exiled.API.Enums
         Scp049,
 
         /// <summary>
+        /// Heavy Containment Zone SCP-914 elevator.
+        /// </summary>
+        Scp914,
+
+        /// <summary>
         /// Light Containment Zone checkpoint A elevator.
         /// </summary>
         LczA,
@@ -48,6 +53,11 @@ namespace Exiled.API.Enums
         /// Light Containment Zone checkpoint B elevator.
         /// </summary>
         LczB,
+
+        /// <summary>
+        /// Light Containment Zone checkpoint B elevator.
+        /// </summary>
+        LczC,
 
         /// <summary>
         /// Heavy Containment Zone ServerRoom elevator.
