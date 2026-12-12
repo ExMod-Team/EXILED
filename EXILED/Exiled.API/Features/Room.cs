@@ -456,8 +456,7 @@ namespace Exiled.API.Features
 
             GetComponentsInChildren<BreakableGlass>().ForEach(component =>
             {
-                Window window = new(component, this);
-                window.Room.WindowsValue.Add(window);
+                WindowsValue.Add(Window.GetOrAdd(component, this));
             });
 
             if (GetComponentInChildren<global::TeslaGate>() is global::TeslaGate tesla)
