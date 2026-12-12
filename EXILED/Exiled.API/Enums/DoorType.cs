@@ -21,7 +21,7 @@ namespace Exiled.API.Enums
         /// <summary>
         /// Represents an unknown door.
         /// </summary>
-        UnknownDoor = 0,
+        UnknownDoor,
 
         /// <summary>
         /// Represents the 914 door.
@@ -171,7 +171,7 @@ namespace Exiled.API.Enums
         /// <summary>
         /// Represents the INTERCOM door.
         /// </summary>
-        Intercom = 31,
+        Intercom,
 
         /// <summary>
         /// Represents the LCZ_ARMORY door.
@@ -196,7 +196,7 @@ namespace Exiled.API.Enums
         /// <summary>
         /// Represents the NUKE_SURFACE door.
         /// </summary>
-        NukeSurface = 37,
+        NukeSurface,
 
         /// <summary>
         /// Represents any of the Class-D cell doors.
@@ -231,7 +231,7 @@ namespace Exiled.API.Enums
         /// <summary>
         /// Represents the CHECKPOINT_EZ_HCZ_A door.
         /// </summary>
-        CheckpointEzHczA = 45,
+        CheckpointEzHczA,
 
         /// <summary>
         /// Represents the CHECKPOINT_EZ_HCZ_B door.
