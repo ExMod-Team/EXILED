@@ -7,26 +7,25 @@
 
 namespace Exiled.Events.Patches.Generic
 {
+    using Exiled.API.Features;
     using Exiled.API.Features.Items;
 #pragma warning disable SA1313
 
     using HarmonyLib;
 
-    using InventorySystem.Items.Armor;
+    using PlayerRoles.FirstPersonControl;
 
     /// <summary>
-    /// Patches <see cref="BodyArmor.StaminaRegenMultiplier"/>.
+    /// Patches <see cref="FpcStateProcessor.ServerRegenRate"/>.
     /// Implements <see cref="Armor.StaminaRegenMultiplier"/>.
     /// </summary>
-    [HarmonyPatch(typeof(BodyArmor), nameof(BodyArmor.StaminaRegenMultiplier), MethodType.Getter)]
+    /// <remarks>Since 15.0 the game no longer reads <see cref="InventorySystem.Items.Armor.BodyArmor.StaminaRegenMultiplier"/> (it always returns 1).</remarks>
+    [HarmonyPatch(typeof(FpcStateProcessor), nameof(FpcStateProcessor.ServerRegenRate), MethodType.Getter)]
     internal class StaminaRegenArmor
     {
-        private static void Postfix(BodyArmor __instance, ref float __result)
+        private static void Postfix(FpcStateProcessor __instance, ref float __result)
         {
-            if (__instance.ItemSerial == 0)
-                return;
-
-            if (Item.Get(__instance) is Armor armor)
+            if (Player.TryGet(__instance.Hub, out Player player) && player.CurrentArmor is Armor armor)
                 __result *= armor.StaminaRegenMultiplier;
         }
     }

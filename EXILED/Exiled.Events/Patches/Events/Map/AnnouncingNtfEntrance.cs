@@ -45,6 +45,9 @@ namespace Exiled.Events.Patches.Events.Map
             int offset = 2;
             int index = newInstructions.FindIndex(instruction => instruction.Calls(Method(typeof(UnitNamingRule), nameof(UnitNamingRule.TranslateToCassie)))) + offset;
 
+            // string cassie = rule.TranslateToCassie(lastGeneratedName); (local 4 since 15.0; local 3 is the int scpsLeft)
+            object cassie = newInstructions[index - 1].operand;
+
             newInstructions.InsertRange(
                 index,
                 new CodeInstruction[]
@@ -103,7 +106,7 @@ namespace Exiled.Events.Patches.Events.Map
                     new(OpCodes.Dup),
                     new(OpCodes.Stloc_2),
                     new(OpCodes.Callvirt, Method(typeof(UnitNamingRule), nameof(UnitNamingRule.TranslateToCassie))),
-                    new(OpCodes.Stloc_3),
+                    new(OpCodes.Stloc_S, cassie),
 
                     // scpsLeft = ev.ScpsLeft;
                     new(OpCodes.Ldloc_S, ev.LocalIndex),

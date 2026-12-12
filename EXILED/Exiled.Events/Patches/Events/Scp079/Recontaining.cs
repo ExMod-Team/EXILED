@@ -41,10 +41,12 @@ namespace Exiled.Events.Patches.Events.Scp079
 
             newInstructions.InsertRange(index, new[]
             {
-                // RecontainingEventArgs ev = new(this._activatorGlass)
+                // RecontainingEventArgs ev = new(this._activatorGlass, isAutomatic)
+                // (the game passes true when the last SCP died, false when the glass was broken)
                 new CodeInstruction(OpCodes.Ldarg_0).MoveLabelsFrom(newInstructions[index]),
                 new(OpCodes.Ldfld, Field(typeof(Scp079Recontainer), nameof(Scp079Recontainer._activatorGlass))),
-                new(OpCodes.Newobj, GetDeclaredConstructors(typeof(RecontainingEventArgs))[0]),
+                new(OpCodes.Ldarg_1),
+                new(OpCodes.Newobj, Constructor(typeof(RecontainingEventArgs), new[] { typeof(MapGeneration.Spawnables.BreakableGlass), typeof(bool) })),
                 new(OpCodes.Stloc_S, ev.LocalIndex),
 
                 // Scp079.OnRecontaining(ev)

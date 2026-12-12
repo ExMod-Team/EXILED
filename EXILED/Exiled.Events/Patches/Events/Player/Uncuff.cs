@@ -196,8 +196,8 @@ namespace Exiled.Events.Patches.Events.Player
                     new(OpCodes.Ldloc_0),
                     new(OpCodes.Call, Method(typeof(Player), nameof(Player.Get), new[] { typeof(ReferenceHub) })),
 
-                    // UncuffReason.CufferDied
-                    new(OpCodes.Ldc_I4_2),
+                    // UncuffReason.OutOfRange
+                    new(OpCodes.Ldc_I4_1),
 
                     // RemovedHandcuffsEventArgs ev = new(Cuffer, Target, UncuffReason.OutOfRange)
                     new(OpCodes.Newobj, GetDeclaredConstructors(typeof(RemovedHandcuffsEventArgs))[0]),

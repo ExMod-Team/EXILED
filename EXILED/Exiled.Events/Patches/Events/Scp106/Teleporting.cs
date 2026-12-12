@@ -40,7 +40,8 @@ namespace Exiled.Events.Patches.Events.Scp106
             LocalBuilder ev = generator.DeclareLocal(typeof(TeleportingEventArgs));
             Label continueLabel = generator.DefineLabel();
 
-            int offset = -2;
+            // return safePosition; (since 15.0 a foreach precedes it, so this ldloc.0 is the target of its leave and must keep the label)
+            int offset = -1;
             int index = newInstructions.FindLastIndex(x => x.opcode == OpCodes.Ret) + offset;
 
             newInstructions.InsertRange(
@@ -48,7 +49,7 @@ namespace Exiled.Events.Patches.Events.Scp106
                 new[]
                 {
                     // Player.Get(this.Owner);
-                    new(OpCodes.Ldarg_0),
+                    new CodeInstruction(OpCodes.Ldarg_0).MoveLabelsFrom(newInstructions[index]),
                     new(OpCodes.Callvirt, PropertyGetter(typeof(Scp106HuntersAtlasAbility), nameof(Scp106HuntersAtlasAbility.Owner))),
                     new(OpCodes.Call, Method(typeof(Player), nameof(Player.Get), new[] { typeof(ReferenceHub) })),
 

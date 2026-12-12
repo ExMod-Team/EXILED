@@ -42,7 +42,10 @@ namespace Exiled.Events.Patches.Events.Player
                 index,
                 new CodeInstruction[]
                 {
-                    // bool result = onStack
+                    // bool result = (door.ActiveLocks & ~BypassableLocks) != 0
+                    // (the value on the stack is a ushort mask, so turn it into 0 or 1 first: a bool local keeps only the low byte)
+                    new(OpCodes.Ldc_I4_0),
+                    new(OpCodes.Cgt_Un),
                     new(OpCodes.Stloc_S, result.LocalIndex),
 
                     // this.MicroHid

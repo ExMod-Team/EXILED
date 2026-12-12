@@ -38,6 +38,8 @@ namespace Exiled.Events.Patches.Events.Item
 
             LocalBuilder ev = generator.DeclareLocal(typeof(DisruptorFiringEventArgs));
             Label continueLabel = generator.DefineLabel();
+            Label skipFootprint = generator.DefineLabel();
+            newInstructions[0].WithLabels(skipFootprint);
             newInstructions.InsertRange(0, new CodeInstruction[]
             {
                 // Pickup.Get(this._worldmodel.Identifier.SerialNumber)
@@ -57,7 +59,7 @@ namespace Exiled.Events.Patches.Events.Item
                 new(OpCodes.Ldfld, Field(typeof(DisruptorWorldmodelActionExtension), nameof(DisruptorWorldmodelActionExtension._scheduledFiringState))),
 
                 // true
-                new(OpCodes.Ldc_I4_0),
+                new(OpCodes.Ldc_I4_1),
 
                 // DisruptorFiringEventArgs ev = new DisruptorFiringEventArgs(Pickup.Get(this._worldmodel.Identifier.SerialNumber), Player.Get(this._scheduledAttackerFootprint), this._scheduledFiringState, true)
                 new(OpCodes.Newobj, GetDeclaredConstructors(typeof(DisruptorFiringEventArgs))[0]),
@@ -73,9 +75,13 @@ namespace Exiled.Events.Patches.Events.Item
                 new(OpCodes.Brtrue_S, continueLabel),
                 new(OpCodes.Ret),
 
-                // this._scheduledAttackerFootprint = Attacker.Footprint;
+                // if (ev.Attacker != null)
+                //     this._scheduledAttackerFootprint = ev.Attacker.Footprint;
                 new CodeInstruction(OpCodes.Ldloc_S, ev.LocalIndex).WithLabels(continueLabel),
+                new(OpCodes.Callvirt, PropertyGetter(typeof(DisruptorFiringEventArgs), nameof(DisruptorFiringEventArgs.Attacker))),
+                new(OpCodes.Brfalse_S, skipFootprint),
                 new(OpCodes.Ldarg_0),
+                new(OpCodes.Ldloc_S, ev.LocalIndex),
                 new(OpCodes.Callvirt, PropertyGetter(typeof(DisruptorFiringEventArgs), nameof(DisruptorFiringEventArgs.Attacker))),
                 new(OpCodes.Callvirt, PropertyGetter(typeof(API.Features.Player), nameof(API.Features.Player.Footprint))),
                 new(OpCodes.Stfld, Field(typeof(DisruptorWorldmodelActionExtension), nameof(DisruptorWorldmodelActionExtension._scheduledAttackerFootprint))),

@@ -103,8 +103,8 @@ namespace Exiled.Events.Handlers
         /// <param name="ev">The <see cref="Scp096PryingGateEventArgs" /> instance.</param>
         public static void OnStartPryingGate(Scp096PryingGateEventArgs ev)
         {
-            // LabAPI also raises this when the Gate.TryPry API is used by a player who is not SCP-096; the old patch only covered SCP-096's ability.
-            if (!StartPryingGate.Patched || ev.Player.Role != PlayerRoles.RoleTypeId.Scp096)
+            // LabAPI also raises this when the Gate.TryPry API is used without SCP-096 (the player can be null); the old patch only covered SCP-096's ability.
+            if (!StartPryingGate.Patched || ev.Player?.Role != PlayerRoles.RoleTypeId.Scp096)
                 return;
 
             StartPryingGateEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), ev.Gate.Base, ev.IsAllowed);

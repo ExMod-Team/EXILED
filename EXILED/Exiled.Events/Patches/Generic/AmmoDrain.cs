@@ -182,8 +182,9 @@ namespace Exiled.Events.Patches.Generic
             // insert default instructions for getting ammo drain
             newInstructions.InsertRange(0, AmmoDrainAutomatic.GetInstructions(firearm, ammoDrain, cnt));
 
+            // Math.Min(..., magazine.AmmoStored): since 15.0 the last PumpActionModule.AmmoStored read is the refund of chambered shells, so anchor on the magazine read.
             int offset = 1;
-            int index = newInstructions.FindLastIndex(i => i.Calls(PropertyGetter(typeof(PumpActionModule), nameof(PumpActionModule.AmmoStored)))) + offset;
+            int index = newInstructions.FindLastIndex(i => i.Calls(PropertyGetter(typeof(IAmmoContainerModule), nameof(IAmmoContainerModule.AmmoStored)))) + offset;
 
             // divide max ammo by AmmoDrain
             // we cant cock more ammo than we have in primary magazine, so we limit it due ammo drain

@@ -38,10 +38,9 @@ namespace Exiled.Events.Patches.Events.Player
         {
             List<CodeInstruction> newInstructions = ListPool<CodeInstruction>.Pool.Get(instructions);
 
-            LocalBuilder labEvent = generator.DeclareLocal(typeof(PlayerInteractedDoorEventArgs));
+            LocalBuilder labEvent = generator.DeclareLocal(typeof(PlayerInteractingDoorEventArgs));
 
             Label exiledEvContinue = generator.DefineLabel();
-            Label labEvContinue = generator.DefineLabel();
 
             int offset = -3;
             int index = newInstructions.FindIndex(i => i.Calls(Method(typeof(DoorVariant), nameof(DoorVariant.AllowInteracting)))) + offset;
@@ -110,14 +109,18 @@ namespace Exiled.Events.Patches.Events.Player
                     // PlayerEvents.OnInteractingDoor(labEvent)
                     new(OpCodes.Call, Method(typeof(PlayerEvents), nameof(PlayerEvents.OnInteractingDoor))),
 
-                    // if (!labEvent.IsAllowed) goto bypassLock
+                    // if (!labEvent.IsAllowed || !labEvent.CanOpen) goto bypassLock (the game's LockBypassDenied, as when TryResolveLock refuses)
                     new(OpCodes.Callvirt, PropertyGetter(typeof(PlayerInteractingDoorEventArgs), nameof(PlayerInteractingDoorEventArgs.IsAllowed))),
                     new(OpCodes.Brfalse_S, bypassLock),
-
-                    // canOpen = ev.CanOpen
                     new(OpCodes.Ldloc_S, labEvent.LocalIndex),
-                    new CodeInstruction(OpCodes.Callvirt, PropertyGetter(typeof(PlayerInteractingDoorEventArgs), nameof(PlayerInteractingDoorEventArgs.CanOpen))).WithLabels(labEvContinue),
-                    new(OpCodes.Stloc_0),
+                    new(OpCodes.Callvirt, PropertyGetter(typeof(PlayerInteractingDoorEventArgs), nameof(PlayerInteractingDoorEventArgs.CanOpen))),
+                    new(OpCodes.Brfalse_S, bypassLock),
+
+                    // eventRaised = true;
+                    // ChangeNWLogic stops TryResolveLock from raising the event, so mark it raised here: the game then skips its own
+                    // InteractingDoor event after AllowInteracting and opens the door (canOpen = true), as it does for a lock bypass.
+                    new(OpCodes.Ldc_I4_1),
+                    new(OpCodes.Stloc_2),
                     new(OpCodes.Br_S, elseStatement),
                 });
 

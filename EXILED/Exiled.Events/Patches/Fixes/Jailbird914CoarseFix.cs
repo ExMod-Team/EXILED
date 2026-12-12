@@ -31,16 +31,14 @@ namespace Exiled.Events.Patches.Fixes
         {
             List<CodeInstruction> newInstructions = ListPool<CodeInstruction>.Pool.Get(instructions);
 
-            int offset = -1;
+            // Keep the first loop (Scp914CoarseDamage) and replace the second one (Scp914CoarseCharges) with a constant.
+            // Since 15.0 the method starts with an "if (_914ValuesSet) return;" guard and ends with "_914ValuesSet = true;", which stays.
+            int offset = 1;
             int index = newInstructions.FindIndex(i => i.opcode == OpCodes.Blt_S) + offset;
+            int lastIndex = newInstructions.FindLastIndex(i => i.opcode == OpCodes.Blt_S);
 
             List<Label> labels = newInstructions[index].ExtractLabels();
-
-            int offsetToRemove = 2;
-            int indexToRemove = newInstructions.FindIndex(i => i.opcode == OpCodes.Blt_S) + offsetToRemove;
-            int countToRemove = newInstructions.FindLastIndex(i => i.opcode == OpCodes.Blt_S) - indexToRemove + offsetToRemove;
-
-            newInstructions.RemoveRange(indexToRemove, countToRemove);
+            newInstructions.RemoveRange(index, lastIndex - index + 1);
 
             newInstructions.InsertRange(
                 index,
