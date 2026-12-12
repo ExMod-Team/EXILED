@@ -255,7 +255,7 @@ namespace Exiled.API.Features
             },
             "EZ Breakable Glass" => Room?.Type switch
             {
-                RoomType.EzGateB when Base.name.ElementAtOrDefault(21) == '3' => GlassType.GateBSecurity,
+                RoomType.EzGateB when Base.name.Length is 18 => GlassType.GateBSecurity,
                 RoomType.EzGateB => GlassType.GateBHallway,
                 _ => GlassType.Unknown,
             },
