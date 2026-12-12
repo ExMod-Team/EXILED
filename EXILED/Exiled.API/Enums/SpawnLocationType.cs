@@ -24,7 +24,7 @@ namespace Exiled.API.Enums
         /// <summary>
         /// The inside of SCP-049's Armory room.
         /// </summary>
-        Inside049Armory = 3,
+        Inside049Armory,
 
         /// <summary>
         /// The inside of the inner SCP-079 door.
@@ -79,7 +79,7 @@ namespace Exiled.API.Enums
         /// <summary>
         /// Inside the surface nuke room.
         /// </summary>
-        InsideSurfaceNuke = 15,
+        InsideSurfaceNuke,
 
         /// <summary>
         /// Inside the first SCP-079 gate.
@@ -124,7 +124,7 @@ namespace Exiled.API.Enums
         /// <summary>
         /// Just inside the LCZ WC door.
         /// </summary>
-        InsideLczWc = 26,
+        InsideLczWc,
 
         /// <summary>
         /// Inside the Glass Box in GR-18.

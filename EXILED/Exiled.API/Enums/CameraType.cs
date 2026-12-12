@@ -58,7 +58,7 @@ namespace Exiled.API.Enums
         Hcz106Recontainment,
         HczChkptEz,
         HczChkptHcz,
-        Hcz939 = 33,
+        Hcz939,
         HczArmory,
         HczArmoryInterior,
         HczCrossing,
@@ -76,7 +76,7 @@ namespace Exiled.API.Enums
         HczWarheadHallway,
         #endregion
         #region Lcz
-        Lcz173Bottom = 49,
+        Lcz173Bottom,
         Lcz173ContChamber,
         Lcz173Hall,
         Lcz173Stairs,
@@ -123,7 +123,7 @@ namespace Exiled.API.Enums
         Hcz173Outside,
         Hcz173Stairs,
         Hcz173ContChamber,
-        HczCurve = 87,
+        HczCurve,
         HczJunkMain,
         HczJunkHallway,
         HczCornerDeep,
