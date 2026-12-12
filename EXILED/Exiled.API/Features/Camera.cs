@@ -454,6 +454,6 @@ namespace Exiled.API.Features
         /// <returns>A string containing Camera-related data.</returns>
         public override string ToString() => $"({Type}) [{Room}] *{Name}* |{Id}| ={IsBeingUsed}=";
 
-        private CameraType GetCameraType() => NameToCameraType.ContainsKey(Name) ? NameToCameraType[Name] : CameraType.Unknown;
+        private CameraType GetCameraType() => NameToCameraType.GetValueOrDefault(Name, CameraType.Unknown);
     }
 }
