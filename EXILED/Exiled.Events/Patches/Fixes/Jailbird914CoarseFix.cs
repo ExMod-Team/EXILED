@@ -31,8 +31,6 @@ namespace Exiled.Events.Patches.Fixes
         {
             List<CodeInstruction> newInstructions = ListPool<CodeInstruction>.Pool.Get(instructions);
 
-            // Keep the first loop (Scp914CoarseDamage) and replace the second one (Scp914CoarseCharges) with a constant.
-            // Since 15.0 the method starts with an "if (_914ValuesSet) return;" guard and ends with "_914ValuesSet = true;", which stays.
             int offset = 1;
             int index = newInstructions.FindIndex(i => i.opcode == OpCodes.Blt_S) + offset;
             int lastIndex = newInstructions.FindLastIndex(i => i.opcode == OpCodes.Blt_S);
