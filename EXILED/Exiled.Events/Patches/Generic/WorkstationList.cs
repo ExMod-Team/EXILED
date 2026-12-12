@@ -18,6 +18,7 @@ namespace Exiled.Events.Patches.Generic
     /// <summary>
     /// Patch for controlling <see cref="Workstation"/> list.
     /// </summary>
+    [HarmonyPatch]
     internal class WorkstationList
     {
         [HarmonyPatch(typeof(WorkstationController), nameof(WorkstationController.Start))]

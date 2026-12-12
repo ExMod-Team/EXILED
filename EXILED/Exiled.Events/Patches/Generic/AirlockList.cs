@@ -16,6 +16,7 @@ namespace Exiled.Events.Patches.Generic
     /// <summary>
     /// Patch for controlling <see cref="API.Features.Doors.AirlockController"/> list.
     /// </summary>
+    [HarmonyPatch]
     internal class AirlockList
     {
         [HarmonyPatch(typeof(AirlockController), nameof(AirlockController.Start))]
