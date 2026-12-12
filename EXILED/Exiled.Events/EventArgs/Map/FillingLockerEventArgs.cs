@@ -7,6 +7,7 @@
 
 namespace Exiled.Events.EventArgs.Map
 {
+    using Exiled.API.Features;
     using Exiled.API.Features.Lockers;
     using Exiled.API.Features.Pickups;
     using Exiled.Events.EventArgs.Interfaces;
@@ -33,6 +34,8 @@ namespace Exiled.Events.EventArgs.Map
         {
             Pickup = Pickup.Get(pickupBase);
             Chamber = Chamber.Get(lockerChamber);
+
+            Log.Info($"Why there null stuff here {lockerChamber?.name} => {Chamber} ({Locker})");
         }
 
         /// <summary>
