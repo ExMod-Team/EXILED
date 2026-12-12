@@ -13,7 +13,7 @@ namespace Exiled.API.Enums
     public enum LockerType
     {
         /// <summary>
-        /// The pedestal used by SCP items.
+        /// Unknown type of locker.
         /// </summary>
         Unknown,
 

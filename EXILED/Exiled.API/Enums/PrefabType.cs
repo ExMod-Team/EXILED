@@ -262,13 +262,13 @@ namespace Exiled.API.Enums
         Scp106Ragdoll,
 
         [Prefab(417388851, "SCP-049 Ragdoll")]
-        Ragdoll7,
+        Scp049Ragdoll,
 
         [Prefab(149379640, "SCP-096 Ragdoll")]
         Scp096Ragdoll,
 
         [Prefab(1862774274, "Zombie Ragdoll")]
-        Ragdoll10,
+        Scp0492Ragdoll,
 
         [Prefab(3175759689, "SCP-939 Ragdoll")]
         Scp939Ragdoll,
