@@ -28,7 +28,6 @@
         <Reference Include="Assembly-CSharp-firstpass" Private="false" />
         <Reference Include="CommandSystem.Core" Private="false" />
         <Reference Include="DigitalDust" Private="false" />
-        <Reference Include="DiscordGameSDK" Private="false" />
         <Reference Include="LabApi" Private="false" />
         <Reference Include="LiteNetLib4Mirror" Private="false" />
         <Reference Include="Pooling" Private="false" />

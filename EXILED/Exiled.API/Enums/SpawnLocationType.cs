@@ -6,8 +6,6 @@
 // -----------------------------------------------------------------------
 namespace Exiled.API.Enums
 {
-    using System;
-
     /// <summary>
     /// All of the valid spawn location types.
     /// </summary>
@@ -79,12 +77,6 @@ namespace Exiled.API.Enums
         InsideLczCafe,
 
         /// <summary>
-        /// Inside the Nuke armory.
-        /// </summary>
-        [Obsolete("This Location has been removed from the game.")]
-        InsideNukeArmory,
-
-        /// <summary>
         /// Inside the surface nuke room.
         /// </summary>
         InsideSurfaceNuke,
@@ -128,18 +120,6 @@ namespace Exiled.API.Enums
         /// Inside the chamber that contains the Micro-HID in Micro-HID room.
         /// </summary>
         InsideHidChamber,
-
-        /// <summary>
-        /// Inside the lower door that leads to the stairs in Micro-HID room.
-        /// </summary>
-        [Obsolete("This location has been removed from the game.")]
-        InsideHidLower,
-
-        /// <summary>
-        /// Inside the upper door that leads into the Micro-HID room just after the stairs.
-        /// </summary>
-        [Obsolete("This location has been removed from the game. Use InsideHidLab instead.")]
-        InsideHidUpper,
 
         /// <summary>
         /// Just inside the LCZ WC door.

@@ -78,8 +78,7 @@ namespace Exiled.Events.Handlers
 
             API.Features.Player player = API.Features.Player.Get(ev.Player.ReferenceHub);
 
-            // The tantrum hazard does not exist yet when this event fires, so it is passed as null (the property is obsolete for that reason).
-            PlacingTantrumEventArgs exiledEv = new(player, null, player.Role.As<Scp173Role>().TantrumAbility.Cooldown, ev.IsAllowed);
+            PlacingTantrumEventArgs exiledEv = new(player, player.Role.As<Scp173Role>().TantrumAbility.Cooldown, ev.IsAllowed);
             PlacingTantrum.InvokeSafely(exiledEv);
 
             ev.IsAllowed = exiledEv.IsAllowed;
