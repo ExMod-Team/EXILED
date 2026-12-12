@@ -5,7 +5,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-namespace Exiled.Events.Patches.Fixes
+namespace Exiled.Events.Patches.Generic
 {
     using Exiled.API.Features.DamageHandlers;
 
