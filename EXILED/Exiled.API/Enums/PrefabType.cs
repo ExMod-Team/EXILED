@@ -289,7 +289,7 @@ namespace Exiled.API.Enums
         [Prefab(1964083310, "MiscLocker")]
         MiscLocker,
 
-        [Prefab(2724603877, "GeneratorStructure")]
+        [Prefab(2724603877, "Scp079GeneratorStructure")]
         GeneratorStructure,
 
         [Prefab(1783091262, "Spawnable Work Station Structure")]
@@ -406,6 +406,7 @@ namespace Exiled.API.Enums
         [Prefab(3938583646, "WaypointToy")]
         WaypointToy,
 
+        [Obsolete("Only available for Halloween.")]
         [Prefab(1891631329, "PrismaticCloud")]
         PrismaticCloud,
 
@@ -498,11 +499,150 @@ namespace Exiled.API.Enums
         [Prefab(1496232901, "SCP-173 Ragdoll Variant")]
         Scp173RagdollChristmas,
 
+        [Obsolete("Only available for Christmas and AprilFools.")]
         [Prefab(6069361, "SnowPoop - TantrumObj")]
         SnowTantrum,
 
         [Obsolete("Only available for Christmas and AprilFools.")]
         [Prefab(3654754970, "SCP-1507 Ragdoll")]
         Scp1507Ragdoll,
+
+        [Prefab(2731931609, "Elevator Gate A Chamber")]
+        ElevatorGateAChamber,
+
+        [Prefab(3241267286, "DiagonalCargoElevator_GateB")]
+        DiagonalCargoElevator,
+
+        [Prefab(1939239137, "Scp914ElevatorChamber")]
+        Scp914ElevatorChamber,
+
+        [Prefab(3322540250, "MiniwaveElevator-chamber")]
+        MiniwaveElevator,
+
+        [Prefab(3681138314, "BlastDoor")]
+        BlastDoor,
+
+        [Prefab(820519043, "914 Door")]
+        Lcz914Door,
+
+        [Prefab(338897195, "Airlock Doors")]
+        AirlockDoors,
+
+        [Prefab(1886941126, "Cargo Elevator Door")]
+        CargoElevatorDoor,
+
+        [Prefab(691108850, "Nuke Elevator Door")]
+        NukeElevatorDoor,
+
+        [Prefab(3435881095, "Checkpoint Gate")]
+        CheckpointGate,
+
+        [Prefab(4040215894, "Checkpoint Single")]
+        CheckpointSingle,
+
+        [Prefab(1196041917, "Diagonal Cargo Elevator Door")]
+        DiagonalCargoElevatorDoor,
+
+        [Prefab(3491221603, "Elevator Door Gate A")]
+        GateAElevatorDoor,
+
+        [Prefab(3404893689, "Elevator Door")]
+        ElevatorDoor,
+
+        [Prefab(3480643938, "EZ Keycard BreakableDoor")]
+        EzKeycardBreakableDoor,
+
+        [Prefab(3199336142, "EZ PortallessBreakableDoor")]
+        EzPortallessBreakableDoor,
+
+        [Prefab(1345283399, "Keycard BreakableDoor")]
+        KeycardBreakableDoor,
+
+        [Prefab(3662719048, "Keycard Pryable GateDoor")]
+        KeycardPryableDoor,
+
+        [Prefab(3889179371, "LCZ PortallessBreakableDoor")]
+        LczPortallessBreakableDoor,
+
+        [Prefab(3692969284, "Prison BreakableDoor")]
+        PrisonBreakableDoor,
+
+        [Prefab(2350528778, "Unsecured Pryable GateDoor")]
+        UnsecuredPryableDoor,
+
+        [Prefab(2973459945, "Barbed Wire")]
+        BarbedWire,
+
+        [Prefab(2702927953, "MetalGate")]
+        MetalGate,
+
+        [Prefab(1946755374, "Tesla Gate Rework")]
+        TeslaGateRework,
+
+        [Prefab(299746732, "Tesla Gate")]
+        TeslaGate,
+
+        [Prefab(2527986335, "ChaosShoes")]
+        ChaosShoes,
+
+        [Prefab(1654545931, "ClassDShoes")]
+        ClassDShoes,
+
+        [Prefab(1953250745, "GuardShoes")]
+        GuardShoes,
+
+        [Prefab(564970011, "MTFShoes")]
+        MtfShoes,
+
+        [Prefab(1030036853, "ScientistShoes")]
+        ScientistShoes,
+
+        [Prefab(1897589383, "Landline Phone")]
+        LandlinePhone,
+
+        [Prefab(3845715626, "GarageDoor_White Variant")]
+        WhiteGarageDoor,
+
+        [Prefab(4275521551, "GarageDoor_White_Tall")]
+        TallWhiteGarageDoor,
+
+        [Prefab(1623066001, "GarageDoor_Yellow")]
+        YellowGarageDoor,
+
+        [Prefab(2748436286, "SZ Exterior Double Door")]
+        SzExteriorDoubleDoor,
+
+        [Prefab(177599042, "SZ Exterior Single door")]
+        SzExteriorSingleDoor,
+
+        [Prefab(2316551888, "SZ Interior Single door")]
+        SzInteriorSingleDoor,
+
+        [Prefab(370796892, "EmergencySurfaceGeneratorStructure")]
+        EmergencyGenerator,
+
+        [Prefab(2901306580, "EngineerPersonnelLocker")]
+        EngineerLocker,
+
+        [Prefab(3354554057, "FacilityGuardPersonnelLocker")]
+        FacilityGuardLocker,
+
+        [Prefab(4209168462, "OfficeWorkerPersonnelLocker")]
+        OfficeWorkerLocker,
+
+        [Prefab(1860682831, "ScientistPersonnelLocker")]
+        ScientistLocker,
+
+        [Prefab(4050610409, "VacantPersonnelLocker")]
+        VacantLocker,
+
+        [Prefab(533918364, "PedestalStructure")]
+        PedestalStructure,
+
+        [Prefab(1448962126, "PedestalStructureRounded Variant")]
+        RoundedPedestalStructure,
+
+        [Prefab(2277050383, "Work Station")]
+        WorkStation,
     }
 }
