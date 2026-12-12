@@ -58,10 +58,6 @@ namespace Exiled.API.Enums
         Hcz106Recontainment,
         HczChkptEz,
         HczChkptHcz,
-        [System.Obsolete("This Camera no longer exist.")]
-        HczHIDChamber,
-        [System.Obsolete("This Camera no longer exist.")]
-        HczHIDHallway,
         Hcz939,
         HczArmory,
         HczArmoryInterior,
@@ -78,8 +74,6 @@ namespace Exiled.API.Enums
         HczWarheadArmory,
         HczWarheadControl,
         HczWarheadHallway,
-        [System.Obsolete("This Camera no longer exist.")]
-        HczWarheadTop,
         #endregion
         #region Lcz
         Lcz173Bottom,
@@ -129,8 +123,6 @@ namespace Exiled.API.Enums
         Hcz173Outside,
         Hcz173Stairs,
         Hcz173ContChamber,
-        [System.Obsolete("This Camera no longer exist.")]
-        Hcz173Hallway,
         HczCurve,
         HczJunkMain,
         HczJunkHallway,
