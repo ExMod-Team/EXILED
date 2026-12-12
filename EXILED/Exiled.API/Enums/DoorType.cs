@@ -21,7 +21,7 @@ namespace Exiled.API.Enums
         /// <summary>
         /// Represents an unknown door.
         /// </summary>
-        UnknownDoor = 0,
+        UnknownDoor,
 
         /// <summary>
         /// Represents the 914 door.
