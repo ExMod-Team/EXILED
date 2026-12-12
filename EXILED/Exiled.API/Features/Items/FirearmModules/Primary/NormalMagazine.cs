@@ -12,6 +12,7 @@ namespace Exiled.API.Features.Items.FirearmModules.Primary
     using Exiled.API.Enums;
     using Exiled.API.Extensions;
 
+    using InventorySystem.Items;
     using InventorySystem.Items.Firearms.Modules;
 
     /// <summary>
@@ -60,8 +61,14 @@ namespace Exiled.API.Features.Items.FirearmModules.Primary
         public override AmmoType AmmoType
         {
             get => Magazine.AmmoType.GetAmmoType();
-
             set => MagazineModule._ammoType = value.GetItemType();
+        }
+
+        /// <inheritdoc/>
+        public override ItemType AmmoItemType
+        {
+            get => Magazine.AmmoType;
+            set => MagazineModule._ammoType = value;
         }
 
         /// <summary>

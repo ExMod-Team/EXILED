@@ -12,8 +12,11 @@ namespace Exiled.API.Features.Toys
     using AdminToys;
 
     using Enums;
+
     using Exiled.API.Interfaces;
+
     using Footprinting;
+
     using Mirror;
 
     using UnityEngine;
@@ -79,11 +82,11 @@ namespace Exiled.API.Features.Toys
         /// </summary>
         public Vector3 Position
         {
-            get => AdminToyBase.transform.position;
+            get => Transform.position;
             set
             {
-                AdminToyBase.transform.position = value;
-                AdminToyBase.NetworkPosition = value;
+                Transform.position = value;
+                AdminToyBase.NetworkPosition = Transform.localPosition;
             }
         }
 
@@ -92,23 +95,49 @@ namespace Exiled.API.Features.Toys
         /// </summary>
         public Quaternion Rotation
         {
-            get => AdminToyBase.transform.rotation;
+            get => Transform.rotation;
             set
             {
-                AdminToyBase.transform.rotation = value;
+                Transform.rotation = value;
+                AdminToyBase.NetworkRotation = Transform.localRotation;
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets the local position of the toy relative to its parent.
+        /// </summary>
+        public Vector3 LocalPosition
+        {
+            get => Transform.localPosition;
+            set
+            {
+                Transform.localPosition = value;
+                AdminToyBase.NetworkPosition = value;
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets the local rotation of the toy relative to its parent.
+        /// </summary>
+        public Quaternion LocalRotation
+        {
+            get => Transform.localRotation;
+            set
+            {
+                Transform.localRotation = value;
                 AdminToyBase.NetworkRotation = value;
             }
         }
 
         /// <summary>
-        /// Gets or sets the scale of the toy.
+        /// Gets or sets the local scale of the toy.
         /// </summary>
         public Vector3 Scale
         {
-            get => AdminToyBase.transform.localScale;
+            get => Transform.localScale;
             set
             {
-                AdminToyBase.transform.localScale = value;
+                Transform.localScale = value;
                 AdminToyBase.NetworkScale = value;
             }
         }
@@ -132,7 +161,7 @@ namespace Exiled.API.Features.Toys
         /// </summary>
         public byte MovementSmoothing
         {
-            get => AdminToyBase.MovementSmoothing;
+            get => AdminToyBase.NetworkMovementSmoothing;
             set => AdminToyBase.NetworkMovementSmoothing = value;
         }
 
@@ -141,7 +170,7 @@ namespace Exiled.API.Features.Toys
         /// </summary>
         public bool IsStatic
         {
-            get => AdminToyBase.IsStatic;
+            get => AdminToyBase.NetworkIsStatic;
             set => AdminToyBase.NetworkIsStatic = value;
         }
 
@@ -176,11 +205,21 @@ namespace Exiled.API.Features.Toys
         /// <summary>
         /// Gets the <see cref="AdminToy"/> by <see cref="AdminToys.AdminToyBase"/>.
         /// </summary>
-        /// <param name="adminToyBase">The <see cref="AdminToys.AdminToyBase"/> to convert into an admintoy.</param>
+        /// <param name="adminToyBase">The <see cref="AdminToys.AdminToyBase"/> to convert into an AdminToy.</param>
         /// <typeparam name="T">The specified <see cref="AdminToy"/> type.</typeparam>
-        /// <returns>The admintoy wrapper for the given <see cref="AdminToys.AdminToyBase"/>.</returns>
+        /// <returns>The AdminToy wrapper for the given <see cref="AdminToys.AdminToyBase"/>.</returns>
         public static T Get<T>(AdminToyBase adminToyBase)
             where T : AdminToy => Get(adminToyBase) as T;
+
+        /// <summary>
+        /// Gets the <see cref="AdminToy"/> by <see cref="GameObject"/>.
+        /// </summary>
+        /// <param name="gameObject">The <see cref="GameObject"/> to convert into AdminToy.</param>
+        /// <typeparam name="T">The specified <see cref="AdminToy"/> type.</typeparam>
+        /// <returns>The AdminToy wrapper for the given <see cref="AdminToys.AdminToyBase"/>.</returns>
+        public static T Get<T>(GameObject gameObject)
+            where T : AdminToy
+            => Get(gameObject.GetComponent<AdminToyBase>()) as T;
 
         /// <summary>
         /// Spawns the toy into the game. Use <see cref="UnSpawn"/> to remove it.

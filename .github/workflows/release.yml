@@ -4,6 +4,11 @@ on:
   push:
     tags:
       - "v*.*.*"
+  workflow_dispatch: 
+    inputs: 
+      tag:
+        description: "The tag of the latest release. (e.g. 'v9.15.3')"
+        required: true
 
 
 defaults:
@@ -22,12 +27,12 @@ jobs:
     
     steps:
       - name: Setup .NET Core SDK
-        uses: actions/setup-dotnet@v4.0.1
+        uses: actions/setup-dotnet@main
   
       - name: Setup Nuget
-        uses: nuget/setup-nuget@v2
+        uses: nuget/setup-nuget@main
   
-      - uses: actions/checkout@v4.1.7
+      - uses: actions/checkout@main
   
       - name: Get references
         shell: pwsh
@@ -63,8 +68,9 @@ jobs:
         run: dotnet publish Exiled.Installer -r win-x64 -c release -o builds/win-x64 --self-contained true
         
       - name: Create release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
           files: |
             EXILED/bin/Release/Exiled.tar.gz
             EXILED/builds/win-x64/Exiled.Installer-Win.exe

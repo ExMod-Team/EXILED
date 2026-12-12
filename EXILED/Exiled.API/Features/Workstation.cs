@@ -14,15 +14,15 @@ namespace Exiled.API.Features
 
     using Exiled.API.Enums;
     using Exiled.API.Interfaces;
+
     using InventorySystem.Items.Firearms.Attachments;
-    using MapGeneration.Distributors;
-    using Mirror;
+
     using UnityEngine;
 
     /// <summary>
     /// A wrapper class for <see cref="WorkstationController"/>.
     /// </summary>
-    public class Workstation : IWrapper<WorkstationController>, IWorldSpace, IStructureSync
+    public class Workstation : IWrapper<WorkstationController>, IWorldSpace
     {
         /// <summary>
         /// A dictionary mapping <see cref="WorkstationController"/> to <see cref="Workstation"/>.
@@ -37,7 +37,6 @@ namespace Exiled.API.Features
         {
             WorkstationControllerToWorkstation.Add(workstationController, this);
             Base = workstationController;
-            PositionSync = workstationController.GetComponent<StructurePositionSync>();
         }
 
         /// <summary>
@@ -79,8 +78,7 @@ namespace Exiled.API.Features
             set
             {
                 Base.transform.position = value;
-                PositionSync.Network_position = value;
-                ((IStructureSync)this).Respawn();
+                Map.Respawn(Base);
             }
         }
 
@@ -93,14 +91,10 @@ namespace Exiled.API.Features
             get => Base.transform.rotation;
             set
             {
-                Base.transform.rotation = Quaternion.Euler(0, value.eulerAngles.y, 0);
-                PositionSync.Network_rotationY = (sbyte)Mathf.RoundToInt(value.eulerAngles.y / 5.625F);
-                ((IStructureSync)this).Respawn();
+                Base.transform.rotation = value;
+                Map.Respawn(Base);
             }
         }
-
-        /// <inheritdoc cref="IStructureSync.PositionSync"/>
-        public StructurePositionSync PositionSync { get; }
 
         /// <summary>
         /// Gets or sets the status of the workstation.

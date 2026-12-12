@@ -13,11 +13,13 @@ namespace Exiled.Events.Patches.Events.Player
     using System.Collections.Generic;
     using System.Reflection.Emit;
 
-    using API.Features;
-    using API.Features.Pools;
     using CentralAuth;
+
     using Exiled.API.Extensions;
+    using Exiled.API.Features;
+    using Exiled.API.Features.Pools;
     using Exiled.Events.EventArgs.Player;
+
     using HarmonyLib;
 
     using static HarmonyLib.AccessTools;
@@ -38,7 +40,8 @@ namespace Exiled.Events.Patches.Events.Player
             if (!Player.UnverifiedPlayers.TryGetValue(hub.gameObject, out Player player))
                 Joined.CallEvent(hub, out player);
 
-            Player.Dictionary.Add(hub.gameObject, player);
+            if (!Player.Dictionary.TryAdd(hub.gameObject, player))
+                Player.Dictionary[hub.gameObject] = player;
 
             player.IsVerified = true;
             player.RawUserId = player.UserId.GetRawUserId();

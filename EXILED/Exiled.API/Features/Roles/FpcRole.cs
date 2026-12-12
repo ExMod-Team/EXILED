@@ -7,10 +7,10 @@
 
 namespace Exiled.API.Features.Roles
 {
-    using System;
     using System.Collections.Generic;
 
     using Exiled.API.Features.Pools;
+
     using PlayerRoles;
     using PlayerRoles.FirstPersonControl;
     using PlayerRoles.FirstPersonControl.Thirdperson;
@@ -18,8 +18,9 @@ namespace Exiled.API.Features.Roles
     using PlayerRoles.Spectating;
     using PlayerRoles.Visibility;
     using PlayerRoles.Voice;
-    using PlayerStatsSystem;
+
     using RelativePositioning;
+
     using UnityEngine;
 
     /// <summary>
@@ -27,8 +28,6 @@ namespace Exiled.API.Features.Roles
     /// </summary>
     public abstract class FpcRole : Role, IVoiceRole
     {
-        private bool isUsingStamina = true;
-
         /// <summary>
         /// Initializes a new instance of the <see cref="FpcRole"/> class.
         /// </summary>
@@ -37,6 +36,7 @@ namespace Exiled.API.Features.Roles
             : base(baseRole)
         {
             FirstPersonController = baseRole;
+            IsUsingStamina = true;
         }
 
         /// <summary>
@@ -190,12 +190,12 @@ namespace Exiled.API.Features.Roles
         /// </summary>
         public bool IsUsingStamina
         {
-            get => isUsingStamina;
+            get;
             set
             {
                 if (!value)
                     Owner.ResetStamina();
-                isUsingStamina = value;
+                field = value;
             }
         }
 
@@ -264,19 +264,6 @@ namespace Exiled.API.Features.Roles
         public bool IsHumeShieldedRole => this is IHumeShieldRole;
 
         /// <summary>
-        /// Gets or sets a value indicating whether the player has noclip enabled.
-        /// </summary>
-        /// <returns><see cref="bool"/> indicating status.</returns>
-        /// <remarks>For permitting a player to enter and exit noclip freely, see <see cref="Player.IsNoclipPermitted"/>.</remarks>
-        /// <seealso cref="Player.IsNoclipPermitted"/>
-        [Obsolete("Use Player::IsNoclipEnabled instead")]
-        public bool IsNoclipEnabled
-        {
-            get => Owner.ReferenceHub.playerStats.GetModule<AdminFlagsStat>().HasFlag(AdminFlags.Noclip);
-            set => Owner.ReferenceHub.playerStats.GetModule<AdminFlagsStat>().SetFlag(AdminFlags.Noclip, value);
-        }
-
-        /// <summary>
         /// Gets or sets a prefab ragdoll for this role.
         /// </summary>
         public BasicRagdoll Ragdoll
@@ -288,7 +275,7 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Gets a voice module for this role.
         /// </summary>
-        public VoiceModuleBase VoiceModule => FirstPersonController.VoiceModule;
+        public virtual VoiceModuleBase VoiceModule => FirstPersonController.VoiceModule;
 
         /// <summary>
         /// Gets a <see cref="VisibilityController"/> for this role.

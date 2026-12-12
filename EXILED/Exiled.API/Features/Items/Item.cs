@@ -15,11 +15,13 @@ namespace Exiled.API.Features.Items
     using Exiled.API.Features.Items.Keycards;
     using Exiled.API.Features.Pickups;
     using Exiled.API.Interfaces;
+
     using InventorySystem;
     using InventorySystem.Items;
     using InventorySystem.Items.Armor;
     using InventorySystem.Items.Autosync;
     using InventorySystem.Items.Firearms.Ammo;
+    using InventorySystem.Items.Identifiers;
     using InventorySystem.Items.Jailbird;
     using InventorySystem.Items.Keycards;
     using InventorySystem.Items.MarshmallowMan;
@@ -34,6 +36,9 @@ namespace Exiled.API.Features.Items
     using InventorySystem.Items.Usables.Scp1576;
     using InventorySystem.Items.Usables.Scp244;
     using InventorySystem.Items.Usables.Scp330;
+
+    using NetworkManagerUtils.Dummies;
+
     using UnityEngine;
 
     using BaseConsumable = InventorySystem.Items.Usables.Consumable;
@@ -126,9 +131,9 @@ namespace Exiled.API.Features.Items
         public ItemCategory Category => Base.Category;
 
         /// <summary>
-        /// Gets the <see cref="ItemTierFlags"/> of the item.
+        /// Gets the <see cref="InventorySystem.Items.ItemRarity"/> of the item.
         /// </summary>
-        public ItemTierFlags TierFlags => Base.TierFlags;
+        public ItemRarity ItemRarity => Base.Rarity;
 
         /// <summary>
         /// Gets the Weight of the item.
@@ -191,6 +196,12 @@ namespace Exiled.API.Features.Items
         public Player Owner => Player.Get(Base.Owner) ?? Server.Host;
 
         /// <summary>
+        /// Gets the emulator for dummy actions if this item inherits <see cref="AutosyncItem"/>.
+        /// </summary>
+        /// <remarks>Returns null if this item does not inherit <see cref="AutosyncItem"/>.</remarks>
+        public DummyKeyEmulator DummyEmulator => (Base as AutosyncItem)?.DummyEmulator;
+
+        /// <summary>
         /// Gets or sets a reason for adding this item to the inventory.
         /// </summary>
         public ItemAddReason AddReason
@@ -235,7 +246,7 @@ namespace Exiled.API.Features.Items
                         ItemType.KeycardCustomManagement => new ManagementKeycard(keycard),
                         ItemType.KeycardCustomMetalCase => new MetalKeycard(keycard),
                         _ => new Keycard(keycard),
-                    }
+                    },
                 },
                 UsableItem usable => usable switch
                 {
@@ -340,7 +351,7 @@ namespace Exiled.API.Features.Items
                     ItemType.KeycardCustomManagement => new ManagementKeycard(type),
                     ItemType.KeycardCustomMetalCase => new MetalKeycard(type),
                     _ => new Keycard(type, owner),
-                }
+                },
             },
             UsableItem usable => usable switch
             {
@@ -414,7 +425,19 @@ namespace Exiled.API.Features.Items
         /// <summary>
         /// Destroy this item.
         /// </summary>
-        public void Destroy() => Owner.RemoveItem(this);
+        public void Destroy()
+        {
+            if (Owner.RemoveItem(this))
+                return;
+
+            if (Base != null)
+            {
+                BaseToItem.Remove(Base);
+
+                if (Base.gameObject != null)
+                    Object.Destroy(Base.gameObject);
+            }
+        }
 
         /// <summary>
         /// Creates the <see cref="Pickup"/> that based on this <see cref="Item"/>.

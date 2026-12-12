@@ -12,9 +12,13 @@ namespace Exiled.API.Features
     using System.Linq;
 
     using Exiled.API.Interfaces;
+
     using Hazards;
+
     using MEC;
+
     using PlayerRoles;
+
     using UnityEngine;
 
     using BaseTeslaGate = global::TeslaGate;
@@ -84,7 +88,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets the tesla gate's rotation.
         /// </summary>
-        public Quaternion Rotation => Quaternion.Euler(Base.localRotation);
+        public Quaternion Rotation => Transform.rotation;
 
         /// <summary>
         /// Gets the tesla gate's <see cref="Features.Room"/> which is located in.
@@ -171,14 +175,14 @@ namespace Exiled.API.Features
         /// </summary>
         public bool UseInstantBurst
         {
-            get => Base.next079burst;
-            set => Base.next079burst = value;
+            get => Base.nextBurst;
+            set => Base.nextBurst = value;
         }
 
         /// <summary>
         /// Gets a <see cref="List{T}"/> of <see cref="TantrumHazard"/> which contains all the tantrums to destroy.
         /// </summary>
-        public IEnumerable<TantrumHazard> TantrumsToDestroy => Base.TantrumsToBeDestroyed.Select(x => Hazard.Get<TantrumHazard>(x));
+        public IEnumerable<TantrumHazard> TantrumsToDestroy => Base.TantrumsToBeDestroyed.Select(Hazard.Get<TantrumHazard>);
 
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Player"/> which contains all the players inside the hurt range.
@@ -200,9 +204,9 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="baseTeslaGate">The <see cref="BaseTeslaGate"/> instance.</param>
         /// <returns>The corresponding <see cref="TeslaGate"/> instance.</returns>
-        public static TeslaGate Get(BaseTeslaGate baseTeslaGate) => BaseTeslaGateToTeslaGate.TryGetValue(baseTeslaGate, out TeslaGate teslagate) ?
-            teslagate :
-            new(baseTeslaGate, Room.FindParentRoom(baseTeslaGate.gameObject));
+        public static TeslaGate Get(BaseTeslaGate baseTeslaGate) => BaseTeslaGateToTeslaGate.TryGetValue(baseTeslaGate, out TeslaGate teslagate)
+            ? teslagate
+            : new TeslaGate(baseTeslaGate, Room.FindParentRoom(baseTeslaGate.gameObject));
 
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="TeslaGate"/> filtered based on a predicate.
@@ -242,7 +246,7 @@ namespace Exiled.API.Features
         public void Trigger(bool isInstantBurst = false)
         {
             if (isInstantBurst)
-                Base.RpcInstantBurst();
+                Base.RpcInstantBurst(BaseTeslaGate.TriggerReason.Scp079);
             else
                 Base.ServerSideCode();
         }
@@ -253,7 +257,7 @@ namespace Exiled.API.Features
         public void ForceTrigger()
         {
             Timing.RunCoroutine(Base.ServerSideWaitForAnimation());
-            Base.RpcPlayAnimation();
+            Base.RpcPlayAnimation(BaseTeslaGate.TriggerReason.Scp079);
         }
 
         /// <summary>

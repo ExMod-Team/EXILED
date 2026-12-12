@@ -12,7 +12,7 @@ namespace Exiled.Events.Patches.Generic
     using System.Collections.Generic;
     using System.Reflection.Emit;
 
-    using API.Features;
+    using Exiled.API.Features;
 
     using Exiled.API.Features.Pools;
 
@@ -64,7 +64,7 @@ namespace Exiled.Events.Patches.Generic
                 return;
             }
 
-            room.WindowsValue.ForEach(window => Window.BreakableWindowToWindow.Remove(window.Base));
+            room.WindowsValue.ForEach(window => Window.BreakableGlassToWindow.Remove(window.Base));
 
             room.WindowsValue.Clear();
             room.DoorsValue.Clear();

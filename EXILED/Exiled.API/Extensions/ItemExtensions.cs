@@ -20,6 +20,7 @@ namespace Exiled.API.Extensions
     using InventorySystem.Items.Firearms.Attachments;
     using InventorySystem.Items.Firearms.Modules;
     using InventorySystem.Items.Pickups;
+
     using Structs;
 
     /// <summary>
@@ -32,7 +33,7 @@ namespace Exiled.API.Extensions
         /// </summary>
         /// <param name="item">The item to be checked.</param>
         /// <returns>Returns whether the <see cref="ItemType"/> is an ammo.</returns>
-        public static bool IsAmmo(this ItemType item) => item.GetAmmoType() is not AmmoType.None;
+        public static bool IsAmmo(this ItemType item) => item.GetAmmoType() is not (AmmoType.None or AmmoType.Custom);
 
         /// <summary>
         /// Check if an <see cref="ItemType">item</see> is a weapon.
@@ -167,7 +168,8 @@ namespace Exiled.API.Extensions
             ItemType.Ammo762x39 => AmmoType.Nato762,
             ItemType.Ammo12gauge => AmmoType.Ammo12Gauge,
             ItemType.Ammo44cal => AmmoType.Ammo44Cal,
-            _ => AmmoType.None,
+            ItemType.None => AmmoType.None,
+            _ => AmmoType.Custom,
         };
 
         /// <summary>

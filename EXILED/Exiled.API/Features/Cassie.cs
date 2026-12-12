@@ -13,12 +13,16 @@ namespace Exiled.API.Features
     using System.Text;
 
     using Exiled.API.Features.Pools;
+
     using global::Cassie;
     using global::Cassie.Interpreters;
+
     using MEC;
+
     using PlayerRoles;
+
     using PlayerStatsSystem;
-    using Respawning;
+
     using Respawning.NamingRules;
 
     using CustomHandler = DamageHandlers.CustomDamageHandler;
@@ -56,7 +60,9 @@ namespace Exiled.API.Features
         /// <param name="isHeld">Indicates whether C.A.S.S.I.E has to hold the message.</param>
         /// <param name="isNoisy">Indicates whether C.A.S.S.I.E has to make noises during the message.</param>
         /// <param name="isSubtitles">Indicates whether C.A.S.S.I.E has to make subtitles.</param>
+#pragma warning disable IDE0060 // TODO: Deleted the unused param
         public static void MessageTranslated(string message, string translation, bool isHeld = false, bool isNoisy = true, bool isSubtitles = true)
+#pragma warning restore IDE0060
         {
             new CassieAnnouncement(new CassieTtsPayload(message, translation, isHeld), 0f, isNoisy ? 1 : 0).AddToQueue();
         }
@@ -95,16 +101,6 @@ namespace Exiled.API.Features
         /// Calculates the duration of a C.A.S.S.I.E message.
         /// </summary>
         /// <param name="message">The message, which duration will be calculated.</param>
-        /// <param name="obsolete1">An obsolete parameter.</param>
-        /// <param name="obsolete2">Another obsolete parameter.</param>
-        /// <returns>Duration (in seconds) of specified message.</returns>
-        [Obsolete("Please use CalculateDuration(string)", true)]
-        public static float CalculateDuration(string message, bool obsolete1, float obsolete2) => CalculateDuration(message);
-
-        /// <summary>
-        /// Calculates the duration of a C.A.S.S.I.E message.
-        /// </summary>
-        /// <param name="message">The message, which duration will be calculated.</param>
         /// <returns>Duration (in seconds) of specified message.</returns>
         public static float CalculateDuration(string message)
         {
@@ -116,7 +112,7 @@ namespace Exiled.API.Features
             float value = 0;
             string[] lines = message.Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
-            CassiePlaybackModifiers modifiers = new();
+            CassiePlaybackModifiers modifiers = default(CassiePlaybackModifiers);
             StringBuilder builder = StringBuilderPool.Pool.Get();
 
             for (int i = 0; i < lines.Length; i++)
@@ -166,7 +162,7 @@ namespace Exiled.API.Features
                 return string.Empty;
             }
 
-            NumberInterpreter numberInterpreter = (NumberInterpreter)CassieTtsAnnouncer.Interpreters.FirstOrDefault((CassieInterpreter x) => x is NumberInterpreter);
+            NumberInterpreter numberInterpreter = (NumberInterpreter)CassieTtsAnnouncer.Interpreters.FirstOrDefault(x => x is NumberInterpreter);
             if (numberInterpreter == null)
             {
                 return string.Empty;
@@ -185,21 +181,6 @@ namespace Exiled.API.Features
         /// <param name="info">HitInformation.</param>
         public static void ScpTermination(Player scp, DamageHandlerBase info)
             => CassieScpTerminationAnnouncement.AnnounceScpTermination(scp.ReferenceHub, info);
-
-        /// <summary>
-        /// Announces the termination of a custom SCP Number.
-        /// </summary>
-        /// <param name="scpNumber">SCP Number. Note that for larger numbers, C.A.S.S.I.E will pronounce the place (eg. "457" -> "four hundred fifty seven"). Spaces can be used to prevent this behavior.</param>
-        /// <param name="info">Hit Information.</param>
-        [Obsolete("Use this instead CustomScpTermination(string, CustomHandler)")]
-        public static void CustomScpTermination(string scpNumber, DamageHandlers.DamageHandlerBase info)
-        {
-            if (scpNumber.StartsWith("SCP", StringComparison.InvariantCultureIgnoreCase))
-                scpNumber = scpNumber.Remove(0, 3);
-
-            if (info is CustomHandler customHandler)
-                CustomScpTermination(scpNumber, customHandler);
-        }
 
         /// <summary>
         /// Announces the termination of a custom SCP Number.
@@ -247,7 +228,7 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="word">The word to check.</param>
         /// <returns><see langword="true"/> if the word is valid; otherwise, <see langword="false"/>.</returns>
-        public static bool IsValid(string word) => CassieTtsAnnouncer.TryGetDatabase(out CassieLineDatabase cassieLineDatabase) ? cassieLineDatabase.AllLines.Any(line => line.ApiName.ToUpper() == word.ToUpper()) : false;
+        public static bool IsValid(string word) => CassieTtsAnnouncer.TryGetDatabase(out CassieLineDatabase cassieLineDatabase) && cassieLineDatabase.AllLines.Any(line => line.ApiName.ToUpper() == word.ToUpper());
 
         /// <summary>
         /// Gets a value indicating whether the given sentence is all valid C.A.S.S.I.E word.

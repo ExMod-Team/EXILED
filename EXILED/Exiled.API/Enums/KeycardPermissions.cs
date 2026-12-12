@@ -47,7 +47,7 @@ namespace Exiled.API.Enums
         AlphaWarhead = 8,
 
         /// <summary>
-        /// Opens <see cref="DoorType.Scp914Gate"/>.
+        /// Opens <see cref="DoorType.Scp914Door"/>.
         /// </summary>
         ContainmentLevelOne = 16, // 0x0010
 

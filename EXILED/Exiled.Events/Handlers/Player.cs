@@ -10,7 +10,6 @@ namespace Exiled.Events.Handlers
     using System;
 
     using Exiled.API.Enums;
-    using Exiled.API.Features;
 
 #pragma warning disable IDE0079
 #pragma warning disable IDE0060
@@ -30,7 +29,12 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Invoked after a player triggers the attack as an SCP.
         /// </summary>
-        public static Event<HitEventArgs> Hit { get; set; } = new ();
+        public static Event<HitEventArgs> Hit { get; set; } = new();
+
+        /// <summary>
+        /// Invoked before a player is shown a hitmarker.
+        /// </summary>
+        public static Event<ShowingHitMarkerEventArgs> ShowingHitMarker { get; set; } = new();
 
         /// <summary>
         /// Invoked before authenticating a <see cref="API.Features.Player"/>.
@@ -87,7 +91,7 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Invoked before a <see cref="API.Features.Player"/> finishes using a <see cref="API.Features.Items.Usable"/>. In other words, it is invoked after the animation finishes but before the <see cref="API.Features.Items.Usable"/> is actually used.
         /// </summary>
-        public static Event<UsingItemCompletedEventArgs> UsingItemCompleted { get; set; } = new ();
+        public static Event<UsingItemCompletedEventArgs> UsingItemCompleted { get; set; } = new();
 
         /// <summary>
         /// Invoked after a <see cref="API.Features.Player"/> uses an <see cref="API.Features.Items.Usable"/>.
@@ -1438,6 +1442,23 @@ namespace Exiled.Events.Handlers
         /// </summary>
         /// <param name="ev">The <see cref="HitEventArgs"/> instance.</param>
         public static void OnHit(HitEventArgs ev) => Hit.InvokeSafely(ev);
+
+        /// <summary>
+        /// Called before a player is shown a hitmarker.
+        /// </summary>
+        /// <param name="labEv">The <see cref="PlayerSendingHitmarkerEventArgs"/> instance.</param>
+        public static void OnShowingHitMarker(PlayerSendingHitmarkerEventArgs labEv)
+        {
+            if (!ShowingHitMarker.Patched)
+                return;
+
+            ShowingHitMarkerEventArgs ev = new(labEv.Player.ReferenceHub, labEv.Size, labEv.PlayAudio, labEv.Hitmarker, labEv.IsAllowed);
+            ShowingHitMarker.InvokeSafely(ev);
+            labEv.Size = ev.Size;
+            labEv.PlayAudio = ev.ShouldPlayAudio;
+            labEv.Hitmarker = ev.HitmarkerType;
+            labEv.IsAllowed = ev.IsAllowed;
+        }
 
         /// <summary>
         /// Called before Emergency Release Button is pressed.
