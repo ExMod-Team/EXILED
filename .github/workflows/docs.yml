@@ -23,11 +23,7 @@ concurrency:
   cancel-in-progress: false
   
 jobs:
-  publish-docs:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
+  build-docs:
     runs-on: windows-latest
 
     steps:
@@ -66,6 +62,15 @@ jobs:
         # Upload entire repository
         path: 'EXILED/docs/_site'
 
+  publish-docs:
+    # Let the upload job finish before Pages looks up the artifact.
+    needs: build-docs
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
     - name: Deploy to GitHub Pages
       id: deployment
       uses: actions/deploy-pages@main
