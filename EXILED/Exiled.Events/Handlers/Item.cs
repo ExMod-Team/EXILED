@@ -13,6 +13,8 @@ namespace Exiled.Events.Handlers
 
     using Exiled.Events.Features;
 
+    using InventorySystem.Items;
+
     /// <summary>
     /// Item related events.
     /// </summary>

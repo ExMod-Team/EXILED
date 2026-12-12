@@ -12,7 +12,8 @@ namespace Exiled.API.Enums
     /// <summary>
     /// Represents different layouts each zone in the facility can have.
     /// </summary>
-    /// <remarks>Layout names come from https://steamcommunity.com/sharedfiles/filedetails/?id=2919451768, courtesy of EdgelordGreed.
+    /// <remarks>
+    /// Layout names come from https://steamcommunity.com/sharedfiles/filedetails/?id=2919451768, courtesy of EdgelordGreed.
     /// <para>Ordering comes from the order said layouts are stored in SL.</para>
     /// </remarks>
     public enum HczFacilityLayout

@@ -37,6 +37,7 @@ namespace Exiled.API.Extensions
     using InventorySystem.Items;
     using InventorySystem.Items.Autosync;
     using InventorySystem.Items.Firearms.Modules;
+    using InventorySystem.Items.Identifiers;
     using InventorySystem.Items.Keycards;
 
     using MEC;

@@ -53,5 +53,10 @@ namespace Exiled.API.Enums
         /// Heavy Containment Zone ServerRoom elevator.
         /// </summary>
         ServerRoom,
+
+        /// <summary>
+        /// Surface Zone Miniwave Spawn Elevator.
+        /// </summary>
+        SzMiniwaveSpawn,
     }
 }

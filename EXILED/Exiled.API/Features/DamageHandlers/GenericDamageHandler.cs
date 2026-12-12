@@ -14,6 +14,7 @@ namespace Exiled.API.Features.DamageHandlers
     using Footprinting;
 
     using InventorySystem;
+    using InventorySystem.Items;
     using InventorySystem.Items.Firearms.ShotEvents;
     using InventorySystem.Items.Scp1509;
 
@@ -26,6 +27,8 @@ namespace Exiled.API.Features.DamageHandlers
     using PlayerStatsSystem;
 
     using UnityEngine;
+
+    using static InventorySystem.Items.Firearms.Modules.DisruptorActionModule;
 
     /// <summary>
     /// Allows generic damage to a player.
@@ -116,7 +119,9 @@ namespace Exiled.API.Features.DamageHandlers
                 case DamageType.Recontainment:
                     Base = new RecontainmentDamageHandler(Attacker);
                     break;
-                case DamageType.Jailbird:
+                case DamageType.JailbirdOther:
+                case DamageType.JailbirdCharged:
+                case DamageType.JailbirdSwing:
                     Base = new JailbirdDamageHandler(Attacker.Hub, damage, Vector3.zero);
                     break;
                 case DamageType.Scp1509:
@@ -125,15 +130,17 @@ namespace Exiled.API.Features.DamageHandlers
                 case DamageType.GrayCandy:
                     Base = new GrayCandyDamageHandler(Attacker.Hub, damage);
                     break;
-                case DamageType.MicroHid:
+                case DamageType.MicroHidPrimaryFire:
+                case DamageType.MicroHidChargeFire:
+                case DamageType.MicroHidBrokenFire:
                     InventorySystem.Items.MicroHID.MicroHIDItem microHidOwner = new()
                     {
                         Owner = attacker.ReferenceHub,
                     };
                     Base = new MicroHidDamageHandler(damage, microHidOwner);
                     break;
-                case DamageType.Explosion:
-                    Base = new ExplosionDamageHandler(attacker.Footprint, Vector3.zero, damage, 0, ExplosionType.Grenade);
+                case DamageType.ExplosionGrenade:
+                    Base = new ExplosionDamageHandler(attacker.Footprint, player.Footprint, UnityEngine.Vector3.zero, damage, 0, ExplosionType.Grenade);
                     break;
                 case DamageType.Firearm:
                 case DamageType.AK:
@@ -175,17 +182,26 @@ namespace Exiled.API.Features.DamageHandlers
                 case DamageType.Scp127:
                     GenericFirearm(damage, ItemType.GunSCP127);
                     break;
-                case DamageType.ParticleDisruptor:
-                    Base = new DisruptorDamageHandler(new DisruptorShotEvent(default, Attacker, InventorySystem.Items.Firearms.Modules.DisruptorActionModule.FiringState.FiringSingle), Vector3.up, damage);
+                case DamageType.ParticleDisruptorOther:
+                case DamageType.ParticleDisruptorRapidShot:
+                case DamageType.ParticleDisruptorSingleShot:
+                    FiringState state = damageType switch
+                    {
+                        DamageType.ParticleDisruptorRapidShot => FiringState.FiringRapid,
+                        DamageType.ParticleDisruptorSingleShot => FiringState.FiringSingle,
+                        DamageType.ParticleDisruptorOther => FiringState.None,
+                        _ => FiringState.None,
+                    };
+                    Base = new DisruptorDamageHandler(new DisruptorShotEvent(default, Attacker, state), Vector3.up, damage);
                     break;
-                case DamageType.Scp096:
+                case DamageType.Scp096Other:
                     Scp096Role curr096 = attacker.ReferenceHub.roleManager.CurrentRole as Scp096Role ?? new Scp096Role();
 
                     curr096?._lastOwner = attacker.ReferenceHub;
 
                     Base = new Scp096DamageHandler(curr096, damage, Scp096DamageHandler.AttackType.SlapRight);
                     break;
-                case DamageType.Scp939:
+                case DamageType.Scp939Other:
                     Scp939Role curr939 = attacker.ReferenceHub.roleManager.CurrentRole as Scp939Role ?? new Scp939Role();
 
                     curr939?._lastOwner = attacker.ReferenceHub;

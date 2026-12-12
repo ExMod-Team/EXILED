@@ -34,8 +34,9 @@ namespace Exiled.Events.EventArgs.Scp096
         {
             Player = player;
             Scp096 = player.Role.As<Scp096Role>();
-            GameObject = Physics.Raycast(player.CameraTransform.position, player.CameraTransform.forward, out RaycastHit hit, 1f) ?
-                        hit.collider.gameObject : null;
+            GameObject = Physics.Raycast(player.CameraTransform.position, player.CameraTransform.forward, out RaycastHit hit, 1f)
+                ? hit.collider.gameObject
+                : null;
             Door = Door.Get(GameObject);
             IsAllowed = isAllowed;
         }

@@ -14,19 +14,15 @@ namespace Exiled.Events.Patches.Events.Server
     using RoundRestarting;
 
     /// <summary>
-    /// Patches <see cref="RoundRestart.InitiateRoundRestart"/>.
+    /// Patches <see cref="RoundRestart.ServerRestartRound"/>.
     /// Adds the <see cref="Handlers.Server.RestartingRound" /> event.
     /// </summary>
     [EventPatch(typeof(Handlers.Server), nameof(Handlers.Server.RestartingRound))]
-    [HarmonyPatch(typeof(RoundRestart), nameof(RoundRestart.IsRoundRestarting), MethodType.Setter)]
+    [HarmonyPatch(typeof(RoundRestart), nameof(RoundRestart.ServerRestartRound))]
     internal static class RestartingRound
     {
-        // TODO: Convert to transpiler and bring back old features
-        private static void Prefix(bool value)
+        private static void Prefix()
         {
-            if (!value || value == RoundRestart.IsRoundRestarting)
-                return;
-
             Handlers.Server.OnRestartingRound();
         }
     }

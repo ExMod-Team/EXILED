@@ -19,9 +19,9 @@ namespace Exiled.Events.Patches.Events.Item
 
     using HarmonyLib;
 
-    using InventorySystem.Items;
     using InventorySystem.Items.Firearms;
     using InventorySystem.Items.Firearms.Extensions;
+    using InventorySystem.Items.Identifiers;
 
     using static HarmonyLib.AccessTools;
 

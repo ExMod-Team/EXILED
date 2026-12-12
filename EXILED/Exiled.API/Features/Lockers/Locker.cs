@@ -16,7 +16,7 @@ namespace Exiled.API.Features.Lockers
     using Exiled.API.Features.Pickups;
     using Exiled.API.Interfaces;
 
-    using MapGeneration.Distributors;
+    using InventorySystem.Items;
 
     using UnityEngine;
 
@@ -25,7 +25,7 @@ namespace Exiled.API.Features.Lockers
     /// <summary>
     /// The in-game Locker.
     /// </summary>
-    public class Locker : IWrapper<BaseLocker>, IWorldSpace, IStructureSync
+    public class Locker : IWrapper<BaseLocker>, IWorldSpace
     {
         /// <summary>
         /// A <see cref="Dictionary{TKey,TValue}"/> containing all known <see cref="BaseLocker"/>s and their corresponding <see cref="Locker"/>.
@@ -39,7 +39,6 @@ namespace Exiled.API.Features.Lockers
         public Locker(BaseLocker locker)
         {
             Base = locker;
-            PositionSync = locker.GetComponent<StructurePositionSync>();
             BaseToExiledLockers.Add(locker, this);
 
             Chambers = locker.Chambers.Select(x => new Chamber(x, this)).ToList();
@@ -80,28 +79,28 @@ namespace Exiled.API.Features.Lockers
             set
             {
                 Base.transform.position = value;
-                PositionSync.Network_position = value;
-                ((IStructureSync)this).Respawn();
+                if (Type is LockerType.MicroHid or LockerType.Scp127Pedestal)
+                    return;
+
+                Map.Respawn(Base);
             }
         }
 
         /// <summary>
         /// Gets or sets the rotation of the locker.
         /// </summary>
-        /// <remarks>The setter only works in the y-axis (left to right) due to base game limitations.</remarks>
         public Quaternion Rotation
         {
             get => Base.transform.rotation;
             set
             {
-                Base.transform.rotation = Quaternion.Euler(0, value.eulerAngles.y, 0);
-                PositionSync.Network_rotationY = (sbyte)Mathf.RoundToInt(value.eulerAngles.y / 5.625F);
-                ((IStructureSync)this).Respawn();
+                Base.transform.rotation = value;
+                if (Type is LockerType.MicroHid or LockerType.Scp127Pedestal)
+                    return;
+
+                Map.Respawn(Base);
             }
         }
-
-        /// <inheritdoc cref="IStructureSync.PositionSync"/>
-        public StructurePositionSync PositionSync { get; }
 
         /// <summary>
         /// Gets the <see cref="Features.Room"/> in which the <see cref="Locker"/> is located.
