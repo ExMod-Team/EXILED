@@ -34,8 +34,6 @@ namespace Exiled.Events.EventArgs.Map
         {
             Pickup = Pickup.Get(pickupBase);
             Chamber = Chamber.Get(lockerChamber);
-
-            Log.Info($"Why there null stuff here {lockerChamber?.name} => {Chamber} ({Locker})");
         }
 
         /// <summary>

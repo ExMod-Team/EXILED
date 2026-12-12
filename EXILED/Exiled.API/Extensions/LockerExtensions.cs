@@ -17,11 +17,11 @@ namespace Exiled.API.Extensions
     public static class LockerExtensions
     {
         /// <summary>
-        /// Gets the <see cref="LockerType"/> from the given <see cref="Locker"/> object.
+        /// Gets the <see cref="LockerType"/> from the given <see cref="BaseLocker"/> object.
         /// </summary>
-        /// <param name="locker">The <see cref="Locker"/> to check.</param>
+        /// <param name="locker">The <see cref="BaseLocker"/> to check.</param>
         /// <returns>The corresponding <see cref="LockerType"/>.</returns>
-        public static LockerType GetLockerType(this Locker locker) => locker.name.GetLockerTypeByName();
+        public static LockerType GetLockerType(this BaseLocker locker) => locker.name.GetLockerTypeByName();
 
         /// <summary>
         /// Gets the <see cref="LockerType"/> by name.
