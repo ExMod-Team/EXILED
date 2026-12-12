@@ -14,7 +14,14 @@ namespace Exiled.Events.Handlers
     using Exiled.Events.EventArgs.Map;
     using Exiled.Events.Features;
 
+    using LabApi.Events.Arguments.ServerEvents;
+
+    using LightContainmentZoneDecontamination;
+
     using MapGeneration.Distributors;
+
+    using GeneratorActivatingEventArgs = EventArgs.Map.GeneratorActivatingEventArgs;
+    using PickupDestroyedEventArgs = EventArgs.Map.PickupDestroyedEventArgs;
 
     /// <summary>
     /// Map related events.
@@ -146,7 +153,16 @@ namespace Exiled.Events.Handlers
         /// Called before announcing the light containment zone decontamination.
         /// </summary>
         /// <param name="ev">The <see cref="AnnouncingDecontaminationEventArgs"/> instance.</param>
-        public static void OnAnnouncingDecontamination(AnnouncingDecontaminationEventArgs ev) => AnnouncingDecontamination.InvokeSafely(ev);
+        public static void OnAnnouncingDecontamination(LczDecontaminationAnnouncedEventArgs ev)
+        {
+            int actualPhase;
+            if (DecontaminationController.Singleton.DecontaminationOverride is DecontaminationStatus.Decontaminating)
+                actualPhase = ev.Phase;
+            else
+                actualPhase = ev.Phase - 1;
+
+            AnnouncingDecontamination.InvokeSafely(new AnnouncingDecontaminationEventArgs(actualPhase, DecontaminationController.Singleton.DecontaminationPhases[actualPhase].Function));
+        }
 
         /// <summary>
         /// Called before announcing an SCP termination.

@@ -634,7 +634,14 @@ namespace Exiled.API.Features
         /// <seealso cref="Role.Set(RoleTypeId, SpawnReason, RoleSpawnFlags)"/>
         public Role Role
         {
-            get => role ??= Role.Create(RoleManager.CurrentRole);
+            get
+            {
+                if (!RoleManager._anySet)
+                    throw new InvalidOperationException("Role cannot be accessed until the player is initialized!");
+
+                return role ??= Role.Create(RoleManager.CurrentRole);
+            }
+
             internal set
             {
                 PreviousRole = role?.Type ?? RoleTypeId.None;
@@ -4361,6 +4368,6 @@ namespace Exiled.API.Features
         /// Converts the player in a human-readable format.
         /// </summary>
         /// <returns>A string containing Player-related data.</returns>
-        public override string ToString() => $"{Id} ({Nickname}) [{UserId}] *{(Role is null ? "No role" : Role)}*";
+        public override string ToString() => $"{Id} ({Nickname}) [{UserId}] *{(!RoleManager._anySet ? "No role" : Role)}*";
     }
 }

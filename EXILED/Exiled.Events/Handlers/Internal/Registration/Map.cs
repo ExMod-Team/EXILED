@@ -19,6 +19,7 @@ namespace Exiled.Events.Handlers.Internal.Registration
         {
             LabApi.Events.Handlers.ServerEvents.ProjectileExploding += Handlers.Map.OnSpawningGrenadeEffect;
             LabApi.Events.Handlers.ServerEvents.GeneratorActivating += Handlers.Map.OnGeneratorActivating;
+            LabApi.Events.Handlers.ServerEvents.LczDecontaminationAnnounced += Handlers.Map.OnAnnouncingDecontamination;
             LabApi.Events.Handlers.ServerEvents.LczDecontaminationStarting += Handlers.Map.OnDecontaminating;
             LabApi.Events.Handlers.ServerEvents.ElevatorSequenceChanged += Handlers.Map.OnElevatorSequencesUpdated;
         }
@@ -30,6 +31,7 @@ namespace Exiled.Events.Handlers.Internal.Registration
         {
             LabApi.Events.Handlers.ServerEvents.ProjectileExploding -= Handlers.Map.OnSpawningGrenadeEffect;
             LabApi.Events.Handlers.ServerEvents.GeneratorActivating -= Handlers.Map.OnGeneratorActivating;
+            LabApi.Events.Handlers.ServerEvents.LczDecontaminationAnnounced -= Handlers.Map.OnAnnouncingDecontamination;
             LabApi.Events.Handlers.ServerEvents.LczDecontaminationStarting -= Handlers.Map.OnDecontaminating;
             LabApi.Events.Handlers.ServerEvents.ElevatorSequenceChanged -= Handlers.Map.OnElevatorSequencesUpdated;
         }
