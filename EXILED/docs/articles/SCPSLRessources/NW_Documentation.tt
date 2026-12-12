@@ -134,7 +134,7 @@ try
         {
             // Print only concrete classes, or include abstract if you want
             WriteLine($"{new string(' ', depth * 2)}- {child.FullName} : {child.BaseType.FullName}, {string.Join<Type>(", ", child.GetInterfaces()).ToString()}");
-                
+
             // Recurse to process children correctly
             PrintTree(child, depth + 1);
         }

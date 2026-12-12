@@ -1,20 +1,4 @@
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+﻿
 ---
 title: NW Documentation
 ---
@@ -31,6 +15,8 @@ Last Update (15.0.0.0)
 - [ActivationErrorCode](#activationerrorcode)
 - [Activity](#activity)
 - [AdminFlags](#adminflags)
+- [AnimationState](#animationstate)
+- [AnimationState](#animationstate)
 - [AnimItemLayer3p](#animitemlayer3p)
 - [AnimState3p](#animstate3p)
 - [AnnouncementType](#announcementtype)
@@ -265,6 +251,7 @@ Last Update (15.0.0.0)
 - [RaClipBoardType](#raclipboardtype)
 - [RadioCommand](#radiocommand)
 - [RadioRangeLevel](#radiorangelevel)
+- [RappellingState](#rappellingstate)
 - [RecoveryStatus](#recoverystatus)
 - [RefpointType](#refpointtype)
 - [RejectionReason](#rejectionreason)
@@ -549,6 +536,31 @@ Last Update (15.0.0.0)
  [1] = Noclip
  [2] = GodMode
  [4] = BypassMode
+```
+
+</details>
+
+### AnimationState
+
+<details><summary><b>PlayerRoles.FirstPersonControl.Spawnpoints.SpawnSequences.NtfHelicopter.HelicopterDetailsAnims+AnimationState</b></summary>
+
+```
+ [0] = Idle
+ [1] = Deployed
+ [2] = Retracting
+```
+
+</details>
+
+### AnimationState
+
+<details><summary><b>PlayerRoles.FirstPersonControl.Spawnpoints.SpawnSequences.NtfHelicopter.HelicopterRopeAnimator+AnimationState</b></summary>
+
+```
+ [0] = Idle
+ [1] = StartDeploy
+ [2] = DeployedIdle
+ [3] = Retracting
 ```
 
 </details>
@@ -4209,6 +4221,20 @@ Last Update (15.0.0.0)
 
 </details>
 
+### RappellingState
+
+<details><summary><b>PlayerRoles.FirstPersonControl.Spawnpoints.SpawnSequences.NtfHelicopter.HelicopterCharacterDummy+RappellingState</b></summary>
+
+```
+ [0] = Idle
+ [1] = JumpingOut
+ [2] = Rappelling
+ [3] = Grounded
+ [4] = Restore
+```
+
+</details>
+
 ### RecoveryStatus
 
 <details><summary><b>NetworkSceneManagement.NewConnectionLoadingOperation+RecoveryStatus</b></summary>
@@ -6327,7 +6353,6 @@ Last Update (15.0.0.0)
 </details>
 
 
-
 ### External resources
 
 - [Available Colors (en.scpslgame.com)](https://en.scpslgame.com/index.php/Docs:Permissions#Colors)
@@ -6419,6 +6444,5 @@ All available DamageHandlers
     - PlayerStatsSystem.UniversalDamageHandler : PlayerStatsSystem.StandardDamageHandler, 
     - PlayerStatsSystem.WarheadDamageHandler : PlayerStatsSystem.StandardDamageHandler, 
     - _Scripts.Multiplayer_Core.PlayerStats.TeslaDamageHandler : PlayerStatsSystem.StandardDamageHandler, 
-
 ```
 </details>
