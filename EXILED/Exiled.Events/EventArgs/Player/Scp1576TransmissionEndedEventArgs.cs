@@ -31,13 +31,13 @@ namespace Exiled.Events.EventArgs.Player
         }
 
         /// <summary>
-        /// Gets the <see cref="Exiled.API.Features.Player"/> that the transmission ended for.
+        /// Gets the <see cref="API.Features.Player"/> that the transmission ended for.
         /// </summary>
         public Player Player { get; }
 
         /// <summary>
-        /// Gets the <see cref="Exiled.API.Features.Items.Scp1576"/> instance.
+        /// Gets the <see cref="API.Features.Items.Scp1576"/> instance.
         /// </summary>
-        public Exiled.API.Features.Items.Scp1576 Scp1576 { get; }
+        public Scp1576 Scp1576 { get; }
     }
 }

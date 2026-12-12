@@ -10,18 +10,20 @@ namespace Exiled.Example.Events
     using Exiled.API.Features;
     using Exiled.Events.EventArgs.Warhead;
 
+    using LabApi.Events.Arguments.WarheadEvents;
+
     /// <summary>
     /// Handles warhead events.
     /// </summary>
     internal sealed class WarheadHandler
     {
-        /// <inheritdoc cref="Exiled.Events.Handlers.Warhead.OnStopping(StoppingEventArgs)"/>
+        /// <inheritdoc cref="Exiled.Events.Handlers.Warhead.OnStopping(WarheadStoppingEventArgs)"/>
         public void OnStopping(StoppingEventArgs ev)
         {
             Log.Info($"{ev.Player.Nickname} stopped the warhead!");
         }
 
-        /// <inheritdoc cref="Exiled.Events.Handlers.Warhead.OnStarting(StartingEventArgs)"/>
+        /// <inheritdoc cref="Exiled.Events.Handlers.Warhead.OnStarting(WarheadStartingEventArgs)"/>
         public void OnStarting(StartingEventArgs ev)
         {
             Log.Info($"{ev.Player.Nickname} started the warhead!");

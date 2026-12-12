@@ -58,16 +58,13 @@ namespace Exiled.API.Enums
         Hcz106Recontainment,
         HczChkptEz,
         HczChkptHcz,
-        [System.Obsolete("This Camera no longer exist.")]
-        HczHIDChamber,
-        [System.Obsolete("This Camera no longer exist.")]
-        HczHIDHallway,
         Hcz939,
         HczArmory,
         HczArmoryInterior,
         HczCrossing,
         HczElevSysA,
         HczElevSysB,
+        HczElevSysC,
         HczHallway,
         HczThreeWay,
         HczTeslaGate,
@@ -77,15 +74,17 @@ namespace Exiled.API.Enums
         HczWarheadArmory,
         HczWarheadControl,
         HczWarheadHallway,
-        [System.Obsolete("This Camera no longer exist.")]
-        HczWarheadTop,
         #endregion
         #region Lcz
-        Lcz173Bottom,
-        Lcz173ContChamber,
-        Lcz173Hall,
-        Lcz173Stairs,
+        LczPtBottom,
+        LczPtContChamber,
+        LczPtHall,
+        LczPtStairs,
         Lcz914Airlock,
+        Lcz914ElevatorLower,
+        Lcz914ElevatorUpper,
+        Lcz914Stairwell,
+        Lcz914Hallway,
         Lcz914ContChamber,
         LczAirlock,
         LczArmory,
@@ -95,13 +94,17 @@ namespace Exiled.API.Enums
         LczChkptAInner,
         LczChkptBEntry,
         LczChkptBInner,
+        LczChkptCEntry,
+        LczChkptCInner,
         LczGlassroom,
         LczGlassroomEntry,
         LczGreenhouse,
+        LczGreenhouse2,
         LczCrossing,
         LczCurve,
         LczElevSysA,
         LczElevSysB,
+        LczElevSysC,
         LczHallway,
         LczThreeWay,
         LczPcOffice,
@@ -122,8 +125,6 @@ namespace Exiled.API.Enums
         Hcz173Outside,
         Hcz173Stairs,
         Hcz173ContChamber,
-        [System.Obsolete("This Camera no longer exist.")]
-        Hcz173Hallway,
         HczCurve,
         HczJunkMain,
         HczJunkHallway,
@@ -165,5 +166,41 @@ namespace Exiled.API.Enums
         HczLoadingBayRamp,
         HczLoadingBayStairwell,
         #endregion
+
+        // Cassie Surface Room
+        CassieMainLobby,
+        CassieAuxBridge,
+        CassieObservationRoom,
+        CassieUtilityRoom,
+        CassieUnderPass,
+        CassieChamber,
+        CassieLoadDock,
+
+        // GateA Surface
+        GateALockerRoom,
+        GateAEntrance,
+        GateAJanitorRoom,
+        GateAStaircase,
+        GateACheckpoint,
+        GateAElevators,
+        GateALockerEvac,
+        GateAFireExit,
+        GateARoad,
+
+        // GateB Surface
+        GateBCargoDock,
+        GateB1_B,
+        GateBUnloadArea,
+        GateBConnector,
+        GateBElevator,
+        GateBTunnel,
+        GateBSanitation,
+        Site02Entrance,
+
+        // Garage
+        GarageInterior,
+        GarageUnderpass,
+        GarageBackDoor,
+        GarageEntrance,
     }
 }

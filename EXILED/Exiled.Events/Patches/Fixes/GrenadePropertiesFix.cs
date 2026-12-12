@@ -48,7 +48,7 @@ namespace Exiled.Events.Patches.Fixes
             // if (Item.Get(this) is not Throwable throwable)
             // {
             //     Log.Error("Item is not Throwable, should never happen");
-            //     return;
+            //     return null;
             // }
             // Projectile projectile = throwable.Projectile;
             // ThrownProjectile baseProjectile = projectile.Base;
@@ -66,9 +66,10 @@ namespace Exiled.Events.Patches.Fixes
                 new(OpCodes.Brtrue_S, cnt),
 
                 // Log.Error("Item is not Throwable, should never happen");
-                // return;
+                // return null; (ServerThrow returns the projectile since 15.0)
                 new(OpCodes.Ldstr, "Item is not Throwable, should never happen"),
                 new(OpCodes.Call, Method(typeof(API.Features.Log), nameof(API.Features.Log.Error), new[] { typeof(string) })),
+                new(OpCodes.Ldnull),
                 new(OpCodes.Ret),
 
                 // Projectile projectile = throwable.Projectile;

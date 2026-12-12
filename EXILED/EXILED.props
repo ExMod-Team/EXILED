@@ -15,13 +15,14 @@
 
   <PropertyGroup>
     <!-- This is the global version and is used for all projects that don't have a version -->
-    <Version Condition="$(Version) == ''">9.15.2</Version>
+    <Version Condition="$(Version) == ''">10.0.0</Version>
     <!-- Enables public beta warning via the PUBLIC_BETA constant -->
     <PublicBeta>false</PublicBeta>
 
-    <HarmonyVersion>2.4.2</HarmonyVersion>
-    <StyleCopVersion>1.2.0-beta.556</StyleCopVersion>
+    <HarmonyVersion>2.4.3</HarmonyVersion>
+    <StyleCopVersion>1.4.47-beta</StyleCopVersion>
     <SemanticVersioningVersion>2.0.2</SemanticVersioningVersion>
+    <AssemblyPublicizerVersion>0.4.3</AssemblyPublicizerVersion>
 
     <Copyright>Copyright © $(Authors) 2020 - $([System.DateTime]::Now.ToString("yyyy"))</Copyright>
     <RepositoryType>Git</RepositoryType>
@@ -49,4 +50,7 @@
       <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
 
+  <PropertyGroup>
+      <AssemblySearchPaths>$(AssemblySearchPaths);$(EXILED_REFERENCES)</AssemblySearchPaths>
+  </PropertyGroup>
 </Project>

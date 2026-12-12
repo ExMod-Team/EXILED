@@ -25,7 +25,7 @@ namespace Exiled.Events.Patches.Events.Cassie
     using static HarmonyLib.AccessTools;
 
     /// <summary>
-    /// Patches <see cref="global::Cassie.CassieAnnouncementDispatcher.PlayNewAnnouncement(CassieAnnouncement)" />.
+    /// Patches <see cref="CassieAnnouncementDispatcher.PlayNewAnnouncement(CassieAnnouncement)" />.
     /// Adds the <see cref="Cassie.SendingCassieMessage" /> event.
     /// </summary>
     [EventPatch(typeof(Cassie), nameof(Cassie.SendingCassieMessage))]

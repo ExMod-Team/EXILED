@@ -56,12 +56,6 @@ namespace Exiled.API.Features
         }
 
         /// <summary>
-        /// Gets the list with all available <see cref="Coffee"/> instanses.
-        /// </summary>
-        [Obsolete("This list will be empty")]
-        public static IReadOnlyCollection<Coffee> List => BaseToWrapper.Values;
-
-        /// <summary>
         /// Gets the base coffee instance.
         /// </summary>
         public BaseCoffee Base { get; }
@@ -113,14 +107,6 @@ namespace Exiled.API.Features
 
             return new(baseCoffee);
         }
-
-        /// <summary>
-        /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Coffee"/> matching the condition.
-        /// </summary>
-        /// <param name="predicate">The condition to satisfy.</param>
-        /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Coffee"/> matching the condition.</returns>
-        [Obsolete("The respond list will be empty")]
-        public static IEnumerable<Coffee> Get(Func<Coffee, bool> predicate) => List.Where(predicate);
 
         /// <summary>
         /// Interacts with <see cref="Coffee"/>.

@@ -136,12 +136,6 @@ namespace Exiled.API.Features
         }
 
         /// <summary>
-        /// Gets the <see cref="UnityEngine.Bounds"/> representing the space inside the lift.
-        /// </summary>
-        [Obsolete("It's now necessary to use RelativeBounds instead", true)]
-        public Bounds Bounds => Base.WorldspaceBounds.Bounds;
-
-        /// <summary>
         /// Gets the <see cref="Utils.RelativeBounds"/> representing the space inside the lift.
         /// </summary>
         public RelativeBounds RelativeBounds => Base.WorldspaceBounds;
@@ -152,12 +146,16 @@ namespace Exiled.API.Features
         public ElevatorType Type => Group switch
         {
             ElevatorGroup.Scp049 => ElevatorType.Scp049,
+            ElevatorGroup.Scp914 => ElevatorType.Scp914,
             ElevatorGroup.GateA01 or ElevatorGroup.GateA02 => ElevatorType.GateA,
             ElevatorGroup.GateB => ElevatorType.GateB,
             ElevatorGroup.ServerRoom => ElevatorType.ServerRoom,
             ElevatorGroup.LczA01 or ElevatorGroup.LczA02 => ElevatorType.LczA,
             ElevatorGroup.LczB01 or ElevatorGroup.LczB02 => ElevatorType.LczB,
+            ElevatorGroup.LczC01 or ElevatorGroup.LczC02 => ElevatorType.LczC,
             ElevatorGroup.Nuke01 or ElevatorGroup.Nuke02 => ElevatorType.Nuke,
+            ElevatorGroup.SzMiniwaveSpawn01 or ElevatorGroup.SzMiniwaveSpawn02 or ElevatorGroup.SzMiniwaveSpawn03
+            or ElevatorGroup.SzMiniwaveSpawn04 or ElevatorGroup.SzMiniwaveSpawn05 => ElevatorType.SzMiniwaveSpawn,
             _ => ElevatorType.Unknown,
         };
 
@@ -182,18 +180,24 @@ namespace Exiled.API.Features
         public bool IsLocked => Base.ActiveLocksAnyDoors > 0 || Base.ActiveLocksAllDoors > 0;
 
         /// <summary>
-        /// Gets or sets the <see cref="AnimationTime"/>.
+        /// Gets or sets the <see cref="TravelTime"/>.
         /// </summary>
-        public float AnimationTime
+        public float TravelTime
         {
-            get => Base._animationTime;
-            set => Base._animationTime = value;
+            get => Base is StandardElevatorChamber standardElevatorChamber ? standardElevatorChamber._travelTime : 0;
+            set
+            {
+                if (Base is StandardElevatorChamber standardElevatorChamber)
+                {
+                    standardElevatorChamber._travelTime = value;
+                }
+            }
         }
 
         /// <summary>
         /// Gets the <see cref="RotationTime"/>.
         /// </summary>
-        public float RotationTime => Base._rotationTime;
+        public float RotationTime => Base is StandardElevatorChamber standardElevatorChamber ? standardElevatorChamber._rotationTime : 0;
 
         /// <summary>
         /// Gets the <see cref="DoorOpenTime"/>.
@@ -208,7 +212,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets the total <see cref="MoveTime"/>.
         /// </summary>
-        public float MoveTime => AnimationTime + RotationTime + DoorOpenTime + DoorCloseTime;
+        public float MoveTime => TravelTime + RotationTime + DoorOpenTime + DoorCloseTime;
 
         /// <summary>
         /// Gets the <see cref="CurrentLevel"/>.

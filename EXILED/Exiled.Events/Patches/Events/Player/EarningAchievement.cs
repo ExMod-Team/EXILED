@@ -38,8 +38,9 @@ namespace Exiled.Events.Patches.Events.Player
 
             LocalBuilder ev = generator.DeclareLocal(typeof(EarningAchievementEventArgs));
 
-            const int offset = 2;
-            int index = newInstructions.FindLastIndex(instruction => instruction.opcode == OpCodes.Brfalse_S) + offset;
+            // if (!AchievementHandlerBase.AllowAchievements) return; (since 15.0 this check comes after the local player one)
+            const int offset = 3;
+            int index = newInstructions.FindIndex(instruction => instruction.Calls(PropertyGetter(typeof(AchievementHandlerBase), nameof(AchievementHandlerBase.AllowAchievements)))) + offset;
 
             newInstructions.InsertRange(
                 index,

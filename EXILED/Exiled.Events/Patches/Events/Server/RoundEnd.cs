@@ -149,7 +149,7 @@ namespace Exiled.Events.Patches.Events.Server
             Label skip = generator.DefineLabel();
 
             offset = 7;
-            index = newInstructions.FindLastIndex(x => x.opcode == OpCodes.Ldstr && x.operand == (object)"auto_round_restart_time") + offset;
+            index = newInstructions.FindLastIndex(x => x.opcode == OpCodes.Ldstr && (string)x.operand == "auto_round_restart_time") + offset;
 
             LocalBuilder timeToRestartIndex = (LocalBuilder)newInstructions[index - 1].operand;
             newInstructions.InsertRange(

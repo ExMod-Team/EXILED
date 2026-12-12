@@ -126,7 +126,8 @@ namespace Exiled.CustomRoles.API.Features
         /// </summary>
         /// <param name="player">The <see cref="Player"/> to check.</param>
         /// <param name="type">The <see cref="CheckType"/> type of check to preform.</param>
-        /// <returns>The results of the check.
+        /// <returns>
+        /// The results of the check.
         /// <see cref="CheckType.Active"/>: Checks if the ability is currently active for the player.
         /// <see cref="CheckType.Selected"/>: Checks if the player has the ability selected.
         /// <see cref="CheckType.Available"/>: Checks if the player has the ability.

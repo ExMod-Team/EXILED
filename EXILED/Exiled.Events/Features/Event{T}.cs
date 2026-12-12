@@ -50,10 +50,7 @@ namespace Exiled.Events.Features
         /// <summary>
         /// Initializes a new instance of the <see cref="Event{T}"/> class.
         /// </summary>
-        public Event()
-        {
-            TypeToEvent.Add(typeof(T), this);
-        }
+        public Event() => TypeToEvent.Add(typeof(T), this);
 
         /// <summary>
         /// Gets a <see cref="IReadOnlyCollection{T}"/> of <see cref="Event{T}"/> which contains all the <see cref="Event{T}"/> instances.
@@ -218,10 +215,7 @@ namespace Exiled.Events.Features
         /// </summary>
         /// <param name="arg">The event argument.</param>
         /// <exception cref="ArgumentNullException">Event or its arg is <see langword="null"/>.</exception>
-        public void InvokeSafely(T arg)
-        {
-            BlendedInvoke(arg);
-        }
+        public void InvokeSafely(T arg) => BlendedInvoke(arg);
 
         /// <inheritdoc cref="InvokeSafely"/>
         internal void BlendedInvoke(T arg)

@@ -12,6 +12,8 @@ namespace Exiled.Events.Handlers
     using Exiled.Events.EventArgs.Scp049;
     using Exiled.Events.Features;
 
+    using LabApi.Events.Arguments.Scp049Events;
+
     /// <summary>
     /// SCP-049 related events.
     /// </summary>
@@ -50,14 +52,32 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before SCP-049 finishes reviving a player.
         /// </summary>
-        /// <param name="ev">The <see cref="FinishingRecallEventArgs" /> instance.</param>
-        public static void OnFinishingRecall(FinishingRecallEventArgs ev) => FinishingRecall.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="Scp049ResurrectingBodyEventArgs" /> instance.</param>
+        public static void OnFinishingRecall(Scp049ResurrectingBodyEventArgs ev)
+        {
+            if (!FinishingRecall.Patched)
+                return;
+
+            FinishingRecallEventArgs exiledEv = new(API.Features.Player.Get(ev.Target?.ReferenceHub), API.Features.Player.Get(ev.Player.ReferenceHub), ev.Ragdoll.Base, ev.IsAllowed);
+            FinishingRecall.InvokeSafely(exiledEv);
+
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called before SCP-049 starts to revive a player.
         /// </summary>
-        /// <param name="ev">The <see cref="StartingRecallEventArgs" /> instance.</param>
-        public static void OnStartingRecall(StartingRecallEventArgs ev) => StartingRecall.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="Scp049StartingResurrectionEventArgs" /> instance.</param>
+        public static void OnStartingRecall(Scp049StartingResurrectionEventArgs ev)
+        {
+            if (!StartingRecall.Patched)
+                return;
+
+            StartingRecallEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), API.Features.Ragdoll.Ragdoll.Get(ev.Ragdoll.Base), ev.IsAllowed);
+            StartingRecall.InvokeSafely(exiledEv);
+
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called before SCP-049 starts the good sense of the doctor ability.
@@ -80,7 +100,16 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before SCP-049 attacks player.
         /// </summary>
-        /// <param name="ev">The <see cref="AttackingEventArgs"/> instance.</param>
-        public static void OnAttacking(AttackingEventArgs ev) => Attacking.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="Scp049AttackingEventArgs"/> instance.</param>
+        public static void OnAttacking(Scp049AttackingEventArgs ev)
+        {
+            if (!Attacking.Patched)
+                return;
+
+            AttackingEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), API.Features.Player.Get(ev.Target?.ReferenceHub), ev.IsAllowed);
+            Attacking.InvokeSafely(exiledEv);
+
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
     }
 }

@@ -77,6 +77,9 @@ namespace Exiled.Events.Patches.Events.Scp2536
 
                 // this uses the address already on stack (see 3rd comment) with the value from the event args
                 new(OpCodes.Stind_Ref),
+
+                // return true (the result was popped above, and only true reaches here)
+                new(OpCodes.Ldc_I4_1),
             });
 
             for (int z = 0; z < newInstructions.Count; z++)

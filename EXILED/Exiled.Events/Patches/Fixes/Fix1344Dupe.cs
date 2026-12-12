@@ -25,7 +25,8 @@ namespace Exiled.Events.Patches.Fixes
     /// Fixes the dupe where 2 copies of SCP-1344 can be created when a player dies.
     /// Bug not reported to NW yet (rare in vanilla servers).
     /// </summary>
-    [HarmonyPatch(typeof(Scp1344Item), nameof(Scp1344Item.OnPlayerInventoryDropped))]
+    /// <remarks>This issue should be fixed I believe. But if it isn't, just uncomment this patch.</remarks>
+    // [HarmonyPatch(typeof(Scp1344Item), nameof(Scp1344Item.OnPlayerInventoryDropped))]
     public class Fix1344Dupe
     {
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator)

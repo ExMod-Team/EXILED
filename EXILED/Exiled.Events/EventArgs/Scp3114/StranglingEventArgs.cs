@@ -11,7 +11,7 @@ namespace Exiled.Events.EventArgs.Scp3114
 
     using Interfaces;
 
-    using Scp3114Role = Exiled.API.Features.Roles.Scp3114Role;
+    using Scp3114Role = API.Features.Roles.Scp3114Role;
 
     /// <summary>
     ///     Contains all information before SCP-3114 strangles a player.

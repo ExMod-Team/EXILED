@@ -40,8 +40,9 @@ namespace Exiled.Events.Patches.Events.Player
 
             newInstructions[index].labels.Add(ret);
 
-            offset = -3;
-            index = newInstructions.FindLastIndex(instruction => instruction.opcode == OpCodes.Ldarg_1) + offset;
+            // this.RemainingHealth -= hp; (right after LabAPI's DoorDamaging write-back)
+            offset = -2;
+            index = newInstructions.FindIndex(instruction => instruction.Calls(PropertyGetter(typeof(BreakableDoor), nameof(BreakableDoor.RemainingHealth)))) + offset;
 
             newInstructions.InsertRange(
                 index,

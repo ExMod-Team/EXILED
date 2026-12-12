@@ -8,6 +8,7 @@
 namespace Exiled.Events.EventArgs.Scp0492
 {
     using Exiled.API.Features;
+    using Exiled.API.Features.Ragdoll;
     using Exiled.API.Features.Roles;
 
     using Interfaces;

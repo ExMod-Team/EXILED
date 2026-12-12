@@ -24,7 +24,7 @@ namespace Exiled.API.Features
     /// <summary>
     /// Wrapper class for <see cref="Scp079Generator"/>.
     /// </summary>
-    public class Generator : IWrapper<Scp079Generator>, IWorldSpace, IStructureSync
+    public class Generator : IWrapper<Scp079Generator>, IWorldSpace
     {
         /// <summary>
         /// A <see cref="List{T}"/> of <see cref="Generator"/> on the map.
@@ -34,12 +34,11 @@ namespace Exiled.API.Features
         /// <summary>
         /// Initializes a new instance of the <see cref="Generator"/> class.
         /// </summary>
-        /// <param name="scp079Generator">The <see cref="Scp079Generator"/>.</param>
-        internal Generator(Scp079Generator scp079Generator)
+        /// <param name="generator">The <see cref="Scp079Generator"/>.</param>
+        internal Generator(Scp079Generator generator)
         {
-            Base = scp079Generator;
-            PositionSync = scp079Generator.GetComponent<StructurePositionSync>();
-            Scp079GeneratorToGenerator.Add(scp079Generator, this);
+            Base = generator;
+            Scp079GeneratorToGenerator.Add(generator, this);
         }
 
         /// <summary>
@@ -68,7 +67,7 @@ namespace Exiled.API.Features
         public Room Room => field ??= Room.FindParentRoom(GameObject);
 
         /// <summary>
-        /// Gets or sets the generator' state.
+        /// Gets or sets the generator's state.
         /// </summary>
         public GeneratorState State
         {
@@ -118,8 +117,8 @@ namespace Exiled.API.Features
         /// </summary>
         public bool IsOpen
         {
-            get => Base.HasFlag(Base.Network_flags, Scp079Generator.GeneratorFlags.Open);
-            set => Base.ServerSetFlag(Scp079Generator.GeneratorFlags.Open, value);
+            get => GeneratorBase.HasFlag(Base.Network_flags, GeneratorBase.GeneratorFlags.Open);
+            set => Base.ServerSetFlag(GeneratorBase.GeneratorFlags.Open, value);
         }
 
         /// <summary>
@@ -127,8 +126,8 @@ namespace Exiled.API.Features
         /// </summary>
         public bool IsUnlocked
         {
-            get => Base.HasFlag(Base.Network_flags, Scp079Generator.GeneratorFlags.Unlocked);
-            set => Base.ServerSetFlag(Scp079Generator.GeneratorFlags.Unlocked, value);
+            get => GeneratorBase.HasFlag(Base.Network_flags, GeneratorBase.GeneratorFlags.Unlocked);
+            set => Base.ServerSetFlag(GeneratorBase.GeneratorFlags.Unlocked, value);
         }
 
         /// <summary>
@@ -199,8 +198,8 @@ namespace Exiled.API.Features
         /// </summary>
         public Player LastActivator
         {
-            get => Player.Get(Base._lastActivator.Hub);
-            set => Base._lastActivator = value.Footprint;
+            get => Player.Get(Base.LastActivator.Hub);
+            set => Base.LastActivator = value.Footprint;
         }
 
         /// <summary>
@@ -212,28 +211,22 @@ namespace Exiled.API.Features
             set
             {
                 Base.transform.position = value;
-                PositionSync.Network_position = value;
-                ((IStructureSync)this).Respawn();
+                Map.Respawn(Base);
             }
         }
 
         /// <summary>
         /// Gets or sets the rotation of the generator.
         /// </summary>
-        /// <remarks>The setter only works in the y-axis (left to right) due to base game limitations.</remarks>
         public Quaternion Rotation
         {
             get => Base.transform.rotation;
             set
             {
-                Base.transform.rotation = Quaternion.Euler(0, value.eulerAngles.y, 0);
-                PositionSync.Network_rotationY = (sbyte)Mathf.RoundToInt(value.eulerAngles.y / 5.625F);
-                ((IStructureSync)this).Respawn();
+                Base.transform.rotation = value;
+                Map.Respawn(Base);
             }
         }
-
-        /// <inheritdoc cref="IStructureSync.PositionSync"/>
-        public StructurePositionSync PositionSync { get; }
 
         /// <summary>
         /// Gets or sets the required permissions to interact with the generator.
@@ -266,7 +259,7 @@ namespace Exiled.API.Features
         /// <param name="state">The <see cref="GeneratorState"/> to search for.</param>
         /// <returns>The <see cref="Generator"/> with the given <see cref="GeneratorState"/> or <see langword="null"/> if not found.</returns>
         public static IEnumerable<Generator> Get(GeneratorState state)
-            => List.Where(generator => generator.Base.HasFlag(generator.Base.Network_flags, (Scp079Generator.GeneratorFlags)state));
+            => List.Where(generator => GeneratorBase.HasFlag(generator.Base.Network_flags, (GeneratorBase.GeneratorFlags)state));
 
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Generator"/> filtered based on a predicate.
@@ -320,7 +313,7 @@ namespace Exiled.API.Features
         /// Denies the unlock.
         /// </summary>
         /// <param name="doorPermission">.</param>
-        public void DenyUnlock(KeycardPermissions doorPermission) => Base.RpcDenied((Interactables.Interobjects.DoorUtils.DoorPermissionFlags)doorPermission);
+        public void DenyUnlock(KeycardPermissions doorPermission) => Base.RpcDenied((DoorPermissionFlags)doorPermission);
 
         /// <summary>
         /// Denies the unlock and resets the interaction cooldown.

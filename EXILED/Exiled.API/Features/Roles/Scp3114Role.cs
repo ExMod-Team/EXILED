@@ -171,9 +171,9 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Gets or sets the SCP-3114's Ragdoll used for it's FakeIdentity.
         /// </summary>
-        public Ragdoll IdentityRagdoll
+        public Ragdoll.Ragdoll IdentityRagdoll
         {
-            get => Features.Ragdoll.Get(Identity.CurIdentity.Ragdoll);
+            get => Features.Ragdoll.Ragdoll.Get(Identity.CurIdentity.Ragdoll);
             set
             {
                 Identity.CurIdentity.Ragdoll = value?.Base;

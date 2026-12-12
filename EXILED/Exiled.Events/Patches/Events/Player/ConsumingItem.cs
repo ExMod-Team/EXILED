@@ -37,10 +37,11 @@ namespace Exiled.Events.Patches.Events.Player
             int offset = -1;
             int index = newInstructions.FindIndex(instruction => instruction.Calls(Method(typeof(Consumable), nameof(Consumable.OnEffectsActivated)))) + offset;
 
+            // Raise the event right before this.OnEffectsActivated(), after the game's NetworkServer.active and AnyBlocker checks.
             List<Label> mainLabels = newInstructions[index].ExtractLabels();
             newInstructions[index].WithLabels(skip);
 
-            newInstructions.InsertRange(0, new CodeInstruction[]
+            newInstructions.InsertRange(index, new CodeInstruction[]
             {
                 // this.Owner;
                 new CodeInstruction(OpCodes.Ldarg_0).WithLabels(mainLabels),

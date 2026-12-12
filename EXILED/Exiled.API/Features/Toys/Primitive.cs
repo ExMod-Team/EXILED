@@ -7,8 +7,6 @@
 
 namespace Exiled.API.Features.Toys
 {
-    using System;
-
     using AdminToys;
 
     using Enums;
@@ -45,7 +43,7 @@ namespace Exiled.API.Features.Toys
         /// <summary>
         /// Gets or sets the type of the primitive.
         /// </summary>
-        public PrimitiveType Type
+        public PrimitiveToyType Type
         {
             get => Base.NetworkPrimitiveType;
             set => Base.NetworkPrimitiveType = value;
@@ -93,7 +91,7 @@ namespace Exiled.API.Features.Toys
         /// <param name="type">The type of primitive to spawn.</param>
         /// <param name="position">The position of the <see cref="Primitive"/>.</param>
         /// <returns>The new <see cref="Primitive"/>.</returns>
-        public static Primitive Create(PrimitiveType type, Vector3 position) => Create(type: type, position: position, spawn: true);
+        public static Primitive Create(PrimitiveToyType type, Vector3 position) => Create(type: type, position: position, spawn: true);
 
         /// <summary>
         /// Creates a new <see cref="Primitive"/>.
@@ -107,7 +105,7 @@ namespace Exiled.API.Features.Toys
         /// <param name="color">The color of the <see cref="Primitive"/>.</param>
         /// <param name="spawn">Whether the <see cref="Primitive"/> should be initially spawned.</param>
         /// <returns>The new <see cref="Primitive"/>.</returns>
-        public static Primitive Create(Transform parent = null, Vector3? position = null, Quaternion? rotation = null, Vector3? scale = null, PrimitiveType type = PrimitiveType.Sphere, PrimitiveFlags flags = PrimitiveFlags.Visible | PrimitiveFlags.Collidable, Color? color = null, bool spawn = true)
+        public static Primitive Create(Transform parent = null, Vector3? position = null, Quaternion? rotation = null, Vector3? scale = null, PrimitiveToyType type = PrimitiveToyType.Sphere, PrimitiveFlags flags = PrimitiveFlags.Visible | PrimitiveFlags.Collidable, Color? color = null, bool spawn = true)
         {
             Primitive toy = new(Object.Instantiate(Prefab, parent))
             {
@@ -148,13 +146,5 @@ namespace Exiled.API.Features.Toys
 
             return toy;
         }
-
-        /// <summary>
-        /// Gets the <see cref="Primitive"/> belonging to the <see cref="PrimitiveObjectToy"/>.
-        /// </summary>
-        /// <param name="primitiveObjectToy">The <see cref="PrimitiveObjectToy"/> instance.</param>
-        /// <returns>The corresponding <see cref="Primitive"/> instance.</returns>
-        [Obsolete("This method is deprecated, please use the generic Get<T> method instead.")]
-        public static Primitive Get(PrimitiveObjectToy primitiveObjectToy) => Get<Primitive>(primitiveObjectToy);
     }
 }

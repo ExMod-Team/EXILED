@@ -19,7 +19,7 @@
 title: NW Documentation
 ---
 
-Last Update (14.2.0.8)
+Last Update (15.0.0.0)
 
 ### Index
 
@@ -28,11 +28,13 @@ Last Update (14.2.0.8)
 - [AchievementName](#achievementname)
 - [ActionCategory](#actioncategory)
 - [ActionName](#actionname)
+- [ActivationErrorCode](#activationerrorcode)
 - [Activity](#activity)
 - [AdminFlags](#adminflags)
-- [AnimationQuality](#animationquality)
 - [AnimItemLayer3p](#animitemlayer3p)
 - [AnimState3p](#animstate3p)
+- [AnnouncementType](#announcementtype)
+- [AreaControllerType](#areacontrollertype)
 - [AttachmentDescriptiveAdvantages](#attachmentdescriptiveadvantages)
 - [AttachmentDescriptiveDownsides](#attachmentdescriptivedownsides)
 - [AttachmentEditorsTranslation](#attachmenteditorstranslation)
@@ -52,11 +54,14 @@ Last Update (14.2.0.8)
 - [BadgePreferences](#badgepreferences)
 - [BadgeVisibilityPreferences](#badgevisibilitypreferences)
 - [BanType](#bantype)
+- [BlinkingStatus](#blinkingstatus)
 - [BlockedInteraction](#blockedinteraction)
 - [BroadcastFlags](#broadcastflags)
 - [BuoyancyMode](#buoyancymode)
-- [CallType](#calltype)
+- [ButtonPromptSlot](#buttonpromptslot)
+- [CameraState](#camerastate)
 - [CandyKindID](#candykindid)
+- [CanvasVisibility](#canvasvisibility)
 - [CassieAnnouncementType](#cassieannouncementtype)
 - [CassieClipCategory](#cassieclipcategory)
 - [Category](#category)
@@ -65,39 +70,49 @@ Last Update (14.2.0.8)
 - [ChallengeType](#challengetype)
 - [ChamberState](#chamberstate)
 - [ChaosMsgType](#chaosmsgtype)
+- [ClientDisguiseRequestType](#clientdisguiserequesttype)
 - [ClientFlags](#clientflags)
 - [ClientInstanceMode](#clientinstancemode)
 - [ClientReceivedContentType](#clientreceivedcontenttype)
 - [ClientSwitchState](#clientswitchstate)
 - [ClientType](#clienttype)
 - [CloudState](#cloudstate)
+- [ClutterPoolGroup](#clutterpoolgroup)
+- [ClutterSpawnpointType](#clutterspawnpointtype)
 - [CmdTeleportData](#cmdteleportdata)
 - [CoffeeTranslation](#coffeetranslation)
-- [CollectionDeserializeToBehaviour](#collectiondeserializetobehaviour)
+- [ColliderId](#colliderid)
 - [ColliderShape](#collidershape)
 - [CollisionsDisablingReasons](#collisionsdisablingreasons)
 - [ColorMode](#colormode)
+- [Colors](#colors)
 - [CommandOperationMode](#commandoperationmode)
+- [Condition](#condition)
 - [Condition](#condition)
 - [ConfigShare](#configshare)
 - [ConfigShareTypes](#configsharetypes)
-- [ConnectionRequestResult](#connectionrequestresult)
-- [ConnectionState](#connectionstate)
-- [ConnectRequestResult](#connectrequestresult)
+- [ConfiguratorStage](#configuratorstage)
 - [ConsoleLogType](#consolelogtype)
 - [ConsumeError](#consumeerror)
+- [ContentElementType](#contentelementtype)
 - [CursorOverrideMode](#cursoroverridemode)
 - [DataType](#datatype)
 - [DebugLevel](#debuglevel)
 - [DecalPoolType](#decalpooltype)
 - [DecontaminationStatus](#decontaminationstatus)
-- [DeliveryMethod](#deliverymethod)
-- [DiodeType](#diodetype)
-- [DisconnectReason](#disconnectreason)
-- [DisconnectResult](#disconnectresult)
+- [DialogCategory](#dialogcategory)
+- [DialogSetting](#dialogsetting)
+- [DialogTranslation](#dialogtranslation)
+- [DialogType](#dialogtype)
+- [DialogVisualState](#dialogvisualstate)
+- [DisconnectionReason](#disconnectionreason)
+- [DisconnectResponsePhase](#disconnectresponsephase)
+- [DisguiseChangeErrorCode](#disguisechangeerrorcode)
 - [DisguiseStatus](#disguisestatus)
 - [DispatchTime](#dispatchtime)
 - [DisplayExactMode](#displayexactmode)
+- [DisplayMode](#displaymode)
+- [DisplayMode](#displaymode)
 - [DisplayVideoSetting](#displayvideosetting)
 - [DistributionPlatform](#distributionplatform)
 - [DoorAction](#dooraction)
@@ -106,7 +121,7 @@ Last Update (14.2.0.8)
 - [DoorLockReason](#doorlockreason)
 - [DoorPermissionFlags](#doorpermissionflags)
 - [DropdownEntryType](#dropdownentrytype)
-- [DtoaMode](#dtoamode)
+- [DropdownOptions](#dropdownoptions)
 - [EffectClassification](#effectclassification)
 - [EffectReason](#effectreason)
 - [ElevatorGroup](#elevatorgroup)
@@ -116,7 +131,6 @@ Last Update (14.2.0.8)
 - [EncryptedChannel](#encryptedchannel)
 - [Entry](#entry)
 - [EscapeScenarioType](#escapescenariotype)
-- [EType](#etype)
 - [ExampleId](#exampleid)
 - [ExampleId](#exampleid)
 - [ExampleId](#exampleid)
@@ -126,16 +140,16 @@ Last Update (14.2.0.8)
 - [Faction](#faction)
 - [FailReason](#failreason)
 - [FalloffType](#fallofftype)
-- [FastDtoaMode](#fastdtoamode)
+- [Fate](#fate)
 - [FilmmakerBlendPreset](#filmmakerblendpreset)
 - [FirearmAnim](#firearmanim)
 - [FirearmCategory](#firearmcategory)
 - [FirearmWorldmodelType](#firearmworldmodeltype)
 - [FiringState](#firingstate)
-- [Flags](#flags)
-- [Flags](#flags)
 - [FogType](#fogtype)
 - [FoldoutMode](#foldoutmode)
+- [FontType](#fonttype)
+- [FooterHintsTranslation](#footerhintstranslation)
 - [FootprintsTranslation](#footprintstranslation)
 - [FootstepLoudness](#footsteploudness)
 - [ForceCondition](#forcecondition)
@@ -144,10 +158,12 @@ Last Update (14.2.0.8)
 - [FreezingMode](#freezingmode)
 - [FriendlyFireAction](#friendlyfireaction)
 - [FriendlyFireInteraction](#friendlyfireinteraction)
+- [GeneralPopupsTranslation](#generalpopupstranslation)
 - [GeneratorColliderId](#generatorcolliderid)
 - [GeneratorFlags](#generatorflags)
 - [GeoblockingMode](#geoblockingmode)
 - [GlobalChatIconType](#globalchaticontype)
+- [GrappleDecision](#grappledecision)
 - [GroupMuteFlags](#groupmuteflags)
 - [HandlerOutput](#handleroutput)
 - [HandlerType](#handlertype)
@@ -159,11 +175,11 @@ Last Update (14.2.0.8)
 - [HitboxType](#hitboxtype)
 - [HitmarkerType](#hitmarkertype)
 - [HitResult](#hitresult)
-- [HolidayType](#holidaytype)
 - [HotkeysTranslation](#hotkeystranslation)
 - [IcomText](#icomtext)
 - [IconType](#icontype)
 - [IndicatorType](#indicatortype)
+- [IngameMenuTranslation](#ingamemenutranslation)
 - [InputActivationMode](#inputactivationmode)
 - [IntercomState](#intercomstate)
 - [InventoryGuiAction](#inventoryguiaction)
@@ -173,22 +189,22 @@ Last Update (14.2.0.8)
 - [ItemAddReason](#itemaddreason)
 - [ItemCategory](#itemcategory)
 - [ItemDescriptionType](#itemdescriptiontype)
-- [ItemTierFlags](#itemtierflags)
+- [ItemFlags](#itemflags)
+- [ItemRarity](#itemrarity)
 - [ItemType](#itemtype)
 - [JailbirdMessageType](#jailbirdmessagetype)
 - [JailbirdWearState](#jailbirdwearstate)
-- [JsonToken](#jsontoken)
 - [KeycardLabelTranslation](#keycardlabeltranslation)
 - [KeyCodeTranslations](#keycodetranslations)
 - [LcdElementType](#lcdelementtype)
 - [LeadingTeam](#leadingteam)
 - [LegacyInterfaces](#legacyinterfaces)
 - [LightingVideoSetting](#lightingvideosetting)
-- [LocalAddrType](#localaddrtype)
+- [LoadingScreenStage](#loadingscreenstage)
 - [LoggingState](#loggingstate)
 - [MainBoolsSettings](#mainboolssettings)
 - [MapGenerationPhase](#mapgenerationphase)
-- [MappingLifetime](#mappinglifetime)
+- [MenuBackgroundState](#menubackgroundstate)
 - [MessageHeader](#messageheader)
 - [MessageImportance](#messageimportance)
 - [MessageInterceptionResult](#messageinterceptionresult)
@@ -197,6 +213,7 @@ Last Update (14.2.0.8)
 - [MicroHidFiringMode](#microhidfiringmode)
 - [MicroHidPhase](#microhidphase)
 - [MiscControlsSetting](#misccontrolssetting)
+- [MiscControlsTranslation](#misccontrolstranslation)
 - [MiscPrivacySetting](#miscprivacysetting)
 - [MiscVideoSetting](#miscvideosetting)
 - [MixerChannel](#mixerchannel)
@@ -206,15 +223,14 @@ Last Update (14.2.0.8)
 - [ModifierMode](#modifiermode)
 - [Modules](#modules)
 - [MsgType](#msgtype)
-- [NatAddressType](#nataddresstype)
-- [NetLogLevel](#netloglevel)
-- [NetworkProtocolType](#networkprotocoltype)
+- [NewsSourceType](#newssourcetype)
 - [NextAction](#nextaction)
 - [NextRoundAction](#nextroundaction)
+- [NightvisionStyle](#nightvisionstyle)
 - [NotificationSound](#notificationsound)
-- [NtpLeapIndicator](#ntpleapindicator)
-- [NtpMode](#ntpmode)
 - [NullableBoolValue](#nullableboolvalue)
+- [ObserverStatus](#observerstatus)
+- [OneTimeWarningKey](#onetimewarningkey)
 - [OpenerEventType](#openereventtype)
 - [OptOutExportBehavior](#optoutexportbehavior)
 - [OpusApplicationType](#opusapplicationtype)
@@ -225,13 +241,15 @@ Last Update (14.2.0.8)
 - [OtherCondition](#othercondition)
 - [OutputCodes](#outputcodes)
 - [OverwatchSettings](#overwatchsettings)
-- [PacketProperty](#packetproperty)
+- [PaddingMode](#paddingmode)
 - [PanelColliderId](#panelcolliderid)
 - [ParameterMixingMode](#parametermixingmode)
 - [ParseResult](#parseresult)
 - [PDTeleportType](#pdteleporttype)
 - [PerformanceVideoSetting](#performancevideosetting)
+- [PersonnelLockerOwner](#personnellockerowner)
 - [PhaseFunction](#phasefunction)
+- [PhoneState](#phonestate)
 - [PickupFlags](#pickupflags)
 - [PlayerInfoArea](#playerinfoarea)
 - [PlayerInfoColorTypes](#playerinfocolortypes)
@@ -240,23 +258,27 @@ Last Update (14.2.0.8)
 - [PlayerPermissionType](#playerpermissiontype)
 - [PlayerSorting](#playersorting)
 - [PopupState](#popupstate)
-- [PortMapper](#portmapper)
 - [PrimitiveFlags](#primitiveflags)
+- [PrimitiveToyType](#primitivetoytype)
+- [PromptTranslation](#prompttranslation)
+- [PryAnimationType](#pryanimationtype)
 - [RaClipBoardType](#raclipboardtype)
 - [RadioCommand](#radiocommand)
 - [RadioRangeLevel](#radiorangelevel)
+- [RecoveryStatus](#recoverystatus)
 - [RefpointType](#refpointtype)
 - [RejectionReason](#rejectionreason)
 - [RejectionReason](#rejectionreason)
 - [ReloaderMessageHeader](#reloadermessageheader)
 - [RemoteAdminResponseFlags](#remoteadminresponseflags)
 - [RemovalMode](#removalmode)
-- [ReproProjectAssetType](#reproprojectassettype)
+- [RequestType](#requesttype)
 - [RequestType](#requesttype)
 - [ResizeDirection](#resizedirection)
 - [RespawnSetting](#respawnsetting)
 - [RespawnTooltipTranslation](#respawntooltiptranslation)
 - [ResurrectError](#resurrecterror)
+- [ReturnReason](#returnreason)
 - [RoleChangeReason](#rolechangereason)
 - [RoleSpawnFlags](#rolespawnflags)
 - [RoleTypeId](#roletypeid)
@@ -278,7 +300,9 @@ Last Update (14.2.0.8)
 - [RpcType](#rpctype)
 - [RpcType](#rpctype)
 - [RpcType](#rpctype)
+- [RpcType](#rpctype)
 - [ScanSequenceStep](#scansequencestep)
+- [SchedulerResponse](#schedulerresponse)
 - [Scp0492SoundId](#scp0492soundid)
 - [Scp079HudTranslation](#scp079hudtranslation)
 - [Scp096AbilityState](#scp096abilitystate)
@@ -300,23 +324,27 @@ Last Update (14.2.0.8)
 - [Scp939DamageType](#scp939damagetype)
 - [Scp939HudTranslation](#scp939hudtranslation)
 - [Scp939LungeState](#scp939lungestate)
+- [Scp953DamageType](#scp953damagetype)
+- [Scp953HudTranslation](#scp953hudtranslation)
+- [Scp953PounceState](#scp953pouncestate)
 - [ScpSetting](#scpsetting)
 - [SecurityLevel](#securitylevel)
+- [SelectionState](#selectionstate)
 - [SensitivitySetting](#sensitivitysetting)
 - [SequenceState](#sequencestate)
+- [ServerFilters](#serverfilters)
 - [ServerLogType](#serverlogtype)
-- [ServerOperativeSystem](#serveroperativesystem)
+- [ServerMenuTranslation](#servermenutranslation)
 - [ServerRateLimit](#serverratelimit)
 - [ServerReceivedContentType](#serverreceivedcontenttype)
 - [ServerShutdownState](#servershutdownstate)
-- [ServerType](#servertype)
-- [SettingType](#settingtype)
-- [ShutdownResult](#shutdownresult)
 - [SpawnableRoomConnectorType](#spawnableroomconnectortype)
 - [SpectatableListElementType](#spectatablelistelementtype)
 - [SpectatorSpawnReason](#spectatorspawnreason)
+- [Stage](#stage)
+- [Stage](#stage)
 - [State](#state)
-- [States](#states)
+- [State](#state)
 - [StatMessageType](#statmessagetype)
 - [StatusType](#statustype)
 - [SteamLobbyPrivacy](#steamlobbyprivacy)
@@ -330,12 +358,12 @@ Last Update (14.2.0.8)
 - [SystemCursorID](#systemcursorid)
 - [TargetButton](#targetbutton)
 - [Team](#team)
+- [ToFloatConversionOption](#tofloatconversionoption)
 - [TrackerMessage](#trackermessage)
-- [TrackType](#tracktype)
 - [TransitionStatus](#transitionstatus)
+- [TriggerReason](#triggerreason)
 - [TurnStatus](#turnstatus)
 - [UISetting](#uisetting)
-- [UnconnectedMessageType](#unconnectedmessagetype)
 - [UpdateMessageFlags](#updatemessageflags)
 - [UpdateType](#updatetype)
 - [UpdateType](#updatetype)
@@ -346,9 +374,9 @@ Last Update (14.2.0.8)
 - [ValidationError](#validationerror)
 - [ValidationError](#validationerror)
 - [ValidationError](#validationerror)
+- [VariantType](#varianttype)
 - [VcMuteFlags](#vcmuteflags)
 - [VcPrivacyFlags](#vcprivacyflags)
-- [VersionType](#versiontype)
 - [VoiceChatChannel](#voicechatchannel)
 - [VoiceChatSupportMode](#voicechatsupportmode)
 - [VoiceLinePriority](#voicelinepriority)
@@ -358,6 +386,7 @@ Last Update (14.2.0.8)
 - [WaveQueueState](#wavequeuestate)
 - [WearableElements](#wearableelements)
 - [WearableSlot](#wearableslot)
+- [WidthScalePreset](#widthscalepreset)
 - [WorkstationStatus](#workstationstatus)
 
 ### AchievementName
@@ -417,6 +446,8 @@ Last Update (14.2.0.8)
  [49] = ArizonaRanger
  [50] = Matador
  [51] = ToothAndNail
+ [52] = Underdog
+ [53] = ObjectClassThaumiel
 ```
 
 </details>
@@ -433,6 +464,7 @@ Last Update (14.2.0.8)
  [5] = System
  [6] = Unbindable
  [7] = Scp079
+ [8] = Scp953
 ```
 
 </details>
@@ -476,6 +508,22 @@ Last Update (14.2.0.8)
  [36] = Scp079Lockdown
  [37] = Scp079PingLocation
  [38] = Scp079BreachScanner
+ [39] = Scp953DisguiseMenu
+ [40] = DismissDialog
+```
+
+</details>
+
+### ActivationErrorCode
+
+<details><summary><b>PlayerRoles.PlayableScps.Scp953.Scp953BewitchAbility+ActivationErrorCode</b></summary>
+
+```
+ [0] = None
+ [1] = OnCooldown
+ [2] = NotEnoughEssence
+ [3] = NotEnoughAvailableTargets
+ [4] = MustBeDisguised
 ```
 
 </details>
@@ -501,20 +549,6 @@ Last Update (14.2.0.8)
  [1] = Noclip
  [2] = GodMode
  [4] = BypassMode
-```
-
-</details>
-
-### AnimationQuality
-
-<details><summary><b>PlayerRoles.FirstPersonControl.Thirdperson.Subcontrollers.CullingSubcontroller+AnimationQuality</b></summary>
-
-```
- [0] = VeryLow
- [1] = Low
- [2] = Medium
- [3] = High
- [4] = Ultra
 ```
 
 </details>
@@ -546,6 +580,33 @@ Last Update (14.2.0.8)
  [5] = Additive2
  [6] = RunForward
  [7] = SprintForward
+```
+
+</details>
+
+### AnnouncementType
+
+<details><summary><b>LightContainmentZoneDecontamination.AnnouncementType</b></summary>
+
+```
+ [0] = Start
+ [1] = TenMinutes
+ [2] = FiveMinutes
+ [3] = OneMinute
+ [4] = MainCountdown
+ [6] = Lockdown
+```
+
+</details>
+
+### AreaControllerType
+
+<details><summary><b>FacilitySoundtrack.SurfaceWind.SurfaceWindPortal+AreaControllerType</b></summary>
+
+```
+ [0] = Constant
+ [1] = NearestDoor
+ [2] = NearestWindow
 ```
 
 </details>
@@ -745,6 +806,7 @@ Last Update (14.2.0.8)
  [1] = AttackedObject
  [2] = AttackedPlayer
  [6] = KilledPlayer
+ [8] = MissedPlayer
 ```
 
 </details>
@@ -872,9 +934,21 @@ Last Update (14.2.0.8)
 
 </details>
 
+### BlinkingStatus
+
+<details><summary><b>Interactables.Interobjects.DiagonalCargoElevatorLights+IntensityAnimator+BlinkingStatus</b></summary>
+
+```
+ [0] = Active
+ [1] = Inactive
+ [2] = ReadyToDeactivate
+```
+
+</details>
+
 ### BlockedInteraction
 
-<details><summary><b>InventorySystem.Items.BlockedInteraction</b></summary>
+<details><summary><b>Interactables.BlockedInteraction</b></summary>
 
 ```
  [1] = GeneralInteractions
@@ -884,7 +958,8 @@ Last Update (14.2.0.8)
  [16] = ItemPrimaryAction
  [48] = ItemUsage
  [64] = UndisarmPlayers
- [255] = All
+ [128] = ItemConsumption
+ [65535] = All
 ```
 
 </details>
@@ -916,14 +991,27 @@ Last Update (14.2.0.8)
 
 </details>
 
-### CallType
+### ButtonPromptSlot
 
-<details><summary><b>LiteNetLib.Utils.NetSerializer+CallType</b></summary>
+<details><summary><b>Prompts.ButtonPromptSlot</b></summary>
 
 ```
- [0] = Basic
- [1] = Array
- [2] = List
+ [0] = BottomMiddle
+ [1] = TopLeft
+ [2] = TopRight
+```
+
+</details>
+
+### CameraState
+
+<details><summary><b>PlayerRoles.PlayableScps.Scp953.Scp953CameraShakeProvider+CameraState</b></summary>
+
+```
+ [0] = None
+ [1] = Grappled
+ [2] = DecisionMade
+ [3] = Returning
 ```
 
 </details>
@@ -947,6 +1035,17 @@ Last Update (14.2.0.8)
  [11] = Black
  [12] = Brown
  [13] = Evil
+```
+
+</details>
+
+### CanvasVisibility
+
+<details><summary><b>DisplayKit.Enums.CanvasVisibility</b></summary>
+
+```
+ [0] = Hidden
+ [1] = Visible
 ```
 
 </details>
@@ -1055,6 +1154,18 @@ Last Update (14.2.0.8)
 
 </details>
 
+### ClientDisguiseRequestType
+
+<details><summary><b>PlayerRoles.PlayableScps.Scp953.ClientDisguiseRequestType</b></summary>
+
+```
+ [0] = Normal
+ [1] = DisguiseMenuOtherPlayer
+ [2] = DisguiseMenuSelf
+```
+
+</details>
+
 ### ClientFlags
 
 <details><summary><b>Query.QueryHandshake+ClientFlags</b></summary>
@@ -1135,6 +1246,27 @@ Last Update (14.2.0.8)
 
 </details>
 
+### ClutterPoolGroup
+
+<details><summary><b>InventorySystem.Items.Firearms.Modules.Misc.DroppedClutter+ClutterPoolGroup</b></summary>
+
+```
+ [0] = SmallDetails
+```
+
+</details>
+
+### ClutterSpawnpointType
+
+<details><summary><b>InventorySystem.Items.Firearms.Modules.Misc.DroppedClutter+ClutterSpawnpointType</b></summary>
+
+```
+ [0] = Magazine
+ [1] = Shells
+```
+
+</details>
+
 ### CmdTeleportData
 
 <details><summary><b>PlayerRoles.PlayableScps.Scp173.Scp173TeleportAbility+CmdTeleportData</b></summary>
@@ -1194,13 +1326,13 @@ Last Update (14.2.0.8)
 
 </details>
 
-### CollectionDeserializeToBehaviour
+### ColliderId
 
-<details><summary><b>Utf8Json.CollectionDeserializeToBehaviour</b></summary>
+<details><summary><b>MapGeneration.Distributors.PedestalScpLocker+ColliderId</b></summary>
 
 ```
- [0] = Add
- [1] = OverwriteReplace
+ [0] = Door
+ [1] = Drawer
 ```
 
 </details>
@@ -1240,6 +1372,18 @@ Last Update (14.2.0.8)
 
 </details>
 
+### Colors
+
+<details><summary><b>JankUI.Popups.PopupWindow+Colors</b></summary>
+
+```
+ [0] = Warning
+ [1] = Question
+ [2] = Neutral
+```
+
+</details>
+
 ### CommandOperationMode
 
 <details><summary><b>Misc+CommandOperationMode</b></summary>
@@ -1260,6 +1404,22 @@ Last Update (14.2.0.8)
  [0] = EqualsTo
  [1] = LessThan
  [2] = GreaterThan
+```
+
+</details>
+
+### Condition
+
+<details><summary><b>PlayerRoles.PlayableScps.Scp953.VoiceLines.Scp953KillHumanTrigger+KillVoiceLineCandidate+Condition</b></summary>
+
+```
+ [0] = None
+ [2] = PounceOnly
+ [4] = SlashOnly
+ [8] = HoldsItem
+ [16] = SpecificRole
+ [32] = SpecificTeam
+ [64] = Hexed
 ```
 
 </details>
@@ -1296,43 +1456,14 @@ Last Update (14.2.0.8)
 
 </details>
 
-### ConnectionRequestResult
+### ConfiguratorStage
 
-<details><summary><b>LiteNetLib.ConnectionRequestResult</b></summary>
-
-```
- [0] = None
- [1] = Accept
- [2] = Reject
- [3] = RejectForce
-```
-
-</details>
-
-### ConnectionState
-
-<details><summary><b>LiteNetLib.ConnectionState</b></summary>
-
-```
- [2] = Outgoing
- [4] = Connected
- [8] = ShutdownRequested
- [16] = Disconnected
- [32] = EndPointChange
- [46] = Any
-```
-
-</details>
-
-### ConnectRequestResult
-
-<details><summary><b>LiteNetLib.ConnectRequestResult</b></summary>
+<details><summary><b>PlayerRoles.ChaosCar.ChaosCarHud+ConfiguratorStage</b></summary>
 
 ```
  [0] = None
- [1] = P2PLose
- [2] = Reconnection
- [3] = NewConnection
+ [1] = SelectAxisName
+ [2] = SelectDeadzone
 ```
 
 </details>
@@ -1361,6 +1492,20 @@ Last Update (14.2.0.8)
  [3] = TargetNotValid
  [8] = FullHealth
  [9] = BeingConsumed
+```
+
+</details>
+
+### ContentElementType
+
+<details><summary><b>JankUI.Content.ContentElementType</b></summary>
+
+```
+ [0] = Heading1
+ [1] = Heading2
+ [2] = Paragraph
+ [3] = ListItem
+ [4] = Image
 ```
 
 </details>
@@ -1445,71 +1590,150 @@ Last Update (14.2.0.8)
 
 ### DecontaminationStatus
 
-<details><summary><b>LightContainmentZoneDecontamination.DecontaminationController+DecontaminationStatus</b></summary>
+<details><summary><b>LightContainmentZoneDecontamination.DecontaminationStatus</b></summary>
 
 ```
- [0] = None
+ [0] = Countdown
  [1] = Disabled
- [2] = Forced
+ [2] = Decontaminating
 ```
 
 </details>
 
-### DeliveryMethod
+### DialogCategory
 
-<details><summary><b>LiteNetLib.DeliveryMethod</b></summary>
-
-```
- [0] = ReliableUnordered
- [1] = Sequenced
- [2] = ReliableOrdered
- [3] = ReliableSequenced
- [4] = Unreliable
-```
-
-</details>
-
-### DiodeType
-
-<details><summary><b>AlphaWarheadNukesitePanel+DiodeType</b></summary>
+<details><summary><b>Dialogs.DialogCategory</b></summary>
 
 ```
- [0] = InProgress
- [1] = BlastDoor
- [2] = OutsideDoor
+ [0] = Human
+ [1] = Scp
+ [2] = FirstTime
+ [3] = Repeating
 ```
 
 </details>
 
-### DisconnectReason
+### DialogSetting
 
-<details><summary><b>LiteNetLib.DisconnectReason</b></summary>
+<details><summary><b>Dialogs.DialogSetting</b></summary>
 
 ```
- [0] = ConnectionFailed
- [1] = Timeout
- [2] = HostUnreachable
- [3] = NetworkUnreachable
- [4] = RemoteConnectionClose
- [5] = DisconnectPeerCalled
- [6] = ConnectionRejected
- [7] = InvalidProtocol
- [8] = UnknownHost
- [9] = Reconnect
- [10] = PeerToPeerConnection
- [11] = PeerNotFound
+ [0] = GameplayHints
 ```
 
 </details>
 
-### DisconnectResult
+### DialogTranslation
 
-<details><summary><b>LiteNetLib.DisconnectResult</b></summary>
+<details><summary><b>Dialogs.DialogTranslation</b></summary>
+
+```
+ [0] = PlayerLook
+ [1] = PlayerMove
+ [2] = PlayerSprint
+ [3] = PlayerInteract
+ [4] = PlayerProximityChat
+ [5] = PlayerTeamChat
+ [6] = PlayerInfoScreen
+ [7] = Scp049UniqueControls1
+ [8] = Scp0492UniqueControls1
+ [9] = Scp079UniqueControls1
+ [10] = Scp079UniqueControls2
+ [11] = Scp079UniqueControls3
+ [12] = Scp096UniqueControls1
+ [13] = Scp106UniqueControls1
+ [14] = Scp106UniqueControls2
+ [15] = Scp106UniqueControls3
+ [16] = Scp173UniqueControls1
+ [17] = Scp939UniqueControls1
+ [18] = Human939AmnesticCloudDeathMessage
+ [19] = Human106TraumatizedDeathMessage
+ [20] = Human173DeathMessage
+ [21] = Human079TeslaGateDeathMessage
+ [22] = Human049DeathMessage
+```
+
+</details>
+
+### DialogType
+
+<details><summary><b>Dialogs.DialogType</b></summary>
+
+```
+ [0] = Small
+ [1] = Large
+```
+
+</details>
+
+### DialogVisualState
+
+<details><summary><b>Dialogs.DialogVisualState</b></summary>
+
+```
+ [0] = ClosedIdle
+ [1] = Opening
+ [2] = OpenIdle
+ [3] = ChangingTextOut
+ [4] = ChangingTextIn
+ [5] = Closing
+```
+
+</details>
+
+### DisconnectionReason
+
+<details><summary><b>DisconnectionReason</b></summary>
+
+```
+ [0] = Unknown
+ [1] = ConnectionFailed
+ [2] = ServerFull
+ [3] = InvalidToken
+ [4] = VersionMismatch
+ [5] = ServersideUnspecifiedError
+ [6] = ServerRequiresAuthentication
+ [7] = AuthenticationTokenExpired
+ [8] = NotWhitelisted
+ [9] = LocallyBannedNoDetails
+ [10] = LocallyBannedWithReason
+ [11] = LocallyBannedWithExpiration
+ [12] = LocallyBannedWithExpirationAndReason
+ [13] = GlobalyBannedNoDetails
+ [14] = GlobalyBannedWithReason
+ [15] = Geoblocked
+ [16] = KickCustomMessage
+ [17] = RateLimited
+ [18] = FailedSecurityVerification
+ [19] = TimedOut
+ [20] = InvalidAddressFormat
+ [21] = ServerShuttingDown
+```
+
+</details>
+
+### DisconnectResponsePhase
+
+<details><summary><b>NetworkManagerUtils.DisconnectResponses.DisconnectResponsePhase</b></summary>
+
+```
+ [1] = PreAuthentication
+ [2] = Connected
+```
+
+</details>
+
+### DisguiseChangeErrorCode
+
+<details><summary><b>PlayerRoles.PlayableScps.Scp953.Scp953PolymorphicAbility+DisguiseChangeErrorCode</b></summary>
 
 ```
  [0] = None
- [1] = Reject
- [2] = Disconnect
+ [1] = NotEnoughEssence
+ [2] = Cooldown
+ [3] = PreventedByAbility
+ [4] = DisguiseNotAvailable
+ [5] = AlreadyActive
 ```
 
 </details>
@@ -1551,6 +1775,30 @@ Last Update (14.2.0.8)
 
 </details>
 
+### DisplayMode
+
+<details><summary><b>UserSettings.VideoSettings.DisplayMode</b></summary>
+
+```
+ [0] = ExclusiveFullscreen
+ [1] = BorderlessWindow
+ [2] = Windowed
+```
+
+</details>
+
+### DisplayMode
+
+<details><summary><b>JankUI.KeycodeHints.KeycodeInputHint+DisplayMode</b></summary>
+
+```
+ [0] = ViaScripting
+ [1] = UseKeycode
+ [2] = UseAction
+```
+
+</details>
+
 ### DisplayVideoSetting
 
 <details><summary><b>UserSettings.VideoSettings.DisplayVideoSetting</b></summary>
@@ -1558,10 +1806,11 @@ Last Update (14.2.0.8)
 ```
  [0] = Resolution
  [1] = AspectRatio
- [2] = FullscreenMode
+ [2] = DisplayMode
  [3] = VSyncCount
  [4] = FpsLimiter
  [5] = GraphicsAPI
+ [6] = MinimizeOnUnfocus
 ```
 
 </details>
@@ -1658,7 +1907,7 @@ Last Update (14.2.0.8)
  [256] = ArmoryLevelTwo
  [512] = ArmoryLevelThree
  [1024] = ScpOverride
- [65535] = All
+ [2047] = All
 ```
 
 </details>
@@ -1677,13 +1926,15 @@ Last Update (14.2.0.8)
 
 </details>
 
-### DtoaMode
+### DropdownOptions
 
-<details><summary><b>Utf8Json.Internal.DoubleConversion.DoubleToStringConverter+DtoaMode</b></summary>
+<details><summary><b>JankUI.News.NewsContentManager+DropdownOptions</b></summary>
 
 ```
- [0] = SHORTEST
- [1] = SHORTEST_SINGLE
+ [0] = Newest
+ [1] = Oldest
+ [2] = Alphabetical
+ [3] = AlphabeticalInversed
 ```
 
 </details>
@@ -1729,6 +1980,14 @@ Last Update (14.2.0.8)
  [8] = Nuke02
  [9] = ServerRoom
  [10] = GateA02
+ [11] = Scp914
+ [12] = LczC01
+ [13] = LczC02
+ [14] = SzMiniwaveSpawn01
+ [15] = SzMiniwaveSpawn02
+ [16] = SzMiniwaveSpawn03
+ [17] = SzMiniwaveSpawn04
+ [18] = SzMiniwaveSpawn05
 ```
 
 </details>
@@ -1792,6 +2051,7 @@ Last Update (14.2.0.8)
  [4] = Angry
  [5] = Chad
  [6] = Ogre
+ [7] = Custom
 ```
 
 </details>
@@ -1829,25 +2089,6 @@ Last Update (14.2.0.8)
  [3] = Scientist
  [4] = CuffedScientist
  [5] = Custom
-```
-
-</details>
-
-### EType
-
-<details><summary><b>LiteNetLib.NetEvent+EType</b></summary>
-
-```
- [0] = Connect
- [1] = Disconnect
- [2] = Receive
- [3] = ReceiveUnconnected
- [4] = Error
- [5] = ConnectionLatencyUpdated
- [6] = Broadcast
- [7] = ConnectionRequest
- [8] = MessageDelivered
- [9] = PeerAddressChanged
 ```
 
 </details>
@@ -1990,13 +2231,16 @@ Last Update (14.2.0.8)
 
 </details>
 
-### FastDtoaMode
+### Fate
 
-<details><summary><b>Utf8Json.Internal.DoubleConversion.DoubleToStringConverter+FastDtoaMode</b></summary>
+<details><summary><b>PlayerRoles.PlayableScps.Scp953.Scp953GrapplePhysicsSimulator+Fate</b></summary>
 
 ```
- [0] = FAST_DTOA_SHORTEST
- [1] = FAST_DTOA_SHORTEST_SINGLE
+ [0] = Unknown
+ [1] = DraggedAlive
+ [2] = DraggedDead
+ [3] = Disguised
+ [4] = Abandoned
 ```
 
 </details>
@@ -2066,37 +2310,6 @@ Last Update (14.2.0.8)
 
 </details>
 
-### Flags
-
-<details><summary><b>Utf8Json.Internal.DoubleConversion.DoubleToStringConverter+Flags</b></summary>
-
-```
- [0] = NO_FLAGS
- [1] = EMIT_POSITIVE_EXPONENT_SIGN
- [2] = EMIT_TRAILING_DECIMAL_POINT
- [4] = EMIT_TRAILING_ZERO_AFTER_POINT
- [8] = UNIQUE_ZERO
-```
-
-</details>
-
-### Flags
-
-<details><summary><b>Utf8Json.Internal.DoubleConversion.StringToDoubleConverter+Flags</b></summary>
-
-```
- [0] = NO_FLAGS
- [1] = ALLOW_HEX
- [2] = ALLOW_OCTALS
- [4] = ALLOW_TRAILING_JUNK
- [8] = ALLOW_LEADING_SPACES
- [16] = ALLOW_TRAILING_SPACES
- [32] = ALLOW_SPACES_AFTER_SIGN
- [64] = ALLOW_CASE_INSENSIBILITY
-```
-
-</details>
-
 ### FogType
 
 <details><summary><b>CustomRendering.FogType</b></summary>
@@ -2106,7 +2319,7 @@ Last Update (14.2.0.8)
  [1] = Inside
  [2] = Outside
  [3] = Decontamination
- [4] = Amnesia
+ [4] = Hexed
  [5] = Nuke
  [6] = Scp244
  [7] = BecomingFlamingo
@@ -2129,6 +2342,54 @@ Last Update (14.2.0.8)
  [2] = ExtendOnEntry
  [3] = CollapsedByDefault
  [4] = ExtendedByDefault
+```
+
+</details>
+
+### FontType
+
+<details><summary><b>DisplayKit.Enums.FontType</b></summary>
+
+```
+ [0] = Default
+ [1] = LiberationSans
+ [2] = RobotoRegular
+ [3] = RobotoItalic
+ [4] = RobotoBold
+ [5] = RobotoBoldItalic
+ [6] = RobotoLight
+ [7] = RobotoLightItalic
+ [8] = RobotoMedium
+ [9] = RobotoMediumItalic
+ [10] = RobotoThin
+ [11] = RobotoThinItalic
+ [12] = RobotoMonoRegular
+ [13] = RobotoMonoItalic
+ [14] = RobotoMonoBold
+ [15] = RobotoMonoBoldItalic
+ [16] = RobotoMonoLight
+ [17] = RobotoMonoLightItalic
+ [18] = RobotoMonoMedium
+ [19] = RobotoMonoMediumItalic
+ [20] = RobotoMonoThin
+ [21] = RobotoMonoThinItalic
+```
+
+</details>
+
+### FooterHintsTranslation
+
+<details><summary><b>JankUI.KeycodeHints.FooterHintsTranslation</b></summary>
+
+```
+ [0] = Back
+ [1] = Previous
+ [2] = Next
+ [3] = Up
+ [4] = Down
+ [5] = Submit
+ [6] = Connect
+ [7] = Autocomplete
 ```
 
 </details>
@@ -2236,21 +2497,31 @@ Last Update (14.2.0.8)
 
 </details>
 
+### GeneralPopupsTranslation
+
+<details><summary><b>JankUI.GeneralPopupsTranslation</b></summary>
+
+```
+ [0] = QuitGameTitle
+ [1] = QuitGameDescription
+```
+
+</details>
+
 ### GeneratorColliderId
 
-<details><summary><b>MapGeneration.Distributors.Scp079Generator+GeneratorColliderId</b></summary>
+<details><summary><b>MapGeneration.Distributors.GeneratorBase+GeneratorColliderId</b></summary>
 
 ```
  [0] = Door
  [1] = Switch
- [2] = CancelButton
 ```
 
 </details>
 
 ### GeneratorFlags
 
-<details><summary><b>MapGeneration.Distributors.Scp079Generator+GeneratorFlags</b></summary>
+<details><summary><b>MapGeneration.Distributors.GeneratorBase+GeneratorFlags</b></summary>
 
 ```
  [1] = None
@@ -2283,6 +2554,19 @@ Last Update (14.2.0.8)
  [1] = Avatar
  [2] = Radio
  [3] = Intercom
+ [4] = Landline
+```
+
+</details>
+
+### GrappleDecision
+
+<details><summary><b>PlayerRoles.PlayableScps.Scp953.Scp953GrappleHandler+GrappleDecision</b></summary>
+
+```
+ [0] = NotDecidedYet
+ [1] = Kill
+ [2] = Disguise
 ```
 
 </details>
@@ -2441,19 +2725,6 @@ Last Update (14.2.0.8)
 
 </details>
 
-### HolidayType
-
-<details><summary><b>MapGeneration.Holidays.HolidayType</b></summary>
-
-```
- [0] = None
- [1] = Christmas
- [2] = Halloween
- [3] = AprilFools
-```
-
-</details>
-
 ### HotkeysTranslation
 
 <details><summary><b>InventorySystem.Hotkeys.HotkeysTranslation</b></summary>
@@ -2543,6 +2814,20 @@ Last Update (14.2.0.8)
  [0] = Low
  [1] = Medium
  [2] = High
+```
+
+</details>
+
+### IngameMenuTranslation
+
+<details><summary><b>JankUI.InGame.IngameMenuTranslation</b></summary>
+
+```
+ [0] = Resume
+ [1] = ServerInfo
+ [2] = Disconnect
+ [3] = DisconnectPopupTitle
+ [4] = DisconnectPopupDescription
 ```
 
 </details>
@@ -2668,7 +2953,7 @@ Last Update (14.2.0.8)
 
 ### ItemCategory
 
-<details><summary><b>ItemCategory</b></summary>
+<details><summary><b>InventorySystem.Items.ItemCategory</b></summary>
 
 ```
  [0] = None
@@ -2701,22 +2986,47 @@ Last Update (14.2.0.8)
 
 </details>
 
-### ItemTierFlags
+### ItemFlags
 
-<details><summary><b>ItemTierFlags</b></summary>
+<details><summary><b>InventorySystem.Items.ItemFlags</b></summary>
+
+```
+ [0] = None
+ [1] = Lethal
+ [2] = Utility
+ [4] = MilitaryEquipment
+ [8] = Access
+ [16] = SpecialWeapon
+ [32] = Scp
+ [64] = Throwable
+ [128] = Medical
+ [256] = Wearable
+ [512] = Firearm
+ [1024] = Melee
+ [2048] = Deployable
+ [4096] = Ammunition
+ [8192] = Seasonal
+ [16384] = Consumable
+ [32768] = Metal
+```
+
+</details>
+
+### ItemRarity
+
+<details><summary><b>InventorySystem.Items.ItemRarity</b></summary>
 
 ```
  [0] = Common
- [1] = MilitaryGrade
- [2] = Rare
- [4] = ExtraRare
+ [1] = Rare
+ [2] = Unique
 ```
 
 </details>
 
 ### ItemType
 
-<details><summary><b>ItemType</b></summary>
+<details><summary><b>InventorySystem.Items.ItemType</b></summary>
 
 ```
  [0] = KeycardJanitor
@@ -2823,27 +3133,6 @@ Last Update (14.2.0.8)
  [3] = HighWear
  [4] = AlmostBroken
  [5] = Broken
-```
-
-</details>
-
-### JsonToken
-
-<details><summary><b>Utf8Json.JsonToken</b></summary>
-
-```
- [0] = None
- [1] = BeginObject
- [2] = EndObject
- [3] = BeginArray
- [4] = EndArray
- [5] = Number
- [6] = String
- [7] = True
- [8] = False
- [9] = Null
- [10] = ValueSeparator
- [11] = NameSeparator
 ```
 
 </details>
@@ -2966,14 +3255,22 @@ Last Update (14.2.0.8)
 
 </details>
 
-### LocalAddrType
+### LoadingScreenStage
 
-<details><summary><b>LiteNetLib.LocalAddrType</b></summary>
+<details><summary><b>LoadingScreenStage</b></summary>
 
 ```
- [1] = IPv4
- [2] = IPv6
- [3] = All
+ [0] = None
+ [1] = EstablishingConnection
+ [2] = ServerSecurityVerification
+ [3] = LoadingFacility
+ [4] = Preinstanting
+ [5] = WaitingForServerLevelLoad
+ [6] = Authing
+ [7] = LoadingMenu
+ [8] = UnloadingFacility
+ [9] = DelayedConnection
+ [10] = Redirecting
 ```
 
 </details>
@@ -3020,15 +3317,18 @@ Last Update (14.2.0.8)
 
 </details>
 
-### MappingLifetime
+### MenuBackgroundState
 
-<details><summary><b>LiteNetLib4Mirror.Open.Nat.MappingLifetime</b></summary>
+<details><summary><b>JankUI.MenuBackgroundState</b></summary>
 
 ```
- [0] = Permanent
- [1] = Session
- [2] = Manual
- [3] = ForcedSession
+ [0] = None
+ [1] = LoadingAsset
+ [2] = FinishedLoadingAsset
+ [3] = FadeIn
+ [4] = TimerRunning
+ [5] = FadeOut
+ [6] = UnloadingAsset
 ```
 
 </details>
@@ -3149,6 +3449,24 @@ Last Update (14.2.0.8)
  [6] = InventoryToggle
  [7] = Scp079KeybindZoneSwitching
  [8] = AutomaticSpectatorSwitch
+ [9] = EnableHumanHints
+ [10] = EnableScpHints
+ [11] = EnableFirstTimeHints
+ [12] = EnableRepeatingHints
+```
+
+</details>
+
+### MiscControlsTranslation
+
+<details><summary><b>JankUI.MiscControlsTranslation</b></summary>
+
+```
+ [0] = Continue
+ [1] = QuitGame
+ [2] = Cancel
+ [3] = Accept
+ [4] = Search
 ```
 
 </details>
@@ -3180,6 +3498,7 @@ Last Update (14.2.0.8)
  [3] = FlashbangDarkMode
  [4] = ShowNeedles
  [5] = Scp939VisionBlur
+ [6] = PickupOutlines
 ```
 
 </details>
@@ -3279,37 +3598,15 @@ Last Update (14.2.0.8)
 
 </details>
 
-### NatAddressType
+### NewsSourceType
 
-<details><summary><b>LiteNetLib.NatAddressType</b></summary>
-
-```
- [0] = Internal
- [1] = External
-```
-
-</details>
-
-### NetLogLevel
-
-<details><summary><b>LiteNetLib.NetLogLevel</b></summary>
+<details><summary><b>JankUI.News.NewsSourceType</b></summary>
 
 ```
- [0] = Warning
- [1] = Error
- [2] = Trace
- [3] = Info
-```
-
-</details>
-
-### NetworkProtocolType
-
-<details><summary><b>LiteNetLib4Mirror.Open.Nat.NetworkProtocolType</b></summary>
-
-```
- [0] = Tcp
- [1] = Udp
+ [0] = Undefined
+ [1] = Steam
+ [2] = Patreon
+ [3] = YouTube
 ```
 
 </details>
@@ -3337,6 +3634,19 @@ Last Update (14.2.0.8)
 
 </details>
 
+### NightvisionStyle
+
+<details><summary><b>PlayerRoles.PlayableScps.Scp079.GUI.Scp079Nightvision+NightvisionStyle</b></summary>
+
+```
+ [0] = None
+ [1] = Infrared
+ [2] = GreenPhosphor
+ [3] = WhitePhosphor
+```
+
+</details>
+
 ### NotificationSound
 
 <details><summary><b>PlayerRoles.PlayableScps.Scp079.GUI.NotificationSound</b></summary>
@@ -3344,30 +3654,6 @@ Last Update (14.2.0.8)
 ```
  [0] = Standard
  [-1] = None
-```
-
-</details>
-
-### NtpLeapIndicator
-
-<details><summary><b>LiteNetLib.Utils.NtpLeapIndicator</b></summary>
-
-```
- [0] = NoWarning
- [1] = LastMinuteHas61Seconds
- [2] = LastMinuteHas59Seconds
- [3] = AlarmCondition
-```
-
-</details>
-
-### NtpMode
-
-<details><summary><b>LiteNetLib.Utils.NtpMode</b></summary>
-
-```
- [3] = Client
- [4] = Server
 ```
 
 </details>
@@ -3380,6 +3666,27 @@ Last Update (14.2.0.8)
  [0] = Null
  [1] = True
  [2] = False
+```
+
+</details>
+
+### ObserverStatus
+
+<details><summary><b>DisplayKit.Enums.ObserverStatus</b></summary>
+
+```
+ [0] = Constructing
+ [1] = Constructed
+```
+
+</details>
+
+### OneTimeWarningKey
+
+<details><summary><b>JankUI.Popups.OneTimeWarningKey</b></summary>
+
+```
+ [0] = PhotosensitivityWarning
 ```
 
 </details>
@@ -3543,31 +3850,14 @@ Last Update (14.2.0.8)
 
 </details>
 
-### PacketProperty
+### PaddingMode
 
-<details><summary><b>LiteNetLib.PacketProperty</b></summary>
+<details><summary><b>JankUI.TextSizeFitter+PaddingMode</b></summary>
 
 ```
- [0] = Unreliable
- [1] = Channeled
- [2] = Ack
- [3] = Ping
- [4] = Pong
- [5] = ConnectRequest
- [6] = ConnectAccept
- [7] = Disconnect
- [8] = UnconnectedMessage
- [9] = MtuCheck
- [10] = MtuOk
- [11] = Broadcast
- [12] = Merged
- [13] = ShutdownOk
- [14] = PeerNotFound
- [15] = InvalidProtocol
- [16] = NatMessage
- [17] = Empty
- [18] = ReliableMerged
- [19] = Total
+ [0] = HorizontalOnly
+ [1] = VerticalOnly
+ [2] = Both
 ```
 
 </details>
@@ -3633,20 +3923,48 @@ Last Update (14.2.0.8)
  [7] = BulletDecalsEnabled
  [8] = BloodDecalsLimit
  [9] = BulletDecalsLimits
- [10] = AnimationQuality
+```
+
+</details>
+
+### PersonnelLockerOwner
+
+<details><summary><b>MapGeneration.Distributors.PersonnelLockerOwner</b></summary>
+
+```
+ [0] = Vacant
+ [1] = FacilityGuard
+ [2] = Scientist
+ [3] = OfficeWorker
+ [4] = Engineer
 ```
 
 </details>
 
 ### PhaseFunction
 
-<details><summary><b>LightContainmentZoneDecontamination.DecontaminationController+DecontaminationPhase+PhaseFunction</b></summary>
+<details><summary><b>LightContainmentZoneDecontamination.PhaseFunction</b></summary>
 
 ```
  [0] = None
  [1] = GloballyAudible
  [2] = OpenCheckpoints
  [3] = Final
+```
+
+</details>
+
+### PhoneState
+
+<details><summary><b>PlayerRoles.Voice.LandlinePhones.LandlinePhone+PhoneState</b></summary>
+
+```
+ [0] = Idle
+ [1] = DialingOut
+ [2] = Ringing
+ [3] = InCall
+ [4] = LineBusy
+ [5] = Disconnected
 ```
 
 </details>
@@ -3802,17 +4120,6 @@ Last Update (14.2.0.8)
 
 </details>
 
-### PortMapper
-
-<details><summary><b>LiteNetLib4Mirror.Open.Nat.PortMapper</b></summary>
-
-```
- [1] = Pmp
- [2] = Upnp
-```
-
-</details>
-
 ### PrimitiveFlags
 
 <details><summary><b>AdminToys.PrimitiveFlags</b></summary>
@@ -3821,6 +4128,47 @@ Last Update (14.2.0.8)
  [0] = None
  [1] = Collidable
  [2] = Visible
+```
+
+</details>
+
+### PrimitiveToyType
+
+<details><summary><b>AdminToys.PrimitiveToyType</b></summary>
+
+```
+ [0] = Sphere
+ [1] = Capsule
+ [2] = Cylinder
+ [3] = Cube
+ [4] = Plane
+ [5] = Quad
+ [6] = Cone
+ [7] = Triangle
+ [8] = TriangleSolid
+ [9] = Triangle90
+ [10] = Triangle90Solid
+```
+
+</details>
+
+### PromptTranslation
+
+<details><summary><b>Prompts.PromptTranslation</b></summary>
+
+```
+ [0] = Reload
+```
+
+</details>
+
+### PryAnimationType
+
+<details><summary><b>PlayerRoles.PlayableScps.Scp096.Scp096PrygateAbility+PryAnimationType</b></summary>
+
+```
+ [0] = Gate
+ [1] = GarageDoor
 ```
 
 </details>
@@ -3854,11 +4202,21 @@ Last Update (14.2.0.8)
 <details><summary><b>InventorySystem.Items.Radio.RadioMessages+RadioRangeLevel</b></summary>
 
 ```
- [0] = LowRange
- [1] = MediumRange
- [2] = HighRange
- [3] = UltraRange
+ [0] = Short
+ [1] = Long
  [-1] = RadioDisabled
+```
+
+</details>
+
+### RecoveryStatus
+
+<details><summary><b>NetworkSceneManagement.NewConnectionLoadingOperation+RecoveryStatus</b></summary>
+
+```
+ [0] = None
+ [1] = Retry
+ [2] = Failed
 ```
 
 </details>
@@ -3954,15 +4312,17 @@ Last Update (14.2.0.8)
 
 </details>
 
-### ReproProjectAssetType
+### RequestType
 
-<details><summary><b>ReproProjectAssetType</b></summary>
+<details><summary><b>PlayerRoles.PlayableScps.Scp953.Scp953GrappleHandler+RequestType</b></summary>
 
 ```
- [0] = Wildcard
- [1] = Scene
- [2] = Prefab
- [3] = Asset
+ [0] = DecisionMade
+ [1] = DecisionAnimationFinalized
+ [2] = HitRegular
+ [3] = HitGrapple
+ [4] = GrappleFail
+ [5] = NextSimulatorSerial
 ```
 
 </details>
@@ -3976,6 +4336,7 @@ Last Update (14.2.0.8)
  [1] = ConfirmThrowWeak
  [2] = ConfirmThrowFullForce
  [3] = CancelThrow
+ [4] = Inspect
 ```
 
 </details>
@@ -4032,6 +4393,18 @@ Last Update (14.2.0.8)
 
 </details>
 
+### ReturnReason
+
+<details><summary><b>NetworkSceneManagement.ReturnToMenuLoadingOperation+ReturnReason</b></summary>
+
+```
+ [0] = None
+ [1] = ClientStopped
+ [2] = RequestedByUser
+```
+
+</details>
+
 ### RoleChangeReason
 
 <details><summary><b>PlayerRoles.RoleChangeReason</b></summary>
@@ -4061,6 +4434,7 @@ Last Update (14.2.0.8)
  [0] = None
  [1] = AssignInventory
  [2] = UseSpawnpoint
+ [4] = ShowIntroScreen
  [-1] = All
 ```
 
@@ -4101,6 +4475,8 @@ Last Update (14.2.0.8)
  [27] = ZombieFlamingo
  [28] = NtfFlamingo
  [29] = ChaosFlamingo
+ [30] = Scp953
+ [31] = DrivableChaosCar
  [-1] = None
 ```
 
@@ -4158,13 +4534,20 @@ Last Update (14.2.0.8)
  [32] = EzOfficeStoried
  [33] = EzOfficeLarge
  [34] = EzOfficeSmall
- [35] = Outside
+ [35] = SzExterior
  [36] = Pocket
  [37] = HczTestroom
  [38] = Hcz127
  [39] = HczAcroamaticAbatement
  [40] = HczWaysideIncinerator
  [41] = HczRampTunnel
+ [42] = LczCheckpointC
+ [43] = HczCheckpointC
+ [44] = LczGreenhouse2
+ [45] = SzGateA
+ [46] = SzGateB
+ [47] = SzCassie
+ [48] = SzGarage
 ```
 
 </details>
@@ -4190,7 +4573,7 @@ Last Update (14.2.0.8)
 
 ```
  [0] = PreCull
- [1] = Rooms
+ [1] = Sectors
  [2] = Dynamic
 ```
 
@@ -4201,8 +4584,8 @@ Last Update (14.2.0.8)
 <details><summary><b>RoundRestarting.RoundRestartType</b></summary>
 
 ```
- [0] = FullRestart
- [1] = FastRestart
+ [0] = RegularRestart
+ [1] = ServerRebootRestart
  [2] = RedirectRestart
 ```
 
@@ -4217,6 +4600,17 @@ Last Update (14.2.0.8)
  [25] = PlacedByUser
  [26] = RemovedByUser
  [27] = DestroyedByDistance
+```
+
+</details>
+
+### RpcType
+
+<details><summary><b>PlayerRoles.PlayableScps.Scp953.Scp953BewitchAbility+RpcType</b></summary>
+
+```
+ [0] = CooldownSync
+ [1] = BewitchJumpscare
 ```
 
 </details>
@@ -4385,6 +4779,18 @@ Last Update (14.2.0.8)
 
 </details>
 
+### SchedulerResponse
+
+<details><summary><b>NetworkSceneManagement.NetworkSceneManager+SchedulerResponse</b></summary>
+
+```
+ [0] = StartedImmedately
+ [1] = Scheduled
+ [2] = Aborted
+```
+
+</details>
+
 ### Scp0492SoundId
 
 <details><summary><b>PlayerRoles.PlayableScps.Scp049.Zombies.ZombieAudioPlayer+Scp0492SoundId</b></summary>
@@ -4459,7 +4865,7 @@ Last Update (14.2.0.8)
  [54] = ZoneBlackoutAvailable
  [55] = ZoneBlackoutCooldown
  [56] = BlackoutAlreadyActive
- [57] = ZoneBlackoutUnavailable
+ [57] = ZoneAbilityUnavailable
  [58] = CounterTotalLifeforms
  [59] = CounterTargets
  [60] = CounterScps
@@ -4493,6 +4899,10 @@ Last Update (14.2.0.8)
  [88] = ScannerDescription
  [89] = ScannerNoFiltersError
  [90] = DoorLockAbilityAvailable
+ [91] = LandlinePhoneStartCall
+ [92] = LandlinePhoneJoinActiveCall
+ [93] = LandlinePhonePickup
+ [94] = LandlinePhoneLeave
 ```
 
 </details>
@@ -4965,6 +5375,70 @@ Last Update (14.2.0.8)
 
 </details>
 
+### Scp953DamageType
+
+<details><summary><b>PlayerRoles.PlayableScps.Scp953.Scp953DamageType</b></summary>
+
+```
+ [0] = None
+ [1] = Slash
+ [2] = Pounce
+ [3] = Grappled
+```
+
+</details>
+
+### Scp953HudTranslation
+
+<details><summary><b>PlayerRoles.PlayableScps.Scp953.Hud.Scp953HudTranslation</b></summary>
+
+```
+ [0] = HelpMenuDisguisedOnlyAbility
+ [1] = HelpMenuRevealedOnlyAbility
+ [2] = HelpMenuSlash
+ [3] = HelpMenuPolymorphic
+ [4] = HelpMenuEssence
+ [5] = HelpMenuBewitch
+ [6] = HelpMenuFoxhunt
+ [7] = TooltipDisguiseOthersNickname
+ [8] = TooltipDisguiseOwnNickname
+ [9] = TooltipDisguiseNoIdentity
+ [10] = TooltipDisguiseLocked
+ [11] = TooltipDisguiseAlreadyActive
+ [12] = TooltipToggleOwnNickname
+ [13] = DisguiseMenuCurrentDisguise
+ [14] = DisguiseMenuRevealButton
+ [15] = HintGrappleDisguise
+ [16] = HintGrappleKill
+ [17] = HintStartPounce
+ [18] = HintUnableToPickupItem
+ [19] = HintReveal
+ [20] = HintBewitch
+ [21] = HintProximityVC
+ [22] = DisguiseMenuTitle
+ [23] = DisguiseMenuCategoryScps
+ [24] = DisguiseMenuCategoryHuman
+ [25] = DisguiseMenuCategoryOther
+ [26] = DisguiseMenuUseOwnNicknameToggle
+```
+
+</details>
+
+### Scp953PounceState
+
+<details><summary><b>PlayerRoles.PlayableScps.Scp953.Scp953PounceState</b></summary>
+
+```
+ [0] = None
+ [1] = Charging
+ [2] = Triggered
+ [3] = LandMiss
+ [4] = LandHitRegular
+ [5] = LandGrapple
+```
+
+</details>
+
 ### ScpSetting
 
 <details><summary><b>UserSettings.OtherSettings.ScpSetting</b></summary>
@@ -4982,6 +5456,19 @@ Last Update (14.2.0.8)
 ```
  [0] = Unsecured
  [1] = EncryptedAndAuthenticated
+```
+
+</details>
+
+### SelectionState
+
+<details><summary><b>JankUI.MultistyleSelectable+SelectionState</b></summary>
+
+```
+ [0] = Normal
+ [1] = Highlighted
+ [2] = Pressed
+ [4] = Disabled
 ```
 
 </details>
@@ -5011,6 +5498,18 @@ Last Update (14.2.0.8)
 
 </details>
 
+### ServerFilters
+
+<details><summary><b>JankUI.Servers.ServerFilters</b></summary>
+
+```
+ [0] = Name
+ [1] = HideEmpty
+ [2] = HideFull
+```
+
+</details>
+
 ### ServerLogType
 
 <details><summary><b>ServerLogs+ServerLogType</b></summary>
@@ -5031,13 +5530,24 @@ Last Update (14.2.0.8)
 
 </details>
 
-### ServerOperativeSystem
+### ServerMenuTranslation
 
-<details><summary><b>Steam.ServerOperativeSystem</b></summary>
+<details><summary><b>JankUI.Servers.ServerMenuTranslation</b></summary>
 
 ```
- [108] = Linux
- [119] = Windows
+ [0] = HideEmpty
+ [1] = HideFull
+ [2] = ServersCategory
+ [3] = PlayersCategory
+ [4] = BadgesCategory
+ [5] = LocationCategory
+ [6] = DirectConnectButton
+ [7] = ReconnectButton
+ [8] = CreateServerButton
+ [9] = CreateServerPopupTitle
+ [10] = CreateServerPopupDescription
+ [11] = CreateServerPopupConfirm
+ [12] = ConnectButton
 ```
 
 </details>
@@ -5076,42 +5586,6 @@ Last Update (14.2.0.8)
 
 </details>
 
-### ServerType
-
-<details><summary><b>Steam.ServerType</b></summary>
-
-```
- [100] = Dedicated
- [108] = Listen
- [112] = SourceTV
-```
-
-</details>
-
-### SettingType
-
-<details><summary><b>UserSettings.GUIElements.UserSettingDependency+Dependency+SettingType</b></summary>
-
-```
- [0] = Slider
- [1] = Toggle
- [2] = Dropdown
-```
-
-</details>
-
-### ShutdownResult
-
-<details><summary><b>LiteNetLib.ShutdownResult</b></summary>
-
-```
- [0] = None
- [1] = Success
- [2] = WasConnected
-```
-
-</details>
-
 ### SpawnableRoomConnectorType
 
 <details><summary><b>MapGeneration.RoomConnectors.SpawnableRoomConnectorType</b></summary>
@@ -5143,6 +5617,7 @@ Last Update (14.2.0.8)
  [0] = Standard
  [1] = Scp079
  [2] = Scp3114
+ [3] = Scp953
 ```
 
 </details>
@@ -5155,6 +5630,32 @@ Last Update (14.2.0.8)
  [0] = None
  [1] = KilledByPlayer
  [2] = Other
+```
+
+</details>
+
+### Stage
+
+<details><summary><b>DirectIpConnector+Stage</b></summary>
+
+```
+ [0] = Idle
+ [1] = ResolvingAddress
+ [2] = StartingClient
+ [3] = SettingAddress
+ [4] = WaitingForResponse
+```
+
+</details>
+
+### Stage
+
+<details><summary><b>PlayerRoles.ChaosCar.ChaosCarPositionOverrideReceiver+Stage</b></summary>
+
+```
+ [0] = Idle
+ [1] = Received
+ [2] = Teleport
 ```
 
 </details>
@@ -5173,17 +5674,16 @@ Last Update (14.2.0.8)
 
 </details>
 
-### States
+### State
 
-<details><summary><b>Mirror.LiteNetLib4Mirror.LiteNetLib4MirrorCore+States</b></summary>
+<details><summary><b>JankUI.Popups.BetaAcessWarningPopup+State</b></summary>
 
 ```
- [0] = NonInitialized
- [1] = Idle
- [2] = Discovery
- [3] = ClientConnecting
- [4] = ClientConnected
- [5] = Server
+ [0] = Processing
+ [1] = ErrorWithHelp
+ [2] = ErrorWithRetry
+ [3] = Finalizing
+ [4] = Success
 ```
 
 </details>
@@ -5246,6 +5746,8 @@ Last Update (14.2.0.8)
  [4] = SmallWallCabinet
  [5] = Workstation
  [6] = ExperimentalWeaponLocker
+ [7] = EmergencyGenerator
+ [8] = PersonnelLocker
 ```
 
 </details>
@@ -5300,6 +5802,8 @@ Last Update (14.2.0.8)
  [29] = ChaosEntrance
  [30] = ChaosMiniwaveEntrance
  [31] = DeadMansSwitch
+ [32] = EmergencyGeneratorStart
+ [33] = EmergencyGeneratorEngaged
  [254] = Custom
  [255] = None
 ```
@@ -5405,6 +5909,18 @@ Last Update (14.2.0.8)
 
 </details>
 
+### ToFloatConversionOption
+
+<details><summary><b>UserSettings.ServerSpecific.Entries.SSPlaintextEntry+ToFloatConversionOption</b></summary>
+
+```
+ [0] = NotSupported
+ [1] = TextLength
+ [2] = StableHashCode
+```
+
+</details>
+
 ### TrackerMessage
 
 <details><summary><b>PlayerRoles.PlayableScps.Scp079.Scp079ScannerSequence+TrackerMessage</b></summary>
@@ -5419,19 +5935,6 @@ Last Update (14.2.0.8)
 
 </details>
 
-### TrackType
-
-<details><summary><b>PlayerRoles.PlayableScps.Scp939.Scp939ChaseThemeProvider+TrackType</b></summary>
-
-```
- [0] = None
- [1] = Quiet
- [2] = MadeSound
- [3] = Detected
-```
-
-</details>
-
 ### TransitionStatus
 
 <details><summary><b>PlayerRoles.FirstPersonControl.Thirdperson.Subcontrollers.InventorySubcontroller+TransitionStatus</b></summary>
@@ -5440,6 +5943,20 @@ Last Update (14.2.0.8)
  [0] = RetractingPrevious
  [1] = EquippingNew
  [2] = Done
+```
+
+</details>
+
+### TriggerReason
+
+<details><summary><b>TeslaGate+TriggerReason</b></summary>
+
+```
+ [0] = None
+ [1] = PlayerTriggering
+ [2] = Scp079
+ [3] = Scp2176
+ [4] = Custom
 ```
 
 </details>
@@ -5470,17 +5987,7 @@ Last Update (14.2.0.8)
  [6] = PhotosensitivityDoNotShow
  [7] = ImperialUnits
  [8] = InaccuracyAsDispersion
-```
-
-</details>
-
-### UnconnectedMessageType
-
-<details><summary><b>LiteNetLib.UnconnectedMessageType</b></summary>
-
-```
- [0] = BasicMessage
- [1] = Broadcast
+ [9] = DisplayKitElements
 ```
 
 </details>
@@ -5623,6 +6130,18 @@ Last Update (14.2.0.8)
 
 </details>
 
+### VariantType
+
+<details><summary><b>PlayerRoles.PlayableScps.Scp3114.Scp3114FakeModelManager+VariantType</b></summary>
+
+```
+ [0] = Original
+ [1] = Disguise
+ [2] = Reveal
+```
+
+</details>
+
 ### VcMuteFlags
 
 <details><summary><b>VoiceChat.VcMuteFlags</b></summary>
@@ -5646,24 +6165,6 @@ Last Update (14.2.0.8)
  [1] = SettingsSelected
  [2] = AllowMicCapture
  [4] = AllowRecording
-```
-
-</details>
-
-### VersionType
-
-<details><summary><b>GameCore.Version+VersionType</b></summary>
-
-```
- [0] = Release
- [1] = PublicRC
- [2] = PublicBeta
- [3] = PrivateRC
- [4] = PrivateRCStreamingForbidden
- [5] = PrivateBeta
- [6] = PrivateBetaStreamingForbidden
- [7] = Development
- [8] = Nightly
 ```
 
 </details>
@@ -5743,6 +6244,8 @@ Last Update (14.2.0.8)
  [6] = Scp3114Voice
  [7] = ChaseThemes
  [8] = SoundEffectsWhileSpectating
+ [9] = RadioChat
+ [10] = Scp953Voice
 ```
 
 </details>
@@ -5793,6 +6296,19 @@ Last Update (14.2.0.8)
  [0] = Body
  [1] = Eyes
  [2] = Hat
+```
+
+</details>
+
+### WidthScalePreset
+
+<details><summary><b>JankUI.Popups.PopupWindow+WidthScalePreset</b></summary>
+
+```
+ [0] = Small
+ [1] = Medium
+ [2] = Default
+ [3] = Wide
 ```
 
 </details>
@@ -5856,6 +6372,8 @@ Last Update (14.2.0.8)
 | 27  | ZombieFlamingo | SCPs             | Scp              | Anomalies       |
 | 28  | NtfFlamingo    | FoundationForces | Mtf              | FacilityForces  |
 | 29  | ChaosFlamingo  | ChaosInsurgency  | ChaosInsurgency  | ChaosInsurgency |
+| 30  | Scp953         | Dead             | None             | Draw            |
+| 31  | DrivableChaosCar | Dead             | None             | Draw            |
 ```
 
 </details>
@@ -5866,7 +6384,7 @@ Last Update (14.2.0.8)
 
 <details><summary> <b>Damage Handlers</b></summary>
 
-```md title="Latest Updated: 14.2.0.8"
+```md title="Latest Updated: 15.0.0.0"
 All available DamageHandlers
 
 + Symbol ':' literally means "inherits from"
@@ -5887,9 +6405,10 @@ All available DamageHandlers
       - PlayerStatsSystem.GrayCandyDamageHandler : PlayerStatsSystem.AttackerDamageHandler, 
       - PlayerStatsSystem.JailbirdDamageHandler : PlayerStatsSystem.AttackerDamageHandler, 
       - PlayerStatsSystem.MarshmallowDamageHandler : PlayerStatsSystem.AttackerDamageHandler, 
-      - PlayerStatsSystem.MicroHidDamageHandler : PlayerStatsSystem.AttackerDamageHandler, DisintegrateDeathAnimation+IDisintegrateDamageHandler
+      - PlayerStatsSystem.MicroHidDamageHandler : PlayerStatsSystem.AttackerDamageHandler, PlayerStatsSystem.Modifiers.IDeathRagdollModifier
       - PlayerStatsSystem.RecontainmentDamageHandler : PlayerStatsSystem.AttackerDamageHandler, 
       - PlayerStatsSystem.Scp018DamageHandler : PlayerStatsSystem.AttackerDamageHandler, 
+      - PlayerRoles.PlayableScps.Scp953.Scp953DamageHandler : PlayerStatsSystem.AttackerDamageHandler, 
       - PlayerRoles.PlayableScps.Scp939.Scp939DamageHandler : PlayerStatsSystem.AttackerDamageHandler, 
       - PlayerRoles.PlayableScps.Scp3114.Scp3114DamageHandler : PlayerStatsSystem.AttackerDamageHandler, PlayerRoles.Ragdolls.IRagdollInspectOverride
       - PlayerRoles.PlayableScps.Scp1507.Scp1507DamageHandler : PlayerStatsSystem.AttackerDamageHandler, 
@@ -5899,6 +6418,7 @@ All available DamageHandlers
     - PlayerStatsSystem.SilentDamageHandler : PlayerStatsSystem.StandardDamageHandler, PlayerStatsSystem.Modifiers.IDeathRagdollModifier, PlayerStatsSystem.Modifiers.IDeathInventoryModifier
     - PlayerStatsSystem.UniversalDamageHandler : PlayerStatsSystem.StandardDamageHandler, 
     - PlayerStatsSystem.WarheadDamageHandler : PlayerStatsSystem.StandardDamageHandler, 
+    - _Scripts.Multiplayer_Core.PlayerStats.TeslaDamageHandler : PlayerStatsSystem.StandardDamageHandler, 
 
 ```
 </details>

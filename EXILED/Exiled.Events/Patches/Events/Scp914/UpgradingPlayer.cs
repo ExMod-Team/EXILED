@@ -8,7 +8,6 @@
 namespace Exiled.Events.Patches.Events.Scp914
 {
     using System.Collections.Generic;
-    using System.Reflection;
     using System.Reflection.Emit;
 
     using Exiled.API.Features;
@@ -27,10 +26,9 @@ namespace Exiled.Events.Patches.Events.Scp914
 
     /// <summary>
     /// Patches <see cref="Scp914Upgrader.ProcessPlayer" />
-    /// to add the <see cref="Scp914.UpgradingPlayer" /> and <see cref="Scp914.UpgradingInventoryItem" /> event.
+    /// to add the <see cref="Scp914.UpgradingPlayer" /> event.
     /// </summary>
     [EventPatch(typeof(Scp914), nameof(Scp914.UpgradingPlayer))]
-    [EventPatch(typeof(Scp914), nameof(Scp914.UpgradingInventoryItem))]
     [HarmonyPatch(typeof(Scp914Upgrader), nameof(Scp914Upgrader.ProcessPlayer))]
     internal static class UpgradingPlayer
     {
@@ -40,7 +38,6 @@ namespace Exiled.Events.Patches.Events.Scp914
 
             Label returnLabel = generator.DefineLabel();
 
-            LocalBuilder curSetting = generator.DeclareLocal(typeof(Scp914KnobSetting));
             LocalBuilder ev = generator.DeclareLocal(typeof(UpgradingPlayerEventArgs));
 
             int offset = 1;
@@ -101,71 +98,6 @@ namespace Exiled.Events.Patches.Events.Scp914
                     // outputPosition = ev.OutputPosition
                     new(OpCodes.Callvirt, PropertyGetter(typeof(UpgradingPlayerEventArgs), nameof(UpgradingPlayerEventArgs.OutputPosition))),
                     new(OpCodes.Stloc_0),
-
-                    // curSetting = setting;
-                    new(OpCodes.Ldarg_S, 3),
-                    new(OpCodes.Stloc_S, curSetting.LocalIndex),
-                });
-
-            offset = 1;
-            index = newInstructions.FindIndex(x => x.Calls(PropertyGetter(typeof(LabApi.Events.Arguments.Scp914Events.Scp914ProcessingInventoryItemEventArgs), nameof(LabApi.Events.Arguments.Scp914Events.Scp914ProcessingInventoryItemEventArgs.IsAllowed)))) + offset;
-            Label continueLabel = (Label)newInstructions[index].operand;
-
-            LocalBuilder ev2 = generator.DeclareLocal(typeof(UpgradingInventoryItemEventArgs));
-            offset = 1;
-
-            // index = newInstructions.FindIndex(x => x.opcode == OpCodes.Stloc_S && x.operand is LocalBuilder { LocalIndex: 10 }) + offset;
-            ConstructorInfo lab_api_constructor = typeof(LabApi.Events.Arguments.Scp914Events.Scp914ProcessingInventoryItemEventArgs)
-                .GetConstructor(new[]
-                {
-                    typeof(InventorySystem.Items.ItemBase),
-                    typeof(Scp914KnobSetting),
-                    typeof(ReferenceHub),
-                });
-            index = newInstructions.FindIndex(x => x.Is(OpCodes.Newobj, lab_api_constructor)) + offset;
-
-            // ridtp lcz914
-            // noclip
-            // give tuxwonder7 47
-            newInstructions.InsertRange(
-                index,
-                new CodeInstruction[]
-                {
-                    // setting = curSetting
-                    new(OpCodes.Ldloc_S, curSetting.LocalIndex),
-                    new(OpCodes.Starg_S, 3),
-
-                    // Player.Get(ply)
-                    new(OpCodes.Ldarg_0),
-                    new(OpCodes.Call, Method(typeof(Player), nameof(Player.Get), new[] { typeof(ReferenceHub) })),
-
-                    // itemBase
-                    new(OpCodes.Ldloc_S, 7),
-
-                    // setting
-                    new(OpCodes.Ldarg_S, 3),
-
-                    // true
-                    new(OpCodes.Ldc_I4_1),
-
-                    // UpgradingInventoryItemEventArgs ev = new(player, itemBase, setting)
-                    new(OpCodes.Newobj, GetDeclaredConstructors(typeof(UpgradingInventoryItemEventArgs))[0]),
-                    new(OpCodes.Dup),
-                    new(OpCodes.Dup),
-                    new(OpCodes.Stloc_S, ev2.LocalIndex),
-
-                    // Handlers.Scp914.OnUpgradingInventoryItem(ev);
-                    new(OpCodes.Call, Method(typeof(Scp914), nameof(Scp914.OnUpgradingInventoryItem))),
-
-                    // if (!ev.IsAllowed)
-                    //    return;
-                    new(OpCodes.Callvirt, PropertyGetter(typeof(UpgradingInventoryItemEventArgs), nameof(UpgradingInventoryItemEventArgs.IsAllowed))),
-                    new(OpCodes.Brfalse_S, continueLabel),
-
-                    // setting = ev.KnobSetting
-                    new(OpCodes.Ldloc_S, ev2.LocalIndex),
-                    new(OpCodes.Callvirt, PropertyGetter(typeof(UpgradingInventoryItemEventArgs), nameof(UpgradingInventoryItemEventArgs.KnobSetting))),
-                    new(OpCodes.Starg_S, 3),
                 });
 
             newInstructions[newInstructions.Count - 1].labels.Add(returnLabel);

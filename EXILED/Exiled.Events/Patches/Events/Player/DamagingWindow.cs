@@ -19,16 +19,18 @@ namespace Exiled.Events.Patches.Events.Player
 
     using HarmonyLib;
 
+    using MapGeneration.Spawnables;
+
     using UnityEngine;
 
     using static HarmonyLib.AccessTools;
 
     /// <summary>
-    /// Patch the <see cref="BreakableWindow.Damage(float, PlayerStatsSystem.DamageHandlerBase, Vector3)" />.
+    /// Patch the <see cref="BreakableGlass.Damage(float, PlayerStatsSystem.DamageHandlerBase, Vector3)" />.
     /// Adds the <see cref="Player.DamagingWindow" /> event.
     /// </summary>
     [EventPatch(typeof(Player), nameof(Player.DamagingWindow))]
-    [HarmonyPatch(typeof(BreakableWindow), nameof(BreakableWindow.Damage))]
+    [HarmonyPatch(typeof(BreakableGlass), nameof(BreakableGlass.Damage))]
     internal static class DamagingWindow
     {
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator)
@@ -37,7 +39,7 @@ namespace Exiled.Events.Patches.Events.Player
 
             LocalBuilder ev = generator.DeclareLocal(typeof(DamagingWindowEventArgs));
 
-            Label ret = generator.DefineLabel();
+            Label allowed = generator.DefineLabel();
 
             int offset = -5;
             int index = newInstructions.FindIndex(instruction => instruction.opcode == OpCodes.Newobj) + offset;
@@ -65,18 +67,18 @@ namespace Exiled.Events.Patches.Events.Player
                     new(OpCodes.Call, Method(typeof(Player), nameof(Player.OnDamagingWindow))),
 
                     // if (!ev.IsAllowed)
-                    //    return;
+                    //    return false;
                     new(OpCodes.Callvirt, PropertyGetter(typeof(DamagingWindowEventArgs), nameof(DamagingWindowEventArgs.IsAllowed))),
-                    new(OpCodes.Brfalse, ret),
+                    new(OpCodes.Brtrue_S, allowed),
+                    new(OpCodes.Ldc_I4_0),
+                    new(OpCodes.Ret),
 
                     // damage = ev.Handler.Damage;
-                    new(OpCodes.Ldloc, ev.LocalIndex),
+                    new CodeInstruction(OpCodes.Ldloc, ev.LocalIndex).WithLabels(allowed),
                     new(OpCodes.Callvirt, PropertyGetter(typeof(DamagingWindowEventArgs), nameof(DamagingWindowEventArgs.Handler))),
                     new(OpCodes.Callvirt, PropertyGetter(typeof(CustomDamageHandler), nameof(CustomDamageHandler.Damage))),
                     new(OpCodes.Starg_S, 1),
                 });
-
-            newInstructions[newInstructions.Count - 1].WithLabels(ret);
 
             for (int z = 0; z < newInstructions.Count; z++)
                 yield return newInstructions[z];

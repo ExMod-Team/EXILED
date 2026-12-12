@@ -37,6 +37,7 @@ namespace Exiled.API.Extensions
     using InventorySystem.Items;
     using InventorySystem.Items.Autosync;
     using InventorySystem.Items.Firearms.Modules;
+    using InventorySystem.Items.Identifiers;
     using InventorySystem.Items.Keycards;
 
     using MEC;
@@ -44,7 +45,6 @@ namespace Exiled.API.Extensions
     using Mirror;
 
     using PlayerRoles;
-    using PlayerRoles.Blood;
     using PlayerRoles.FirstPersonControl;
     using PlayerRoles.PlayableScps.Scp049.Zombies;
     using PlayerRoles.PlayableScps.Scp1507;
@@ -215,29 +215,6 @@ namespace Exiled.API.Extensions
         /// Plays a gun sound that only the <paramref name="player"/> can hear.
         /// </summary>
         /// <param name="player">Target to play.</param>
-        /// <param name="position">Position to play on.</param>
-        /// <param name="itemType">Weapon' sound to play.</param>
-        /// <param name="volume">Sound's volume to set.</param>
-        /// <param name="audioClipId">GunAudioMessage's audioClipId to set (default = 0).</param>
-        [Obsolete("This method is not working. Use PlayGunSound(Player, Vector3, FirearmType, float, int, bool) overload instead.")]
-        public static void PlayGunSound(this Player player, Vector3 position, ItemType itemType, byte volume, byte audioClipId = 0)
-            => PlayGunSound(player, position, itemType.GetFirearmType(), volume, audioClipId);
-
-        /// <summary>
-        /// Plays a gun sound that only the <paramref name="player"/> can hear.
-        /// </summary>
-        /// <param name="player">Target to play.</param>
-        /// <param name="position">Position to play on.</param>
-        /// <param name="firearmType">Weapon's sound to play.</param>
-        /// <param name="pitch">Speed of sound.</param>
-        /// <param name="clipIndex">Index of clip.</param>
-        [Obsolete("This method is deprecated, use PlayGunSound(this Player, FirearmType, int, Vector3, MixerChannel, float, float) instead.")]
-        public static void PlayGunSound(this Player player, Vector3 position, FirearmType firearmType, float pitch = 1, int clipIndex = 0) => player.PlayGunSound(firearmType, clipIndex, position, pitch: pitch);
-
-        /// <summary>
-        /// Plays a gun sound that only the <paramref name="player"/> can hear.
-        /// </summary>
-        /// <param name="player">Target to play.</param>
         /// <param name="firearmType">Weapon's sound to play.</param>
         /// <param name="clipIndex">Index of clip.</param>
         /// <param name="position">Position to play on.</param>
@@ -387,8 +364,8 @@ namespace Exiled.API.Extensions
         /// <param name="player">Target to spawn decal for.</param>
         /// <param name="position">The position of the decal.</param>
         /// <param name="sourcePosition">The raycast origin used to determine the decal's orientation.</param>
-        /// <param name="decalType">The <see cref="Decals.DecalPoolType"/>.</param>
-        /// <param name="firearmType">The <see cref="Enums.FirearmType"/> to use.</param>
+        /// <param name="decalType">The <see cref="DecalPoolType"/>.</param>
+        /// <param name="firearmType">The <see cref="FirearmType"/> to use.</param>
         /// <returns><see langword="true"/> if the decal was successfully spawned; otherwise, <see langword="false"/>.</returns>
         public static bool SpawnDecal(this Player player, Vector3 position, Vector3 sourcePosition, DecalPoolType decalType, FirearmType firearmType = FirearmType.Com15)
         {
@@ -429,8 +406,8 @@ namespace Exiled.API.Extensions
         /// <param name="targets">The targets for which to spawn the decal.</param>
         /// <param name="position">The position of the decal.</param>
         /// <param name="sourcePosition">The raycast origin used to determine the decal's orientation.</param>
-        /// <param name="decalType">The <see cref="Decals.DecalPoolType"/>.</param>
-        /// <param name="firearmType">The <see cref="Enums.FirearmType"/> to use.</param>
+        /// <param name="decalType">The <see cref="DecalPoolType"/>.</param>
+        /// <param name="firearmType">The <see cref="FirearmType"/> to use.</param>
         /// <returns><see langword="true"/> if the decal was successfully spawned; otherwise, <see langword="false"/>.</returns>
         public static bool SpawnDecal(this IEnumerable<Player> targets, Vector3 position, Vector3 sourcePosition, DecalPoolType decalType, FirearmType firearmType = FirearmType.Com15)
         {
@@ -465,65 +442,6 @@ namespace Exiled.API.Extensions
             });
 
             return true;
-        }
-
-        /// <summary>
-        /// Place blood that only the <paramref name="player"/> can see.
-        /// </summary>
-        /// <param name="player">Target to play.</param>
-        /// <param name="position">The position of the blood decal.</param>
-        /// <param name="origin">The direction of the blood decal.</param>
-        /// <param name="roleTypeId">The RoleTypeId from who blood come from.</param>
-        /// <param name="gettingShotSoundIndex">The sound than player get when getting shot.</param>
-        [Obsolete("Use Player::SpawnBlood(Vector3, Vector3) instead.")]
-#pragma warning disable IDE0060 // TODO: Deleted the unused param
-        public static void PlaceBlood(this Player player, Vector3 position, Vector3 origin, RoleTypeId roleTypeId, int gettingShotSoundIndex)
-#pragma warning restore IDE0060
-        {
-            if (!roleTypeId.TryGetRoleBase(out PlayerRoleBase playerRoleBase) || playerRoleBase is not IBleedableRole)
-                return;
-
-            Features.Items.Firearm firearm = Features.Items.Firearm.ItemTypeToFirearmInstance[FirearmType.Com15];
-
-            if (firearm == null)
-                return;
-
-            using (NetworkWriterPooled writer = NetworkWriterPool.Get())
-            {
-                writer.WriteUShort(NetworkMessageId<RoleSyncInfo>.Id);
-                new RoleSyncInfo(Server.Host.ReferenceHub, RoleTypeId.ClassD, player.ReferenceHub, null).Write(writer);
-                writer.WriteRelativePosition(new RelativePosition(0, 0, 0, 0, false));
-                writer.WriteUShort(0);
-                player.Connection.Send(writer);
-            }
-
-            player.SendFakeSyncVar(Server.Host.Inventory.netIdentity, typeof(Inventory), nameof(Inventory.NetworkCurItem), firearm.Identifier);
-
-            if (!firearm.Base.TryGetModule(out ImpactEffectsModule impactEffectsModule))
-                return;
-
-            Timing.CallDelayed(0.1f, () => // due to selecting item we need to delay shot a bit
-            {
-                using (NetworkWriterPooled writer = NetworkWriterPool.Get())
-                {
-#pragma warning disable SA1116 // Split parameters should start on line after declaration
-                    impactEffectsModule.SendRpc(writer =>
-                    {
-                        writer.WriteSubheader(ImpactEffectsModule.RpcType.PlayerHit);
-                        writer.WriteReferenceHub(Server.Host.ReferenceHub);
-                        writer.WriteRelativePosition(new RelativePosition(position));
-                        writer.WriteRelativePosition(new RelativePosition(origin));
-                        writer.WriteByte(255);
-                        writer.WriteRoleType(RoleTypeId.ClassD);
-                    },
-                    true);
-#pragma warning restore SA1116 // Split parameters should start on line after declaration
-                }
-
-                player.SendFakeSyncVar(Server.Host.Inventory.netIdentity, typeof(Inventory), nameof(Inventory.NetworkCurItem), ItemIdentifier.None);
-
-                player.Connection.Send(new RoleSyncInfo(Server.Host.ReferenceHub, Server.Host.Role, player.ReferenceHub, null));
-            });
         }
 
         /// <summary>
@@ -844,7 +762,7 @@ namespace Exiled.API.Extensions
         /// Moves object for the player.
         /// </summary>
         /// <param name="player">Target to send.</param>
-        /// <param name="identity">The <see cref="Mirror.NetworkIdentity"/> to move.</param>
+        /// <param name="identity">The <see cref="NetworkIdentity"/> to move.</param>
         /// <param name="pos">The position to change.</param>
         public static void MoveNetworkIdentityObject(this Player player, NetworkIdentity identity, Vector3 pos)
         {
@@ -863,7 +781,7 @@ namespace Exiled.API.Extensions
         /// Scales an object for the specified player.
         /// </summary>
         /// <param name="player">Target to send.</param>
-        /// <param name="identity">The <see cref="Mirror.NetworkIdentity"/> to scale.</param>
+        /// <param name="identity">The <see cref="NetworkIdentity"/> to scale.</param>
         /// <param name="scale">The scale the object needs to be set to.</param>
         public static void ScaleNetworkIdentityObject(this Player player, NetworkIdentity identity, Vector3 scale)
         {
@@ -1018,7 +936,7 @@ namespace Exiled.API.Extensions
         /// <summary>
         /// Scales an object for all players.
         /// </summary>
-        /// <param name="identity">The <see cref="Mirror.NetworkIdentity"/> to scale.</param>
+        /// <param name="identity">The <see cref="NetworkIdentity"/> to scale.</param>
         /// <param name="scale">The scale the object needs to be set to.</param>
         public static void ScaleNetworkIdentityObject(this NetworkIdentity identity, Vector3 scale)
         {
