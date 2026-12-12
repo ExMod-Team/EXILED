@@ -103,7 +103,7 @@ namespace Exiled.API.Enums
         FirearmPickup,
 
         [Prefab(2808038258, "MedkitPickup")]
-        MedkitPickup = 28,
+        MedkitPickup,
 
         [Prefab(2606539874, "FlashlightPickup")]
         FlashlightPickup,
@@ -121,10 +121,10 @@ namespace Exiled.API.Enums
         Ammo12gaPickup,
 
         [Prefab(2474630775, "Ammo556mmPickup")]
-        Ammo556mmPickup = 36,
+        Ammo556mmPickup,
 
         [Prefab(1273232029, "HegPickup")]
-        HegPickup = 39,
+        HegPickup,
 
         [Prefab(3871663704, "FlashbangPickup")]
         FlashbangPickup,
@@ -139,7 +139,7 @@ namespace Exiled.API.Enums
         Ammo9mmPickup,
 
         [Prefab(3525743409, "Scp018Projectile")]
-        Scp018Projectile = 45,
+        Scp018Projectile,
 
         [Prefab(3711531185, "SCP268Pickup")]
         SCP268Pickup,
@@ -163,7 +163,7 @@ namespace Exiled.API.Enums
         HeavyArmorPickup,
 
         [Prefab(464602874, "Scp330Pickup")]
-        Scp330Pickup = 56,
+        Scp330Pickup,
 
         [Prefab(1983050408, "Scp2176Projectile")]
         Scp2176Projectile,
@@ -178,7 +178,7 @@ namespace Exiled.API.Enums
         SCP1853Pickup,
 
         [Prefab(303271247, "SCP1576Pickup")]
-        SCP1576Pickup = 63,
+        SCP1576Pickup,
 
         [Prefab(2915316078, "JailbirdPickup")]
         JailbirdPickup,
@@ -187,7 +187,7 @@ namespace Exiled.API.Enums
         AntiSCP207Pickup,
 
         [Prefab(3532394942, "LanternPickup")]
-        LanternPickup = 68,
+        LanternPickup,
 
         [Prefab(4143962266, "SCP1344Pickup")]
         Scp1344Pickup,
@@ -259,19 +259,19 @@ namespace Exiled.API.Enums
         Scp173Ragdoll,
 
         [Prefab(992490681, "SCP-106 Ragdoll")]
-        Scp106Ragdoll = 93,
+        Scp106Ragdoll,
 
         [Prefab(417388851, "SCP-049 Ragdoll")]
-        Scp049Ragdoll = 95,
+        Scp049Ragdoll,
 
         [Prefab(149379640, "SCP-096 Ragdoll")]
-        Scp096Ragdoll = 98,
+        Scp096Ragdoll,
 
         [Prefab(1862774274, "Zombie Ragdoll")]
         Scp0492Ragdoll,
 
         [Prefab(3175759689, "SCP-939 Ragdoll")]
-        Scp939Ragdoll = 102,
+        Scp939Ragdoll,
 
         [Prefab(3721192489, "SCP-3114 Ragdoll")]
         Scp3114Ragdoll,
