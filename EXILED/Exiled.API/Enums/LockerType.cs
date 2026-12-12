@@ -45,7 +45,7 @@ namespace Exiled.API.Enums
         /// <summary>
         /// MircoHid pedestal.
         /// </summary>
-        MicroHid = 7,
+        MicroHid,
 
         /// <summary>
         /// Experimental weapon locker.
