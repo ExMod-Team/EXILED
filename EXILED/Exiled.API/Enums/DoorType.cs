@@ -460,5 +460,25 @@ namespace Exiled.API.Enums
         /// Represents any MiniWaveElevator Door.
         /// </summary>
         ElevatorSurfaceMiniwaveSpawn,
+
+        /// <summary>
+        /// Represents Door.
+        /// </summary>
+        Lcz914Down,
+
+        /// <summary>
+        /// Represents Door.
+        /// </summary>
+        Lcz914Up,
+
+        /// <summary>
+        /// Represents Door.
+        /// </summary>
+        EzGateBSecurity,
+
+        /// <summary>
+        /// Represents Door.
+        /// </summary>
+        EzGateBHallway,
     }
 }

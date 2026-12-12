@@ -430,19 +430,40 @@ namespace Exiled.API.Features
         /// Factory method to create and add a <see cref="Room"/> component to a Transform.
         /// We can add parameters to be set privately here.
         /// </summary>
-        /// <param name="baseRoom">The Game Object to attach the Room component to.</param>
-        internal static void CreateComponent(GameObject baseRoom) => baseRoom.AddComponent<Room>().InternalCreate();
+        /// <param name="roomIdentifier">The <see cref="RoomIdentifier"/> to attach the Room component to.</param>
+        internal static void CreateComponent(RoomIdentifier roomIdentifier)
+        {
+            if (roomIdentifier.Zone is FacilityZone.Surface)
+            {
+                if (roomIdentifier.Name is RoomName.SzExterior)
+                {
+                    foreach (RoomIdentifier roomId2 in roomIdentifier.gameObject.GetComponentsInChildren<RoomIdentifier>())
+                    {
+                        if (roomIdentifier == roomId2)
+                            continue;
+
+                        roomId2.gameObject.AddComponent<Room>().InternalCreate(roomId2);
+                    }
+
+                    roomIdentifier.gameObject.AddComponent<Room>().InternalCreate(roomIdentifier);
+                }
+
+                return;
+            }
+
+            roomIdentifier.gameObject.AddComponent<Room>().InternalCreate(roomIdentifier);
+        }
 
         /// <summary>
         /// Factory method to complete all element inside a Room.
         /// </summary>
-        internal void InternalCreate()
+        /// <param name="roomIdentifier">The <see cref="RoomIdentifier"/> of the Room.</param>
+        internal void InternalCreate(RoomIdentifier roomIdentifier)
         {
-            Identifier = gameObject.GetComponent<RoomIdentifier>();
+            Identifier = roomIdentifier;
             RoomIdentifierToRoom.Add(Identifier, this);
 
             Type = FindType(gameObject);
-            Log.Info($"[TESTING] {Identifier} Name : {gameObject?.name.RemoveBracketsOnEndOfName()} Shape : {Identifier?.Shape} Type {Type}");
 
             if (Type is RoomType.Unknown)
                 Log.Warn($"[ROOMTYPE UNKNOWN] {Identifier} Name : {gameObject?.name.RemoveBracketsOnEndOfName()} Shape : {Identifier?.Shape}");
@@ -456,10 +477,10 @@ namespace Exiled.API.Features
 
             GetComponentsInChildren<BreakableGlass>().ForEach(component =>
             {
-                WindowsValue.Add(Window.GetOrAdd(component, this));
+                WindowsValue.Add(Window.Get(component));
             });
 
-            if (GetComponentInChildren<global::TeslaGate>() is global::TeslaGate tesla)
+            if (roomIdentifier.Name is RoomName.HczTesla && GetComponentInChildren<global::TeslaGate>() is global::TeslaGate tesla)
             {
                 TeslaGate = new TeslaGate(tesla, this);
             }
