@@ -214,14 +214,14 @@ namespace Exiled.API.Features
         {
             "BreakableGlass" => Room?.Type switch
             {
-                RoomType.SurfaceCassie => Base.name[16] switch
+                RoomType.SurfaceCassie => Base.name.ElementAtOrDefault(15) switch
                 {
                     '1' => GlassType.SurfaceCassieUpperHall,
                     '2' or '3' => GlassType.SurfaceCassieLowerHall,
                     '4' or '5' or '6' => GlassType.SurfaceCassieChamber,
                     _ => GlassType.Unknown,
                 },
-                RoomType.SurfaceGateA => Base.name[17] switch
+                RoomType.SurfaceGateA => Base.name.ElementAtOrDefault(16) switch
                 {
                     '1' => GlassType.SurfaceUpstairCornerRoadGateA,
                     '2' or '3' => GlassType.SurfaceBigWindowGateA,
@@ -238,13 +238,11 @@ namespace Exiled.API.Features
             {
                 RoomType.HczEzCheckpointA => GlassType.HczEzCheckpointA,
                 RoomType.HczEzCheckpointB => GlassType.HczEzCheckpointB,
-                RoomType.EzGateA when Base.name[7] == '5' => GlassType.GateAArmory,
-                RoomType.EzGateA => GlassType.GateAPit,
                 _ => GlassType.Unknown,
             },
             "Window" => Room?.Type switch
             {
-                RoomType.Hcz127 when Base.name[8] == '3' => GlassType.Scp127Large,
+                RoomType.Hcz127 when Base.name.ElementAtOrDefault(8) == '3' => GlassType.Scp127Large,
                 RoomType.Hcz127 => GlassType.Scp127Small,
                 RoomType.HczTestRoom => GlassType.TestRoom,
                 _ => GlassType.Unknown,
@@ -253,6 +251,12 @@ namespace Exiled.API.Features
             {
                 RoomType.HczHid => GlassType.MicroHid,
                 RoomType.Hcz049 => GlassType.Scp049,
+                _ => GlassType.Unknown,
+            },
+            "EZ Breakable Glass" => Room?.Type switch
+            {
+                RoomType.EzGateB when Base.name.ElementAtOrDefault(21) == '3' => GlassType.GateBSecurity,
+                RoomType.EzGateB => GlassType.GateBHallway,
                 _ => GlassType.Unknown,
             },
             "Checkpoint Breakable Glass" => Room?.Type switch

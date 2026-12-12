@@ -442,6 +442,7 @@ namespace Exiled.API.Features
             RoomIdentifierToRoom.Add(Identifier, this);
 
             Type = FindType(gameObject);
+            Log.Info($"[TESTING] {Identifier} Name : {gameObject?.name.RemoveBracketsOnEndOfName()} Shape : {Identifier?.Shape} Type {Type}");
 
             if (Type is RoomType.Unknown)
                 Log.Warn($"[ROOMTYPE UNKNOWN] {Identifier} Name : {gameObject?.name.RemoveBracketsOnEndOfName()} Shape : {Identifier?.Shape}");
@@ -480,7 +481,7 @@ namespace Exiled.API.Features
                 "SZ_GATE_A" => RoomType.SurfaceGateA,
                 "SZ_GATE_B" => RoomType.SurfaceGateB,
                 "SZ_GARAGE" => RoomType.SurfaceGarage,
-                "SurfaceZone" => RoomType.SurfaceExterior,
+                "SurfaceZone_ArtPass" => RoomType.SurfaceExterior,
                 "LCZ_Cafe" => RoomType.LczCafe,
                 "LCZ_Toilets" => RoomType.LczToilets,
                 "LCZ_TCross" => RoomType.LczTCross,

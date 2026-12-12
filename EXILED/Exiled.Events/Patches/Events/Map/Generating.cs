@@ -16,7 +16,7 @@ namespace Exiled.Events.Patches.Events.Map
     using Exiled.API.Enums;
     using Exiled.API.Features;
     using Exiled.API.Features.Pools;
-    using Exiled.Events.Attributes;
+    /*using Exiled.Events.Attributes;*/
     using Exiled.Events.EventArgs.Map;
 
     using HarmonyLib;
@@ -34,8 +34,8 @@ namespace Exiled.Events.Patches.Events.Map
     /// Patches <see cref="SeedSynchronizer.Awake" />.
     /// Adds the <see cref="Handlers.Map.Generating" /> event.
     /// </summary>
-    [EventPatch(typeof(Handlers.Map), nameof(Handlers.Map.Generating))]
-    [HarmonyPatch(typeof(SeedSynchronizer), nameof(SeedSynchronizer.Awake))]
+    // [EventPatch(typeof(Handlers.Map), nameof(Handlers.Map.Generating))]
+    // [HarmonyPatch(typeof(SeedSynchronizer), nameof(SeedSynchronizer.Awake))]
     public class Generating
     {
         // (Surface gen + PD gen)
