@@ -16,8 +16,6 @@ namespace Exiled.API.Features
     using Exiled.API.Extensions;
     using Exiled.API.Interfaces;
 
-    using MapGeneration;
-
     using PlayerRoles.PlayableScps.Scp079;
     using PlayerRoles.PlayableScps.Scp079.Cameras;
     using PlayerRoles.PlayableScps.Scp079.GUI;
@@ -473,26 +471,6 @@ namespace Exiled.API.Features
         /// <returns>A string containing Camera-related data.</returns>
         public override string ToString() => $"({Type}) [{Room}] *{Name}* |{Id}| ={IsBeingUsed}=";
 
-        private CameraType GetCameraType()
-        {
-            if (NameToCameraType.ContainsKey(Name))
-                return NameToCameraType[Name];
-            return Base.Room.Name switch
-            {
-                RoomName.Hcz049 => Name switch
-                {
-                    "173 STAIRS" => CameraType.Hcz173Stairs,
-                    "173 CONT CHAMBER" => CameraType.Hcz173ContChamber,
-                    _ => CameraType.Unknown,
-                },
-                RoomName.Lcz173 => Name switch
-                {
-                    "173 STAIRS" => CameraType.LczPtStairs,
-                    "173 CONT CHAMBER" => CameraType.LczPtContChamber,
-                    _ => CameraType.Unknown,
-                },
-                _ => CameraType.Unknown,
-            };
-        }
+        private CameraType GetCameraType() => NameToCameraType.ContainsKey(Name) ? NameToCameraType[Name] : CameraType.Unknown;
     }
 }
