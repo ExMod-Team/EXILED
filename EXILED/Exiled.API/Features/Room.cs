@@ -430,15 +430,37 @@ namespace Exiled.API.Features
         /// Factory method to create and add a <see cref="Room"/> component to a Transform.
         /// We can add parameters to be set privately here.
         /// </summary>
-        /// <param name="baseRoom">The Game Object to attach the Room component to.</param>
-        internal static void CreateComponent(GameObject baseRoom) => baseRoom.AddComponent<Room>().InternalCreate();
+        /// <param name="roomIdentifier">The <see cref="RoomIdentifier"/> to attach the Room component to.</param>
+        internal static void CreateComponent(RoomIdentifier roomIdentifier)
+        {
+            if (roomIdentifier.Zone is FacilityZone.Surface)
+            {
+                if (roomIdentifier.Name is RoomName.SzExterior)
+                {
+                    foreach (RoomIdentifier roomId2 in roomIdentifier.gameObject.GetComponentsInChildren<RoomIdentifier>())
+                    {
+                        if (roomIdentifier == roomId2)
+                            continue;
+
+                        roomId2.gameObject.AddComponent<Room>().InternalCreate(roomId2);
+                    }
+
+                    roomIdentifier.gameObject.AddComponent<Room>().InternalCreate(roomIdentifier);
+                }
+
+                return;
+            }
+
+            roomIdentifier.gameObject.AddComponent<Room>().InternalCreate(roomIdentifier);
+        }
 
         /// <summary>
         /// Factory method to complete all element inside a Room.
         /// </summary>
-        internal void InternalCreate()
+        /// <param name="roomIdentifier">The <see cref="RoomIdentifier"/> of the Room.</param>
+        internal void InternalCreate(RoomIdentifier roomIdentifier)
         {
-            Identifier = gameObject.GetComponent<RoomIdentifier>();
+            Identifier = roomIdentifier;
             RoomIdentifierToRoom.Add(Identifier, this);
 
             Type = FindType(gameObject);
@@ -455,11 +477,10 @@ namespace Exiled.API.Features
 
             GetComponentsInChildren<BreakableGlass>().ForEach(component =>
             {
-                Window window = new(component, this);
-                window.Room.WindowsValue.Add(window);
+                WindowsValue.Add(Window.Get(component));
             });
 
-            if (GetComponentInChildren<global::TeslaGate>() is global::TeslaGate tesla)
+            if (roomIdentifier.Name is RoomName.HczTesla && GetComponentInChildren<global::TeslaGate>() is global::TeslaGate tesla)
             {
                 TeslaGate = new TeslaGate(tesla, this);
             }
@@ -480,7 +501,7 @@ namespace Exiled.API.Features
                 "SZ_GATE_A" => RoomType.SurfaceGateA,
                 "SZ_GATE_B" => RoomType.SurfaceGateB,
                 "SZ_GARAGE" => RoomType.SurfaceGarage,
-                "SurfaceZone" => RoomType.SurfaceExterior,
+                "SurfaceZone_ArtPass" => RoomType.SurfaceExterior,
                 "LCZ_Cafe" => RoomType.LczCafe,
                 "LCZ_Toilets" => RoomType.LczToilets,
                 "LCZ_TCross" => RoomType.LczTCross,

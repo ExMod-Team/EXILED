@@ -27,7 +27,7 @@ namespace Exiled.Events.Patches.Events.Player
     /// Patches <see cref="TeslaGateController.FixedUpdate" />.
     /// Adds the <see cref="Handlers.Player.TriggeringTesla" /> event.
     /// </summary>
-    [HarmonyPatch(typeof(TeslaGateController), nameof(TeslaGateController.FixedUpdate))]
+    // [HarmonyPatch(typeof(TeslaGateController), nameof(TeslaGateController.FixedUpdate))]
     internal static class TriggeringTesla
     {
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator)

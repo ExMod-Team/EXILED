@@ -4,6 +4,7 @@
 // Licensed under the CC BY-SA 3.0 license.
 // </copyright>
 // -----------------------------------------------------------------------
+
 namespace Exiled.API.Features.Lockers
 {
     using System;
@@ -18,9 +19,10 @@ namespace Exiled.API.Features.Lockers
 
     using InventorySystem.Items;
 
+    using MapGeneration.Distributors;
+
     using UnityEngine;
 
-    using BaseLocker = MapGeneration.Distributors.Locker;
 #nullable enable
     /// <summary>
     /// The in-game Locker.

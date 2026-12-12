@@ -12,6 +12,8 @@ namespace Exiled.Events.Handlers
     using Exiled.Events.EventArgs.Scp106;
     using Exiled.Events.Features;
 
+    using LabApi.Events.Arguments.Scp106Events;
+
     /// <summary>
     /// SCP-106 related events.
     /// </summary>
@@ -40,8 +42,17 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before SCP-106 attacks player.
         /// </summary>
-        /// <param name="ev">The <see cref="AttackingEventArgs" /> instance.</param>
-        public static void OnAttacking(AttackingEventArgs ev) => Attacking.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="Scp106AttackingEventArgs" /> instance.</param>
+        public static void OnAttacking(Scp106AttackingEventArgs ev)
+        {
+            if (!Attacking.Patched)
+                return;
+
+            AttackingEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), API.Features.Player.Get(ev.Target?.ReferenceHub), ev.IsAllowed);
+            Attacking.InvokeSafely(exiledEv);
+
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called before SCP-106 teleports using the hunter atlas.
@@ -58,7 +69,17 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before SCP-106 exit the stalk ability.
         /// </summary>
-        /// <param name="ev">The <see cref="ExitStalkingEventArgs"/> instance.</param>
-        public static void OnExitStalking(ExitStalkingEventArgs ev) => ExitStalking.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="Scp106ChangingStalkModeEventArgs"/> instance.</param>
+        public static void OnExitStalking(Scp106ChangingStalkModeEventArgs ev)
+        {
+            // LabAPI fires for both directions; EXILED's event is only the exit.
+            if (!ExitStalking.Patched || ev.IsStalkActive)
+                return;
+
+            ExitStalkingEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), ev.IsAllowed);
+            ExitStalking.InvokeSafely(exiledEv);
+
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
     }
 }

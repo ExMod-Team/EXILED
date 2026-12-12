@@ -88,10 +88,15 @@ namespace Exiled.API.Features
             ["WARHEAD ARMORY"] = CameraType.HczWarheadArmory,
             ["WARHEAD CONTROL"] = CameraType.HczWarheadControl,
             ["WARHEAD HALLWAY"] = CameraType.HczWarheadHallway,
+            ["173 STAIRS"] = CameraType.Hcz173Stairs,
+            ["173 CONT CHAMBER"] = CameraType.Hcz173ContChamber,
 
             // Light Containment Zone
-            ["173 BOTTOM"] = CameraType.Lcz173Bottom,
-            ["173 HALL"] = CameraType.Lcz173Hall,
+            ["PT BOTTOM"] = CameraType.LczPtBottom,
+            ["PT HALL"] = CameraType.LczPtHall,
+            ["PT STAIRS"] = CameraType.LczPtStairs,
+            ["PT CONT CHAMBER"] = CameraType.LczPtContChamber,
+
             ["914 AIRLOCK"] = CameraType.Lcz914Airlock,
             ["914 ELEVATOR LOWER"] = CameraType.Lcz914ElevatorLower,
             ["914 ELEVATOR UPPER"] = CameraType.Lcz914ElevatorUpper,
@@ -111,10 +116,12 @@ namespace Exiled.API.Features
             ["GLASSROOM"] = CameraType.LczGlassroom,
             ["GLASSROOM ENTRY"] = CameraType.LczGlassroomEntry,
             ["GREENHOUSE"] = CameraType.LczGreenhouse,
+            ["GREENHOUSE 2"] = CameraType.LczGreenhouse2,
             ["LCZ CROSSING"] = CameraType.LczCrossing,
             ["LCZ CURVE"] = CameraType.LczCurve,
             ["LCZ ELEV SYS A"] = CameraType.LczElevSysA,
             ["LCZ ELEV SYS B"] = CameraType.LczElevSysB,
+            ["LCZ ELEV SYS C"] = CameraType.LczElevSysC,
             ["LCZ HALLWAY"] = CameraType.LczHallway,
             ["LCZ THREE-WAY"] = CameraType.LczThreeWay,
             ["PC OFFICE"] = CameraType.LczPcOffice,
@@ -480,8 +487,8 @@ namespace Exiled.API.Features
                 },
                 RoomName.Lcz173 => Name switch
                 {
-                    "173 STAIRS" => CameraType.Lcz173Stairs,
-                    "173 CONT CHAMBER" => CameraType.Lcz173ContChamber,
+                    "173 STAIRS" => CameraType.LczPtStairs,
+                    "173 CONT CHAMBER" => CameraType.LczPtContChamber,
                     _ => CameraType.Unknown,
                 },
                 _ => CameraType.Unknown,

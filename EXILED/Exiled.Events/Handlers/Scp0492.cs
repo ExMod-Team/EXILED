@@ -12,6 +12,8 @@ namespace Exiled.Events.Handlers
     using Exiled.Events.EventArgs.Scp0492;
     using Exiled.Events.Features;
 
+    using LabApi.Events.Arguments.Scp0492Events;
+
     /// <summary>
     /// <see cref="API.Features.Roles.Scp0492Role"/> related events.
     /// </summary>
@@ -41,13 +43,32 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Invokes after 049-2 gets his benefits from consumed ability.
         /// </summary>
-        /// <param name="ev"><inheritdoc cref="ConsumedCorpseEventArgs"/> instance.</param>
-        public static void OnConsumedCorpse(ConsumedCorpseEventArgs ev) => ConsumedCorpse.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="Scp0492ConsumingCorpseEventArgs"/> instance.</param>
+        public static void OnConsumedCorpse(Scp0492ConsumingCorpseEventArgs ev)
+        {
+            if (!ConsumedCorpse.Patched)
+                return;
+
+            // The game heals by LabAPI's HealAmount right after this event, so ConsumeHeal is written back to it.
+            ConsumedCorpseEventArgs exiledEv = new(ev.Player.ReferenceHub, ev.Ragdoll?.Base) { ConsumeHeal = ev.HealAmount };
+            ConsumedCorpse.InvokeSafely(exiledEv);
+
+            ev.HealAmount = exiledEv.ConsumeHeal;
+        }
 
         /// <summary>
         /// Invokes before 049-2 gets his benefits from consuming ability.
         /// </summary>
-        /// <param name="ev"><inheritdoc cref="ConsumingCorpseEventArgs"/> instance.</param>
-        public static void OnConsumingCorpse(ConsumingCorpseEventArgs ev) => ConsumingCorpse.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="Scp0492StartingConsumingCorpseEventArgs"/> instance.</param>
+        public static void OnConsumingCorpse(Scp0492StartingConsumingCorpseEventArgs ev)
+        {
+            if (!ConsumingCorpse.Patched)
+                return;
+
+            ConsumingCorpseEventArgs exiledEv = new(ev.Player.ReferenceHub, ev.Ragdoll.Base, ev.Error);
+            ConsumingCorpse.InvokeSafely(exiledEv);
+
+            ev.Error = exiledEv.ErrorCode;
+        }
     }
 }

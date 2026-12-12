@@ -94,7 +94,7 @@ namespace Exiled.Events.Patches.Events.Player
 
                 // OnUsedItem(new UsedItemEventArgs(ReferenceHub, UsableItem, bool));
                 new(OpCodes.Newobj, Constructor(typeof(UsedItemEventArgs), new[] { typeof(ReferenceHub), typeof(UsableItem), typeof(bool) })),
-                new(OpCodes.Call, Method(typeof(Handlers.Player), nameof(Handlers.Player.OnUsedItem))),
+                new(OpCodes.Call, Method(typeof(Handlers.Player), nameof(Handlers.Player.OnUsedItem), new[] { typeof(UsedItemEventArgs) })),
             });
 
             for (int z = 0; z < newInstructions.Count; z++)

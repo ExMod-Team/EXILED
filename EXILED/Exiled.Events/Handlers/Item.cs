@@ -14,6 +14,10 @@ namespace Exiled.Events.Handlers
     using Exiled.Events.Features;
 
     using InventorySystem.Items;
+    using InventorySystem.Items.Firearms.Attachments;
+    using InventorySystem.Items.Jailbird;
+
+    using LabApi.Events.Arguments.PlayerEvents;
 
     /// <summary>
     /// Item related events.
@@ -130,14 +134,44 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before item attachments are changed.
         /// </summary>
-        /// <param name="ev">The <see cref="ChangingAttachmentsEventArgs" /> instance.</param>
-        public static void OnChangingAttachments(ChangingAttachmentsEventArgs ev) => ChangingAttachments.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerChangingAttachmentsEventArgs" /> instance.</param>
+        public static void OnChangingAttachments(PlayerChangingAttachmentsEventArgs ev)
+        {
+            if (!ChangingAttachments.Patched)
+                return;
+
+            AttachmentsChangeRequest request = new()
+            {
+                WeaponSerial = ev.FirearmItem.Serial,
+                AttachmentsCode = ev.NewAttachments,
+            };
+
+            ChangingAttachmentsEventArgs exiledEv = new(request)
+            {
+                IsAllowed = ev.IsAllowed,
+            };
+
+            ChangingAttachments.InvokeSafely(exiledEv);
+
+            ev.NewAttachments = exiledEv.NewCode;
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called before receiving a preference.
         /// </summary>
-        /// <param name="ev">The <see cref="ReceivingPreferenceEventArgs" /> instance.</param>
-        public static void OnReceivingPreference(ReceivingPreferenceEventArgs ev) => ReceivingPreference.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerSendingAttachmentsPrefsEventArgs" /> instance.</param>
+        public static void OnReceivingPreference(PlayerSendingAttachmentsPrefsEventArgs ev)
+        {
+            if (!ReceivingPreference.Patched)
+                return;
+
+            ReceivingPreferenceEventArgs exiledEv = new(API.Features.Player.Get(ev.Player?.ReferenceHub), ev.FirearmType, ev.OldAttachments, ev.NewAttachments, ev.IsAllowed);
+            ReceivingPreference.InvokeSafely(exiledEv);
+
+            ev.NewAttachments = exiledEv.NewCode;
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called before keycard interacts with a door.
@@ -146,22 +180,52 @@ namespace Exiled.Events.Handlers
         public static void OnKeycardInteracting(KeycardInteractingEventArgs ev) => KeycardInteracting.InvokeSafely(ev);
 
         /// <summary>
-        /// Called before a melee item is swung.
+        /// Called before the server processes a <see cref="API.Features.Items.Jailbird"/> message: raises <see cref="Swinging"/>, <see cref="ChargingJailbird"/> or <see cref="JailbirdChargeComplete"/>.
         /// </summary>
-        /// <param name="ev">The <see cref="SwingingEventArgs"/> instance.</param>
-        public static void OnSwinging(SwingingEventArgs ev) => Swinging.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerProcessingJailbirdMessageEventArgs"/> instance.</param>
+        public static void OnProcessingJailbirdMessage(PlayerProcessingJailbirdMessageEventArgs ev)
+        {
+            if (ev.JailbirdItem?.Base is not JailbirdItem jailbird)
+                return;
 
-        /// <summary>
-        /// Called before a <see cref="API.Features.Items.Jailbird"/> that is being charged.
-        /// </summary>
-        /// <param name="ev">The <see cref="ChargingJailbirdEventArgs"/> instance.</param>
-        public static void OnChargingJailbird(ChargingJailbirdEventArgs ev) => ChargingJailbird.InvokeSafely(ev);
+            switch (ev.Message)
+            {
+                case JailbirdMessageType.AttackTriggered when Swinging.Patched:
+                    SwingingEventArgs swingingEv = new(ev.Player.ReferenceHub, jailbird, ev.IsAllowed);
+                    Swinging.InvokeSafely(swingingEv);
 
-        /// <summary>
-        /// Called after a <see cref="API.Features.Items.Jailbird"/> finish charging.
-        /// </summary>
-        /// <param name="ev">The <see cref="ChargingJailbirdEventArgs"/> instance.</param>
-        public static void OnJailbirdChargeComplete(JailbirdChargeCompleteEventArgs ev) => JailbirdChargeComplete.InvokeSafely(ev);
+                    ev.IsAllowed = swingingEv.IsAllowed;
+                    break;
+
+                case JailbirdMessageType.ChargeLoadTriggered when ChargingJailbird.Patched:
+                    ChargingJailbirdEventArgs chargingEv = new(ev.Player.ReferenceHub, jailbird, ev.IsAllowed);
+                    ChargingJailbird.InvokeSafely(chargingEv);
+
+                    // Same as the old patch: on deny, take the jailbird out of the hand and equip it again.
+                    if (ev.IsAllowed && !chargingEv.IsAllowed)
+                    {
+                        chargingEv.Player.RemoveHeldItem(destroy: false);
+                        chargingEv.Player.CurrentItem = chargingEv.Item;
+                    }
+
+                    ev.IsAllowed = chargingEv.IsAllowed;
+                    break;
+
+                case JailbirdMessageType.ChargeStarted when JailbirdChargeComplete.Patched:
+                    JailbirdChargeCompleteEventArgs chargeCompleteEv = new(ev.Player.ReferenceHub, jailbird, ev.IsAllowed);
+                    JailbirdChargeComplete.InvokeSafely(chargeCompleteEv);
+
+                    // Same as the old patch: on deny, take the jailbird out of the hand and give it back unequipped.
+                    if (ev.IsAllowed && !chargeCompleteEv.IsAllowed)
+                    {
+                        chargeCompleteEv.Player.RemoveHeldItem(destroy: false);
+                        chargeCompleteEv.Player.AddItem(chargeCompleteEv.Item);
+                    }
+
+                    ev.IsAllowed = chargeCompleteEv.IsAllowed;
+                    break;
+            }
+        }
 
         /// <summary>
         /// Called before radio pickup is draining battery.
@@ -178,14 +242,50 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before item inspection is started.
         /// </summary>
-        /// <param name="ev">The <see cref="InspectingItemEventArgs"/> instance.</param>
-        public static void OnInspectingItem(InspectingItemEventArgs ev) => InspectingItem.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerInspectingItemEventArgs"/> instance.</param>
+        public static void OnInspectingItem(PlayerInspectingItemEventArgs ev)
+        {
+            if (!InspectingItem.Patched)
+                return;
+
+            ev.IsAllowed = InvokeInspecting(ev.Item.Base, ev.IsAllowed);
+        }
 
         /// <summary>
-        /// Called before item inspection is started.
+        /// Called before keycard inspection is started.
         /// </summary>
-        /// <param name="ev">The <see cref="InspectedItemEventArgs"/> instance.</param>
-        public static void OnInspectedItem(InspectedItemEventArgs ev) => InspectedItem.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerInspectingKeycardEventArgs"/> instance.</param>
+        public static void OnInspectingItem(PlayerInspectingKeycardEventArgs ev)
+        {
+            if (!InspectingItem.Patched)
+                return;
+
+            ev.IsAllowed = InvokeInspecting(ev.KeycardItem.Base, ev.IsAllowed);
+        }
+
+        /// <summary>
+        /// Called after item inspection is started.
+        /// </summary>
+        /// <param name="ev">The <see cref="PlayerInspectedItemEventArgs"/> instance.</param>
+        public static void OnInspectedItem(PlayerInspectedItemEventArgs ev)
+        {
+            if (!InspectedItem.Patched)
+                return;
+
+            InspectedItem.InvokeSafely(new InspectedItemEventArgs(ev.Item.Base));
+        }
+
+        /// <summary>
+        /// Called after keycard inspection is started.
+        /// </summary>
+        /// <param name="ev">The <see cref="PlayerInspectedKeycardEventArgs"/> instance.</param>
+        public static void OnInspectedItem(PlayerInspectedKeycardEventArgs ev)
+        {
+            if (!InspectedItem.Patched)
+                return;
+
+            InspectedItem.InvokeSafely(new InspectedItemEventArgs(ev.KeycardItem.Base));
+        }
 
         /// <summary>
         /// Called before a marshmallow man punches.
@@ -198,5 +298,13 @@ namespace Exiled.Events.Handlers
         /// </summary>
         /// <param name="ev">The <see cref="CacklingEventArgs"/> instance.</param>
         public static void OnCackling(CacklingEventArgs ev) => Cackling.InvokeSafely(ev);
+
+        private static bool InvokeInspecting(ItemBase item, bool isAllowed)
+        {
+            InspectingItemEventArgs exiledEv = new(item, isAllowed);
+            InspectingItem.InvokeSafely(exiledEv);
+
+            return exiledEv.IsAllowed;
+        }
     }
 }

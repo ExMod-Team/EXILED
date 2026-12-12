@@ -10,11 +10,9 @@ namespace Exiled.Events.Patches.Events.Map
     using System.Collections.Generic;
     using System.Reflection.Emit;
 
-    using API.Features.Pools;
-
-    using EventArgs.Map;
-
+    using Exiled.API.Features.Pools;
     using Exiled.Events.Attributes;
+    using Exiled.Events.EventArgs.Map;
 
     using Handlers;
 
@@ -36,14 +34,17 @@ namespace Exiled.Events.Patches.Events.Map
         {
             List<CodeInstruction> newInstructions = ListPool<CodeInstruction>.Pool.Get(instructions);
 
-            int index = newInstructions.FindLastIndex(x => x.opcode == OpCodes.Newobj);
+            // int index = DecontaminationPhases.IndexOf(this._currentPhase);
+            // NetworkUtils.SendToAuthenticated(new DecontaminationAnnouncementMessage(index));
+            int offset = -1;
+            int index = newInstructions.FindIndex(instruction => instruction.opcode == OpCodes.Newobj && instruction.operand == (object)GetDeclaredConstructors(typeof(DecontaminationAnnouncementMessage))[0]) + offset;
 
             newInstructions.InsertRange(
                 index,
                 new CodeInstruction[]
                 {
-                    // this.DecontaminationPhases.IndexOf(this._currentPhase)
-                    new(OpCodes.Dup),
+                    // index
+                    new CodeInstruction(OpCodes.Ldloc_0).MoveLabelsFrom(newInstructions[index]),
 
                     // this._currentPhase.Function
                     new(OpCodes.Ldarg_0),

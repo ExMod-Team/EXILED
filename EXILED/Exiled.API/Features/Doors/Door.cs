@@ -616,7 +616,8 @@ namespace Exiled.API.Features.Doors
                         RoomType.HczTestRoom => DoorType.TestRoom,
                         RoomType.LczPlants => DoorType.PlantsCloset,
                         RoomType.LczAirlock => DoorType.Airlock,
-                        RoomType.HczEzCheckpointA or RoomType.HczEzCheckpointB or RoomType.LczCheckpointA or RoomType.LczCheckpointB => DoorType.Checkpoint,
+                        RoomType.EzGateB => GameObject.name.Count() is 27 ? DoorType.EzGateBSecurity : DoorType.EzGateBHallway,
+                        RoomType.HczEzCheckpointA or RoomType.HczEzCheckpointB or RoomType.LczCheckpointA or RoomType.LczCheckpointB or RoomType.LczCheckpointC => DoorType.Checkpoint,
                         _ => DoorType.UnknownDoor,
                     },
                     "LCZ BreakableDoor" => DoorType.LightContainmentDoor,
@@ -626,8 +627,10 @@ namespace Exiled.API.Features.Doors
                     "Prison BreakableDoor" => DoorType.PrisonDoor,
                     "914 Door" => DoorType.Scp914Door,
                     "EZ PortallessBreakableDoor" => DoorType.ServerRoomCloset,
+                    "Keycard BreakableDoor" => DoorType.Lcz914Up,
                     "EZ Keycard BreakableDoor" => Room?.Type switch
                     {
+                        RoomType.Lcz914 => DoorType.Lcz914Down,
                         RoomType.HczEzCheckpointA => DoorType.CheckpointArmoryA,
                         RoomType.HczEzCheckpointB => DoorType.CheckpointArmoryB,
                         RoomType.EzGateA => DoorType.GateAArmory,

@@ -8,6 +8,7 @@
 namespace Exiled.Events.Handlers
 {
     using System;
+    using System.Collections.Generic;
 
     using Exiled.API.Enums;
 
@@ -19,13 +20,35 @@ namespace Exiled.Events.Handlers
 
     using Exiled.Events.Features;
 
+    using Hazards;
+
+    using InventorySystem.Items.Pickups;
+    using InventorySystem.Items.Radio;
+    using InventorySystem.Items.Usables;
+
+    using LabApi.Events.Arguments.Interfaces;
     using LabApi.Events.Arguments.PlayerEvents;
+
+    using MEC;
+
+    using PlayerRoles.FirstPersonControl;
+    using PlayerRoles.Ragdolls;
+    using PlayerRoles.Voice;
+
+    using UnityEngine;
+
+    using VoiceChat;
 
     /// <summary>
     /// Player related events.
     /// </summary>
     public class Player
     {
+        /// <summary>
+        /// The role of the player in LabAPI's escaping event, for <see cref="Escaped"/>.
+        /// </summary>
+        private static API.Features.Roles.Role escapingRole;
+
         /// <summary>
         /// Invoked after a player triggers the attack as an SCP.
         /// </summary>
@@ -722,20 +745,61 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before using a usable item.
         /// </summary>
-        /// <param name="ev">The <see cref="UsingItemEventArgs"/> instance.</param>
-        public static void OnUsingItem(UsingItemEventArgs ev) => UsingItem.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerUsingItemEventArgs"/> instance.</param>
+        public static void OnUsingItem(PlayerUsingItemEventArgs ev)
+        {
+            if (!UsingItem.Patched)
+                return;
+
+            // The game checks the cooldown before this event and never reads it after, so Cooldown starts at 0 and setting it does nothing.
+            UsingItemEventArgs exiledEv = new(ev.Player.ReferenceHub, ev.UsableItem.Base, 0f) { IsAllowed = ev.IsAllowed };
+            UsingItem.InvokeSafely(exiledEv);
+
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called before completed using of a usable item.
         /// </summary>
-        /// <param name="ev">The <see cref="UsingItemEventArgs"/> instance.</param>
-        public static void OnUsingItemCompleted(UsingItemCompletedEventArgs ev) => UsingItemCompleted.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerItemUsageEffectsApplyingEventArgs"/> instance.</param>
+        public static void OnUsingItemCompleted(PlayerItemUsageEffectsApplyingEventArgs ev)
+        {
+            // The old patch sat after LabAPI's deny check, so it never fired for a use LabAPI held back.
+            if (!UsingItemCompleted.Patched || !ev.IsAllowed)
+                return;
+
+            UsableItem item = ev.UsableItem.Base;
+            UsingItemCompletedEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), item);
+            UsingItemCompleted.InvokeSafely(exiledEv);
+
+            if (exiledEv.IsAllowed)
+                return;
+
+            // Same as the old patch: cancel the use and tell the client. The game then clears the current usable.
+            item.OnUsingCancelled();
+            ev.Player.ReferenceHub.inventory.connectionToClient.Send(new StatusMessage(StatusMessage.StatusType.Cancel, item.ItemSerial));
+
+            ev.ContinueProcess = false;
+            ev.IsAllowed = false;
+        }
 
         /// <summary>
         /// Called after a <see cref="API.Features.Player"/> used a <see cref="API.Features.Items.Usable"/> item.
         /// </summary>
         /// <param name="ev">The <see cref="UsedItemEventArgs"/> instance.</param>
         public static void OnUsedItem(UsedItemEventArgs ev) => UsedItem.InvokeSafely(ev);
+
+        /// <summary>
+        /// Called after a player used a <see cref="API.Features.Items.Usable"/> item.
+        /// </summary>
+        /// <param name="ev">The <see cref="PlayerUsedItemEventArgs"/> instance.</param>
+        public static void OnUsedItem(PlayerUsedItemEventArgs ev)
+        {
+            if (!UsedItem.Patched)
+                return;
+
+            UsedItem.InvokeSafely(new UsedItemEventArgs(ev.Player.ReferenceHub, ev.UsableItem.Base, false));
+        }
 
         /// <summary>
         /// Called before a <see cref="API.Features.Player"/> consumes a <see cref="API.Features.Items.Consumable"/> item.
@@ -746,14 +810,29 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before a <see cref="API.Features.Player"/> has stopped the use of a <see cref="API.Features.Items.Usable"/> item.
         /// </summary>
-        /// <param name="ev">The <see cref="CancellingItemUseEventArgs"/> instance.</param>
-        public static void OnCancellingItemUse(CancellingItemUseEventArgs ev) => CancellingItemUse.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerCancellingUsingItemEventArgs"/> instance.</param>
+        public static void OnCancellingItemUse(PlayerCancellingUsingItemEventArgs ev)
+        {
+            if (!CancellingItemUse.Patched)
+                return;
+
+            CancellingItemUseEventArgs exiledEv = new(ev.Player.ReferenceHub, ev.UsableItem.Base) { IsAllowed = ev.IsAllowed };
+            CancellingItemUse.InvokeSafely(exiledEv);
+
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called after a <see cref="API.Features.Player"/> has stopped the use of a <see cref="API.Features.Items.Usable"/> item.
         /// </summary>
-        /// <param name="ev">The <see cref="CancelledItemUseEventArgs"/> instance.</param>
-        public static void OnCancelledItemUse(CancelledItemUseEventArgs ev) => CancelledItemUse.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerCancelledUsingItemEventArgs"/> instance.</param>
+        public static void OnCancelledItemUse(PlayerCancelledUsingItemEventArgs ev)
+        {
+            if (!CancelledItemUse.Patched)
+                return;
+
+            CancelledItemUse.InvokeSafely(new CancelledItemUseEventArgs(ev.Player.ReferenceHub, ev.UsableItem.Base));
+        }
 
         /// <summary>
         /// Called after a <see cref="API.Features.Player"/>'s aspect ratio changes.
@@ -776,14 +855,32 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called after spawning a <see cref="API.Features.Player"/> ragdoll.
         /// </summary>
-        /// <param name="ev">The <see cref="SpawnedRagdollEventArgs"/> instance.</param>
-        public static void OnSpawnedRagdoll(SpawnedRagdollEventArgs ev) => SpawnedRagdoll.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerSpawnedRagdollEventArgs"/> instance.</param>
+        public static void OnSpawnedRagdoll(PlayerSpawnedRagdollEventArgs ev)
+        {
+            if (!SpawnedRagdoll.Patched)
+                return;
+
+            BasicRagdoll ragdoll = ev.Ragdoll.Base;
+
+            SpawnedRagdoll.InvokeSafely(new SpawnedRagdollEventArgs(API.Features.Player.Get(ragdoll.Info.OwnerHub), API.Features.Ragdoll.Ragdoll.Get(ragdoll), ragdoll.Info, ragdoll.Info.Handler));
+        }
 
         /// <summary>
         /// Called before activating the warhead panel.
         /// </summary>
-        /// <param name="ev">The <see cref="ActivatingWarheadPanelEventArgs"/> instance.</param>
-        public static void OnActivatingWarheadPanel(ActivatingWarheadPanelEventArgs ev) => ActivatingWarheadPanel.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerUnlockingWarheadButtonEventArgs"/> instance.</param>
+        public static void OnActivatingWarheadPanel(PlayerUnlockingWarheadButtonEventArgs ev)
+        {
+            if (!ActivatingWarheadPanel.Patched)
+                return;
+
+            // EXILED's IsAllowed is whether the panel opens, which LabAPI calls CanOpen.
+            ActivatingWarheadPanelEventArgs exiledEv = new(API.Features.Player.Get(ev.Player?.ReferenceHub), ev.CanOpen);
+            ActivatingWarheadPanel.InvokeSafely(exiledEv);
+
+            ev.CanOpen = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called before activating a workstation.
@@ -831,14 +928,33 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before dropping an item.
         /// </summary>
-        /// <param name="ev">The <see cref="DroppingItemEventArgs"/> instance.</param>
-        public static void OnDroppingItem(DroppingItemEventArgs ev) => DroppingItem.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerDroppingItemEventArgs"/> instance.</param>
+        public static void OnDroppingItem(PlayerDroppingItemEventArgs ev)
+        {
+            if (!DroppingItem.Patched)
+                return;
+
+            DroppingItemEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), ev.Item.Base, ev.Throw, ev.IsAllowed);
+            DroppingItem.InvokeSafely(exiledEv);
+
+            ev.Throw = exiledEv.IsThrown;
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called after dropping an item.
         /// </summary>
-        /// <param name="ev">The <see cref="DroppedItemEventArgs"/> instance.</param>
-        public static void OnDroppedItem(DroppedItemEventArgs ev) => DroppedItem.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerDroppedItemEventArgs"/> instance.</param>
+        public static void OnDroppedItem(PlayerDroppedItemEventArgs ev)
+        {
+            if (!DroppedItem.Patched)
+                return;
+
+            DroppedItemEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), ev.Pickup?.Base, ev.Throw);
+            DroppedItem.InvokeSafely(exiledEv);
+
+            ev.Throw = exiledEv.WasThrown;
+        }
 
         /// <summary>
         /// Called before dropping a null item.
@@ -855,14 +971,41 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before a <see cref="API.Features.Player"/> picks up an item.
         /// </summary>
-        /// <param name="ev">The <see cref="PickingUpItemEventArgs"/> instance.</param>
-        public static void OnPickingUpItem(PickingUpItemEventArgs ev) => PickingUpItem.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerPickingUpItemEventArgs"/> instance.</param>
+        public static void OnPickingUpItem(PlayerPickingUpItemEventArgs ev) => RaisePickingUpItem(ev, ev.Player, ev.Pickup?.Base);
+
+        /// <summary>
+        /// Called before a <see cref="API.Features.Player"/> picks up ammo. Raises <see cref="PickingUpItem"/>.
+        /// </summary>
+        /// <param name="ev">The <see cref="PlayerPickingUpAmmoEventArgs"/> instance.</param>
+        public static void OnPickingUpAmmo(PlayerPickingUpAmmoEventArgs ev) => RaisePickingUpItem(ev, ev.Player, ev.AmmoPickup?.Base);
+
+        /// <summary>
+        /// Called before a <see cref="API.Features.Player"/> picks up body armor. Raises <see cref="PickingUpItem"/>.
+        /// </summary>
+        /// <param name="ev">The <see cref="PlayerPickingUpArmorEventArgs"/> instance.</param>
+        public static void OnPickingUpArmor(PlayerPickingUpArmorEventArgs ev) => RaisePickingUpItem(ev, ev.Player, ev.BodyArmorPickup?.Base);
+
+        /// <summary>
+        /// Called before a <see cref="API.Features.Player"/> picks up an SCP-330 bag. Raises <see cref="PickingUpItem"/>.
+        /// </summary>
+        /// <param name="ev">The <see cref="PlayerPickingUpScp330EventArgs"/> instance.</param>
+        public static void OnPickingUpScp330(PlayerPickingUpScp330EventArgs ev) => RaisePickingUpItem(ev, ev.Player, ev.CandyPickup?.Base);
 
         /// <summary>
         /// Called before handcuffing a <see cref="API.Features.Player"/>.
         /// </summary>
-        /// <param name="ev">The <see cref="HandcuffingEventArgs"/> instance.</param>
-        public static void OnHandcuffing(HandcuffingEventArgs ev) => Handcuffing.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerCuffingEventArgs"/> instance.</param>
+        public static void OnHandcuffing(PlayerCuffingEventArgs ev)
+        {
+            if (!Handcuffing.Patched)
+                return;
+
+            HandcuffingEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), API.Features.Player.Get(ev.Target?.ReferenceHub), ev.IsAllowed);
+            Handcuffing.InvokeSafely(exiledEv);
+
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called before freeing a handcuffed <see cref="API.Features.Player"/>.
@@ -871,27 +1014,59 @@ namespace Exiled.Events.Handlers
         public static void OnRemovingHandcuffs(RemovingHandcuffsEventArgs ev) => RemovingHandcuffs.InvokeSafely(ev);
 
         /// <summary>
+        /// Called before a player frees a handcuffed player.
+        /// </summary>
+        /// <param name="ev">The <see cref="PlayerUncuffingEventArgs"/> instance.</param>
+        public static void OnRemovingHandcuffs(PlayerUncuffingEventArgs ev)
+        {
+            // CanUnDetainAsScp is the game's own check; when it fails the game stops right after this event, so nothing is freed.
+            if (!RemovingHandcuffs.Patched || !ev.CanUnDetainAsScp)
+                return;
+
+            RemovingHandcuffsEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), API.Features.Player.Get(ev.Target?.ReferenceHub), UncuffReason.Player, ev.IsAllowed);
+            RemovingHandcuffs.InvokeSafely(exiledEv);
+
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
+
+        /// <summary>
         /// Called after freeing a handcuffed <see cref="API.Features.Player"/>.
         /// </summary>
         /// <param name="ev">The <see cref="RemovedHandcuffsEventArgs"/> instance.</param>
         public static void OnRemovedHandcuffs(RemovedHandcuffsEventArgs ev) => RemovedHandcuffs.InvokeSafely(ev);
 
         /// <summary>
+        /// Called after a player frees a handcuffed player.
+        /// </summary>
+        /// <param name="ev">The <see cref="PlayerUncuffedEventArgs"/> instance.</param>
+        public static void OnRemovedHandcuffs(PlayerUncuffedEventArgs ev)
+        {
+            if (!RemovedHandcuffs.Patched)
+                return;
+
+            RemovedHandcuffs.InvokeSafely(new RemovedHandcuffsEventArgs(API.Features.Player.Get(ev.Player.ReferenceHub), API.Features.Player.Get(ev.Target?.ReferenceHub), UncuffReason.Player));
+        }
+
+        /// <summary>
         /// Called when a <see cref="API.Features.Player"/> changes rooms.
         /// </summary>
-        /// <param name="ev">The <see cref="RoomChangedEventArgs"/> instance.</param>
-        public static void OnRoomChanged(RoomChangedEventArgs ev)
+        /// <param name="ev">The <see cref="PlayerRoomChangedEventArgs"/> instance.</param>
+        public static void OnRoomChanged(PlayerRoomChangedEventArgs ev)
         {
-            RoomChanged.InvokeSafely(ev);
+            if (!RoomChanged.Patched && !ZoneChanged.Patched)
+                return;
+
+            RoomChangedEventArgs exiledEv = new(ev.Player.ReferenceHub, ev.OldRoom?.Base, ev.NewRoom?.Base);
+            RoomChanged.InvokeSafely(exiledEv);
 
             if (!ZoneChanged.Patched)
                 return;
 
-            ZoneType oldZone = ev.OldRoom?.Zone ?? ZoneType.Unspecified;
-            ZoneType newZone = ev.NewRoom?.Zone ?? ZoneType.Unspecified;
+            ZoneType oldZone = exiledEv.OldRoom?.Zone ?? ZoneType.Unspecified;
+            ZoneType newZone = exiledEv.NewRoom?.Zone ?? ZoneType.Unspecified;
 
             if (oldZone != newZone)
-                OnZoneChanged(new ZoneChangedEventArgs(ev.Player, ev.OldRoom, ev.NewRoom, oldZone, newZone));
+                OnZoneChanged(new ZoneChangedEventArgs(exiledEv.Player, exiledEv.OldRoom, exiledEv.NewRoom, oldZone, newZone));
         }
 
         /// <summary>
@@ -903,20 +1078,63 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before a <see cref="API.Features.Player"/> escapes.
         /// </summary>
-        /// <param name="ev">The <see cref="EscapingEventArgs"/> instance.</param>
-        public static void OnEscaping(EscapingEventArgs ev) => Escaping.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerEscapingEventArgs"/> instance.</param>
+        public static void OnEscaping(PlayerEscapingEventArgs ev)
+        {
+            // The game changes the role before LabAPI's escaped event, so keep the role the player escapes from for Escaped.
+            escapingRole = Escaped.Patched ? API.Features.Player.Get(ev.Player.ReferenceHub)?.Role : null;
+
+            if (!Escaping.Patched)
+                return;
+
+            EscapingEventArgs exiledEv = new(ev.Player.ReferenceHub, ev.NewRole, (EscapeScenario)ev.EscapeScenario);
+
+            if (!ev.IsAllowed)
+                exiledEv.IsAllowed = false;
+
+            Escaping.InvokeSafely(exiledEv);
+
+            ev.NewRole = exiledEv.NewRole;
+            ev.EscapeScenario = (global::Escape.EscapeScenarioType)exiledEv.EscapeScenario;
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called after a <see cref="API.Features.Player"/> escapes.
         /// </summary>
-        /// <param name="ev">The <see cref="EscapedEventArgs"/> instance.</param>
-        public static void OnEscaped(EscapedEventArgs ev) => Escaped.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerEscapedEventArgs"/> instance.</param>
+        public static void OnEscaped(PlayerEscapedEventArgs ev)
+        {
+            API.Features.Roles.Role oldRole = escapingRole;
+            escapingRole = null;
+
+            if (!Escaped.Patched)
+                return;
+
+            API.Features.Player player = API.Features.Player.Get(ev.Player.ReferenceHub);
+
+            // Only missing if another escape ran inside this one's role change.
+            if (player is null || oldRole?.Owner != player)
+                return;
+
+            Escaped.InvokeSafely(new EscapedEventArgs(player, (EscapeScenario)ev.EscapeScenarioType, oldRole));
+        }
 
         /// <summary>
         /// Called before a <see cref="API.Features.Player"/> begins speaking to the intercom.
         /// </summary>
-        /// <param name="ev">The <see cref="IntercomSpeakingEventArgs"/> instance.</param>
-        public static void OnIntercomSpeaking(IntercomSpeakingEventArgs ev) => IntercomSpeaking.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerUsingIntercomEventArgs"/> instance.</param>
+        public static void OnIntercomSpeaking(PlayerUsingIntercomEventArgs ev)
+        {
+            // LabAPI checks the current speaker every frame too; EXILED only raises this when someone starts speaking.
+            if (!IntercomSpeaking.Patched || ev.State != PlayerRoles.Voice.IntercomState.Ready)
+                return;
+
+            IntercomSpeakingEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), ev.IsAllowed);
+            IntercomSpeaking.InvokeSafely(exiledEv);
+
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called after a <see cref="API.Features.Player"/> shoots a weapon.
@@ -957,8 +1175,18 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before a <see cref="API.Features.Player"/> fails to escape the pocket dimension.
         /// </summary>
-        /// <param name="ev">The <see cref="FailingEscapePocketDimensionEventArgs"/> instance.</param>
-        public static void OnFailingEscapePocketDimension(FailingEscapePocketDimensionEventArgs ev) => FailingEscapePocketDimension.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerLeavingPocketDimensionEventArgs"/> instance.</param>
+        public static void OnFailingEscapePocketDimension(PlayerLeavingPocketDimensionEventArgs ev)
+        {
+            // The game only kills the player after this event when IsSuccessful is false.
+            if (!FailingEscapePocketDimension.Patched || ev.IsSuccessful)
+                return;
+
+            FailingEscapePocketDimensionEventArgs exiledEv = new(ev.Teleport?.Base, ev.Player.ReferenceHub, ev.IsAllowed);
+            FailingEscapePocketDimension.InvokeSafely(exiledEv);
+
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called before a <see cref="API.Features.Player"/> enters killer collision.
@@ -983,14 +1211,39 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called after a <see cref="API.Features.Player"/> reloads a weapon.
         /// </summary>
-        /// <param name="ev">The <see cref="ReloadedWeaponEventArgs"/> instance.</param>
-        public static void OnReloadedWeapon(ReloadedWeaponEventArgs ev) => ReloadedWeapon.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerReloadedWeaponEventArgs"/> instance.</param>
+        public static void OnReloadedWeapon(PlayerReloadedWeaponEventArgs ev)
+        {
+            if (!ReloadedWeapon.Patched)
+                return;
+
+            ReloadedWeapon.InvokeSafely(new ReloadedWeaponEventArgs(ev.FirearmItem.Base));
+        }
 
         /// <summary>
         /// Called before spawning a <see cref="API.Features.Player"/>.
         /// </summary>
-        /// <param name="ev">The <see cref="SpawningEventArgs"/> instance.</param>
-        public static void OnSpawning(SpawningEventArgs ev) => Spawning.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerSpawningEventArgs"/> instance.</param>
+        public static void OnSpawning(PlayerSpawningEventArgs ev)
+        {
+            // EXILED only raised this when the role spawns on its spawn point.
+            if (!Spawning.Patched || !ev.UseSpawnPoint)
+                return;
+
+            SpawningEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), ev.SpawnLocation, ev.HorizontalRotation, ev.Role);
+            Spawning.InvokeSafely(exiledEv);
+
+            ev.SpawnLocation = exiledEv.Position;
+
+            if (!exiledEv.IsRotationModified)
+                return;
+
+            ev.HorizontalRotation = exiledEv.SpawningRotation.y;
+
+            // The vertical rotation needs the mouse look module, which may not exist yet.
+            if (ev.Role is IFpcRole { FpcModule: not null } fpcRole)
+                Timing.RunCoroutine(WaitForMouseLookAndApply(fpcRole.FpcModule, exiledEv.SpawningRotation), ev.Player.GameObject);
+        }
 
         /// <summary>
         /// Called after a <see cref="API.Features.Player"/> has spawned.
@@ -1013,8 +1266,18 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before changing a <see cref="API.Features.Player"/> group.
         /// </summary>
-        /// <param name="ev">The <see cref="ChangingGroupEventArgs"/> instance.</param>
-        public static void OnChangingGroup(ChangingGroupEventArgs ev) => ChangingGroup.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerGroupChangingEventArgs"/> instance.</param>
+        public static void OnChangingGroup(PlayerGroupChangingEventArgs ev)
+        {
+            if (!ChangingGroup.Patched)
+                return;
+
+            ChangingGroupEventArgs exiledEv = new(API.Features.Player.Get(ev.Player?.ReferenceHub), ev.Group, ev.IsAllowed);
+            ChangingGroup.InvokeSafely(exiledEv);
+
+            ev.Group = exiledEv.NewGroup;
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called before a <see cref="API.Features.Player"/> interacts with an elevator.
@@ -1025,8 +1288,23 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before a <see cref="API.Features.Player"/> interacts with a locker.
         /// </summary>
-        /// <param name="ev">The <see cref="InteractingLockerEventArgs"/> instance.</param>
-        public static void OnInteractingLocker(InteractingLockerEventArgs ev) => InteractingLocker.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerInteractingLockerEventArgs"/> instance.</param>
+        public static void OnInteractingLocker(PlayerInteractingLockerEventArgs ev)
+        {
+            if (!InteractingLocker.Patched || ev.Locker?.Base is not { } locker)
+                return;
+
+            int colliderId = Array.IndexOf(locker.Chambers, ev.Chamber?.Base);
+
+            if (colliderId < 0)
+                return;
+
+            // EXILED's IsAllowed is whether the chamber opens, which LabAPI calls CanOpen.
+            InteractingLockerEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), locker, (byte)colliderId, ev.CanOpen);
+            InteractingLocker.InvokeSafely(exiledEv);
+
+            ev.CanOpen = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called before a <see cref="API.Features.Player"/> triggers a tesla.
@@ -1043,8 +1321,18 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before a user's radio battery charge is changed.
         /// </summary>
-        /// <param name="ev">The <see cref="UsingRadioBatteryEventArgs"/> instance.</param>
-        public static void OnUsingRadioBattery(UsingRadioBatteryEventArgs ev) => UsingRadioBattery.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerUsingRadioEventArgs"/> instance.</param>
+        public static void OnUsingRadioBattery(PlayerUsingRadioEventArgs ev)
+        {
+            if (!UsingRadioBattery.Patched)
+                return;
+
+            UsingRadioBatteryEventArgs exiledEv = new(ev.RadioItem.Base, ev.Drain, ev.IsAllowed);
+            UsingRadioBattery.InvokeSafely(exiledEv);
+
+            ev.Drain = exiledEv.Drain;
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called before a <see cref="API.Features.Player"/> MicroHID state is changed.
@@ -1073,14 +1361,42 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before a <see cref="API.Features.Player"/> flips a coin.
         /// </summary>
-        /// <param name="ev">The <see cref="FlippingCoinEventArgs"/> instance.</param>
-        public static void OnFlippingCoin(FlippingCoinEventArgs ev) => FlippingCoin.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerFlippingCoinEventArgs"/> instance.</param>
+        public static void OnFlippingCoin(PlayerFlippingCoinEventArgs ev)
+        {
+            if (!FlippingCoin.Patched)
+                return;
+
+            FlippingCoinEventArgs exiledEv = new(ev.Player.ReferenceHub, ev.CoinItem.Base, ev.IsTails)
+            {
+                IsAllowed = ev.IsAllowed,
+            };
+
+            FlippingCoin.InvokeSafely(exiledEv);
+
+            ev.IsTails = exiledEv.IsTails;
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called before a <see cref="API.Features.Player"/> toggles the flashlight.
         /// </summary>
-        /// <param name="ev">The <see cref="TogglingFlashlightEventArgs"/> instance.</param>
-        public static void OnTogglingFlashlight(TogglingFlashlightEventArgs ev) => TogglingFlashlight.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerTogglingFlashlightEventArgs"/> instance.</param>
+        public static void OnTogglingFlashlight(PlayerTogglingFlashlightEventArgs ev)
+        {
+            if (!TogglingFlashlight.Patched)
+                return;
+
+            TogglingFlashlightEventArgs exiledEv = new(ev.Player.ReferenceHub, ev.LightItem.Base, ev.NewState);
+
+            if (!ev.IsAllowed)
+                exiledEv.IsAllowed = false;
+
+            TogglingFlashlight.InvokeSafely(exiledEv);
+
+            // EXILED's IsAllowed only flips NewState. Denying in LabAPI would skip the server's state broadcast and leave the client's light out of sync.
+            ev.NewState = exiledEv.NewState;
+        }
 
         /// <summary>
         /// Called before a <see cref="API.Features.Player"/> unloads a weapon.
@@ -1099,20 +1415,46 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called after a <see cref="API.Features.Player"/> unloads a weapon.
         /// </summary>
-        /// <param name="ev">The <see cref="UnloadedWeaponEventArgs"/> instance.</param>
-        public static void OnUnloadedWeapon(UnloadedWeaponEventArgs ev) => UnloadedWeapon.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerUnloadedWeaponEventArgs"/> instance.</param>
+        public static void OnUnloadedWeapon(PlayerUnloadedWeaponEventArgs ev)
+        {
+            if (!UnloadedWeapon.Patched)
+                return;
+
+            UnloadedWeapon.InvokeSafely(new UnloadedWeaponEventArgs(ev.FirearmItem.Base));
+        }
 
         /// <summary>
         /// Called before a <see cref="API.Features.Player"/> triggers an aim action.
         /// </summary>
-        /// <param name="ev">The <see cref="AimingDownSightEventArgs"/> instance.</param>
-        public static void OnAimingDownSight(AimingDownSightEventArgs ev) => AimingDownSight.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerAimedWeaponEventArgs"/> instance.</param>
+        public static void OnAimingDownSight(PlayerAimedWeaponEventArgs ev)
+        {
+            if (!AimingDownSight.Patched)
+                return;
+
+            AimingDownSight.InvokeSafely(new AimingDownSightEventArgs(ev.FirearmItem.Base, ev.Aiming));
+        }
 
         /// <summary>
         /// Called before a <see cref="API.Features.Player"/> toggles the weapon's flashlight.
         /// </summary>
-        /// <param name="ev">The <see cref="TogglingWeaponFlashlightEventArgs"/> instance.</param>
-        public static void OnTogglingWeaponFlashlight(TogglingWeaponFlashlightEventArgs ev) => TogglingWeaponFlashlight.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerTogglingWeaponFlashlightEventArgs"/> instance.</param>
+        public static void OnTogglingWeaponFlashlight(PlayerTogglingWeaponFlashlightEventArgs ev)
+        {
+            if (!TogglingWeaponFlashlight.Patched)
+                return;
+
+            TogglingWeaponFlashlightEventArgs exiledEv = new(ev.FirearmItem.Base, !ev.NewState)
+            {
+                IsAllowed = ev.IsAllowed,
+            };
+
+            TogglingWeaponFlashlight.InvokeSafely(exiledEv);
+
+            ev.NewState = exiledEv.NewState;
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called before a <see cref="API.Features.Player"/> dryfires a weapon.
@@ -1123,14 +1465,57 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Invoked after a <see cref="API.Features.Player"/> presses the voicechat key.
         /// </summary>
-        /// <param name="ev">The <see cref="VoiceChattingEventArgs"/> instance.</param>
-        public static void OnVoiceChatting(VoiceChattingEventArgs ev) => VoiceChatting.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerSendingVoiceMessageEventArgs"/> instance.</param>
+        public static void OnVoiceChatting(PlayerSendingVoiceMessageEventArgs ev)
+        {
+            if ((!VoiceChatting.Patched && !Transmitting.Patched) || ev.Message.Speaker.roleManager.CurrentRole is not IVoiceRole voiceRole)
+                return;
+
+            API.Features.Player player = API.Features.Player.Get(ev.Message.Speaker);
+            VoiceModuleBase voiceModule = voiceRole.VoiceModule;
+
+            if (VoiceChatting.Patched)
+            {
+                VoiceChattingEventArgs exiledEv = new(player, voiceModule, ev.Message) { IsAllowed = ev.IsAllowed };
+                VoiceChatting.InvokeSafely(exiledEv);
+
+                ev.Message = exiledEv.VoiceMessage;
+                ev.IsAllowed = exiledEv.IsAllowed;
+
+                if (!exiledEv.IsAllowed)
+                    return;
+            }
+
+            // As with the old patch, this is the channel of the speaker's previous message: the game stores the new one after this event.
+            if (!Transmitting.Patched || voiceModule.CurrentChannel != VoiceChatChannel.Radio)
+                return;
+
+            TransmittingEventArgs transmittingEv = new(player, ev.Message, voiceModule) { IsAllowed = ev.IsAllowed };
+            OnTransmitting(transmittingEv);
+
+            ev.Message = transmittingEv.VoiceMessage;
+            ev.IsAllowed = transmittingEv.IsAllowed;
+        }
 
         /// <summary>
         /// Invoked before a <see cref="API.Features.Player"/> receives a voice message.
         /// </summary>
-        /// <param name="ev">The <see cref="ReceivingVoiceMessageEventArgs"/> instance.</param>
-        public static void OnReceivingVoiceMessage(ReceivingVoiceMessageEventArgs ev) => ReceivingVoiceMessage.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerReceivingVoiceMessageEventArgs"/> instance.</param>
+        public static void OnReceivingVoiceMessage(PlayerReceivingVoiceMessageEventArgs ev)
+        {
+            if (!ReceivingVoiceMessage.Patched || ev.Message.Speaker.roleManager.CurrentRole is not IVoiceRole voiceRole)
+                return;
+
+            ReceivingVoiceMessageEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), API.Features.Player.Get(ev.Message.Speaker), voiceRole.VoiceModule, ev.Message)
+            {
+                IsAllowed = ev.IsAllowed,
+            };
+
+            ReceivingVoiceMessage.InvokeSafely(exiledEv);
+
+            ev.Message = exiledEv.VoiceMessage;
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called before a <see cref="API.Features.Player"/> makes noise.
@@ -1159,20 +1544,47 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before a <see cref="API.Features.Player"/> changes move state.
         /// </summary>
-        /// <param name="ev">The <see cref="ChangingMoveStateEventArgs"/> instance.</param>
-        public static void OnChangingMoveState(ChangingMoveStateEventArgs ev) => ChangingMoveState.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerMovementStateChangedEventArgs"/> instance.</param>
+        public static void OnChangingMoveState(PlayerMovementStateChangedEventArgs ev)
+        {
+            if (!ChangingMoveState.Patched)
+                return;
+
+            ChangingMoveState.InvokeSafely(new ChangingMoveStateEventArgs(API.Features.Player.Get(ev.Player.ReferenceHub), ev.OldState, ev.NewState));
+        }
 
         /// <summary>
         /// Called after a <see cref="API.Features.Player"/> changes spectated player.
         /// </summary>
-        /// <param name="ev">The <see cref="ChangingSpectatedPlayerEventArgs"/> instance.</param>
-        public static void OnChangingSpectatedPlayer(ChangingSpectatedPlayerEventArgs ev) => ChangingSpectatedPlayer.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerChangedSpectatorEventArgs"/> instance.</param>
+        public static void OnChangingSpectatedPlayer(PlayerChangedSpectatorEventArgs ev)
+        {
+            if (!ChangingSpectatedPlayer.Patched)
+                return;
+
+            uint oldTarget = ev.OldTarget?.ReferenceHub.netId ?? 0;
+            uint newTarget = ev.NewTarget?.ReferenceHub.netId ?? 0;
+
+            ChangingSpectatedPlayer.InvokeSafely(new ChangingSpectatedPlayerEventArgs(ev.Player.ReferenceHub, oldTarget, newTarget));
+        }
 
         /// <summary>
         /// Called before a <see cref="API.Features.Player"/> toggles the NoClip mode.
         /// </summary>
-        /// <param name="ev">The <see cref="TogglingNoClipEventArgs"/> instance.</param>
-        public static void OnTogglingNoClip(TogglingNoClipEventArgs ev) => TogglingNoClip.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerTogglingNoclipEventArgs"/> instance.</param>
+        public static void OnTogglingNoClip(PlayerTogglingNoclipEventArgs ev)
+        {
+            if (!TogglingNoClip.Patched)
+                return;
+
+            // As with the old patch, this runs on every noclip key press, permitted or not (custom roles use it as an ability key),
+            // so it starts allowed and can only block the toggle, never grant noclip.
+            TogglingNoClipEventArgs exiledEv = new(ev.Player.ReferenceHub, ev.NewNoclipState);
+            TogglingNoClip.InvokeSafely(exiledEv);
+
+            if (!exiledEv.IsAllowed)
+                ev.IsAllowed = false;
+        }
 
         /// <summary>
         /// Called before a <see cref="API.Features.Player"/> toggles overwatch.
@@ -1183,8 +1595,17 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before turning the radio on/off.
         /// </summary>
-        /// <param name="ev">The <see cref="TogglingRadioEventArgs"/> instance.</param>
-        public static void OnTogglingRadio(TogglingRadioEventArgs ev) => TogglingRadio.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerTogglingRadioEventArgs"/> instance.</param>
+        public static void OnTogglingRadio(PlayerTogglingRadioEventArgs ev)
+        {
+            if (!TogglingRadio.Patched)
+                return;
+
+            TogglingRadioEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), ev.RadioItem.Base, ev.NewState, ev.IsAllowed);
+            TogglingRadio.InvokeSafely(exiledEv);
+
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called before a <see cref="API.Features.Player"/> searches a Pickup.
@@ -1195,8 +1616,30 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before a <see cref="API.Features.Player"/> searches a Pickup.
         /// </summary>
-        /// <param name="ev">The <see cref="SendingAdminChatMessageEventsArgs"/> instance.</param>
-        public static void OnSendingAdminChatMessage(SendingAdminChatMessageEventsArgs ev) => SendingAdminChatMessage.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="LabApi.Events.Arguments.ServerEvents.SendingAdminChatEventArgs"/> instance.</param>
+        public static void OnSendingAdminChatMessage(LabApi.Events.Arguments.ServerEvents.SendingAdminChatEventArgs ev)
+        {
+            if (!SendingAdminChatMessage.Patched)
+                return;
+
+            SendingAdminChatMessageEventsArgs exiledEv = new(API.Features.Player.Get(ev.Sender), ev.Message, ev.IsAllowed);
+            SendingAdminChatMessage.InvokeSafely(exiledEv);
+
+            ev.IsAllowed = exiledEv.IsAllowed;
+
+            if (exiledEv.Message == ev.Message)
+                return;
+
+            // The game drops empty messages and cuts long ones before LabAPI's event, then sends ev.Message as it is.
+            // Check a message an EXILED plugin rewrote the same way, as the removed EXILED patch ran before those checks.
+            if (string.IsNullOrWhiteSpace(exiledEv.Message?.Replace("@", string.Empty)))
+            {
+                ev.IsAllowed = false;
+                return;
+            }
+
+            ev.Message = exiledEv.Message.Length > 2000 ? exiledEv.Message.Substring(0, 2000) + "..." : exiledEv.Message;
+        }
 
         /// <summary>
         /// Called after a <see cref="T:Exiled.API.Features.Player" /> has an item added to their inventory.
@@ -1235,20 +1678,46 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before a <see cref="API.Features.Player"/> enters in an environmental hazard.
         /// </summary>
-        /// <param name="ev">The <see cref="EnteringEnvironmentalHazardEventArgs"/> instance. </param>
-        public static void OnEnteringEnvironmentalHazard(EnteringEnvironmentalHazardEventArgs ev) => EnteringEnvironmentalHazard.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerEnteringHazardEventArgs"/> instance.</param>
+        public static void OnEnteringEnvironmentalHazard(PlayerEnteringHazardEventArgs ev)
+        {
+            if (!EnteringEnvironmentalHazard.Patched)
+                return;
+
+            EnteringEnvironmentalHazardEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), ev.Hazard.Base, ev.IsAllowed);
+            EnteringEnvironmentalHazard.InvokeSafely(exiledEv);
+
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called when a <see cref="API.Features.Player"/> stays on an environmental hazard.
         /// </summary>
-        /// <param name="ev">The <see cref="StayingOnEnvironmentalHazardEventArgs"/> instance. </param>
-        public static void OnStayingOnEnvironmentalHazard(StayingOnEnvironmentalHazardEventArgs ev) => StayingOnEnvironmentalHazard.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayersStayingInHazardEventArgs"/> instance.</param>
+        public static void OnStayingOnEnvironmentalHazard(PlayersStayingInHazardEventArgs ev)
+        {
+            if (!StayingOnEnvironmentalHazard.Patched || ev.Hazard?.Base is not EnvironmentalHazard hazard)
+                return;
+
+            // LabAPI fires once per hazard with every player in it; EXILED's event is per player.
+            foreach (LabApi.Features.Wrappers.Player player in ev.AffectedPlayers)
+                StayingOnEnvironmentalHazard.InvokeSafely(new StayingOnEnvironmentalHazardEventArgs(API.Features.Player.Get(player.ReferenceHub), hazard));
+        }
 
         /// <summary>
         /// Called before a <see cref="API.Features.Player"/> exits from an environmental hazard.
         /// </summary>
-        /// <param name="ev">The <see cref="ExitingEnvironmentalHazardEventArgs"/> instance. </param>
-        public static void OnExitingEnvironmentalHazard(ExitingEnvironmentalHazardEventArgs ev) => ExitingEnvironmentalHazard.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerLeavingHazardEventArgs"/> instance.</param>
+        public static void OnExitingEnvironmentalHazard(PlayerLeavingHazardEventArgs ev)
+        {
+            if (!ExitingEnvironmentalHazard.Patched)
+                return;
+
+            ExitingEnvironmentalHazardEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), ev.Hazard.Base, ev.IsAllowed);
+            ExitingEnvironmentalHazard.InvokeSafely(exiledEv);
+
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called before a <see cref="API.Features.Player"/> damage a window.
@@ -1265,32 +1734,82 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before a <see cref="API.Features.Player"/> unlocks a generator.
         /// </summary>
-        /// <param name="ev">The <see cref="UnlockingGeneratorEventArgs"/> instance. </param>
-        public static void OnUnlockingGenerator(UnlockingGeneratorEventArgs ev) => UnlockingGenerator.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerUnlockingGeneratorEventArgs"/> instance.</param>
+        public static void OnUnlockingGenerator(PlayerUnlockingGeneratorEventArgs ev)
+        {
+            if (!UnlockingGenerator.Patched || ev.Generator?.Base is not MapGeneration.Distributors.Scp079Generator generator)
+                return;
+
+            // EXILED's IsAllowed is whether the player may unlock it, which LabAPI calls CanOpen.
+            UnlockingGeneratorEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), generator, ev.CanOpen);
+            UnlockingGenerator.InvokeSafely(exiledEv);
+
+            ev.CanOpen = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called before a <see cref="API.Features.Player"/> opens a generator.
         /// </summary>
-        /// <param name="ev">The <see cref="OpeningGeneratorEventArgs"/> instance. </param>
-        public static void OnOpeningGenerator(OpeningGeneratorEventArgs ev) => OpeningGenerator.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerOpeningGeneratorEventArgs"/> instance.</param>
+        public static void OnOpeningGenerator(PlayerOpeningGeneratorEventArgs ev)
+        {
+            // LabAPI also fires for the emergency generator, which EXILED's generator wrapper does not cover.
+            if (!OpeningGenerator.Patched || ev.Generator?.Base is not MapGeneration.Distributors.Scp079Generator generator)
+                return;
+
+            OpeningGeneratorEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), generator) { IsAllowed = ev.IsAllowed };
+            OpeningGenerator.InvokeSafely(exiledEv);
+
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called before a <see cref="API.Features.Player"/> closes a generator.
         /// </summary>
-        /// <param name="ev">The <see cref="ClosingGeneratorEventArgs"/> instance. </param>
-        public static void OnClosingGenerator(ClosingGeneratorEventArgs ev) => ClosingGenerator.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerClosingGeneratorEventArgs"/> instance.</param>
+        public static void OnClosingGenerator(PlayerClosingGeneratorEventArgs ev)
+        {
+            // LabAPI also fires for the emergency generator, which EXILED's generator wrapper does not cover.
+            if (!ClosingGenerator.Patched || ev.Generator?.Base is not MapGeneration.Distributors.Scp079Generator generator)
+                return;
+
+            ClosingGeneratorEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), generator) { IsAllowed = ev.IsAllowed };
+            ClosingGenerator.InvokeSafely(exiledEv);
+
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called before a <see cref="API.Features.Player"/> turns on the generator by switching lever.
         /// </summary>
-        /// <param name="ev">The <see cref="ActivatingGeneratorEventArgs"/> instance. </param>
-        public static void OnActivatingGenerator(ActivatingGeneratorEventArgs ev) => ActivatingGenerator.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerActivatingGeneratorEventArgs"/> instance.</param>
+        public static void OnActivatingGenerator(PlayerActivatingGeneratorEventArgs ev)
+        {
+            // LabAPI also fires for the emergency generator, which EXILED's generator wrapper does not cover.
+            if (!ActivatingGenerator.Patched || ev.Generator?.Base is not MapGeneration.Distributors.Scp079Generator generator)
+                return;
+
+            ActivatingGeneratorEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), generator) { IsAllowed = ev.IsAllowed };
+            ActivatingGenerator.InvokeSafely(exiledEv);
+
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called before a <see cref="API.Features.Player"/> turns off the generator by switching lever.
         /// </summary>
-        /// <param name="ev">The <see cref="StoppingGeneratorEventArgs"/> instance. </param>
-        public static void OnStoppingGenerator(StoppingGeneratorEventArgs ev) => StoppingGenerator.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerDeactivatingGeneratorEventArgs"/> instance.</param>
+        public static void OnStoppingGenerator(PlayerDeactivatingGeneratorEventArgs ev)
+        {
+            // LabAPI also fires for the emergency generator, which EXILED's generator wrapper does not cover.
+            if (!StoppingGenerator.Patched || ev.Generator?.Base is not MapGeneration.Distributors.Scp079Generator generator)
+                return;
+
+            StoppingGeneratorEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), generator) { IsAllowed = ev.IsAllowed };
+            StoppingGenerator.InvokeSafely(exiledEv);
+
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called before a <see cref="API.Features.Player"/> interacts with a door.
@@ -1313,31 +1832,56 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before muting a user.
         /// </summary>
-        /// <param name="ev">The <see cref="IssuingMuteEventArgs"/> instance. </param>
+        /// <param name="ev">The <see cref="IssuingMuteEventArgs"/> instance.</param>
         public static void OnIssuingMute(IssuingMuteEventArgs ev) => IssuingMute.InvokeSafely(ev);
 
         /// <summary>
         /// Called before unmuting a user.
         /// </summary>
-        /// <param name="ev">The <see cref="RevokingMuteEventArgs"/> instance. </param>
+        /// <param name="ev">The <see cref="RevokingMuteEventArgs"/> instance.</param>
         public static void OnRevokingMute(RevokingMuteEventArgs ev) => RevokingMute.InvokeSafely(ev);
 
         /// <summary>
         /// Called before a user's radio preset is changed.
         /// </summary>
-        /// <param name="ev">The <see cref="ChangingRadioPresetEventArgs"/> instance. </param>
-        public static void OnChangingRadioPreset(ChangingRadioPresetEventArgs ev) => ChangingRadioPreset.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerChangingRadioRangeEventArgs"/> instance.</param>
+        public static void OnChangingRadioPreset(PlayerChangingRadioRangeEventArgs ev)
+        {
+            if (!ChangingRadioPreset.Patched)
+                return;
+
+            InventorySystem.Items.Radio.RadioItem radio = ev.RadioItem.Base;
+
+            ChangingRadioPresetEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), radio, (RadioMessages.RadioRangeLevel)radio._rangeId, ev.Range, ev.IsAllowed);
+            ChangingRadioPreset.InvokeSafely(exiledEv);
+
+            ev.Range = (RadioMessages.RadioRangeLevel)exiledEv.NewValue;
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called before hurting a player.
         /// </summary>
-        /// <param name="ev">The <see cref="HurtingEventArgs"/> instance. </param>
-        public static void OnHurting(HurtingEventArgs ev) => Hurting.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerHurtingEventArgs"/> instance.</param>
+        public static void OnHurting(PlayerHurtingEventArgs ev)
+        {
+            if (!Hurting.Patched)
+                return;
+
+            HurtingEventArgs exiledEv = new(API.Features.Player.Get(ev.Player?.ReferenceHub), ev.DamageHandler)
+            {
+                IsAllowed = ev.IsAllowed,
+            };
+
+            Hurting.InvokeSafely(exiledEv);
+
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called ater a <see cref="API.Features.Player"/> being hurt.
         /// </summary>
-        /// <param name="ev">The <see cref="HurtingEventArgs"/> instance. </param>
+        /// <param name="ev">The <see cref="HurtingEventArgs"/> instance.</param>
         public static void OnHurt(HurtEventArgs ev) => Hurt.InvokeSafely(ev);
 
         /// <summary>
@@ -1361,8 +1905,26 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before a <see cref="API.Features.Player"/> dies.
         /// </summary>
-        /// <param name="ev">The <see cref="DyingEventArgs"/> instance. </param>
-        public static void OnDying(DyingEventArgs ev) => Dying.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerDyingEventArgs"/> instance.</param>
+        public static void OnDying(PlayerDyingEventArgs ev)
+        {
+            if (!Dying.Patched)
+                return;
+
+            API.Features.Player player = API.Features.Player.Get(ev.Player?.ReferenceHub);
+
+            if (player == null)
+                return;
+
+            DyingEventArgs exiledEv = new(player, ev.DamageHandler)
+            {
+                IsAllowed = ev.IsAllowed,
+            };
+
+            Dying.InvokeSafely(exiledEv);
+
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called after a <see cref="API.Features.Player"/> has joined the server.
@@ -1385,8 +1947,28 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before a <see cref="Player"/>'s custom display name is changed.
         /// </summary>
-        /// <param name="ev">The <see cref="ChangingNicknameEventArgs"/> instance.</param>
-        public static void OnChangingNickname(ChangingNicknameEventArgs ev) => ChangingNickname.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerChangingNicknameEventArgs"/> instance.</param>
+        public static void OnChangingNickname(PlayerChangingNicknameEventArgs ev)
+        {
+            if (!ChangingNickname.Patched)
+                return;
+
+            // NicknameSync.Start can run before EXILED has created the player.
+            API.Features.Player player = API.Features.Player.Get(ev.Player?.ReferenceHub);
+
+            if (player == null)
+                return;
+
+            ChangingNicknameEventArgs exiledEv = new(player, ev.NewNickname)
+            {
+                IsAllowed = ev.IsAllowed,
+            };
+
+            ChangingNickname.InvokeSafely(exiledEv);
+
+            ev.NewNickname = exiledEv.NewName;
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called before a <see cref="Player"/> sends valid command.
@@ -1409,8 +1991,14 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before disruptor's mode is changed.
         /// </summary>
-        /// <param name="ev">The <see cref="ChangingDisruptorModeEventArgs"/> instance.</param>
-        public static void OnChangingDisruptorMode(ChangingDisruptorModeEventArgs ev) => ChangingDisruptorMode.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerToggledDisruptorFiringModeEventArgs"/> instance.</param>
+        public static void OnChangingDisruptorMode(PlayerToggledDisruptorFiringModeEventArgs ev)
+        {
+            if (!ChangingDisruptorMode.Patched)
+                return;
+
+            ChangingDisruptorMode.InvokeSafely(new ChangingDisruptorModeEventArgs(ev.FirearmItem.Base, ev.SingleShotMode));
+        }
 
         /// <summary>
         /// Called before disruptor's mode is changed.
@@ -1477,5 +2065,34 @@ namespace Exiled.Events.Handlers
         /// </summary>
         /// <param name="ev">The <see cref="ChangingWearablesEventArgs"/> instance.</param>
         public static void OnChangingWearables(ChangingWearablesEventArgs ev) => ChangingWearables.InvokeSafely(ev);
+
+        private static IEnumerator<float> WaitForMouseLookAndApply(FirstPersonMovementModule fpcModule, Vector2 rotation)
+        {
+            yield return Timing.WaitUntilFalse(() => fpcModule != null && fpcModule.MouseLook == null);
+
+            if (fpcModule == null)
+                yield break;
+
+            yield return Timing.WaitForOneFrame;
+
+            fpcModule.ServerOverrideRotation(rotation);
+        }
+
+        /// <summary>
+        /// Raises <see cref="PickingUpItem"/> for one of LabAPI's pickup events.
+        /// </summary>
+        /// <param name="ev">The LabAPI event, for its IsAllowed.</param>
+        /// <param name="player">The player picking up.</param>
+        /// <param name="pickup">The pickup.</param>
+        private static void RaisePickingUpItem(ICancellableEvent ev, LabApi.Features.Wrappers.Player player, ItemPickupBase pickup)
+        {
+            if (!PickingUpItem.Patched || pickup == null)
+                return;
+
+            PickingUpItemEventArgs exiledEv = new(player.ReferenceHub, pickup, ev.IsAllowed);
+            PickingUpItem.InvokeSafely(exiledEv);
+
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
     }
 }

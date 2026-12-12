@@ -12,6 +12,8 @@ namespace Exiled.Events.Handlers
     using Exiled.Events.EventArgs.Scp914;
     using Exiled.Events.Features;
 
+    using LabApi.Events.Arguments.Scp914Events;
+
     /// <summary>
     /// Handles SCP-914 related events.
     /// </summary>
@@ -55,8 +57,23 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before SCP-914 upgrades a item.
         /// </summary>
-        /// <param name="ev">The <see cref="UpgradingPickupEventArgs" /> instance.</param>
-        public static void OnUpgradingPickup(UpgradingPickupEventArgs ev) => UpgradingPickup.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="Scp914ProcessingPickupEventArgs" /> instance.</param>
+        public static void OnUpgradingPickup(Scp914ProcessingPickupEventArgs ev)
+        {
+            if (!UpgradingPickup.Patched)
+                return;
+
+            UpgradingPickupEventArgs exiledEv = new(ev.Pickup.Base, ev.NewPosition, ev.KnobSetting)
+            {
+                IsAllowed = ev.IsAllowed,
+            };
+
+            UpgradingPickup.InvokeSafely(exiledEv);
+
+            ev.NewPosition = exiledEv.OutputPosition;
+            ev.KnobSetting = exiledEv.KnobSetting;
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called after SCP-914 upgrades a item.
@@ -67,8 +84,18 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before SCP-914 upgrades an item in a player's inventory.
         /// </summary>
-        /// <param name="ev">The <see cref="UpgradingInventoryItemEventArgs" /> instance.</param>
-        public static void OnUpgradingInventoryItem(UpgradingInventoryItemEventArgs ev) => UpgradingInventoryItem.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="Scp914ProcessingInventoryItemEventArgs"/> instance.</param>
+        public static void OnUpgradingInventoryItem(Scp914ProcessingInventoryItemEventArgs ev)
+        {
+            if (!UpgradingInventoryItem.Patched)
+                return;
+
+            UpgradingInventoryItemEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), ev.Item.Base, ev.KnobSetting, ev.IsAllowed);
+            UpgradingInventoryItem.InvokeSafely(exiledEv);
+
+            ev.KnobSetting = exiledEv.KnobSetting;
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called after SCP-914 upgrades an item in a player's inventory.
@@ -85,13 +112,38 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before activating the SCP-914 machine.
         /// </summary>
-        /// <param name="ev">The <see cref="ActivatingEventArgs" /> instance.</param>
-        public static void OnActivating(ActivatingEventArgs ev) => Activating.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="Scp914ActivatingEventArgs"/> instance.</param>
+        public static void OnActivating(Scp914ActivatingEventArgs ev)
+        {
+            if (!Activating.Patched)
+                return;
+
+            // EXILED's KnobSetting sets the machine's knob directly, which the game then overwrites with LabAPI's KnobSetting, so pass a change on.
+            global::Scp914.Scp914KnobSetting knobSetting = API.Features.Scp914.KnobStatus;
+
+            ActivatingEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), ev.IsAllowed);
+            Activating.InvokeSafely(exiledEv);
+
+            if (API.Features.Scp914.KnobStatus != knobSetting)
+                ev.KnobSetting = API.Features.Scp914.KnobStatus;
+
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called before changing the SCP-914 machine knob setting.
         /// </summary>
-        /// <param name="ev">The <see cref="ChangingKnobSettingEventArgs" /> instance.</param>
-        public static void OnChangingKnobSetting(ChangingKnobSettingEventArgs ev) => ChangingKnobSetting.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="Scp914KnobChangingEventArgs"/> instance.</param>
+        public static void OnChangingKnobSetting(Scp914KnobChangingEventArgs ev)
+        {
+            if (!ChangingKnobSetting.Patched)
+                return;
+
+            ChangingKnobSettingEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), ev.KnobSetting, ev.IsAllowed);
+            ChangingKnobSetting.InvokeSafely(exiledEv);
+
+            ev.KnobSetting = exiledEv.KnobSetting;
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
     }
 }

@@ -15,7 +15,7 @@ namespace Exiled.Events.Patches.Events.Map
     using System.Reflection.Emit;
 
     using Exiled.API.Features.Pools;
-    using Exiled.Events.Attributes;
+    /*using Exiled.Events.Attributes;*/
     using Exiled.Events.EventArgs.Map;
 
     using HarmonyLib;
@@ -29,8 +29,8 @@ namespace Exiled.Events.Patches.Events.Map
     /// Patches <see cref="RoomConnectorSpawnpointBase.Spawn"/>.
     /// Adds the <see cref="Handlers.Map.OnSpawningRoomConnector"/> event.
     /// </summary>
-    [EventPatch(typeof(Handlers.Map), nameof(Handlers.Map.SpawningRoomConnector))]
-    [HarmonyPatch(typeof(RoomConnectorSpawnpointBase), nameof(RoomConnectorSpawnpointBase.Spawn))]
+    // [EventPatch(typeof(Handlers.Map), nameof(Handlers.Map.SpawningRoomConnector))]
+    // [HarmonyPatch(typeof(RoomConnectorSpawnpointBase), nameof(RoomConnectorSpawnpointBase.Spawn))]
     internal static class SpawningRoomConnector
     {
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator)
@@ -80,8 +80,8 @@ namespace Exiled.Events.Patches.Events.Map
     /// Patches <see cref="SeedSynchronizer.GenerateLevel"/>.
     /// Adds the <see cref="Handlers.Map.OnSpawningRoomConnector"/> event.
     /// </summary>
-    [EventPatch(typeof(Handlers.Map), nameof(Handlers.Map.SpawningRoomConnector))]
-    [HarmonyPatch(typeof(SeedSynchronizer), nameof(SeedSynchronizer.GenerateLevel))]
+    // [EventPatch(typeof(Handlers.Map), nameof(Handlers.Map.SpawningRoomConnector))]
+    // [HarmonyPatch(typeof(SeedSynchronizer), nameof(SeedSynchronizer.GenerateLevel))]
     internal static class SpawningRoomConnectorFix
     {
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator)

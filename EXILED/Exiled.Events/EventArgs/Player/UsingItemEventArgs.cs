@@ -54,6 +54,7 @@ namespace Exiled.Events.EventArgs.Player
         /// <summary>
         /// Gets or sets the item cooldown.
         /// </summary>
+        /// <remarks>Has no effect: the game checks the cooldown before this event, so it is always 0 here.</remarks>
         public float Cooldown { get; set; }
 
         /// <summary>

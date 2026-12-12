@@ -13,6 +13,8 @@ namespace Exiled.Events.Handlers
     using Exiled.Events.EventArgs.Scp939;
     using Exiled.Events.Features;
 
+    using LabApi.Events.Arguments.Scp939Events;
+
     /// <summary>
     /// Handles SCP-939 related events.
     /// </summary>
@@ -88,8 +90,15 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before SCP-939 uses its lunge ability.
         /// </summary>
-        /// <param name="ev">The <see cref="LungingEventArgs" /> instance.</param>
-        public static void OnLunging(LungingEventArgs ev) => Lunging.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="Scp939LungingEventArgs" /> instance.</param>
+        public static void OnLunging(Scp939LungingEventArgs ev)
+        {
+            // LabAPI raises this for every lunge state change; EXILED only for the trigger.
+            if (!Lunging.Patched || ev.LungeState != PlayerRoles.PlayableScps.Scp939.Scp939LungeState.Triggered)
+                return;
+
+            Lunging.InvokeSafely(new LungingEventArgs(API.Features.Player.Get(ev.Player.ReferenceHub)));
+        }
 
         /// <summary>
         /// Called before SCP-939 uses its amnestic cloud ability.
@@ -100,8 +109,14 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called after SCP-939 used its amnestic cloud ability.
         /// </summary>
-        /// <param name="ev">The <see cref="PlacedAmnesticCloudEventArgs" /> instance.</param>
-        public static void OnPlacedAmnesticCloud(PlacedAmnesticCloudEventArgs ev) => PlacedAmnesticCloud.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="Scp939CreatedAmnesticCloudEventArgs" /> instance.</param>
+        public static void OnPlacedAmnesticCloud(Scp939CreatedAmnesticCloudEventArgs ev)
+        {
+            if (!PlacedAmnesticCloud.Patched)
+                return;
+
+            PlacedAmnesticCloud.InvokeSafely(new PlacedAmnesticCloudEventArgs(ev.Player.ReferenceHub, ev.AmnesticCloud.Base));
+        }
 
         /// <summary>
         /// Called after <see cref="AmnesticCloudHazard"/> is state updated.

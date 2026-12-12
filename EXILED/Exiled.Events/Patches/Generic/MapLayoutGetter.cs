@@ -23,7 +23,7 @@ namespace Exiled.Events.Patches.Generic
     /// <summary>
     /// Patches <see cref="MapGeneration.AtlasZoneGenerator"/> to set the different layout properties in <see cref="Map"/>.
     /// </summary>
-    [HarmonyPatch(typeof(MapGeneration.AtlasZoneGenerator), nameof(MapGeneration.AtlasZoneGenerator.Generate))]
+    // [HarmonyPatch(typeof(MapGeneration.AtlasZoneGenerator), nameof(MapGeneration.AtlasZoneGenerator.Generate))]
     public class MapLayoutGetter
     {
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator)

@@ -16,6 +16,9 @@ namespace Exiled.API.Features.Items
     using InventorySystem.Items.Pickups;
     using InventorySystem.Items.Usables;
 
+    using LabApi.Events.Arguments.PlayerEvents;
+    using LabApi.Events.Handlers;
+
     using UnityEngine;
 
     /// <summary>
@@ -146,6 +149,9 @@ namespace Exiled.API.Features.Items
             Base.ServerOnUsingCompleted();
 
             typeof(UsableItemsController).InvokeStaticEvent(nameof(UsableItemsController.ServerOnUsingCompleted), new object[] { owner.ReferenceHub, Base });
+
+            // The game raises LabAPI's UsedItem right after ServerOnUsingCompleted, and EXILED's UsedItem event comes from it.
+            PlayerEvents.OnUsedItem(new PlayerUsedItemEventArgs(owner.ReferenceHub, Base));
 
             Base.Owner = oldOwner.ReferenceHub;
         }

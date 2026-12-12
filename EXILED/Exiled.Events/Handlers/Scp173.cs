@@ -9,8 +9,11 @@ namespace Exiled.Events.Handlers
 {
 #pragma warning disable SA1623 // Property summary documentation should match accessors
 
+    using Exiled.API.Features.Roles;
     using Exiled.Events.EventArgs.Scp173;
     using Exiled.Events.Features;
+
+    using LabApi.Events.Arguments.Scp173Events;
 
     /// <summary>
     /// SCP-173 related events.
@@ -67,14 +70,44 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before a tantrum is placed.
         /// </summary>
-        /// <param name="ev">The <see cref="PlacingTantrumEventArgs" /> instance.</param>
-        public static void OnPlacingTantrum(PlacingTantrumEventArgs ev) => PlacingTantrum.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="Scp173CreatingTantrumEventArgs" /> instance.</param>
+        public static void OnPlacingTantrum(Scp173CreatingTantrumEventArgs ev)
+        {
+            if (!PlacingTantrum.Patched)
+                return;
+
+            API.Features.Player player = API.Features.Player.Get(ev.Player.ReferenceHub);
+
+            // The tantrum hazard does not exist yet when this event fires, so it is passed as null (the property is obsolete for that reason).
+            PlacingTantrumEventArgs exiledEv = new(player, null, player.Role.As<Scp173Role>().TantrumAbility.Cooldown, ev.IsAllowed);
+            PlacingTantrum.InvokeSafely(exiledEv);
+
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called before a using breakneck speeds.
         /// </summary>
-        /// <param name="ev">The <see cref="UsingBreakneckSpeedsEventArgs" /> instance.</param>
-        public static void OnUsingBreakneckSpeeds(UsingBreakneckSpeedsEventArgs ev) => UsingBreakneckSpeeds.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="Scp173BreakneckSpeedChangingEventArgs" /> instance.</param>
+        public static void OnUsingBreakneckSpeeds(Scp173BreakneckSpeedChangingEventArgs ev)
+        {
+            if (!UsingBreakneckSpeeds.Patched)
+                return;
+
+            API.Features.Player player = API.Features.Player.Get(ev.Player?.ReferenceHub);
+
+            if (player == null)
+                return;
+
+            // Turning on is allowed only when the ability is off cooldown, as in the removed EXILED patch.
+            // Turning off is allowed by default: it also runs from ResetObject while the role changes, when the cached role may already be the new one.
+            bool isReady = !ev.Active || (player.Role is Scp173Role scp173 && scp173.BreakneckSpeedsAbility.Cooldown.Remaining == 0);
+
+            UsingBreakneckSpeedsEventArgs exiledEv = new(player, ev.Active, ev.IsAllowed && isReady);
+            UsingBreakneckSpeeds.InvokeSafely(exiledEv);
+
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called before Scp 173 is observed.
@@ -85,13 +118,28 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before player starts looking at SCP-173.
         /// </summary>
-        /// <param name="ev">The <see cref="AddingObserverEventArgs" /> instance.</param>
-        public static void OnAddingObserver(AddingObserverEventArgs ev) => AddingObserver.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="Scp173AddingObserverEventArgs" /> instance.</param>
+        public static void OnAddingObserver(Scp173AddingObserverEventArgs ev)
+        {
+            if (!AddingObserver.Patched)
+                return;
+
+            AddingObserverEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), API.Features.Player.Get(ev.Target?.ReferenceHub), ev.IsAllowed);
+            AddingObserver.InvokeSafely(exiledEv);
+
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called after a player stops looking at SCP-173.
         /// </summary>
-        /// <param name="ev">The <see cref="AddingObserverEventArgs" /> instance.</param>
-        public static void OnRemovedObserver(RemovedObserverEventArgs ev) => RemovedObserver.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="Scp173RemovedObserverEventArgs" /> instance.</param>
+        public static void OnRemovedObserver(Scp173RemovedObserverEventArgs ev)
+        {
+            if (!RemovedObserver.Patched)
+                return;
+
+            RemovedObserver.InvokeSafely(new RemovedObserverEventArgs(API.Features.Player.Get(ev.Player.ReferenceHub), API.Features.Player.Get(ev.Target?.ReferenceHub)));
+        }
     }
 }

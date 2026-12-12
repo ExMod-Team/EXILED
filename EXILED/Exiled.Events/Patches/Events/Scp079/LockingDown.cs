@@ -7,14 +7,26 @@
 
 namespace Exiled.Events.Patches.Events.Scp079
 {
+    using System.Collections.Generic;
+    using System.Reflection.Emit;
+
+    using Exiled.API.Features.Pools;
     using Exiled.Events.Attributes;
+    using Exiled.Events.EventArgs.Scp079;
     using Exiled.Events.Handlers;
 
     using HarmonyLib;
 
+    using LabApi.Events.Arguments.Scp079Events;
+
     using Mirror;
 
     using PlayerRoles.PlayableScps.Scp079;
+    using PlayerRoles.Subroutines;
+
+    using static HarmonyLib.AccessTools;
+
+    using Player = API.Features.Player;
 
     /// <summary>
     /// Patches <see cref="Scp079LockdownRoomAbility.ServerProcessCmd(NetworkReader)" />.
@@ -24,8 +36,6 @@ namespace Exiled.Events.Patches.Events.Scp079
     [HarmonyPatch(typeof(Scp079LockdownRoomAbility), nameof(Scp079LockdownRoomAbility.ServerProcessCmd))]
     internal static class LockingDown
     {
-        /*
-        * TODO: Fix SCP-079 Camera Events.
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator)
         {
             List<CodeInstruction> newInstructions = ListPool<CodeInstruction>.Pool.Get(instructions);
@@ -34,10 +44,12 @@ namespace Exiled.Events.Patches.Events.Scp079
 
             LocalBuilder ev = generator.DeclareLocal(typeof(LockingDownEventArgs));
 
-            int offset = -6;
-            int index = newInstructions.FindIndex(instruction => instruction.opcode == OpCodes.Newobj) + offset;
+            // RoomIdentifier room = camera.Room; is stored in local 1, right before LabAPI's LockingDownRoom event:
+            // new Scp079LockingDownRoomEventArgs(base.Owner, room)
+            int offset = -3;
+            int index = newInstructions.FindIndex(instruction => instruction.opcode == OpCodes.Newobj && instruction.operand == (object)GetDeclaredConstructors(typeof(Scp079LockingDownRoomEventArgs))[0]) + offset;
 
-            // LockingDownEventArgs ev = new(Player.Get(base.Owner), base.CurrentCamSync.CurrentCamera.Room, (float)this._cost);
+            // LockingDownEventArgs ev = new(Player.Get(base.Owner), room, (float)this._cost);
             //
             // Handlers.Scp079.OnLockingDown(ev);
             //
@@ -48,15 +60,12 @@ namespace Exiled.Events.Patches.Events.Scp079
                 new CodeInstruction[]
                 {
                     // Player.Get(base.Owner)
-                    new(OpCodes.Ldarg_0),
+                    new CodeInstruction(OpCodes.Ldarg_0).MoveLabelsFrom(newInstructions[index]),
                     new(OpCodes.Call, PropertyGetter(typeof(StandardSubroutine<Scp079Role>), nameof(StandardSubroutine<Scp079Role>.Owner))),
                     new(OpCodes.Call, Method(typeof(Player), nameof(Player.Get), new[] { typeof(ReferenceHub) })),
 
-                    // base.CurrentCamSync.CurrentCamera.Room
-                    new(OpCodes.Ldarg_0),
-                    new(OpCodes.Call, PropertyGetter(typeof(Scp079AbilityBase), nameof(Scp079AbilityBase.CurrentCamSync))),
-                    new(OpCodes.Callvirt, PropertyGetter(typeof(Scp079CurrentCameraSync), nameof(Scp079CurrentCameraSync.TryGetCurrentCamera))),
-                    new(OpCodes.Callvirt, PropertyGetter(typeof(Scp079Camera), nameof(Scp079Camera.Room))),
+                    // room
+                    new(OpCodes.Ldloc_1),
 
                     // (float)this._cost
                     new(OpCodes.Ldarg_0),
@@ -101,6 +110,5 @@ namespace Exiled.Events.Patches.Events.Scp079
 
             ListPool<CodeInstruction>.Pool.Return(newInstructions);
         }
-        */
     }
 }

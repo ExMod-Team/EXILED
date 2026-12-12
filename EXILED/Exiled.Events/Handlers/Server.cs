@@ -16,6 +16,8 @@ namespace Exiled.Events.Handlers
     using Exiled.Events.EventArgs.Server;
     using Exiled.Events.Features;
 
+    using LabApi.Events.Arguments.PlayerEvents;
+
     /// <summary>
     /// Server related events.
     /// </summary>
@@ -172,13 +174,29 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before restarting a round.
         /// </summary>
-        public static void OnRestartingRound() => RestartingRound.InvokeSafely();
+        public static void OnRestartingRound()
+        {
+            if (!RestartingRound.Patched)
+                return;
+
+            RestartingRound.InvokeSafely();
+        }
 
         /// <summary>
         /// Called when a player reports a cheater.
         /// </summary>
-        /// <param name="ev">The <see cref="ReportingCheaterEventArgs"/> instance.</param>
-        public static void OnReportingCheater(ReportingCheaterEventArgs ev) => ReportingCheater.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerReportingCheaterEventArgs"/> instance.</param>
+        public static void OnReportingCheater(PlayerReportingCheaterEventArgs ev)
+        {
+            if (!ReportingCheater.Patched)
+                return;
+
+            ReportingCheaterEventArgs exiledEv = new(API.Features.Player.Get(ev.Player?.ReferenceHub), API.Features.Player.Get(ev.Target?.ReferenceHub), ServerConsole.PortToReport, ev.Reason, ev.IsAllowed);
+            ReportingCheater.InvokeSafely(exiledEv);
+
+            ev.Reason = exiledEv.Reason;
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called before respawning a wave of Chaos Insurgency or NTF.
@@ -202,8 +220,18 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called when sending a complaint about a player to the local server administrators.
         /// </summary>
-        /// <param name="ev">The <see cref="LocalReportingEventArgs"/> instance.</param>
-        public static void OnLocalReporting(LocalReportingEventArgs ev) => LocalReporting.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="PlayerReportingPlayerEventArgs"/> instance.</param>
+        public static void OnLocalReporting(PlayerReportingPlayerEventArgs ev)
+        {
+            if (!LocalReporting.Patched)
+                return;
+
+            LocalReportingEventArgs exiledEv = new(API.Features.Player.Get(ev.Player?.ReferenceHub), API.Features.Player.Get(ev.Target?.ReferenceHub), ev.Reason, ev.IsAllowed);
+            LocalReporting.InvokeSafely(exiledEv);
+
+            ev.Reason = exiledEv.Reason;
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called before a <see cref="Player"/>'s custom display name is changed.
@@ -244,8 +272,22 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before selecting the team that will respawn next.
         /// </summary>
-        /// <param name="ev">The <see cref="SelectingRespawnTeamEventArgs"/> instance.</param>
-        public static void OnSelectingRespawnTeam(SelectingRespawnTeamEventArgs ev) => SelectingRespawnTeam.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="LabApi.Events.Arguments.ServerEvents.WaveTeamSelectingEventArgs"/> instance.</param>
+        public static void OnSelectingRespawnTeam(LabApi.Events.Arguments.ServerEvents.WaveTeamSelectingEventArgs ev)
+        {
+            if (!SelectingRespawnTeam.Patched)
+                return;
+
+            SelectingRespawnTeamEventArgs exiledEv = new(ev.Wave)
+            {
+                IsAllowed = ev.IsAllowed,
+            };
+
+            SelectingRespawnTeam.InvokeSafely(exiledEv);
+
+            ev.Wave = exiledEv.Wave.Base;
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
 
         /// <summary>
         /// Called before player is being unbanned.
