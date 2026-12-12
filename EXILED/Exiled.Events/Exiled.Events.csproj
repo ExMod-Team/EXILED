@@ -38,6 +38,7 @@
         <Reference Include="Northwood.Versioning" Private="false" />
         <Reference Include="NorthwoodLib" Private="false" />
         <Reference Include="Unity.TextMeshPro" Private="false" />
+        <Reference Include="Unity.RenderPipelines.HighDefinition.Runtime" Private="false" />
         <Reference Include="UnityEngine" Private="false" />
         <Reference Include="UnityEngine.AudioModule" Private="false" />
         <Reference Include="UnityEngine.AnimationModule" Private="false" />
