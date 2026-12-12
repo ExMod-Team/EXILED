@@ -17,7 +17,9 @@ namespace Exiled.CustomItems.API.Features
     using Exiled.API.Structs;
     using Exiled.Events.EventArgs.Player;
 
+    using InventorySystem.Items;
     using InventorySystem.Items.Armor;
+
     using MEC;
 
     /// <summary>
@@ -82,7 +84,7 @@ namespace Exiled.CustomItems.API.Features
             if (AmmoLimits.Count != 0)
                 armor.AmmoLimits = AmmoLimits;
 
-            if (AmmoLimits.Count != 0)
+            if (CategoryLimits.Count != 0)
                 armor.CategoryLimits = CategoryLimits;
 
             player.AddItem(armor);

@@ -13,6 +13,8 @@ namespace Exiled.Events.Handlers
 
     using Exiled.Events.Features;
 
+    using InventorySystem.Items;
+
     /// <summary>
     /// Item related events.
     /// </summary>
@@ -21,7 +23,7 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Invoked before the ammo of an firearm are changed.
         /// </summary>
-        public static Event<ChangingAmmoEventArgs> ChangingAmmo { get; set; } = new ();
+        public static Event<ChangingAmmoEventArgs> ChangingAmmo { get; set; } = new();
 
         /// <summary>
         /// Invoked before item attachments are changed.

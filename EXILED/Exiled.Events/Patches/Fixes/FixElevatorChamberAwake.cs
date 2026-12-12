@@ -7,8 +7,8 @@
 
 namespace Exiled.Events.Patches.Fixes
 {
-    using Exiled.Events.Attributes;
     using HarmonyLib;
+
     using Interactables.Interobjects;
 
     /// <summary>
@@ -18,11 +18,14 @@ namespace Exiled.Events.Patches.Fixes
     [HarmonyPatch(typeof(ElevatorChamber), nameof(ElevatorChamber.Awake))]
     internal class FixElevatorChamberAwake
     {
+        /*
+         * This has been fixed by NW
 #pragma warning disable SA1313
         private static void Postfix(ElevatorChamber __instance)
 #pragma warning restore SA1313
         {
-            __instance._floorDoors = ElevatorDoor.GetDoorsForGroup(__instance.AssignedGroup);
+            __instance.doors = ElevatorDoor.GetDoorsForGroup(__instance.AssignedGroup);
         }
+        */
     }
 }

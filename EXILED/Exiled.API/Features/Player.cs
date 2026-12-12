@@ -17,10 +17,14 @@ namespace Exiled.API.Features
     using AudioPooling;
 
     using Core;
+
     using CustomPlayerEffects;
     using CustomPlayerEffects.Danger;
+
     using DamageHandlers;
+
     using Enums;
+
     using Exiled.API.Features.Core.Interfaces;
     using Exiled.API.Features.CustomStats;
     using Exiled.API.Features.Doors;
@@ -31,11 +35,17 @@ namespace Exiled.API.Features
     using Exiled.API.Features.Roles;
     using Exiled.API.Interfaces;
     using Exiled.API.Structs;
+
     using Extensions;
+
     using Footprinting;
+
     using global::Scp914;
+
     using Hints;
+
     using Interactables.Interobjects;
+
     using InventorySystem;
     using InventorySystem.Disarming;
     using InventorySystem.Items;
@@ -44,31 +54,41 @@ namespace Exiled.API.Features
     using InventorySystem.Items.Firearms.BasicMessages;
     using InventorySystem.Items.Firearms.Modules;
     using InventorySystem.Items.Firearms.ShotEvents;
+    using InventorySystem.Items.Identifiers;
     using InventorySystem.Items.Usables;
     using InventorySystem.Items.Usables.Scp330;
+
     using MapGeneration.Distributors;
     using MapGeneration.Rooms;
+
     using MEC;
+
     using Mirror;
     using Mirror.LiteNetLib4Mirror;
+
     using PlayerRoles;
     using PlayerRoles.FirstPersonControl;
-    using PlayerRoles.FirstPersonControl.Thirdperson;
     using PlayerRoles.FirstPersonControl.Thirdperson.Subcontrollers;
     using PlayerRoles.FirstPersonControl.Thirdperson.Subcontrollers.Wearables;
     using PlayerRoles.RoleAssign;
     using PlayerRoles.Spectating;
     using PlayerRoles.Voice;
+
     using PlayerStatsSystem;
+
     using RelativePositioning;
+
     using RemoteAdmin;
+
     using RoundRestarting;
 
     using Unity.Collections.LowLevel.Unsafe;
 
     using UnityEngine;
+
     using Utils;
     using Utils.Networking;
+
     using VoiceChat;
     using VoiceChat.Playbacks;
 
@@ -898,9 +918,9 @@ namespace Exiled.API.Features
                 if (value.HasFlag(WearableElementType.ArmorDefault))
                 {
                     ItemType displayedArmor = value.HasFlag(WearableElementType.ArmorLight) ? ItemType.ArmorLight :
-                        value.HasFlag(WearableElementType.ArmorCombat) ? ItemType.ArmorCombat :
-                        value.HasFlag(WearableElementType.ArmorHeavy) ? ItemType.ArmorHeavy :
-                        CurrentArmor?.Type ?? ItemType.None;
+                                              value.HasFlag(WearableElementType.ArmorCombat) ? ItemType.ArmorCombat :
+                                              value.HasFlag(WearableElementType.ArmorHeavy) ? ItemType.ArmorHeavy :
+                                              CurrentArmor?.Type ?? ItemType.None;
 
                     if (displayedArmor is not ItemType.None)
                         WearableSync.PayloadWriter.WriteSByte((sbyte)displayedArmor);
@@ -1002,8 +1022,7 @@ namespace Exiled.API.Features
 
                 AhpProcess ahp = ActiveArtificialHealthProcesses.FirstOrDefault();
 
-                if (ahp is not null)
-                    ahp.CurrentAmount = value;
+                ahp?.CurrentAmount = value;
             }
         }
 
@@ -1020,8 +1039,7 @@ namespace Exiled.API.Features
 
                 AhpProcess ahp = ActiveArtificialHealthProcesses.FirstOrDefault();
 
-                if (ahp is not null)
-                    ahp.Limit = value;
+                ahp?.Limit = value;
             }
         }
 
@@ -1627,7 +1645,7 @@ namespace Exiled.API.Features
         /// <param name="newargs">Contains the updated arguments after processing.</param>
         /// <param name="keepEmptyEntries">Determines whether empty entries should be kept in the result.</param>
         /// <returns>An <see cref="IEnumerable{Player}"/> representing the processed players.</returns>
-        public static IEnumerable<Player> GetProcessedData(ArraySegment<string> args, int startIndex, out string[] newargs, bool keepEmptyEntries = false) => RAUtils.ProcessPlayerIdOrNamesList(args, startIndex, out newargs, keepEmptyEntries).Select(hub => Get(hub));
+        public static IEnumerable<Player> GetProcessedData(ArraySegment<string> args, int startIndex, out string[] newargs, bool keepEmptyEntries = false) => RAUtils.ProcessPlayerIdOrNamesList(args, startIndex, out newargs, keepEmptyEntries).Select(Get);
 
         /// <summary>
         /// Gets an <see cref="IEnumerable{Player}"/> containing all players processed based on the arguments specified.
@@ -1929,8 +1947,10 @@ namespace Exiled.API.Features
         /// Adds a <see cref="Func{Player, RoleData}"/> from a <see cref="Player"/> to a <see cref="RoleTypeId"/> that is used every time this players role changes.
         /// </summary>
         /// <param name="generator">The function that determines if this players role will be faked (to a viewer) after their role changes.</param>
-        /// <remarks>The first Func in <see cref="FakeRoleGenerator"/> that returns a RoleData that is not <see cref="RoleData.None"/> will be used for faking appearance.
-        /// <para>An example use case would be to make a scientist appear as a Class-D to all other Class-D, that Func would look like:
+        /// <remarks>
+        /// The first Func in <see cref="FakeRoleGenerator"/> that returns a RoleData that is not <see cref="RoleData.None"/> will be used for faking appearance.
+        /// <para>
+        /// An example use case would be to make a scientist appear as a Class-D to all other Class-D, that Func would look like:
         /// <code>
         /// player => player.Role.Team is Team.ClassD ? new RoleData(RoleTypeId.ClassD) : RoleData.None
         /// </code>
@@ -2496,7 +2516,7 @@ namespace Exiled.API.Features
         /// <param name="force">The throw force.</param>
         /// <param name="armorPenetration">The armor penetration amount.</param>
         public void Hurt(Player attacker, float damage, Vector3 force = default, int armorPenetration = 0) =>
-            Hurt(new ExplosionDamageHandler(attacker.Footprint, force, damage, armorPenetration, ExplosionType.Grenade));
+            Hurt(new ExplosionDamageHandler(attacker.Footprint, Footprint, force, damage, armorPenetration, ExplosionType.Grenade));
 
         /// <summary>
         /// Hurts the player.
@@ -3243,7 +3263,7 @@ namespace Exiled.API.Features
         /// <param name="candyType">The <see cref="CandyKindID"/> to remove.</param>
         /// <param name="removeAll">Remove all candy of that type.</param>
         /// <returns><see langword="true"/> if a candy was removed.</returns>
-        public bool TryRemoveCandу(CandyKindID candyType, bool removeAll = false)
+        public bool TryRemoveCandy(CandyKindID candyType, bool removeAll = false)
         {
             foreach (Item item in Items)
             {
@@ -3469,7 +3489,7 @@ namespace Exiled.API.Features
             if (!AlphaWarheadController.SingletonSet)
                 return false;
 
-            MirrorExtensions.SendFakeTargetRpc(this, AlphaWarheadController.Singleton.netIdentity, typeof(AlphaWarheadController), nameof(AlphaWarheadController.RpcShake), achieve);
+            MirrorExtensions.SendFakeTargetRpc(this, AlphaWarheadController.Singleton.netIdentity, typeof(AlphaWarheadController), nameof(AlphaWarheadController.RpcDetonate), achieve);
             return true;
         }
 
@@ -3480,7 +3500,7 @@ namespace Exiled.API.Features
         /// <returns><c>true</c> if an ElevatorSquish instance was found; otherwise, <c>false</c>.</returns>
         public bool PlaySquishSound(Vector3 position)
         {
-            ElevatorSquish squishInstance = UnityEngine.Object.FindFirstObjectByType<ElevatorSquish>();
+            ElevatorSquish squishInstance = UnityEngine.Object.FindAnyObjectByType<ElevatorSquish>();
 
             if (squishInstance == null)
                 return false;
@@ -3550,7 +3570,7 @@ namespace Exiled.API.Features
         /// </summary>
         /// <remarks>This will only function if the player's <see cref="FpcRole.IsHumeShieldedRole"/> is <see langword="true"/>.</remarks>
         public void PlayShieldBreakSound()
-        => new PlayerRoles.PlayableScps.HumeShield.DynamicHumeShieldController.ShieldBreakMessage() { Target = ReferenceHub }.SendToAuthenticated();
+        => new PlayerRoles.PlayableScps.HumeShield.DynamicHumeShieldController.ShieldBreakMessage() { TargetNetId = ReferenceHub.netId }.SendToAuthenticated();
 
         /// <summary>
         /// Gets a <see cref="StatBase"/> module from the player's <see cref="PlayerStats"/> component.
@@ -3956,14 +3976,20 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="newPort">New port.</param>
         /// <param name="delay">Player reconnection delay.</param>
-        /// <param name="reconnect">Whether player should be reconnected.</param>
         /// <param name="roundRestartType">Type of round restart.</param>
-        public void Reconnect(ushort newPort = 0, float delay = 5, bool reconnect = true, RoundRestartType roundRestartType = RoundRestartType.FullRestart)
+        public void Reconnect(ushort newPort = 0, float delay = 5, RoundRestartType roundRestartType = RoundRestartType.ServerRebootRestart)
         {
             if (newPort != 0)
-                roundRestartType = newPort == Server.Port && roundRestartType is RoundRestartType.RedirectRestart ? RoundRestartType.FullRestart : RoundRestartType.RedirectRestart;
+                roundRestartType = newPort == Server.Port && roundRestartType is RoundRestartType.RedirectRestart ? RoundRestartType.ServerRebootRestart : RoundRestartType.RedirectRestart;
 
-            Connection.Send(new RoundRestartMessage(roundRestartType, delay, newPort, reconnect, false));
+            RoundRestartMessage roundRestart = roundRestartType switch
+            {
+                RoundRestartType.ServerRebootRestart => new RoundRestartMessage(delay),
+                RoundRestartType.RedirectRestart => new RoundRestartMessage(newPort, delay),
+                _ => new RoundRestartMessage(),
+            };
+
+            Connection.Send(roundRestart);
         }
 
         /// <inheritdoc cref="MirrorExtensions.PlayGunSound(Player, Vector3, ItemType, byte, byte)"/>
@@ -4099,7 +4125,7 @@ namespace Exiled.API.Features
                 nameof(TeslaGate) => TeslaGate.List.GetRandomValue(),
                 nameof(Player) => Dictionary.Values.GetRandomValue(),
                 nameof(Pickup) => Pickup.BaseToPickup.GetRandomValue().Value,
-                nameof(Ragdoll) => Ragdoll.List.GetRandomValue(),
+                nameof(Ragdoll) => Ragdoll.Ragdoll.List.GetRandomValue(),
                 nameof(Locker) => Lockers.Locker.Random().Base,
                 nameof(Generator) => Generator.List.GetRandomValue(),
                 nameof(Window) => Window.List.GetRandomValue(),
@@ -4308,17 +4334,10 @@ namespace Exiled.API.Features
         public void ExplodeEffect(ProjectileType projectileType) => Map.ExplodeEffect(Position, projectileType);
 
         /// <inheritdoc />
-        public override bool Equals(object obj)
-        {
-            Player player = obj as Player;
-            return (object)player != null && ReferenceHub == player.ReferenceHub;
-        }
+        public override bool Equals(object obj) => obj is Player player && ReferenceHub == player.ReferenceHub;
 
         /// <inheritdoc />
-        public override int GetHashCode()
-        {
-            return base.GetHashCode();
-        }
+        public override int GetHashCode() => base.GetHashCode();
 
         /// <summary>
         /// Returns whether the two players are the same.
@@ -4327,7 +4346,7 @@ namespace Exiled.API.Features
         /// <param name="player2">The second player instance.</param>
         /// <returns><see langword="true"/> if the values are equal.</returns>
 #pragma warning disable SA1201
-        public static bool operator ==(Player player1, Player player2) => player1?.Equals(player2) ?? player2 is null;
+        public static bool operator ==(Player player1, Player player2) => player1?.Equals(player2) ?? (player2 is null);
 
         /// <summary>
         /// Returns whether the two players are different.

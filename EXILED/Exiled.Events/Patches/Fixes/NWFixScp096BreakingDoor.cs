@@ -10,18 +10,23 @@ namespace Exiled.Events.Patches.Fixes
     using System.Collections.Generic;
     using System.Reflection.Emit;
 
-    using API.Features.Pools;
+    using Exiled.API.Features.Pools;
+
     using Footprinting;
+
     using HarmonyLib;
+
     using Interactables.Interobjects;
     using Interactables.Interobjects.DoorUtils;
+
     using PlayerRoles.PlayableScps.Scp096;
+
     using UnityEngine;
 
     using static HarmonyLib.AccessTools;
 
     /// <summary>
-    /// Patches the <see cref="Scp096HitHandler.CheckDoorHit(Collider,Footprint)"/> delegate.
+    /// Patches the <see cref="Scp096HitHandler.CheckDoorHit(Collider,Footprint, ReferenceHub)"/> delegate.
     /// Fixes open doors getting easily broke.
     /// Bug reported to NW (https://git.scpslgame.com/northwood-qa/scpsl-bug-reporting/-/issues/198).
     /// </summary>

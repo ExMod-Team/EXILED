@@ -12,18 +12,27 @@ namespace Exiled.API.Features
     using System.Linq;
 
     using Enums;
+
     using Exiled.API.Extensions;
     using Exiled.API.Features.Doors;
     using Exiled.API.Features.Pickups;
     using Exiled.API.Interfaces;
+
     using MapGeneration;
     using MapGeneration.Holidays;
     using MapGeneration.Rooms;
+    using MapGeneration.Spawnables;
+
     using MEC;
+
     using Mirror;
+
     using PlayerRoles.PlayableScps.Scp079;
+
     using RelativePositioning;
+
     using UnityEngine;
+
     using Utils.NonAllocLINQ;
 
     /// <summary>
@@ -239,8 +248,11 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="roomIdentifier">The <see cref="Identifier"/> to search with.</param>
         /// <returns>The <see cref="Room"/> of the given identified, if any. Can be <see langword="null"/>.</returns>
-        public static Room Get(RoomIdentifier roomIdentifier) => roomIdentifier == null ? null :
-            RoomIdentifierToRoom.TryGetValue(roomIdentifier, out Room room) ? room : null;
+        public static Room Get(RoomIdentifier roomIdentifier) => roomIdentifier == null
+            ? null
+            : RoomIdentifierToRoom.TryGetValue(roomIdentifier, out Room room)
+                ? room
+                : null;
 
         /// <summary>
         /// Gets a <see cref="Room"/> from a given <see cref="RoomIdentifier"/>.
@@ -441,7 +453,7 @@ namespace Exiled.API.Features
 
             RoomLightControllers = RoomLightControllersValue.AsReadOnly();
 
-            GetComponentsInChildren<BreakableWindow>().ForEach(component =>
+            GetComponentsInChildren<BreakableGlass>().ForEach(component =>
             {
                 Window window = new(component, this);
                 window.Room.WindowsValue.Add(window);
@@ -464,18 +476,26 @@ namespace Exiled.API.Features
             return TryRemovePostfixes(gameObject.name.RemoveBracketsOnEndOfName()) switch
             {
                 "PocketWorld" => RoomType.Pocket,
-                "Outside" => RoomType.Surface,
+                "SZ_CASSIE_ROOM" => RoomType.SurfaceCassie,
+                "SZ_GATE_A" => RoomType.SurfaceGateA,
+                "SZ_GATE_B" => RoomType.SurfaceGateB,
+                "SZ_GARAGE" => RoomType.SurfaceGarage,
+                "SurfaceZone" => RoomType.SurfaceExterior,
                 "LCZ_Cafe" => RoomType.LczCafe,
                 "LCZ_Toilets" => RoomType.LczToilets,
                 "LCZ_TCross" => RoomType.LczTCross,
+                "LCZ_TCross_Closet" => RoomType.LczTCrossCloset,
                 "LCZ_Airlock" => RoomType.LczAirlock,
                 "LCZ_ChkpA" => RoomType.LczCheckpointA,
                 "LCZ_ChkpB" => RoomType.LczCheckpointB,
+                "LCZ_ChkpC" => RoomType.LczCheckpointC,
                 "LCZ_Plants" => RoomType.LczPlants,
+                "LCZ_Plants_2" => RoomType.LczPlants2,
                 "LCZ_Straight" => RoomType.LczStraight,
                 "LCZ_Armory" => RoomType.LczArmory,
                 "LCZ_Crossing" => RoomType.LczCrossing,
                 "LCZ_Curve" => RoomType.LczCurve,
+                "LCZ_Curve_Closet" => RoomType.LczCurveCloset,
                 "LCZ_173" => RoomType.Lcz173,
                 "LCZ_330" => RoomType.Lcz330,
                 "LCZ_372" => RoomType.LczGlassBox,
@@ -498,12 +518,19 @@ namespace Exiled.API.Features
                 "HCZ_Intersection" => RoomType.HczIntersection,
                 "HCZ_Intersection_Junk" => RoomType.HczIntersectionJunk,
                 "HCZ_Corner_Deep" => RoomType.HczCornerDeep,
+                "HCZ_Corner_Deep Variant" => RoomType.HczCornerDeepVariant,
+                "HCZ_Corner_Deep Variant 1" => RoomType.HczCornerDeepVariant1,
+                "HCZ_Corner_Deep Variant 2" => RoomType.HczCornerDeepVariant2,
+                "HCZ_Corner_Deep Variant 3" => RoomType.HczCornerDeepVariant3,
+                "HCZ_Corner_Deep Variant 4" => RoomType.HczCornerDeepVariant4,
+                "HCZ_Corner_Deep Variant 5" => RoomType.HczCornerDeepVariant5,
                 "HCZ_Straight" => RoomType.HczStraight,
                 "HCZ_Straight_C" => RoomType.HczStraightC,
                 "HCZ_Straight_PipeRoom" => RoomType.HczStraightPipeRoom,
                 "HCZ_Straight Variant" => RoomType.HczStraightVariant,
                 "HCZ_ChkpA" => RoomType.HczElevatorA,
                 "HCZ_ChkpB" => RoomType.HczElevatorB,
+                "HCZ_ChkpC" => RoomType.HczElevatorC,
                 "HCZ_127" => RoomType.Hcz127,
                 "HCZ_ServerRoom" => RoomType.HczServerRoom,
                 "HCZ_Intersection_Ramp" => RoomType.HczLoadingBay,
@@ -533,7 +560,7 @@ namespace Exiled.API.Features
                 "HCZ_EZ_Checkpoint Part" => gameObject.transform.position.z switch
                 {
                     > 95 => RoomType.HczEzCheckpointA,
-                    _ => RoomType.HczEzCheckpointB
+                    _ => RoomType.HczEzCheckpointB,
                 },
                 _ => RoomType.Unknown,
             };

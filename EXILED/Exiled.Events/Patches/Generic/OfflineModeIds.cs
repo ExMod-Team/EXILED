@@ -8,19 +8,21 @@
 namespace Exiled.Events.Patches.Generic
 {
 #pragma warning disable SA1402 // File may only contain a single type
+    /*
     using System.Collections.Generic;
     using System.Reflection.Emit;
 
-    using API.Features.Pools;
     using CentralAuth;
+
+    using Exiled.API.Features.Pools;
+
     using HarmonyLib;
 
     using static HarmonyLib.AccessTools;
-
     /// <summary>
-    ///     Patches <see cref="PlayerAuthenticationManager.Start"/> to add an @offline suffix to UserIds in Offline Mode.
+    ///     Patches <see cref="PlayerAuthenticationManager.OnStartClient"/> to add an @offline suffix to UserIds in Offline Mode.
     /// </summary>
-    [HarmonyPatch(typeof(PlayerAuthenticationManager), nameof(PlayerAuthenticationManager.Start))]
+    [HarmonyPatch(typeof(PlayerAuthenticationManager), nameof(PlayerAuthenticationManager.OnStartClient))]
     internal static class OfflineModeIds
     {
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
@@ -44,7 +46,7 @@ namespace Exiled.Events.Patches.Generic
         }
 
         private static string BuildUserId(string userId) => $"{userId}@offline";
-    }
+    }*/
 
     /* // TODO: Fix for labAPI online mode disabled
     /// <summary>

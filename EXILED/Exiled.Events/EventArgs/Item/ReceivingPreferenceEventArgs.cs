@@ -10,13 +10,14 @@ namespace Exiled.Events.EventArgs.Item
     using System.Collections.Generic;
     using System.Linq;
 
-    using API.Features;
-    using API.Structs;
-
     using Exiled.API.Enums;
     using Exiled.API.Extensions;
+    using Exiled.API.Features;
+    using Exiled.API.Structs;
 
     using Interfaces;
+
+    using InventorySystem.Items;
 
     /// <summary>
     /// Contains all information before receiving a preference.

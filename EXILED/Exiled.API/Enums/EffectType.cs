@@ -46,7 +46,7 @@ namespace Exiled.API.Enums
         /// <summary>
         /// Blurs the affected player's screen.
         /// </summary>
-        Blinded,
+        Blindness,
 
         /// <summary>
         /// Increases damage the affected player receives. Does not apply any standalone damage.
@@ -405,5 +405,25 @@ namespace Exiled.API.Enums
         /// Allows SCPs to see the affected player from a certain distance. Works on SCPs.
         /// </summary>
         AnomalousTarget,
+
+        /// <summary>
+        /// <see cref="CustomPlayerEffects.BarbedWire"/>.
+        /// </summary>
+        BarbedWire,
+
+        /// <summary>
+        /// <see cref="CustomPlayerEffects.MouseLock"/>.
+        /// </summary>
+        MouseLock,
+
+        /// <summary>
+        /// <see cref="CustomPlayerEffects.Grappled"/>.
+        /// </summary>
+        Grappled,
+
+        /// <summary>
+        /// <see cref="CustomPlayerEffects.Hexed"/>.
+        /// </summary>
+        Hexed,
     }
 }

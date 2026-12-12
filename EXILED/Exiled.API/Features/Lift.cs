@@ -16,9 +16,12 @@ namespace Exiled.API.Features
     using Exiled.API.Features.Doors;
     using Exiled.API.Features.Pools;
     using Exiled.API.Interfaces;
+
     using Interactables.Interobjects;
     using Interactables.Interobjects.DoorUtils;
+
     using UnityEngine;
+
     using Utils;
 
     using static Interactables.Interobjects.ElevatorChamber;
@@ -83,7 +86,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets a value of the internal doors list.
         /// </summary>
-        public IReadOnlyCollection<Doors.ElevatorDoor> Doors => internalDoorsList.Select(x => Door.Get<Doors.ElevatorDoor>(x)).ToList();
+        public IReadOnlyCollection<Doors.ElevatorDoor> Doors => internalDoorsList.Select(Door.Get<Doors.ElevatorDoor>).ToList();
 
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Player"/> in the <see cref="Room"/>.
@@ -179,18 +182,24 @@ namespace Exiled.API.Features
         public bool IsLocked => Base.ActiveLocksAnyDoors > 0 || Base.ActiveLocksAllDoors > 0;
 
         /// <summary>
-        /// Gets or sets the <see cref="AnimationTime"/>.
+        /// Gets or sets the <see cref="TravelTime"/>.
         /// </summary>
-        public float AnimationTime
+        public float TravelTime
         {
-            get => Base._animationTime;
-            set => Base._animationTime = value;
+            get => Base is StandardElevatorChamber standardElevatorChamber ? standardElevatorChamber._travelTime : 0;
+            set
+            {
+                if (Base is StandardElevatorChamber standardElevatorChamber)
+                {
+                    standardElevatorChamber._travelTime = value;
+                }
+            }
         }
 
         /// <summary>
         /// Gets the <see cref="RotationTime"/>.
         /// </summary>
-        public float RotationTime => Base._rotationTime;
+        public float RotationTime => Base is StandardElevatorChamber standardElevatorChamber ? standardElevatorChamber._rotationTime : 0;
 
         /// <summary>
         /// Gets the <see cref="DoorOpenTime"/>.
@@ -205,7 +214,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets the total <see cref="MoveTime"/>.
         /// </summary>
-        public float MoveTime => AnimationTime + RotationTime + DoorOpenTime + DoorCloseTime;
+        public float MoveTime => TravelTime + RotationTime + DoorOpenTime + DoorCloseTime;
 
         /// <summary>
         /// Gets the <see cref="CurrentLevel"/>.

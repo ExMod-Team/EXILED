@@ -13,8 +13,10 @@ namespace Exiled.API.Features.Items
     using Exiled.API.Features.Pickups.Projectiles;
 
     using InventorySystem.Items;
+    using InventorySystem.Items.Identifiers;
     using InventorySystem.Items.Pickups;
     using InventorySystem.Items.ThrowableProjectiles;
+
     using UnityEngine;
 
     using Object = UnityEngine.Object;

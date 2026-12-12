@@ -10,10 +10,13 @@ namespace Exiled.Events.Patches.Events.Warhead
     using System.Collections.Generic;
     using System.Reflection.Emit;
 
-    using API.Features.Pools;
+    using Exiled.API.Features.Pools;
+
     using Exiled.Events.Attributes;
     using Exiled.Events.EventArgs.Warhead;
+
     using Handlers;
+
     using HarmonyLib;
 
     using static HarmonyLib.AccessTools;
@@ -72,7 +75,7 @@ namespace Exiled.Events.Patches.Events.Warhead
 
             const int offset = 1;
             int index = newInstructions.FindIndex(
-                instruction => instruction.Calls(Method(typeof(AlphaWarheadController), nameof(AlphaWarheadController.RpcShake)))) + offset;
+                instruction => instruction.Calls(Method(typeof(AlphaWarheadController), nameof(AlphaWarheadController.RpcDetonate)))) + offset;
 
             newInstructions.InsertRange(
                 index,

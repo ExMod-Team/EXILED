@@ -7,9 +7,8 @@
 
 namespace Exiled.API.Extensions
 {
-    using System;
-
     using Exiled.API.Enums;
+
     using MapGeneration.Distributors;
 
     /// <summary>
@@ -50,6 +49,11 @@ namespace Exiled.API.Extensions
             "MicroHIDpedestal" => LockerType.MicroHid,
             "SCP_127_Container" => LockerType.Scp127Pedestal,
             "Scp1509PedestalStructure Variant" => LockerType.Scp1509Pedestal,
+            "EngineerPersonnelLocker" => LockerType.EngineerPersonnelLocker,
+            "FacilityGuardPersonnelLocker" => LockerType.FacilityGuardPersonnelLocker,
+            "OfficeWorkerPersonnelLocker" => LockerType.OfficeWorkerPersonnelLocker,
+            "ScientistPersonnelLocker" => LockerType.ScientistPersonnelLocker,
+            "VacantPersonnelLocker" => LockerType.VacantPersonnelLocker,
             _ => LockerType.Unknown,
         };
     }

@@ -11,13 +11,14 @@ namespace Exiled.Events.Patches.Events.Player
     using System.Reflection.Emit;
 
     using Exiled.API.Enums;
-    using Exiled.API.Extensions;
     using Exiled.API.Features;
     using Exiled.API.Features.Pools;
     using Exiled.Events.Attributes;
     using Exiled.Events.EventArgs.Player;
 
     using HarmonyLib;
+
+    using InventorySystem.Items;
 
     using Mirror;
 
@@ -105,9 +106,9 @@ namespace Exiled.Events.Patches.Events.Player
             if (value.HasFlag(WearableElementType.ArmorDefault))
             {
                 ItemType displayedArmor = value.HasFlag(WearableElementType.ArmorLight) ? ItemType.ArmorLight :
-                    value.HasFlag(WearableElementType.ArmorCombat) ? ItemType.ArmorCombat :
-                    value.HasFlag(WearableElementType.ArmorHeavy) ? ItemType.ArmorHeavy :
-                    ev.Player.CurrentArmor?.Type ?? ItemType.None;
+                                          value.HasFlag(WearableElementType.ArmorCombat) ? ItemType.ArmorCombat :
+                                          value.HasFlag(WearableElementType.ArmorHeavy) ? ItemType.ArmorHeavy :
+                                          ev.Player.CurrentArmor?.Type ?? ItemType.None;
 
                 WearableSync.PayloadWriter.WriteSByte((sbyte)displayedArmor);
 

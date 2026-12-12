@@ -11,7 +11,7 @@ namespace Exiled.Events.Patches.Events.Map
     using System.Diagnostics;
     using System.Reflection.Emit;
 
-    using API.Features.Pools;
+    using Exiled.API.Features.Pools;
     using Exiled.Events.Attributes;
     using Exiled.Events.EventArgs.Map;
 
@@ -24,7 +24,7 @@ namespace Exiled.Events.Patches.Events.Map
     using static HarmonyLib.AccessTools;
 
     /// <summary>
-    /// Patches <see cref="Scp079Generator.Engaged" />.
+    /// Patches <see cref="GeneratorBase.Engaged" />.
     /// Adds the <see cref="Map.GeneratorActivating" /> event.
     /// </summary>
     [EventPatch(typeof(Map), nameof(Map.GeneratorActivating))]

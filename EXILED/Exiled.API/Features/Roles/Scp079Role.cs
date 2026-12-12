@@ -12,9 +12,13 @@ namespace Exiled.API.Features.Roles
 
     using Exiled.API.Enums;
     using Exiled.API.Features.Doors;
+
     using Interactables.Interobjects.DoorUtils;
+
     using MapGeneration;
+
     using Mirror;
+
     using PlayerRoles;
     using PlayerRoles.PlayableScps;
     using PlayerRoles.PlayableScps.Scp079;
@@ -23,7 +27,9 @@ namespace Exiled.API.Features.Roles
     using PlayerRoles.PlayableScps.Scp079.Rewards;
     using PlayerRoles.Subroutines;
     using PlayerRoles.Voice;
+
     using RelativePositioning;
+
     using Utils.NonAllocLINQ;
 
     using Mathf = UnityEngine.Mathf;
@@ -212,8 +218,17 @@ namespace Exiled.API.Features.Roles
         /// </summary>
         public Camera Camera
         {
-            get => Camera.Get(Base.CurrentCamera) ?? Camera.Get(CameraType.Hcz079ContChamber);
-            set => Base._curCamSync.CurrentCamera = value.Base;
+            get
+            {
+                if (Base.CurrentCameraSync.TryGetCurrentCamera(out Scp079Camera cam))
+                {
+                    return Camera.Get(cam);
+                }
+
+                return Camera.Get(CameraType.Hcz079ContChamber);
+            }
+
+            set => Base.CurrentCameraSync.SetCurrentCamera(value.Base);
         }
 
         /// <summary>
@@ -229,7 +244,7 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Gets the speaker SCP-079 is currently using. Can be <see langword="null"/>.
         /// </summary>
-        public Scp079Speaker Speaker => Scp079Speaker.TryGetSpeaker(Base.CurrentCamera, out Scp079Speaker speaker) ? speaker : null;
+        public Scp079Speaker Speaker => Scp079Speaker.TryGetSpeaker(Camera.Base, out Scp079Speaker speaker) ? speaker : null;
 
         /// <summary>
         /// Gets the doors SCP-079 has locked. Can be <see langword="null"/>.
@@ -523,8 +538,9 @@ namespace Exiled.API.Features.Roles
         /// <param name="door">The door to get the cost to modify.</param>
         /// <param name="action">The action.</param>
         /// <returns>The cost to modify the door.</returns>
-        public int GetCost(Door door, DoorAction action) => action is DoorAction.Locked or DoorAction.Unlocked ? DoorLockChanger.GetCostForDoor(action, door.Base) :
-            DoorStateChanger.GetCostForDoor(action, door.Base);
+        public int GetCost(Door door, DoorAction action) => action is DoorAction.Locked or DoorAction.Unlocked
+            ? DoorLockChanger.GetCostForDoor(action, door.Base)
+            : DoorStateChanger.GetCostForDoor(action, door.Base);
 
         /// <summary>
         /// Blackout the current room.
@@ -587,7 +603,7 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Trigger the Lockdown Room Ability to lock the current room.
         /// </summary>
-        public void LockdownRoom() => LockdownRoomAbility.ServerInitLockdown();
+        public void LockdownRoom() => LockdownRoomAbility.ServerInitLockdown(Camera.Room.Identifier);
 
         /// <summary>
         /// Cancels the Actual Lockdown.
@@ -600,7 +616,7 @@ namespace Exiled.API.Features.Roles
         /// <param name="consumeEnergy">Indicates if the energy cost should be consume or not.</param>
         public void ActivateTesla(bool consumeEnergy = true)
         {
-            Scp079Camera cam = CurrentCameraSync.CurrentCamera;
+            Scp079Camera cam = Camera.Base;
             RewardManager.MarkRoom(cam.Room);
 
             if (!global::TeslaGate.AllGates.TryGetFirst(x => cam.Position.TryGetRoom(out RoomIdentifier camRoom) && x.transform.position.TryGetRoom(out RoomIdentifier teslaRoom) && camRoom == teslaRoom, out global::TeslaGate teslaGate))
@@ -609,7 +625,7 @@ namespace Exiled.API.Features.Roles
             if (consumeEnergy)
                 AuxManager.CurrentAux -= TeslaAbility._cost;
 
-            teslaGate.RpcInstantBurst();
+            teslaGate.RpcInstantBurst(global::TeslaGate.TriggerReason.Scp079);
             TeslaAbility._nextUseTime = NetworkTime.time + TeslaAbility._cooldown;
             TeslaAbility.ServerSendRpc(false);
         }

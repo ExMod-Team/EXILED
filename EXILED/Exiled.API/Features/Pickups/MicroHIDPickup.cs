@@ -7,8 +7,9 @@
 
 namespace Exiled.API.Features.Pickups
 {
-    using Exiled.API.Features.Items;
     using Exiled.API.Interfaces;
+
+    using InventorySystem.Items;
     using InventorySystem.Items.MicroHID.Modules;
 
     using BaseMicroHID = InventorySystem.Items.MicroHID.MicroHIDPickup;

@@ -16,14 +16,16 @@ namespace Exiled.Events.Patches.Events.Scp939
     using Exiled.Events.Handlers;
 
     using HarmonyLib;
+
     using Mirror;
 
     using PlayerRoles.PlayableScps.Scp939;
+    using PlayerRoles.Subroutines;
 
     using static HarmonyLib.AccessTools;
 
     /// <summary>
-    /// Patches <see cref="Scp939FocusKeySync.ServerProcessCmd(NetworkReader)" />
+    /// Patches <see cref="KeySyncSubroutine{T}.ServerProcessCmd(NetworkReader)" />
     /// to add the <see cref="Scp939.ChangingFocus" /> event.
     /// </summary>
     [EventPatch(typeof(Scp939), nameof(Scp939.ChangingFocus))]
@@ -39,7 +41,7 @@ namespace Exiled.Events.Patches.Events.Scp939
             Label ret = generator.DefineLabel();
 
             int offset = -3;
-            int index = newInstructions.FindIndex(i => i.operand == (object)PropertySetter(typeof(Scp939FocusKeySync), nameof(Scp939FocusKeySync.FocusKeyHeld))) + offset;
+            int index = newInstructions.FindIndex(i => i.operand == (object)PropertySetter(typeof(Scp939FocusKeySync), nameof(Scp939FocusKeySync.IsKeyHeld))) + offset;
 
             // Remove argument for this.FocusKeyHeld(reader.ReadBool()) to overwrite them in InsertRange
             newInstructions.RemoveRange(index, 3);

@@ -11,6 +11,7 @@ namespace Exiled.API.Features.Pickups
 
     using Exiled.API.Interfaces;
 
+    using InventorySystem.Items;
     using InventorySystem.Items.Usables.Scp330;
 
     using BaseScp330 = InventorySystem.Items.Usables.Scp330.Scp330Pickup;

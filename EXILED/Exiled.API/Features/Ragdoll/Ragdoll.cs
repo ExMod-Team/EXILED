@@ -5,22 +5,29 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-namespace Exiled.API.Features
+namespace Exiled.API.Features.Ragdoll
 {
     using System;
     using System.Collections.Generic;
     using System.Linq;
 
     using DeathAnimations;
+
     using Enums;
+
     using Exiled.API.Extensions;
     using Exiled.API.Interfaces;
+
     using Mirror;
+
     using PlayerRoles;
     using PlayerRoles.PlayableScps.Scp049.Zombies;
     using PlayerRoles.Ragdolls;
+
     using PlayerStatsSystem;
+
     using RelativePositioning;
+
     using UnityEngine;
 
     using BaseScp3114Ragdoll = PlayerRoles.PlayableScps.Scp3114.Scp3114Ragdoll;
@@ -326,11 +333,13 @@ namespace Exiled.API.Features
 
             basicRagdoll.NetworkInfo = networkInfo;
 
-            ragdoll = basicRagdoll is BaseScp3114Ragdoll scp3114Ragdoll ? new Scp3114Ragdoll(scp3114Ragdoll) : new Ragdoll(basicRagdoll)
-            {
-                Position = networkInfo.StartRelativePosition.Position,
-                Rotation = RelativePositioning.WaypointBase.GetWorldRotation(networkInfo.StartRelativePosition.WaypointId, networkInfo.StartRelativeRotation),
-            };
+            ragdoll = basicRagdoll is BaseScp3114Ragdoll scp3114Ragdoll
+                ? new Scp3114Ragdoll(scp3114Ragdoll)
+                : new Ragdoll(basicRagdoll)
+                {
+                    Position = networkInfo.StartRelativePosition.Position,
+                    Rotation = WaypointBase.GetWorldRotation(networkInfo.StartRelativePosition.WaypointId, networkInfo.StartRelativeRotation),
+                };
 
             return true;
         }
