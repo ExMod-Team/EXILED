@@ -9,8 +9,7 @@ namespace Exiled.Events.EventArgs.Player
 {
     using System.Collections.Generic;
 
-    using API.Features;
-
+    using Exiled.API.Features;
     using Exiled.API.Features.Hazards;
 
     using Hazards;

@@ -10,8 +10,8 @@ namespace Exiled.Events.Handlers
     using System;
     using System.Collections.Generic;
 
-    using API.Enums;
-    using API.Features.Items;
+    using Exiled.API.Enums;
+    using Exiled.API.Features.Items;
 
 #pragma warning disable IDE0079
 #pragma warning disable IDE0060
