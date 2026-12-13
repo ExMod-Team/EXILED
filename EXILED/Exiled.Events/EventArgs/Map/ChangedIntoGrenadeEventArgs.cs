@@ -21,18 +21,18 @@ namespace Exiled.Events.EventArgs.Map
         /// <summary>
         /// Initializes a new instance of the <see cref="ChangedIntoGrenadeEventArgs"/> class.
         /// </summary>
-        /// <param name="pickup">The <see cref="API.Features.Pickups.Pickup"/> being changed.</param>
+        /// <param name="pickup">The <see cref="Pickup"/> being changed.</param>
         /// <param name="projectile">The <see cref="TimeGrenadeProjectile"/>.</param>
         public ChangedIntoGrenadeEventArgs(TimedGrenadePickup pickup, ThrownProjectile projectile)
         {
-            Pickup = API.Features.Pickups.Pickup.Get<GrenadePickup>(pickup);
-            Projectile = API.Features.Pickups.Pickup.Get<Projectile>(projectile);
+            Grenade = Pickup.Get<GrenadePickup>(pickup);
+            Projectile = Pickup.Get<Projectile>(projectile);
         }
 
         /// <summary>
         /// Gets a value indicating the pickup that changed into a grenade.
         /// </summary>
-        public GrenadePickup Pickup { get; }
+        public GrenadePickup Grenade { get; }
 
         /// <summary>
         /// Gets a value indicating the projectile that spawned.
@@ -40,6 +40,6 @@ namespace Exiled.Events.EventArgs.Map
         public Projectile Projectile { get; }
 
         /// <inheritdoc/>
-        Pickup IPickupEvent.Pickup => Pickup;
+        Pickup IPickupEvent.Pickup => Grenade;
     }
 }
