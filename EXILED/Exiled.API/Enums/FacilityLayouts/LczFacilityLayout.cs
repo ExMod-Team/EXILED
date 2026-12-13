@@ -26,26 +26,26 @@ namespace Exiled.API.Enums
         /// <summary>
         /// See <see cref="LczFacilityLayout"/> for details.
         /// </summary>
-        Clothes,
+        Zag,
 
         /// <summary>
         /// See <see cref="LczFacilityLayout"/> for details.
         /// </summary>
-        Stool,
+        Mirror,
 
         /// <summary>
         /// See <see cref="LczFacilityLayout"/> for details.
         /// </summary>
-        Controller,
+        Pitcher,
 
         /// <summary>
         /// See <see cref="LczFacilityLayout"/> for details.
         /// </summary>
-        Brain,
+        Heart,
 
         /// <summary>
         /// See <see cref="LczFacilityLayout"/> for details.
         /// </summary>
-        Skull,
+        Boxy,
     }
 }

@@ -26,7 +26,7 @@ namespace Exiled.API.Features
     /// <summary>
     /// Wrapper class for <see cref="BaseEmergencyGenerator"/>.
     /// </summary>
-    public class EmergencyGenerator : IWrapper<BaseEmergencyGenerator>, IWorldSpace, IStructureSync
+    public class EmergencyGenerator : IWrapper<BaseEmergencyGenerator>, IWorldSpace
     {
         /// <summary>
         /// A <see cref="List{T}"/> of <see cref="EmergencyGenerator"/> on the map.
@@ -40,7 +40,6 @@ namespace Exiled.API.Features
         internal EmergencyGenerator(BaseEmergencyGenerator baseEmergencyGenerator)
         {
             Base = baseEmergencyGenerator;
-            PositionSync = baseEmergencyGenerator.GetComponent<SpawnableStructure>();
             BaseEmergencyGeneratorToEmergencyGenerator.Add(baseEmergencyGenerator, this);
         }
 
@@ -214,7 +213,7 @@ namespace Exiled.API.Features
             set
             {
                 Base.transform.position = value;
-                ((IStructureSync)this).Respawn();
+                Map.Respawn(Base);
             }
         }
 
@@ -227,13 +226,10 @@ namespace Exiled.API.Features
             get => Base.transform.rotation;
             set
             {
-                Base.transform.rotation = Quaternion.Euler(0, value.eulerAngles.y, 0);
-                ((IStructureSync)this).Respawn();
+                Base.transform.rotation = value;
+                Map.Respawn(Base);
             }
         }
-
-        /// <inheritdoc cref="IStructureSync.PositionSync"/>
-        public SpawnableStructure PositionSync { get; }
 
         /// <summary>
         /// Gets or sets the required permissions to interact with the emergencyGenerator.

@@ -26,26 +26,13 @@ namespace Exiled.API.Enums
         /// <summary>
         /// See <see cref="EzFacilityLayout"/> for details.
         /// </summary>
-        Rectangles,
+        /// <remarks>Screw you NW. (the layout images are nearly identical, and look horrendous (try looking w 079)).</remarks>
+        Ez1,
 
         /// <summary>
         /// See <see cref="EzFacilityLayout"/> for details.
         /// </summary>
-        Handbag,
-
-        /// <summary>
-        /// See <see cref="EzFacilityLayout"/> for details.
-        /// </summary>
-        Fractured,
-
-        /// <summary>
-        /// See <see cref="EzFacilityLayout"/> for details.
-        /// </summary>
-        L,
-
-        /// <summary>
-        /// See <see cref="EzFacilityLayout"/> for details.
-        /// </summary>
-        Mogus,
+        /// <remarks>Screw you NW. (the layout images are nearly identical, and look horrendous (try looking w 079)).</remarks>
+        Ez2,
     }
 }
