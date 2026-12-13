@@ -17,7 +17,7 @@ namespace Exiled.API.Features.Toys
     using CameraType = Enums.CameraType;
 
     /// <summary>
-    /// A wrapper class for <see cref="AdminToys.AdminToyBase"/>.
+    /// A wrapper class for <see cref="AdminToyBase"/>.
     /// </summary>
     public class CameraToy : AdminToy, IWrapper<Scp079CameraToy>
     {

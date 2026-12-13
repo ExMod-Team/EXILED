@@ -32,12 +32,12 @@ namespace Exiled.Events.Patches.Generic
     internal class AmmoDrainAutomatic
     {
         /// <summary>
-        /// Constructs instructions for modifying ammo by <see cref="Exiled.API.Features.Items.Firearm.AmmoDrain"/>.
+        /// Constructs instructions for modifying ammo by <see cref="API.Features.Items.Firearm.AmmoDrain"/>.
         /// </summary>
         /// <param name="firearm">Firearm local variable.</param>
         /// <param name="ammoDrain">AmmoDrain local variable..</param>
         /// <param name="continueLabel">Label for help.</param>
-        /// <returns>Instructions for <see cref="Exiled.API.Features.Items.Firearm.AmmoDrain"/>.</returns>
+        /// <returns>Instructions for <see cref="API.Features.Items.Firearm.AmmoDrain"/>.</returns>
         internal static IEnumerable<CodeInstruction> GetInstructions(LocalBuilder firearm, LocalBuilder ammoDrain, Label continueLabel)
         {
             // set ammoDrain to 1 by default
@@ -182,8 +182,9 @@ namespace Exiled.Events.Patches.Generic
             // insert default instructions for getting ammo drain
             newInstructions.InsertRange(0, AmmoDrainAutomatic.GetInstructions(firearm, ammoDrain, cnt));
 
+            // Math.Min(..., magazine.AmmoStored): since 15.0 the last PumpActionModule.AmmoStored read is the refund of chambered shells, so anchor on the magazine read.
             int offset = 1;
-            int index = newInstructions.FindLastIndex(i => i.Calls(PropertyGetter(typeof(PumpActionModule), nameof(PumpActionModule.AmmoStored)))) + offset;
+            int index = newInstructions.FindLastIndex(i => i.Calls(PropertyGetter(typeof(IAmmoContainerModule), nameof(IAmmoContainerModule.AmmoStored)))) + offset;
 
             // divide max ammo by AmmoDrain
             // we cant cock more ammo than we have in primary magazine, so we limit it due ammo drain

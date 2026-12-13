@@ -8,6 +8,7 @@
 namespace Exiled.Events.Patches.Events.Scp173
 {
     using System.Collections.Generic;
+    using System.Reflection;
     using System.Reflection.Emit;
 
     using Exiled.API.Features.Pools;
@@ -16,7 +17,6 @@ namespace Exiled.Events.Patches.Events.Scp173
 
     using HarmonyLib;
 
-    using PlayerRoles.PlayableScps;
     using PlayerRoles.PlayableScps.Scp173;
     using PlayerRoles.Subroutines;
 
@@ -36,8 +36,9 @@ namespace Exiled.Events.Patches.Events.Scp173
 
             Label continueLabel = generator.DefineLabel();
 
+            // if (!GetObservationStatus(...)) return false;
             int offset = 4;
-            int index = newInstructions.FindIndex(x => x.Calls(PropertyGetter(typeof(VisionInformation), nameof(VisionInformation.IsLooking)))) + offset;
+            int index = newInstructions.FindIndex(x => x.opcode == OpCodes.Call && x.operand is MethodInfo { Name: nameof(Scp173ObserversTracker.GetObservationStatus) }) + offset;
             newInstructions.InsertRange(index, new CodeInstruction[]
             {
                 // Player.Get(target)

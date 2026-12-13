@@ -37,45 +37,43 @@ namespace Exiled.Events.Patches.Events.Player
 
             LocalBuilder ev = generator.DeclareLocal(typeof(MakingNoiseEventArgs));
 
-            int offset = -1;
-            int index = newInstructions.FindIndex(x => x.Is(OpCodes.Callvirt, PropertyGetter(typeof(PlayerEffectsController), nameof(PlayerEffectsController.AllEffects)))) + offset;
+            int index = newInstructions.FindLastIndex(x => x.opcode == OpCodes.Ldarg_0);
 
-            newInstructions.InsertRange(
-                index,
-                new[]
-                {
-                    // Player player = Player.Get(thus.OwnerHub);
-                    new(OpCodes.Ldarg_0),
-                    new(OpCodes.Callvirt, PropertyGetter(typeof(AnimatedCharacterModel), nameof(AnimatedCharacterModel.OwnerHub))),
-                    new(OpCodes.Call, Method(typeof(Player), nameof(Player.Get), new[] { typeof(ReferenceHub) })),
+            // just a heads up, AnimatedCharacterModel.OnFootstepPlayed is on the stack where this code is inserted.
+            newInstructions.InsertRange(index, [
+                // Player player = Player.Get(thus.OwnerHub);
+                new CodeInstruction(OpCodes.Ldarg_0).MoveLabelsFrom(newInstructions[index]),
+                new(OpCodes.Callvirt, PropertyGetter(typeof(AnimatedCharacterModel), nameof(AnimatedCharacterModel.OwnerHub))),
+                new(OpCodes.Call, Method(typeof(Player), nameof(Player.Get), [typeof(ReferenceHub)])),
 
-                    // this
-                    new(OpCodes.Ldloc_0),
+                // distance
+                new(OpCodes.Ldloc_0),
 
-                    // true
-                    new(OpCodes.Ldc_I4_1),
+                // true
+                new(OpCodes.Ldc_I4_1),
 
-                    // MakingNoiseEventArgs ev = new(player, this, true);
-                    new(OpCodes.Newobj, GetDeclaredConstructors(typeof(MakingNoiseEventArgs))[0]),
-                    new(OpCodes.Dup),
-                    new(OpCodes.Dup),
-                    new(OpCodes.Stloc_S, ev.LocalIndex),
+                // MakingNoiseEventArgs ev = new(player, distance, true);
+                new(OpCodes.Newobj, GetDeclaredConstructors(typeof(MakingNoiseEventArgs))[0]),
+                new(OpCodes.Dup),
+                new(OpCodes.Dup),
+                new(OpCodes.Stloc_S, ev.LocalIndex),
 
-                    // Handlers.Player.OnMakingNoise(ev);
-                    new(OpCodes.Call, Method(typeof(Handlers.Player), nameof(Handlers.Player.OnMakingNoise))),
+                // Handlers.Player.OnMakingNoise(ev);
+                new(OpCodes.Call, Method(typeof(Handlers.Player), nameof(Handlers.Player.OnMakingNoise))),
 
-                    // if (!ev.IsAllowed)
-                    //      return;
-                    new(OpCodes.Callvirt, PropertyGetter(typeof(MakingNoiseEventArgs), nameof(MakingNoiseEventArgs.IsAllowed))),
-                    new(OpCodes.Brtrue_S, continueLabel),
+                // if (!ev.IsAllowed)
+                //      return;
+                new(OpCodes.Callvirt, PropertyGetter(typeof(MakingNoiseEventArgs), nameof(MakingNoiseEventArgs.IsAllowed))),
+                new(OpCodes.Brtrue_S, continueLabel),
 
-                    new(OpCodes.Ret),
+                new(OpCodes.Pop),
+                new(OpCodes.Ret),
 
-                    // distance = ev.Distance;
-                    new CodeInstruction(OpCodes.Ldloc_S, ev.LocalIndex).WithLabels(continueLabel),
-                    new(OpCodes.Callvirt, PropertyGetter(typeof(MakingNoiseEventArgs), nameof(MakingNoiseEventArgs.Distance))),
-                    new(OpCodes.Stloc_0),
-                });
+                // distance = ev.Distance;
+                new CodeInstruction(OpCodes.Ldloc_S, ev.LocalIndex).WithLabels(continueLabel),
+                new(OpCodes.Callvirt, PropertyGetter(typeof(MakingNoiseEventArgs), nameof(MakingNoiseEventArgs.Distance))),
+                new(OpCodes.Stloc_0),
+            ]);
 
             for (int z = 0; z < newInstructions.Count; z++)
                 yield return newInstructions[z];

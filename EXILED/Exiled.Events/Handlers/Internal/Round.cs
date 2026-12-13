@@ -34,7 +34,6 @@ namespace Exiled.Events.Handlers.Internal
     using InventorySystem.Items;
     using InventorySystem.Items.Firearms.Attachments;
     using InventorySystem.Items.Firearms.Attachments.Components;
-    using InventorySystem.Items.Usables;
     using InventorySystem.Items.Usables.Scp330;
 
     using Mirror;
@@ -63,9 +62,6 @@ namespace Exiled.Events.Handlers.Internal
         /// </summary>
         /// <remarks>This is required to check if we can skip writing all the data for a fake role without looking inside the stack trace (very expensive compared to the patch at <see cref="RoleSyncCallerCheck"/>).</remarks>
         internal static bool SendingNewRoleInfo { get; set; }
-
-        /// <inheritdoc cref="Handlers.Player.OnUsedItem" />
-        public static void OnServerOnUsingCompleted(ReferenceHub hub, UsableItem usable) => Handlers.Player.OnUsedItem(new(hub, usable, false));
 
         /// <inheritdoc cref="Handlers.Server.OnWaitingForPlayers" />
         public static void OnWaitingForPlayers()
@@ -278,7 +274,9 @@ namespace Exiled.Events.Handlers.Internal
             return data.Role;
         }
 
-        /// <inheritdoc cref="Handlers.Warhead.OnDetonated()"/>
+        /// <summary>
+        /// Called after the warhead has been detonated. Hooked to <see cref="Handlers.Warhead.Detonated"/>.
+        /// </summary>
         public static void OnWarheadDetonated()
         {
             // fix for black candy

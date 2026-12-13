@@ -24,6 +24,8 @@ namespace Exiled.Loader
     using Exiled.Loader.GHApi.Settings;
     using Exiled.Loader.Models;
 
+    using LabApi.Loader;
+
     using ServerOutput;
 
 #pragma warning disable SA1310 // Field names should not contain underscore
@@ -117,7 +119,9 @@ namespace Exiled.Loader
             try
             {
                 using HttpClient client = CreateHttpClient();
-                if (Busy = FindUpdate(client, !LabApi.Loader.PluginLoader.Dependencies.Any(x => x.GetName().Name == "Exiled.API"), out NewVersion newVersion))
+
+                Busy = FindUpdate(client, PluginLoader.Dependencies.All(x => x.GetName().Name != "Exiled.API"), out NewVersion newVersion);
+                if (Busy)
                     Update(client, newVersion);
             }
             catch (Exception e)

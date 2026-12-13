@@ -194,19 +194,6 @@ namespace Exiled.API.Features
         public static float LateJoinTime => ConfigFile.ServerConfig.GetFloat(RoleAssigner.LateJoinKey, 0f);
 
         /// <summary>
-        /// Gets or sets a value indicating whether the server is marked as Heavily Modded.
-        /// <remarks>
-        /// Read the VSR for more info about its usage.
-        /// </remarks>
-        /// </summary>
-        [Obsolete("This field has been deleted because it used the wrong field (TransparentlyModded)")]
-        public static bool IsHeavilyModded
-        {
-            get => false;
-            set => _ = value;
-        }
-
-        /// <summary>
         /// Gets or sets a value indicating whether the server is marked as Transparently Modded.
         /// <remarks>
         /// It is not used now, wait for a new VSR update.
@@ -261,16 +248,15 @@ namespace Exiled.API.Features
         /// Restarts the server, reconnects all players.
         /// </summary>
         /// <seealso cref="RestartRedirect(ushort)"/>
-        public static void Restart() => Round.Restart(false, true, ServerStatic.NextRoundAction.Restart);
+        public static void Restart() => Round.Restart(true, ServerStatic.NextRoundAction.Restart);
 
         /// <summary>
         /// Restarts the server with specified options.
         /// </summary>
-        /// <param name="fastRestart">Indicates whether the restart should be fast.</param>
         /// <param name="overrideRestartAction">Indicates whether to override the default restart action.</param>
         /// <param name="restartAction">Specifies the action to perform after the restart.</param>
-        public static void Restart(bool fastRestart, bool overrideRestartAction = false, ServerStatic.NextRoundAction restartAction = ServerStatic.NextRoundAction.DoNothing) =>
-            Round.Restart(fastRestart, overrideRestartAction, restartAction);
+        public static void Restart(bool overrideRestartAction = false, ServerStatic.NextRoundAction restartAction = ServerStatic.NextRoundAction.DoNothing) =>
+            Round.Restart(overrideRestartAction, restartAction);
 
         /// <summary>
         /// Shutdowns the server, disconnects all players.
@@ -294,7 +280,7 @@ namespace Exiled.API.Features
         /// <remarks>If the returned value is <see langword="false"/>, the server won't restart.</remarks>
         public static bool RestartRedirect(ushort redirectPort)
         {
-            NetworkServer.SendToAll(new RoundRestartMessage(RoundRestartType.RedirectRestart, 0.0f, redirectPort, true, false));
+            NetworkServer.SendToAll(new RoundRestartMessage(redirectPort, 0.0f));
             Timing.CallDelayed(0.5f, Restart);
 
             return true;
@@ -304,13 +290,12 @@ namespace Exiled.API.Features
         /// Redirects players to a server on another port, restarts the current server.
         /// </summary>
         /// <param name="redirectPort">The port to redirect players to.</param>
-        /// <param name="fastRestart">Indicates whether the restart should be fast.</param>
         /// <param name="overrideRestartAction">Indicates whether to override the default restart action.</param>
         /// <param name="restartAction">Specifies the action to perform after the restart.</param>
-        public static void RestartRedirect(ushort redirectPort, bool fastRestart, bool overrideRestartAction = false, ServerStatic.NextRoundAction restartAction = ServerStatic.NextRoundAction.DoNothing)
+        public static void RestartRedirect(ushort redirectPort, bool overrideRestartAction = false, ServerStatic.NextRoundAction restartAction = ServerStatic.NextRoundAction.DoNothing)
         {
-            NetworkServer.SendToAll(new RoundRestartMessage(RoundRestartType.RedirectRestart, 0.0f, redirectPort, true, false));
-            Timing.CallDelayed(0.5f, () => { Restart(fastRestart, overrideRestartAction, restartAction); });
+            NetworkServer.SendToAll(new RoundRestartMessage(redirectPort, 0.0f));
+            Timing.CallDelayed(0.5f, () => { Restart(overrideRestartAction, restartAction); });
         }
 
         /// <summary>
@@ -321,7 +306,7 @@ namespace Exiled.API.Features
         /// <remarks>If the returned value is <see langword="false"/>, the server won't shutdown.</remarks>
         public static bool ShutdownRedirect(ushort redirectPort)
         {
-            NetworkServer.SendToAll(new RoundRestartMessage(RoundRestartType.RedirectRestart, 0.0f, redirectPort, true, false));
+            NetworkServer.SendToAll(new RoundRestartMessage(redirectPort, 0.0f));
             Timing.CallDelayed(0.5f, Shutdown);
 
             return true;
@@ -335,7 +320,7 @@ namespace Exiled.API.Features
         /// <param name="suppressShutdownBroadcast">Indicates whether to suppress the broadcast notification about the shutdown.</param>
         public static void ShutdownRedirect(ushort redirectPort, bool quit, bool suppressShutdownBroadcast = false)
         {
-            NetworkServer.SendToAll(new RoundRestartMessage(RoundRestartType.RedirectRestart, 0.0f, redirectPort, true, false));
+            NetworkServer.SendToAll(new RoundRestartMessage(redirectPort, 0.0f));
             Timing.CallDelayed(0.5f, () => { Shutdown(quit, suppressShutdownBroadcast); });
         }
 

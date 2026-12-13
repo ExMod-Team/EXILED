@@ -12,6 +12,7 @@ namespace Exiled.Events.Patches.Fixes
 
     using HarmonyLib;
 
+    using InventorySystem.Items;
     using InventorySystem.Items.Autosync;
     using InventorySystem.Items.MicroHID.Modules;
 
@@ -21,9 +22,6 @@ namespace Exiled.Events.Patches.Fixes
     [HarmonyPatch(typeof(CycleSyncModule), nameof(CycleSyncModule.Update))]
     internal static class ServerHubMicroHidFix
     {
-        private static bool Prefix(CycleSyncModule __instance)
-        {
-            return __instance.MicroHid.InstantiationStatus == AutosyncInstantiationStatus.InventoryInstance;
-        }
+        private static bool Prefix(CycleSyncModule __instance) => __instance.MicroHid.InstantiationStatus == AutosyncInstantiationStatus.InventoryInstance;
     }
 }

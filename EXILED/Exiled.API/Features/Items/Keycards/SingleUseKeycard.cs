@@ -50,7 +50,8 @@ namespace Exiled.API.Features.Items.Keycards
         /// <summary>
         /// Gets or sets the amount of uses remaining on the keycard.
         /// </summary>
-        /// <remarks>Multiple uses can look strange for clients (they'll run the discard animation, but can reselect the keycard)
+        /// <remarks>
+        /// Multiple uses can look strange for clients (they'll run the discard animation, but can reselect the keycard)
         /// <br/><br/>
         /// Setting this to 0 or lower will destroy the keycard.
         /// </remarks>

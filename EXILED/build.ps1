@@ -51,4 +51,7 @@ if ($BuildNuGet) {
     Write-Host "Generating NuGet package for version $Version"
 
     nuget pack Exiled/Exiled.nuspec -Version $Version -Properties Year=$Year
+    if ($LASTEXITCODE -ne 0) {
+        exit $LASTEXITCODE
+    }
 }

@@ -9,6 +9,7 @@ namespace Exiled.Events.EventArgs.Player
 {
     using Exiled.API.Features;
     using Exiled.API.Features.DamageHandlers;
+    using Exiled.API.Features.Ragdoll;
 
     using Interfaces;
 

@@ -201,11 +201,6 @@ namespace Exiled.API.Features
         /// <summary>
         /// Restarts the round with custom settings.
         /// </summary>
-        /// <param name="fastRestart">
-        /// Indicates whether it'll be a fast restart.
-        /// If it's a fast restart, then players won't be reconnected from
-        /// the server; otherwise, they will.
-        /// </param>
         /// <param name="overrideRestartAction">
         /// Overrides a value of <see cref="ServerStatic.NextRoundAction"/>.
         /// Makes sense if someone used a command to set another action.
@@ -218,25 +213,18 @@ namespace Exiled.API.Features
         /// <see cref="ServerStatic.NextRoundAction.Shutdown"/> - shutdowns the server, also disconnects all players.
         /// </para>
         /// </param>
-        public static void Restart(bool fastRestart = true, bool overrideRestartAction = false, ServerStatic.NextRoundAction restartAction = ServerStatic.NextRoundAction.DoNothing)
+        public static void Restart(bool overrideRestartAction = false, ServerStatic.NextRoundAction restartAction = ServerStatic.NextRoundAction.DoNothing)
         {
             if (overrideRestartAction)
                 ServerStatic.StopNextRound = restartAction;
 
-            // Great hack since the game has no
-            // hard dependency on 'CustomNetworkManager.EnableFastRestart'
-            bool oldValue = CustomNetworkManager.EnableFastRestart;
-            CustomNetworkManager.EnableFastRestart = fastRestart;
-
-            RoundRestart.InitiateRoundRestart();
-
-            CustomNetworkManager.EnableFastRestart = oldValue;
+            RoundRestart.ServerRestartRound();
         }
 
         /// <summary>
         /// Restarts the round silently.
         /// </summary>
-        public static void RestartSilently() => Restart(true, true, ServerStatic.NextRoundAction.DoNothing);
+        public static void RestartSilently() => Restart(true);
 
         /// <summary>
         /// Forces the round to end, regardless of which factions are alive.

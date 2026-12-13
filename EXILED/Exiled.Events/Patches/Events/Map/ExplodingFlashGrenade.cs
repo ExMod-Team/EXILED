@@ -79,6 +79,10 @@ namespace Exiled.Events.Patches.Events.Map
                 if (!IndividualFriendlyFire.CheckFriendlyFirePlayer(instance.PreviousOwner, player.ReferenceHub) && instance.PreviousOwner.LifeIdentifier != player.Footprint.LifeIdentifier)
                     continue;
 
+                // Since 15.0 the game skips roles that are immune at the moment (SCP-106 while stalking, for example).
+                if (player.ReferenceHub.roleManager.CurrentRole is IFlashbangImmunityRole { FlashbangImmunity: true })
+                    continue;
+
                 if (Physics.Linecast(instance.transform.position, player.CameraTransform.position, instance.BlindingMask))
                     continue;
 

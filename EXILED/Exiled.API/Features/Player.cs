@@ -14,8 +14,6 @@ namespace Exiled.API.Features
     using System.Reflection;
     using System.Runtime.CompilerServices;
 
-    using AudioPooling;
-
     using Core;
 
     using CustomPlayerEffects;
@@ -54,6 +52,7 @@ namespace Exiled.API.Features
     using InventorySystem.Items.Firearms.BasicMessages;
     using InventorySystem.Items.Firearms.Modules;
     using InventorySystem.Items.Firearms.ShotEvents;
+    using InventorySystem.Items.Identifiers;
     using InventorySystem.Items.Usables;
     using InventorySystem.Items.Usables.Scp330;
 
@@ -493,8 +492,8 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets or sets a value indicating whether the player is allowed to enter noclip mode.
         /// </summary>
-        /// <remarks>For forcing the player into noclip mode, see <see cref="FpcRole.IsNoclipEnabled"/>.</remarks>
-        /// <seealso cref="FpcRole.IsNoclipEnabled"/>
+        /// <remarks>For forcing the player into noclip mode, see <see cref="IsNoclipEnabled"/>.</remarks>
+        /// <seealso cref="IsNoclipEnabled"/>
         public bool IsNoclipPermitted
         {
             get => FpcNoclip.IsPermitted(ReferenceHub);
@@ -609,9 +608,9 @@ namespace Exiled.API.Features
         /// Gets a <see cref="Roles.Role"/> that is unique to this player and this class. This allows modification of various aspects related to the role solely.
         /// <para>
         /// The type of the Role is different based on the <see cref="RoleTypeId"/> of the player, and casting should be used to modify the role.
-        /// <br /><see cref="RoleTypeId.Spectator"/> = <see cref="Roles.SpectatorRole"/>.
-        /// <br /><see cref="RoleTypeId.Overwatch"/> = <see cref="Roles.OverwatchRole"/>.
-        /// <br /><see cref="RoleTypeId.None"/> = <see cref="Roles.NoneRole"/>.
+        /// <br /><see cref="RoleTypeId.Spectator"/> = <see cref="SpectatorRole"/>.
+        /// <br /><see cref="RoleTypeId.Overwatch"/> = <see cref="OverwatchRole"/>.
+        /// <br /><see cref="RoleTypeId.None"/> = <see cref="NoneRole"/>.
         /// <br /><see cref="RoleTypeId.Scp049"/> = <see cref="Scp049Role"/>.
         /// <br /><see cref="RoleTypeId.Scp0492"/> = <see cref="Scp0492Role"/>.
         /// <br /><see cref="RoleTypeId.Scp079"/> = <see cref="Scp079Role"/>.
@@ -633,7 +632,14 @@ namespace Exiled.API.Features
         /// <seealso cref="Role.Set(RoleTypeId, SpawnReason, RoleSpawnFlags)"/>
         public Role Role
         {
-            get => role ??= Role.Create(RoleManager.CurrentRole);
+            get
+            {
+                if (!RoleManager._anySet)
+                    throw new InvalidOperationException("Role cannot be accessed until the player is initialized!");
+
+                return role ??= Role.Create(RoleManager.CurrentRole);
+            }
+
             internal set
             {
                 PreviousRole = role?.Type ?? RoleTypeId.None;
@@ -917,9 +923,9 @@ namespace Exiled.API.Features
                 if (value.HasFlag(WearableElementType.ArmorDefault))
                 {
                     ItemType displayedArmor = value.HasFlag(WearableElementType.ArmorLight) ? ItemType.ArmorLight :
-                        value.HasFlag(WearableElementType.ArmorCombat) ? ItemType.ArmorCombat :
-                        value.HasFlag(WearableElementType.ArmorHeavy) ? ItemType.ArmorHeavy :
-                        CurrentArmor?.Type ?? ItemType.None;
+                                              value.HasFlag(WearableElementType.ArmorCombat) ? ItemType.ArmorCombat :
+                                              value.HasFlag(WearableElementType.ArmorHeavy) ? ItemType.ArmorHeavy :
+                                              CurrentArmor?.Type ?? ItemType.None;
 
                     if (displayedArmor is not ItemType.None)
                         WearableSync.PayloadWriter.WriteSByte((sbyte)displayedArmor);
@@ -1074,12 +1080,6 @@ namespace Exiled.API.Features
         /// Gets a <see cref="IEnumerable{T}"/> of all active Artificial Health processes on the player.
         /// </summary>
         public IEnumerable<AhpProcess> ActiveArtificialHealthProcesses => ReferenceHub.playerStats.GetModule<AhpStat>()._activeProcesses;
-
-        /// <summary>
-        /// Gets the player's <see cref="PlayerStatsSystem.HumeShieldStat"/>.
-        /// </summary>
-        [Obsolete("Use " + nameof(CustomHumeShieldStat) + " instead.")]
-        public HumeShieldStat HumeShieldStat => CustomHumeShieldStat;
 
         /// <summary>
         /// Gets or sets the item in the player's hand. Value will be <see langword="null"/> if the player is not holding anything.
@@ -1946,8 +1946,10 @@ namespace Exiled.API.Features
         /// Adds a <see cref="Func{Player, RoleData}"/> from a <see cref="Player"/> to a <see cref="RoleTypeId"/> that is used every time this players role changes.
         /// </summary>
         /// <param name="generator">The function that determines if this players role will be faked (to a viewer) after their role changes.</param>
-        /// <remarks>The first Func in <see cref="FakeRoleGenerator"/> that returns a RoleData that is not <see cref="RoleData.None"/> will be used for faking appearance.
-        /// <para>An example use case would be to make a scientist appear as a Class-D to all other Class-D, that Func would look like:
+        /// <remarks>
+        /// The first Func in <see cref="FakeRoleGenerator"/> that returns a RoleData that is not <see cref="RoleData.None"/> will be used for faking appearance.
+        /// <para>
+        /// An example use case would be to make a scientist appear as a Class-D to all other Class-D, that Func would look like:
         /// <code>
         /// player => player.Role.Team is Team.ClassD ? new RoleData(RoleTypeId.ClassD) : RoleData.None
         /// </code>
@@ -1966,7 +1968,7 @@ namespace Exiled.API.Features
                     continue;
 
                 if (viewer != this || data.DataAuthority.HasFlag(RoleData.Authority.AffectSelf))
-                    FakeRoles[viewer] = data;
+                    viewer.FakeRoles[this] = data;
             }
         }
 
@@ -2513,7 +2515,7 @@ namespace Exiled.API.Features
         /// <param name="force">The throw force.</param>
         /// <param name="armorPenetration">The armor penetration amount.</param>
         public void Hurt(Player attacker, float damage, Vector3 force = default, int armorPenetration = 0) =>
-            Hurt(new ExplosionDamageHandler(attacker.Footprint, force, damage, armorPenetration, ExplosionType.Grenade));
+            Hurt(new ExplosionDamageHandler(attacker.Footprint, Footprint, force, damage, armorPenetration, ExplosionType.Grenade));
 
         /// <summary>
         /// Hurts the player.
@@ -3363,7 +3365,7 @@ namespace Exiled.API.Features
         /// <param name="candyType">The <see cref="CandyKindID"/> to remove.</param>
         /// <param name="removeAll">Remove all candy of that type.</param>
         /// <returns><see langword="true"/> if a candy was removed.</returns>
-        public bool TryRemoveCandу(CandyKindID candyType, bool removeAll = false)
+        public bool TryRemoveCandy(CandyKindID candyType, bool removeAll = false)
         {
             foreach (Item item in Items)
             {
@@ -3589,7 +3591,7 @@ namespace Exiled.API.Features
             if (!AlphaWarheadController.SingletonSet)
                 return false;
 
-            MirrorExtensions.SendFakeTargetRpc(this, AlphaWarheadController.Singleton.netIdentity, typeof(AlphaWarheadController), nameof(AlphaWarheadController.RpcShake), achieve);
+            MirrorExtensions.SendFakeTargetRpc(this, AlphaWarheadController.Singleton.netIdentity, typeof(AlphaWarheadController), nameof(AlphaWarheadController.RpcDetonate), achieve);
             return true;
         }
 
@@ -3600,7 +3602,7 @@ namespace Exiled.API.Features
         /// <returns><c>true</c> if an ElevatorSquish instance was found; otherwise, <c>false</c>.</returns>
         public bool PlaySquishSound(Vector3 position)
         {
-            ElevatorSquish squishInstance = UnityEngine.Object.FindFirstObjectByType<ElevatorSquish>();
+            ElevatorSquish squishInstance = UnityEngine.Object.FindAnyObjectByType<ElevatorSquish>();
 
             if (squishInstance == null)
                 return false;
@@ -3670,7 +3672,7 @@ namespace Exiled.API.Features
         /// </summary>
         /// <remarks>This will only function if the player's <see cref="FpcRole.IsHumeShieldedRole"/> is <see langword="true"/>.</remarks>
         public void PlayShieldBreakSound()
-        => new PlayerRoles.PlayableScps.HumeShield.DynamicHumeShieldController.ShieldBreakMessage() { Target = ReferenceHub }.SendToAuthenticated();
+        => new PlayerRoles.PlayableScps.HumeShield.DynamicHumeShieldController.ShieldBreakMessage() { TargetNetId = ReferenceHub.netId }.SendToAuthenticated();
 
         /// <summary>
         /// Gets a <see cref="StatBase"/> module from the player's <see cref="PlayerStats"/> component.
@@ -4076,25 +4078,21 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="newPort">New port.</param>
         /// <param name="delay">Player reconnection delay.</param>
-        /// <param name="reconnect">Whether player should be reconnected.</param>
         /// <param name="roundRestartType">Type of round restart.</param>
-        public void Reconnect(ushort newPort = 0, float delay = 5, bool reconnect = true, RoundRestartType roundRestartType = RoundRestartType.FullRestart)
+        public void Reconnect(ushort newPort = 0, float delay = 5, RoundRestartType roundRestartType = RoundRestartType.ServerRebootRestart)
         {
             if (newPort != 0)
-                roundRestartType = newPort == Server.Port && roundRestartType is RoundRestartType.RedirectRestart ? RoundRestartType.FullRestart : RoundRestartType.RedirectRestart;
+                roundRestartType = newPort == Server.Port && roundRestartType is RoundRestartType.RedirectRestart ? RoundRestartType.ServerRebootRestart : RoundRestartType.RedirectRestart;
 
-            Connection.Send(new RoundRestartMessage(roundRestartType, delay, newPort, reconnect, false));
+            RoundRestartMessage roundRestart = roundRestartType switch
+            {
+                RoundRestartType.ServerRebootRestart => new RoundRestartMessage(delay),
+                RoundRestartType.RedirectRestart => new RoundRestartMessage(newPort, delay),
+                _ => new RoundRestartMessage(),
+            };
+
+            Connection.Send(roundRestart);
         }
-
-        /// <inheritdoc cref="MirrorExtensions.PlayGunSound(Player, Vector3, ItemType, byte, byte)"/>
-        [Obsolete("Use PlayGunSound(Player, Vector3, FirearmType, byte, byte) instead.")]
-        public void PlayGunSound(ItemType type, byte volume, byte audioClipId = 0)
-            => PlayGunSound(type.GetFirearmType(), volume, audioClipId);
-
-        /// <inheritdoc cref="MirrorExtensions.PlayGunSound(Player, FirearmType, int, Vector3, MixerChannel, float?, float?)"/>
-        [Obsolete("Use Player::PlayGunSound(FirearmType, int, Vector3, MixerChannel, float?, float?) instead of this.")]
-        public void PlayGunSound(FirearmType itemType, float pitch = 1, int clipIndex = 0)
-            => this.PlayGunSound(itemType, clipIndex, Position, pitch: pitch);
 
         /// <inheritdoc cref="Map.PlaceBlood(Vector3, Vector3)"/>
         public void PlaceBlood(Vector3 direction) => Map.PlaceBlood(Position, direction);
@@ -4219,7 +4217,7 @@ namespace Exiled.API.Features
                 nameof(TeslaGate) => TeslaGate.List.GetRandomValue(),
                 nameof(Player) => Dictionary.Values.GetRandomValue(),
                 nameof(Pickup) => Pickup.BaseToPickup.GetRandomValue().Value,
-                nameof(Ragdoll) => Ragdoll.List.GetRandomValue(),
+                nameof(Ragdoll) => Ragdoll.Ragdoll.List.GetRandomValue(),
                 nameof(Locker) => Lockers.Locker.Random().Base,
                 nameof(Generator) => Generator.List.GetRandomValue(),
                 nameof(Window) => Window.List.GetRandomValue(),
@@ -4455,6 +4453,6 @@ namespace Exiled.API.Features
         /// Converts the player in a human-readable format.
         /// </summary>
         /// <returns>A string containing Player-related data.</returns>
-        public override string ToString() => $"{Id} ({Nickname}) [{UserId}] *{(Role is null ? "No role" : Role)}*";
+        public override string ToString() => $"{Id} ({Nickname}) [{UserId}] *{(!RoleManager._anySet ? "No role" : Role)}*";
     }
 }

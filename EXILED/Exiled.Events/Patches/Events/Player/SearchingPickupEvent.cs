@@ -44,8 +44,9 @@ namespace Exiled.Events.Patches.Events.Player
 
             newInstructions[index].labels.Add(retLabel);
 
-            offset = 1;
-            index = newInstructions.FindIndex(instruction => instruction.opcode == OpCodes.Ret) + offset;
+            // session = request.Body; (insert after it, so ev.SearchSession is not overwritten by the game)
+            offset = 2;
+            index = newInstructions.FindIndex(instruction => instruction.Calls(PropertyGetter(typeof(SearchRequest), nameof(SearchRequest.Body)))) + offset;
 
             List<Label> logicLabels = newInstructions[index].ExtractLabels();
             newInstructions[index].labels.Add(skipLabel);

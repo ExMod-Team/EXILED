@@ -50,15 +50,26 @@ namespace Exiled.Events.Handlers.Internal
                 {
                     if (!prefabs.ContainsKey(prefab.Key))
                     {
-                        if (!prefab.Value.TryGetComponent(out NetworkBehaviour component))
+                        if (prefab.Value.TryGetComponent(out NetworkBehaviour component))
+                        {
+                            Log.Debug($"{prefab.Key}: {component.name}");
+
+                            prefabs.Add(prefab.Key, (prefab.Value, component));
+                        }
+                        else if (prefab.Value.TryGetComponent(out NetworkIdentity identity))
+                        {
+                            Log.Debug($"{prefab.Key}: {identity.name}");
+
+                            prefabs.Add(prefab.Key, (prefab.Value, identity));
+                        }
+                        else
                         {
                             Log.Error($"Failed to get component for prefab: {prefab.Value.name} ({prefab.Key})");
-                            continue;
+
+                            Log.Error("Components:");
+                            foreach (Component comp in prefab.Value.GetComponents<Component>())
+                                Log.Error($"- {comp.GetType().FullName}");
                         }
-
-                        Log.Debug($"{prefab.Key}: {component.name}");
-
-                        prefabs.Add(prefab.Key, (prefab.Value, component));
                     }
                 }
 

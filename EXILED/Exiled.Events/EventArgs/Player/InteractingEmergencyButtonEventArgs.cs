@@ -14,7 +14,7 @@ namespace Exiled.Events.EventArgs.Player
     using Interactables.Interobjects;
 
     /// <summary>
-    /// Contains all information before <see cref="Interactables.Interobjects.EmergencyDoorRelease"/> is pressed.
+    /// Contains all information before <see cref="EmergencyDoorRelease"/> is pressed.
     /// </summary>
     public class InteractingEmergencyButtonEventArgs : IDoorEvent, IPlayerEvent, IDeniableEvent
     {

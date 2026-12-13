@@ -11,6 +11,7 @@ namespace Exiled.Events.EventArgs.Item
 
     using Interfaces;
 
+    using InventorySystem.Items;
     using InventorySystem.Items.Firearms.Modules;
 
     /// <summary>

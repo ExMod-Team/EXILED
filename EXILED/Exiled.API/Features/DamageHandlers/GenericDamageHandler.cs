@@ -7,8 +7,6 @@
 
 namespace Exiled.API.Features.DamageHandlers
 {
-    using System;
-
     using Enums;
 
     using Exiled.API.Extensions;
@@ -16,6 +14,7 @@ namespace Exiled.API.Features.DamageHandlers
     using Footprinting;
 
     using InventorySystem;
+    using InventorySystem.Items;
     using InventorySystem.Items.Firearms.ShotEvents;
     using InventorySystem.Items.Scp1509;
 
@@ -28,6 +27,8 @@ namespace Exiled.API.Features.DamageHandlers
     using PlayerStatsSystem;
 
     using UnityEngine;
+
+    using static InventorySystem.Items.Firearms.Modules.DisruptorActionModule;
 
     /// <summary>
     /// Allows generic damage to a player.
@@ -118,7 +119,9 @@ namespace Exiled.API.Features.DamageHandlers
                 case DamageType.Recontainment:
                     Base = new RecontainmentDamageHandler(Attacker);
                     break;
-                case DamageType.Jailbird:
+                case DamageType.JailbirdOther:
+                case DamageType.JailbirdCharged:
+                case DamageType.JailbirdSwing:
                     Base = new JailbirdDamageHandler(Attacker.Hub, damage, Vector3.zero);
                     break;
                 case DamageType.Scp1509:
@@ -137,7 +140,7 @@ namespace Exiled.API.Features.DamageHandlers
                     Base = new MicroHidDamageHandler(damage, microHidOwner);
                     break;
                 case DamageType.ExplosionGrenade:
-                    Base = new ExplosionDamageHandler(attacker.Footprint, UnityEngine.Vector3.zero, damage, 0, ExplosionType.Grenade);
+                    Base = new ExplosionDamageHandler(attacker.Footprint, player.Footprint, UnityEngine.Vector3.zero, damage, 0, ExplosionType.Grenade);
                     break;
                 case DamageType.Firearm:
                 case DamageType.AK:
@@ -179,8 +182,17 @@ namespace Exiled.API.Features.DamageHandlers
                 case DamageType.Scp127:
                     GenericFirearm(damage, ItemType.GunSCP127);
                     break;
-                case DamageType.ParticleDisruptor:
-                    Base = new DisruptorDamageHandler(new DisruptorShotEvent(default, Attacker, InventorySystem.Items.Firearms.Modules.DisruptorActionModule.FiringState.FiringSingle), Vector3.up, damage);
+                case DamageType.ParticleDisruptorOther:
+                case DamageType.ParticleDisruptorRapidShot:
+                case DamageType.ParticleDisruptorSingleShot:
+                    FiringState state = damageType switch
+                    {
+                        DamageType.ParticleDisruptorRapidShot => FiringState.FiringRapid,
+                        DamageType.ParticleDisruptorSingleShot => FiringState.FiringSingle,
+                        DamageType.ParticleDisruptorOther => FiringState.None,
+                        _ => FiringState.None,
+                    };
+                    Base = new DisruptorDamageHandler(new DisruptorShotEvent(default, Attacker, state), Vector3.up, damage);
                     break;
                 case DamageType.Scp096Other:
                     Scp096Role curr096 = attacker.ReferenceHub.roleManager.CurrentRole as Scp096Role ?? new Scp096Role();
@@ -189,7 +201,7 @@ namespace Exiled.API.Features.DamageHandlers
 
                     Base = new Scp096DamageHandler(curr096, damage, Scp096DamageHandler.AttackType.SlapRight);
                     break;
-                case DamageType.Scp939None:
+                case DamageType.Scp939Other:
                     Scp939Role curr939 = attacker.ReferenceHub.roleManager.CurrentRole as Scp939Role ?? new Scp939Role();
 
                     curr939?._lastOwner = attacker.ReferenceHub;
@@ -247,22 +259,6 @@ namespace Exiled.API.Features.DamageHandlers
                     Base = new CustomReasonDamageHandler(damageText ?? genericDamageText, damage, cassieAnnouncement.Announcement);
                     break;
             }
-        }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GenericDamageHandler"/> class.
-        /// Transform input data to custom generic handler.
-        /// </summary>
-        /// <param name="player"> Current player (Target). </param>
-        /// <param name="attacker"> Attacker. </param>
-        /// <param name="damage"> Damage quantity. </param>
-        /// <param name="damageType"> Damage type. </param>
-        /// <param name="cassieAnnouncement"> Custom cassie announcment. </param>
-        /// <param name="damageText"> Text to provide to player death screen. </param>
-        [Obsolete("This constructor will be deleted in Exiled 10")]
-        public GenericDamageHandler(Player player, Player attacker, float damage, DamageType damageType, DamageHandlerBase.CassieAnnouncement cassieAnnouncement, string damageText)
-            : this(player, attacker, damage, damageType, cassieAnnouncement, damageText, false)
-        {
         }
 
         /// <summary>

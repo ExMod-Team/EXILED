@@ -36,12 +36,12 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets the cached <see cref="AlphaWarheadOutsitePanel"/> component.
         /// </summary>
-        public static AlphaWarheadOutsitePanel OutsitePanel => field?.gameObject != null ? field : (field = UnityEngine.Object.FindFirstObjectByType<AlphaWarheadOutsitePanel>());
+        public static AlphaWarheadOutsitePanel OutsitePanel => field?.gameObject != null ? field : (field = UnityEngine.Object.FindAnyObjectByType<AlphaWarheadOutsitePanel>());
 
         /// <summary>
         /// Gets the <see cref="GameObject"/> of the warhead lever.
         /// </summary>
-        public static GameObject Lever => SitePanel.lever.gameObject;
+        public static GameObject Lever => SitePanel.gameObject;
 
         /// <summary>
         /// Gets or sets a value indicating whether DeadmanSwitch detonation is enabled.
@@ -274,7 +274,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Shake all players, like if the warhead has been detonated.
         /// </summary>
-        public static void Shake() => Controller.RpcShake(false);
+        public static void Shake() => Controller.RpcDetonate(false);
 
         /// <summary>
         /// Shake all players, like if the warhead has been detonated.
@@ -282,7 +282,7 @@ namespace Exiled.API.Features
         /// <param name="archieve">
         /// If <see langword="true"/>, the shake effect will be archived.
         /// </param>
-        public static void Shake(bool archieve) => Controller.RpcShake(archieve);
+        public static void Shake(bool archieve) => Controller.RpcDetonate(archieve);
 
         /// <summary>
         /// Gets whether the provided position will be detonated by the alpha warhead.

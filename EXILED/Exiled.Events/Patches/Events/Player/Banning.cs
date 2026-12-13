@@ -92,6 +92,8 @@ namespace Exiled.Events.Patches.Events.Player
                     new(OpCodes.Callvirt, PropertyGetter(typeof(BanningEventArgs), nameof(BanningEventArgs.IsAllowed))),
                     new(OpCodes.Brtrue_S, continueLabel),
 
+                    // return false (BanUser returns bool since 15.0)
+                    new(OpCodes.Ldc_I4_0),
                     new(OpCodes.Ret),
 
                     new CodeInstruction(OpCodes.Ldloc_S, ev.LocalIndex).WithLabels(continueLabel),
