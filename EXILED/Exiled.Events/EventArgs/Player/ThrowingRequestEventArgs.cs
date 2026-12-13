@@ -38,9 +38,9 @@ namespace Exiled.Events.EventArgs.Player
         public Player Player { get; }
 
         /// <summary>
-        /// Gets or sets the item being thrown.
+        /// Gets the item being thrown.
         /// </summary>
-        public Throwable Throwable { get; set; }
+        public Throwable Throwable { get; }
 
         /// <inheritdoc/>
         public Item Item => Throwable;

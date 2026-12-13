@@ -26,12 +26,12 @@ namespace Exiled.Installer
     using Version = SemanticVersioning.Version;
 
     /// <summary>
-    /// TODO: Add doc IDK NEED HELP FOR DOC.
+    /// Where an entry of the Exiled archive is extracted to.
     /// </summary>
     internal enum PathResolution
     {
         /// <summary>
-        /// TODO: Add doc IDK NEED HELP FOR DOC.
+        /// Unknown entry, not extracted.
         /// </summary>
         Undefined,
 
@@ -47,7 +47,7 @@ namespace Exiled.Installer
     }
 
     /// <summary>
-    /// TODO: Add doc IDK NEED HELP FOR DOC.
+    /// Downloads an Exiled release from GitHub and installs it.
     /// </summary>
     internal static class Program
     {
@@ -66,10 +66,10 @@ namespace Exiled.Installer
         private static readonly Dictionary<string, string> Markup = Resources.Markup.Trim().Split('\n').ToDictionary(s => s.Split(':')[0], s => s.Split(':', 2)[1]);
 
         /// <summary>
-        /// TODO: Add doc IDK NEED HELP FOR DOC.
+        /// Runs the installer and prints any error instead of throwing it. With --exit, the process exits with 1 on error.
         /// </summary>
-        /// <param name="args">Todo doc.</param>
-        /// <returns>todo fuck doc.</returns>
+        /// <param name="args">The parsed command-line settings.</param>
+        /// <returns>A task that completes when the installation is done.</returns>
         internal static async Task MainSafe(CommandSettings args)
         {
             bool error = false;

@@ -18,6 +18,7 @@ namespace Exiled.API.Features.Pickups
 
     using InventorySystem;
     using InventorySystem.Items;
+    using InventorySystem.Items.Identifiers;
     using InventorySystem.Items.Pickups;
     using InventorySystem.Items.ThrowableProjectiles;
     using InventorySystem.Items.Usables.Scp244;
@@ -370,7 +371,7 @@ namespace Exiled.API.Features.Pickups
         /// </summary>
         /// <param name="gameObject">The <see cref="UnityEngine.GameObject"/> to check.</param>
         /// <returns>The <see cref="Pickup"/> given the specified <see cref="UnityEngine.GameObject"/>.</returns>
-        public static Pickup Get(GameObject gameObject) => !gameObject || !gameObject.TryGetComponent(out ItemPickupBase ipb) ? null : Get(ipb);
+        public static Pickup Get(GameObject gameObject) => !gameObject ? null : Get(gameObject.GetComponentInParent<ItemPickupBase>(!gameObject.activeSelf));
 
         /// <summary>
         /// Gets an <see cref="IEnumerable{T}"/> of <see cref="Pickup"/> containing all existing <see cref="ItemPickupBase"/> instances given an <see cref="IEnumerable{T}"/> of <see cref="ItemPickupBase"/>.
@@ -477,8 +478,8 @@ namespace Exiled.API.Features.Pickups
         /// <br />- The Micro HID can be cast to <see cref="MicroHIDPickup"/>.
         /// <br />- SCP-244 A and B variants can be cast to <see cref="Scp244Pickup"/>.
         /// <br />- SCP-330 can be cast to <see cref="Scp330Pickup"/>.
-        /// <br />- SCP-018 can be cast to <see cref="Projectiles.Scp018Projectile"/>.
-        /// <br />- SCP-2176 can be cast to <see cref="Projectiles.Scp2176Projectile"/>.
+        /// <br />- SCP-018 can be cast to <see cref="Scp018Projectile"/>.
+        /// <br />- SCP-2176 can be cast to <see cref="Scp2176Projectile"/>.
         /// </para>
         /// <para>
         /// Items that are not listed above do not have a subclass, and can only use the base <see cref="Pickup"/> class.
@@ -544,8 +545,8 @@ namespace Exiled.API.Features.Pickups
         /// <br />- The Micro HID can be cast to <see cref="MicroHIDPickup"/>.
         /// <br />- SCP-244 A and B variants can be cast to <see cref="Scp244Pickup"/>.
         /// <br />- SCP-330 can be cast to <see cref="Scp330Pickup"/>.
-        /// <br />- SCP-018 can be cast to <see cref="Projectiles.Scp018Projectile"/>.
-        /// <br />- SCP-2176 can be cast to <see cref="Projectiles.Scp2176Projectile"/>.
+        /// <br />- SCP-018 can be cast to <see cref="Scp018Projectile"/>.
+        /// <br />- SCP-2176 can be cast to <see cref="Scp2176Projectile"/>.
         /// </para>
         /// <para>
         /// Items that are not listed above do not have a subclass, and can only use the base <see cref="Pickup"/> class.

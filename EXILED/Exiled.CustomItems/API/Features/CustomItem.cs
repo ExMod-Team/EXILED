@@ -27,6 +27,7 @@ namespace Exiled.CustomItems.API.Features
     using Exiled.Events.EventArgs.Scp914;
     using Exiled.Loader;
 
+    using InventorySystem.Items;
     using InventorySystem.Items.Pickups;
 
     using MEC;
@@ -195,7 +196,7 @@ namespace Exiled.CustomItems.API.Features
         /// </summary>
         /// <param name="player">The <see cref="Player"/> to check.</param>
         /// <param name="customItem">The <see cref="CustomItem"/> in their hand.</param>
-        /// <returns>Returns a value indicating whether the <see cref="Player"/> has a <see cref="CustomItem"/> in their hand or not.</returns>
+        /// <returns>Returns a value indicating whether the <see cref="Player"/> has a <see cref="CustomItem"/> in their hand.</returns>
         public static bool TryGet(Player player, out CustomItem? customItem)
         {
             customItem = null;
@@ -212,7 +213,7 @@ namespace Exiled.CustomItems.API.Features
         /// </summary>
         /// <param name="player">The <see cref="Player"/> to check.</param>
         /// <param name="customItems">The player's <see cref="IEnumerable{T}"/> of <see cref="CustomItem"/>.</param>
-        /// <returns>Returns a value indicating whether the <see cref="Player"/> has a <see cref="CustomItem"/> in their hand or not.</returns>
+        /// <returns>Returns a value indicating whether the <see cref="Player"/> has a <see cref="CustomItem"/> in their hand.</returns>
         public static bool TryGet(Player player, out IEnumerable<CustomItem>? customItems)
         {
             customItems = Enumerable.Empty<CustomItem>();
@@ -245,7 +246,7 @@ namespace Exiled.CustomItems.API.Features
         /// <returns>True if the pickup is a custom item.</returns>
         public static bool TryGet(Pickup pickup, out CustomItem? customItem)
         {
-            customItem = Registered?.FirstOrDefault(tempCustomItem => tempCustomItem.TrackedSerials.Contains(pickup.Serial));
+            customItem = pickup == null ? null : Registered?.FirstOrDefault(tempCustomItem => tempCustomItem.TrackedSerials.Contains(pickup.Serial));
 
             return customItem is not null;
         }
@@ -293,8 +294,8 @@ namespace Exiled.CustomItems.API.Features
         /// </summary>
         /// <param name="player">The <see cref="Player"/> to give the item to.</param>
         /// <param name="name">The name of the <see cref="CustomItem"/> to give.</param>
-        /// <param name="displayMessage">Indicates a value whether <see cref="ShowPickedUpMessage"/> will be called when the player receives the <see cref="CustomItem"/> or not.</param>
-        /// <returns>Returns a value indicating if the player was given the <see cref="CustomItem"/> or not.</returns>
+        /// <param name="displayMessage">Indicates a value whether <see cref="ShowPickedUpMessage"/> will be called when the player receives the <see cref="CustomItem"/>.</param>
+        /// <returns>Returns a value indicating if the player was given the <see cref="CustomItem"/>.</returns>
         public static bool TryGive(Player player, string name, bool displayMessage = true)
         {
             if (!TryGet(name, out CustomItem? item))
@@ -310,8 +311,8 @@ namespace Exiled.CustomItems.API.Features
         /// </summary>
         /// <param name="player">The <see cref="Player"/> to give the item to.</param>
         /// <param name="id">The IDs of the <see cref="CustomItem"/> to give.</param>
-        /// <param name="displayMessage">Indicates a value whether <see cref="ShowPickedUpMessage"/> will be called when the player receives the <see cref="CustomItem"/> or not.</param>
-        /// <returns>Returns a value indicating if the player was given the <see cref="CustomItem"/> or not.</returns>
+        /// <param name="displayMessage">Indicates a value whether <see cref="ShowPickedUpMessage"/> will be called when the player receives the <see cref="CustomItem"/>.</param>
+        /// <returns>Returns a value indicating if the player was given the <see cref="CustomItem"/>.</returns>
         public static bool TryGive(Player player, uint id, bool displayMessage = true)
         {
             if (!TryGet(id, out CustomItem? item))
@@ -864,15 +865,6 @@ namespace Exiled.CustomItems.API.Features
         }
 
         /// <summary>
-        /// Handles tracking items when they are dropped by a player.
-        /// </summary>
-        /// <param name="ev"><see cref="DroppingItemEventArgs"/>.</param>
-        [Obsolete("Use OnDroppingItem instead.", false)]
-        protected virtual void OnDropping(DroppingItemEventArgs ev)
-        {
-        }
-
-        /// <summary>
         /// Handles tracking when player requests drop of item which <see cref="ItemType"/> equals to the <see cref="ItemType"/> specified by <see cref="CustomItem"/>.
         /// </summary>
         /// <param name="ev"><see cref="DroppingAmmoEventArgs"/>.</param>
@@ -1034,11 +1026,6 @@ namespace Exiled.CustomItems.API.Features
                 return;
 
             OnDroppingItem(ev);
-
-            // TODO: Don't forget to remove this with next update
-#pragma warning disable CS0618
-            OnDropping(ev);
-#pragma warning restore CS0618
         }
 
         private void OnInternalDroppingAmmo(DroppingAmmoEventArgs ev)

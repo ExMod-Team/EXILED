@@ -9,6 +9,7 @@ namespace Exiled.API.Features.Items
 {
     using Exiled.API.Interfaces;
 
+    using InventorySystem.Items;
     using InventorySystem.Items.Autosync;
     using InventorySystem.Items.MicroHID;
     using InventorySystem.Items.MicroHID.Modules;

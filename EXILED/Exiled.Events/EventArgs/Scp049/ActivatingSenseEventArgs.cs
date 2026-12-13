@@ -10,6 +10,8 @@ namespace Exiled.Events.EventArgs.Scp049
     using Exiled.API.Features;
     using Exiled.Events.EventArgs.Interfaces;
 
+    using PlayerRoles.PlayableScps.Scp049;
+
     using Scp049Role = API.Features.Roles.Scp049Role;
 
     /// <summary>
@@ -29,8 +31,8 @@ namespace Exiled.Events.EventArgs.Scp049
             Scp049 = player.Role.As<Scp049Role>();
             Target = target;
             IsAllowed = isAllowed;
-            FailedCooldown = PlayerRoles.PlayableScps.Scp049.Scp049SenseAbility.AttemptFailCooldown;
-            Duration = PlayerRoles.PlayableScps.Scp049.Scp049SenseAbility.EffectDuration;
+            FailedCooldown = Scp049SenseAbility.AttemptFailCooldown;
+            Duration = Scp049SenseAbility.EffectDuration;
         }
 
         /// <inheritdoc/>

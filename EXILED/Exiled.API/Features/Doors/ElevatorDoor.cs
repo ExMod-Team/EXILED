@@ -31,8 +31,7 @@ namespace Exiled.API.Features.Doors
         {
             Base = door;
             Lift = Lift.Get(x => x.Group == Group).FirstOrDefault();
-
-            Panel = Object.FindObjectsByType<ElevatorPanel>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault(x => x._door == door);
+            Panel = Object.FindObjectsByType<ElevatorPanel>(FindObjectsInactive.Include).FirstOrDefault(x => x._door == door);
         }
 
         /// <summary>
@@ -56,12 +55,16 @@ namespace Exiled.API.Features.Doors
         public ElevatorType ElevatorType => Group switch
         {
             ElevatorGroup.Scp049 => ElevatorType.Scp049,
+            ElevatorGroup.Scp914 => ElevatorType.Scp914,
             ElevatorGroup.GateA01 or ElevatorGroup.GateA02 => ElevatorType.GateA,
             ElevatorGroup.GateB => ElevatorType.GateB,
             ElevatorGroup.ServerRoom => ElevatorType.ServerRoom,
             ElevatorGroup.LczA01 or ElevatorGroup.LczA02 => ElevatorType.LczA,
             ElevatorGroup.LczB01 or ElevatorGroup.LczB02 => ElevatorType.LczB,
+            ElevatorGroup.LczC01 or ElevatorGroup.LczC02 => ElevatorType.LczC,
             ElevatorGroup.Nuke01 or ElevatorGroup.Nuke02 => ElevatorType.Nuke,
+            ElevatorGroup.SzMiniwaveSpawn01 or ElevatorGroup.SzMiniwaveSpawn02 or ElevatorGroup.SzMiniwaveSpawn03
+            or ElevatorGroup.SzMiniwaveSpawn04 or ElevatorGroup.SzMiniwaveSpawn05 => ElevatorType.SzMiniwaveSpawn,
             _ => ElevatorType.Unknown,
         };
 

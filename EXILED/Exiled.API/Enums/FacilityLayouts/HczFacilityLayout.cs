@@ -12,7 +12,8 @@ namespace Exiled.API.Enums
     /// <summary>
     /// Represents different layouts each zone in the facility can have.
     /// </summary>
-    /// <remarks>Layout names come from https://steamcommunity.com/sharedfiles/filedetails/?id=2919451768, courtesy of EdgelordGreed.
+    /// <remarks>
+    /// Layout names come from https://steamcommunity.com/sharedfiles/filedetails/?id=2919451768, courtesy of EdgelordGreed.
     /// <para>Ordering comes from the order said layouts are stored in SL.</para>
     /// </remarks>
     public enum HczFacilityLayout
@@ -25,51 +26,51 @@ namespace Exiled.API.Enums
         /// <summary>
         /// See <see cref="HczFacilityLayout"/> for details.
         /// </summary>
-        CCross,
+        Clark,
 
         /// <summary>
         /// See <see cref="HczFacilityLayout"/> for details.
         /// </summary>
-        Storm,
+        ThumbsUp,
 
         /// <summary>
         /// See <see cref="HczFacilityLayout"/> for details.
         /// </summary>
-        TopSquares,
+        Heart,
 
         /// <summary>
         /// See <see cref="HczFacilityLayout"/> for details.
         /// </summary>
-        Inkblot,
+        Stretch,
 
         /// <summary>
         /// See <see cref="HczFacilityLayout"/> for details.
         /// </summary>
-        RottenHeart,
+        Brain,
 
         /// <summary>
         /// See <see cref="HczFacilityLayout"/> for details.
         /// </summary>
-        NewTall,
+        Leftwing,
 
         /// <summary>
         /// See <see cref="HczFacilityLayout"/> for details.
         /// </summary>
-        Split,
+        Boxes,
 
         /// <summary>
         /// See <see cref="HczFacilityLayout"/> for details.
         /// </summary>
-        NewCircuit,
+        HyperHube,
 
         /// <summary>
         /// See <see cref="HczFacilityLayout"/> for details.
         /// </summary>
-        Grasp,
+        Squares,
 
         /// <summary>
         /// See <see cref="HczFacilityLayout"/> for details.
         /// </summary>
-        Help,
+        Golem,
     }
 }

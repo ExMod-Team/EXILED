@@ -12,6 +12,7 @@ namespace Exiled.API.Features.Items.FirearmModules.Primary
     using Exiled.API.Enums;
     using Exiled.API.Extensions;
 
+    using InventorySystem.Items;
     using InventorySystem.Items.Firearms.Modules;
 
     /// <summary>
@@ -60,8 +61,14 @@ namespace Exiled.API.Features.Items.FirearmModules.Primary
         public override AmmoType AmmoType
         {
             get => Magazine.AmmoType.GetAmmoType();
-
             set => MagazineModule._ammoType = value.GetItemType();
+        }
+
+        /// <inheritdoc/>
+        public override ItemType AmmoItemType
+        {
+            get => Magazine.AmmoType;
+            set => MagazineModule._ammoType = value;
         }
 
         /// <summary>
@@ -79,7 +86,7 @@ namespace Exiled.API.Features.Items.FirearmModules.Primary
         }
 
         /// <summary>
-        /// Removes magazine from current <see cref="Exiled.API.Features.Items.Firearm"/>.
+        /// Removes magazine from current <see cref="Items.Firearm"/>.
         /// </summary>
         /// <remarks>
         /// Affects on actual ammo count.
@@ -88,7 +95,7 @@ namespace Exiled.API.Features.Items.FirearmModules.Primary
         public void RemoveMagazine() => MagazineModule.ServerRemoveMagazine();
 
         /// <summary>
-        /// Inserts current magazine from current <see cref="Exiled.API.Features.Items.Firearm"/>.
+        /// Inserts current magazine from current <see cref="Items.Firearm"/>.
         /// </summary>
         public void InsertMagazine() => MagazineModule.ServerInsertEmptyMagazine();
 

@@ -7,8 +7,10 @@
 
 namespace Exiled.Events.Handlers.Internal
 {
+    using Exiled.API.Features.Toys;
+
     /// <summary>
-    /// Handles adding and removing from <see cref="Exiled.API.Features.Toys.AdminToy.List"/>.
+    /// Handles adding and removing from <see cref="AdminToy.List"/>.
     /// </summary>
     internal static class AdminToyList
     {
@@ -16,12 +18,12 @@ namespace Exiled.Events.Handlers.Internal
         /// Called after a ragdoll is spawned. Hooked to <see cref="AdminToys.AdminToyBase.OnAdded"/>.
         /// </summary>
         /// <param name="adminToy">The spawned ragdoll.</param>
-        public static void OnAddedAdminToys(AdminToys.AdminToyBase adminToy) => API.Features.Toys.AdminToy.Get(adminToy);
+        public static void OnAddedAdminToys(AdminToys.AdminToyBase adminToy) => AdminToy.Get(adminToy);
 
         /// <summary>
         /// Called before a ragdoll is destroyed. Hooked to <see cref="AdminToys.AdminToyBase.OnRemoved"/>.
         /// </summary>
         /// <param name="adminToy">The destroyed ragdoll.</param>
-        public static void OnRemovedAdminToys(AdminToys.AdminToyBase adminToy) => API.Features.Toys.AdminToy.BaseToAdminToy.Remove(adminToy);
+        public static void OnRemovedAdminToys(AdminToys.AdminToyBase adminToy) => AdminToy.BaseToAdminToy.Remove(adminToy);
     }
 }

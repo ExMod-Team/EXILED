@@ -45,10 +45,7 @@ namespace Exiled.Events.Features
         /// <summary>
         /// Initializes a new instance of the <see cref="Event"/> class.
         /// </summary>
-        public Event()
-        {
-            EventsValue.Add(this);
-        }
+        public Event() => EventsValue.Add(this);
 
         /// <summary>
         /// Gets a <see cref="IReadOnlyList{T}"/> of <see cref="Event{T}"/> which contains all the <see cref="Event{T}"/> instances.
@@ -211,10 +208,7 @@ namespace Exiled.Events.Features
         /// <summary>
         /// Executes all <see cref="CustomEventHandler"/> listeners safely.
         /// </summary>
-        public void InvokeSafely()
-        {
-            BlendedInvoke();
-        }
+        public void InvokeSafely() => BlendedInvoke();
 
         /// <inheritdoc cref="InvokeSafely"/>
         internal void BlendedInvoke()

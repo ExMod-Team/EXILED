@@ -12,7 +12,8 @@ namespace Exiled.API.Enums
     /// <summary>
     /// Represents different layouts each zone in the facility can have.
     /// </summary>
-    /// <remarks>Layout names come from https://steamcommunity.com/sharedfiles/filedetails/?id=2919451768, courtesy of EdgelordGreed.
+    /// <remarks>
+    /// Layout names come from https://steamcommunity.com/sharedfiles/filedetails/?id=2919451768, courtesy of EdgelordGreed.
     /// <para>Ordering comes from the order said layouts are stored in SL.</para>
     /// </remarks>
     public enum EzFacilityLayout
@@ -25,26 +26,13 @@ namespace Exiled.API.Enums
         /// <summary>
         /// See <see cref="EzFacilityLayout"/> for details.
         /// </summary>
-        Rectangles,
+        /// <remarks>Screw you NW. (the layout images are nearly identical, and look horrendous (try looking w 079)).</remarks>
+        Ez1,
 
         /// <summary>
         /// See <see cref="EzFacilityLayout"/> for details.
         /// </summary>
-        Handbag,
-
-        /// <summary>
-        /// See <see cref="EzFacilityLayout"/> for details.
-        /// </summary>
-        Fractured,
-
-        /// <summary>
-        /// See <see cref="EzFacilityLayout"/> for details.
-        /// </summary>
-        L,
-
-        /// <summary>
-        /// See <see cref="EzFacilityLayout"/> for details.
-        /// </summary>
-        Mogus,
+        /// <remarks>Screw you NW. (the layout images are nearly identical, and look horrendous (try looking w 079)).</remarks>
+        Ez2,
     }
 }

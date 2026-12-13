@@ -1,4 +1,4 @@
-// ----------------DissolveMatPool-------------------------------------------------------
+// -----------------------------------------------------------------------
 // <copyright file="DisruptorFiringEventArgs.cs" company="ExMod Team">
 // Copyright (c) ExMod Team. All rights reserved.
 // Licensed under the CC BY-SA 3.0 license.
@@ -11,6 +11,7 @@ namespace Exiled.Events.EventArgs.Item
 
     using Interfaces;
 
+    using InventorySystem.Items;
     using InventorySystem.Items.Firearms.Modules;
 
     /// <summary>

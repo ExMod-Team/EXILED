@@ -74,6 +74,7 @@ namespace Exiled.Events.Patches.Generic
                 // Return;
                 new(OpCodes.Ret),
             });
+
             for (int z = 0; z < newInstructions.Count; z++)
                 yield return newInstructions[z];
 

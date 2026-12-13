@@ -147,16 +147,16 @@ namespace Exiled.Loader
                 return;
             }
 
-            if (hasValidateChildrenAttribute || (!LoaderPlugin.Config.EnableDeepValidation && !(propertyInfo.PropertyType.Namespace?.Contains("System") ?? false)))
-            {
-                foreach (PropertyInfo property in propertyInfo.PropertyType.GetProperties().Where(x => x.GetMethod != null && x.SetMethod != null))
-                {
-                    ConstructorInfo ctor = property.PropertyType.GetConstructor(Type.EmptyTypes);
-                    if (ctor is null)
-                        continue;
+            if (!hasValidateChildrenAttribute)
+                return;
 
-                    ValidateType(value, ctor.Invoke(null, null), property, ref validated);
-                }
+            foreach (PropertyInfo property in propertyInfo.PropertyType.GetProperties().Where(x => x.GetMethod != null && x.SetMethod != null))
+            {
+                ConstructorInfo ctor = property.PropertyType.GetConstructor(Type.EmptyTypes);
+                if (ctor is null)
+                    continue;
+
+                ValidateType(value, ctor.Invoke(null, null), property, ref validated);
             }
         }
 
@@ -238,7 +238,7 @@ namespace Exiled.Loader
         /// <summary>
         /// Reads, loads, and saves plugin configs.
         /// </summary>
-        /// <returns>Returns a value indicating if the reloading process has been completed successfully or not.</returns>
+        /// <returns>Returns a value indicating if the reloading process has been completed successfully.</returns>
         public static bool Reload() => Save(LoadSorted(Read()));
 
         /// <summary>

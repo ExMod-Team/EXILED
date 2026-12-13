@@ -56,18 +56,12 @@ namespace Exiled.API.Features
         }
 
         /// <summary>
-        /// Gets the list with all available <see cref="Coffee"/> instanses.
-        /// </summary>
-        [Obsolete("This list will be empty")]
-        public static IReadOnlyCollection<Coffee> List => BaseToWrapper.Values;
-
-        /// <summary>
         /// Gets the base coffee instance.
         /// </summary>
         public BaseCoffee Base { get; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether or not coffee has been drunk.
+        /// Gets or sets a value indicating whether coffee has been drunk.
         /// </summary>
         public bool IsConsumed
         {
@@ -103,15 +97,16 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="baseCoffee">The <see cref="BaseCoffee"/> instance.</param>
         /// <returns>The <see cref="Coffee"/> instance.</returns>
-        public static Coffee Get(BaseCoffee baseCoffee) => BaseToWrapper.TryGetValue(baseCoffee, out Coffee coffee) ? coffee : new(baseCoffee);
+        public static Coffee Get(BaseCoffee baseCoffee)
+        {
+            if (baseCoffee == null)
+                return null;
 
-        /// <summary>
-        /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Coffee"/> matching the condition.
-        /// </summary>
-        /// <param name="predicate">The condition to satisfy.</param>
-        /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Coffee"/> matching the condition.</returns>
-        [Obsolete("The respond list will be empty")]
-        public static IEnumerable<Coffee> Get(Func<Coffee, bool> predicate) => List.Where(predicate);
+            if (BaseToWrapper.TryGetValue(baseCoffee, out Coffee coffee))
+                return coffee;
+
+            return new(baseCoffee);
+        }
 
         /// <summary>
         /// Interacts with <see cref="Coffee"/>.

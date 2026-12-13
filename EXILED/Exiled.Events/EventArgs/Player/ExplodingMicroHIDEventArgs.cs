@@ -21,7 +21,7 @@ namespace Exiled.Events.EventArgs.Player
         /// Initializes a new instance of the <see cref="ExplodingMicroHIDEventArgs" /> class.
         /// </summary>
         /// <param name="item"><inheritdoc cref="Item"/></param>
-        /// <param name="isAllowed">Whether the Micro HID can explode the player or not.</param>
+        /// <param name="isAllowed">Whether the Micro HID can explode the player.</param>
         public ExplodingMicroHIDEventArgs(MicroHIDItem item, bool isAllowed = true)
         {
             MicroHID = Item.Get<MicroHid>(item);
@@ -37,7 +37,7 @@ namespace Exiled.Events.EventArgs.Player
         /// <summary>
         /// Gets the player in owner of the item.
         /// </summary>
-        public Exiled.API.Features.Player Player { get; }
+        public API.Features.Player Player { get; }
 
         /// <summary>
         /// Gets MicroHid item.

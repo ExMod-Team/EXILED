@@ -19,6 +19,7 @@ namespace Exiled.API.Extensions
 
     using InventorySystem;
     using InventorySystem.Configs;
+    using InventorySystem.Items;
 
     using PlayerRoles;
     using PlayerRoles.FirstPersonControl;
@@ -143,10 +144,10 @@ namespace Exiled.API.Extensions
         };
 
         /// <summary>
-        /// Checks whether a <see cref="RoleTypeId"/> is an <see cref="IFpcRole"/> or not.
+        /// Checks whether a <see cref="RoleTypeId"/> is an <see cref="IFpcRole"/>.
         /// </summary>
         /// <param name="roleType">The <see cref="RoleTypeId"/>.</param>
-        /// <returns>Returns whether <paramref name="roleType"/> is an <see cref="IFpcRole"/> or not.</returns>
+        /// <returns>Returns whether <paramref name="roleType"/> is an <see cref="IFpcRole"/>.</returns>
         public static bool IsFpcRole(this RoleTypeId roleType) => roleType.GetRoleBase() is IFpcRole;
 
         /// <summary>

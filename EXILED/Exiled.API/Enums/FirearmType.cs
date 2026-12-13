@@ -7,6 +7,8 @@
 
 namespace Exiled.API.Enums
 {
+    using InventorySystem.Items;
+
     /// <summary>
     /// Represents a firearm.
     /// </summary>

@@ -24,6 +24,7 @@ namespace Exiled.API.Extensions
     using InventorySystem.Items.Usables.Scp244.Hypothermia;
 
     using PlayerRoles.FirstPersonControl;
+    using PlayerRoles.FirstPersonControl.Spawnpoints.SpawnSequences.NtfHelicopter;
 
     /// <summary>
     /// A set of extensions for <see cref="EffectType"/>.
@@ -87,6 +88,11 @@ namespace Exiled.API.Extensions
             { EffectType.HeavyFooted, typeof(HeavyFooted) },
             { EffectType.Fade, typeof(Fade) },
             { EffectType.NightVision, typeof(NightVision) },
+            { EffectType.BarbedWire, typeof(BarbedWire) },
+            { EffectType.MouseLock, typeof(MouseLock) },
+            { EffectType.Grappled, typeof(Grappled) },
+            { EffectType.Hexed, typeof(Hexed) },
+            { EffectType.Rappelling, typeof(Rappelling) },
             #pragma warning disable CS0618
             { EffectType.Marshmallow, typeof(MarshmallowEffect) },
             { EffectType.BecomingFlamingo, typeof(BecomingFlamingo) },

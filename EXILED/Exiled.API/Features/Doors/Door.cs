@@ -30,7 +30,7 @@ namespace Exiled.API.Features.Doors
     using Breakable = BreakableDoor;
     using Checkpoint = CheckpointDoor;
     using Elevator = ElevatorDoor;
-    using KeycardPermissions = Exiled.API.Enums.KeycardPermissions;
+    using KeycardPermissions = Enums.KeycardPermissions;
 
     /// <summary>
     /// A wrapper class for <see cref="DoorVariant"/>.
@@ -225,11 +225,6 @@ namespace Exiled.API.Features.Doors
         }
 
         /// <summary>
-        /// Gets the door's Instance ID.
-        /// </summary>
-        public int InstanceId => Base.GetInstanceID();
-
-        /// <summary>
         /// Gets a nametag of a door.
         /// </summary>
         public DoorNametagExtension Nametag => Base.GetComponent<DoorNametagExtension>();
@@ -388,10 +383,21 @@ namespace Exiled.API.Features.Doors
         /// <returns>The door closest to the provided position.</returns>
         public static Door GetClosest(Vector3 position, out float distance)
         {
-            Door doorToReturn = List.OrderBy(door => Vector3.Distance(position, door.Position)).FirstOrDefault();
+            Door closest = null;
+            float bestSquaredDistance = float.PositiveInfinity;
 
-            distance = Vector3.Distance(position, doorToReturn.Position);
-            return doorToReturn;
+            foreach (Door door in List)
+            {
+                float squaredDistance = (door.Position - position).sqrMagnitude;
+                if (closest is null || squaredDistance < bestSquaredDistance)
+                {
+                    closest = door;
+                    bestSquaredDistance = squaredDistance;
+                }
+            }
+
+            distance = Mathf.Sqrt(bestSquaredDistance);
+            return closest;
         }
 
         /// <summary>
@@ -609,13 +615,20 @@ namespace Exiled.API.Features.Doors
 
                 return doorName switch
                 {
+                    "SZ Exterior Single door" => DoorType.SurfaceExteriorSingleDoor,
+                    "SZ Exterior Double Door" => DoorType.SurfaceExteriorDoubleDoor,
+                    "SZ Interior Single door" => DoorType.SurfaceInteriorSingleDoor,
+                    "GarageDoor_White Variant" => DoorType.GarageDoorWhite,
+                    "GarageDoor_White_Tall" => DoorType.GarageDoorWhiteTall,
+                    "GarageDoor_Yellow" => DoorType.GarageDoorYellow,
                     "LCZ PortallessBreakableDoor" => Room?.Type switch
                     {
                         RoomType.Hcz106 => DoorType.Scp106Checkpoint,
                         RoomType.HczTestRoom => DoorType.TestRoom,
                         RoomType.LczPlants => DoorType.PlantsCloset,
                         RoomType.LczAirlock => DoorType.Airlock,
-                        RoomType.HczEzCheckpointA or RoomType.HczEzCheckpointB or RoomType.LczCheckpointA or RoomType.LczCheckpointB => DoorType.Checkpoint,
+                        RoomType.EzGateB => GameObject.name.Count() is 27 ? DoorType.EzGateBSecurity : DoorType.EzGateBHallway,
+                        RoomType.HczEzCheckpointA or RoomType.HczEzCheckpointB or RoomType.LczCheckpointA or RoomType.LczCheckpointB or RoomType.LczCheckpointC => DoorType.Checkpoint,
                         _ => DoorType.UnknownDoor,
                     },
                     "LCZ BreakableDoor" => DoorType.LightContainmentDoor,
@@ -625,8 +638,10 @@ namespace Exiled.API.Features.Doors
                     "Prison BreakableDoor" => DoorType.PrisonDoor,
                     "914 Door" => DoorType.Scp914Door,
                     "EZ PortallessBreakableDoor" => DoorType.ServerRoomCloset,
+                    "Keycard BreakableDoor" => DoorType.Lcz914Up,
                     "EZ Keycard BreakableDoor" => Room?.Type switch
                     {
+                        RoomType.Lcz914 => DoorType.Lcz914Down,
                         RoomType.HczEzCheckpointA => DoorType.CheckpointArmoryA,
                         RoomType.HczEzCheckpointB => DoorType.CheckpointArmoryB,
                         RoomType.EzGateA => DoorType.GateAArmory,
@@ -644,11 +659,15 @@ namespace Exiled.API.Features.Doors
                     "Nuke Elevator Door" => DoorType.ElevatorNuke,
                     not null when Base is Interactables.Interobjects.ElevatorDoor elevatorGroup => elevatorGroup?.Group switch
                     {
+                        ElevatorGroup.Scp914 => DoorType.ElevatorScp914,
                         ElevatorGroup.Scp049 => DoorType.ElevatorScp049,
                         ElevatorGroup.GateB => DoorType.ElevatorGateB,
                         ElevatorGroup.GateA01 or ElevatorGroup.GateA02 => DoorType.ElevatorGateA,
                         ElevatorGroup.LczA01 or ElevatorGroup.LczA02 => DoorType.ElevatorLczA,
                         ElevatorGroup.LczB01 or ElevatorGroup.LczB02 => DoorType.ElevatorLczB,
+                        ElevatorGroup.LczC01 or ElevatorGroup.LczC02 => DoorType.ElevatorLczC,
+                        ElevatorGroup.SzMiniwaveSpawn01 or ElevatorGroup.SzMiniwaveSpawn02 or ElevatorGroup.SzMiniwaveSpawn03 or
+                        ElevatorGroup.SzMiniwaveSpawn04 or ElevatorGroup.SzMiniwaveSpawn05 => DoorType.ElevatorSurfaceMiniwaveSpawn,
                         _ => DoorType.UnknownElevator,
                     },
                     "Spawnable Unsecured Pryable GateDoor" => DoorType.SpawnableUnsecuredGate,
@@ -661,6 +680,7 @@ namespace Exiled.API.Features.Doors
                 // Doors contains the DoorNameTagExtension component
                 "CHECKPOINT_LCZ_A" => DoorType.CheckpointLczA,
                 "CHECKPOINT_LCZ_B" => DoorType.CheckpointLczB,
+                "CHECKPOINT_LCZ_C" => DoorType.CheckpointLczC,
 
                 // TODO: Remove when it's fix https://git.scpslgame.com/northwood-qa/scpsl-bug-reporting/-/issues/782
                 "CHECKPOINT_EZ_HCZ_A" => Room?.Type switch
@@ -668,7 +688,11 @@ namespace Exiled.API.Features.Doors
                     RoomType.HczEzCheckpointA => DoorType.CheckpointEzHczA,
                     _ => DoorType.CheckpointEzHczB,
                 },
-                "CHECKPOINT_EZ_HCZ_B" => DoorType.CheckpointEzHczB,
+                "CHECKPOINT_EZ_HCZ_B" => Room?.Type switch
+                {
+                    RoomType.HczEzCheckpointA => DoorType.CheckpointEzHczA,
+                    _ => DoorType.CheckpointEzHczB,
+                },
                 "106_PRIMARY" => DoorType.Scp106Primary,
                 "106_SECONDARY" => DoorType.Scp106Secondary,
                 "ESCAPE_PRIMARY" => DoorType.EscapePrimary,
@@ -680,7 +704,6 @@ namespace Exiled.API.Features.Doors
                 "096" => DoorType.Scp096,
                 "049_ARMORY" => DoorType.Scp049Armory,
                 "079_ARMORY" => DoorType.Scp079Armory,
-                "914" => DoorType.Scp914Gate,
                 "GATE_A" => DoorType.GateA,
                 "079_FIRST" => DoorType.Scp079First,
                 "GATE_B" => DoorType.GateB,
@@ -699,16 +722,15 @@ namespace Exiled.API.Features.Doors
                 "GR18_INNER" => DoorType.GR18Inner,
                 "939_CRYO" => DoorType.Scp939Cryo,
                 "ESCAPE_FINAL" => DoorType.EscapeFinal,
-
-                // Doors spawned by the DoorSpawnPoint component
                 "LCZ_CAFE" => DoorType.LczCafe,
                 "173_BOTTOM" => DoorType.Scp173Bottom,
-
-                // Doors contains the Door component,
-                // also gameobject names
-                "LightContainmentDoor" => DoorType.LightContainmentDoor,
-                "EntrDoor" => DoorType.EntranceDoor,
-
+                "SZ_CASSIE_EXT" => DoorType.SurfaceCassieExterior,
+                "SZ_CASSIE_ROLLER" => DoorType.SurfaceCassieRoller,
+                "SZ_CASSIE_CHAMBER" => DoorType.SurfaceCassieChamber,
+                "SZ_GATE_A" => DoorType.SurfaceGateA,
+                "SZ_GATE_B" => DoorType.SurfaceGateB,
+                "SZ_GARAGE" => DoorType.SurfaceGarage,
+                "EZ_GATE_B_CHECKPOINT" => DoorType.EzGateBCheckpoint,
                 _ => DoorType.UnknownDoor,
             };
         }

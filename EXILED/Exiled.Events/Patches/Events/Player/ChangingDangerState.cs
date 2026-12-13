@@ -148,11 +148,12 @@ namespace Exiled.Events.Patches.Events.Player
 
             LocalBuilder ev = generator.DeclareLocal(typeof(ChangingGroupEventArgs));
 
-            Label returnLabel = generator.DefineLabel();
-
             int offset = -3;
             int index = newInstructions.FindLastIndex(
                 instruction => instruction.Calls(Method(typeof(List<DangerStackBase>), nameof(List<DangerStackBase>.RemoveAt)))) + offset;
+
+            // "this.ChildDangers.RemoveAt(i);" is followed by a jump to the loop's "i--": on deny, keep the child and go on with the next one.
+            Label continueLabel = (Label)newInstructions[index + 4].operand;
 
             newInstructions.InsertRange(
                 index,
@@ -191,12 +192,10 @@ namespace Exiled.Events.Patches.Events.Player
                     new(OpCodes.Call, Method(typeof(Handlers.Player), nameof(Handlers.Player.OnChangingDangerState))),
 
                     // if (!ev.IsAllowed)
-                    //     return;
+                    //     continue;
                     new(OpCodes.Callvirt, PropertyGetter(typeof(ChangingDangerStateEventArgs), nameof(ChangingDangerStateEventArgs.IsAllowed))),
-                    new(OpCodes.Brfalse_S, returnLabel),
+                    new(OpCodes.Brfalse_S, continueLabel),
                 });
-
-            newInstructions[newInstructions.Count - 1].labels.Add(returnLabel);
 
             for (int z = 0; z < newInstructions.Count; z++)
                 yield return newInstructions[z];

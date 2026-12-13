@@ -21,6 +21,7 @@ namespace Exiled.API.Features.Items
     using InventorySystem.Items.Armor;
     using InventorySystem.Items.Autosync;
     using InventorySystem.Items.Firearms.Ammo;
+    using InventorySystem.Items.Identifiers;
     using InventorySystem.Items.Jailbird;
     using InventorySystem.Items.Keycards;
     using InventorySystem.Items.MarshmallowMan;
@@ -35,6 +36,8 @@ namespace Exiled.API.Features.Items
     using InventorySystem.Items.Usables.Scp1576;
     using InventorySystem.Items.Usables.Scp244;
     using InventorySystem.Items.Usables.Scp330;
+
+    using NetworkManagerUtils.Dummies;
 
     using UnityEngine;
 
@@ -128,9 +131,9 @@ namespace Exiled.API.Features.Items
         public ItemCategory Category => Base.Category;
 
         /// <summary>
-        /// Gets the <see cref="ItemTierFlags"/> of the item.
+        /// Gets the <see cref="InventorySystem.Items.ItemRarity"/> of the item.
         /// </summary>
-        public ItemTierFlags TierFlags => Base.TierFlags;
+        public ItemRarity ItemRarity => Base.Rarity;
 
         /// <summary>
         /// Gets the Weight of the item.
@@ -173,7 +176,7 @@ namespace Exiled.API.Features.Items
         public bool IsWeapon => this is Firearm || Type is ItemType.Jailbird or ItemType.MicroHID or ItemType.SCP1509;
 
         /// <summary>
-        /// Gets a value indicating whether or not this item is a firearm.
+        /// Gets a value indicating whether this item is a firearm.
         /// </summary>
         public bool IsFirearm => this is Firearm;
 
@@ -191,6 +194,12 @@ namespace Exiled.API.Features.Items
         /// Gets the <see cref="Player"/> who owns the item.
         /// </summary>
         public Player Owner => Player.Get(Base.Owner) ?? Server.Host;
+
+        /// <summary>
+        /// Gets the emulator for dummy actions if this item inherits <see cref="AutosyncItem"/>.
+        /// </summary>
+        /// <remarks>Returns null if this item does not inherit <see cref="AutosyncItem"/>.</remarks>
+        public DummyKeyEmulator DummyEmulator => (Base as AutosyncItem)?.DummyEmulator;
 
         /// <summary>
         /// Gets or sets a reason for adding this item to the inventory.

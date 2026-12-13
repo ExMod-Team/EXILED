@@ -15,7 +15,7 @@ namespace Exiled.Installer
     using System.Threading.Tasks;
 
     /// <summary>
-    /// TODO: Add doc IDK NEED HELP FOR DOC.
+    /// The installer's command-line options.
     /// </summary>
     internal sealed class CommandSettings
     {
@@ -182,10 +182,10 @@ namespace Exiled.Installer
         public bool SkipVersionSelect { get; set; }
 
         /// <summary>
-        /// TODO: Add doc IDK NEED HELP FOR DOC.
+        /// Parses the command-line arguments and runs the installer with them.
         /// </summary>
-        /// <param name="args">Todo doc.</param>
-        /// <returns>todo fuck doc.</returns>
+        /// <param name="args">The command-line arguments.</param>
+        /// <returns>A task that completes when the installer has finished.</returns>
         public static async Task Parse(string[] args)
         {
             RootCommand.Handler = CommandHandler.Create<CommandSettings>(async args => await Program.MainSafe(args).ConfigureAwait(false));

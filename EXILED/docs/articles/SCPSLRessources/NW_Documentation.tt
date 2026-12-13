@@ -3,7 +3,7 @@
 <#@ assembly name="%EXILED_REFERENCES%\System.Core.dll" #>
 <#@ assembly name="%EXILED_REFERENCES%\Mirror.dll" #>
 <#@ assembly name="%EXILED_REFERENCES%\UnityEngine.CoreModule.dll" #>
-<#@ assembly name="%EXILED_REFERENCES%\Assembly-CSharp-Publicized.dll" #>
+<#@ assembly name="%EXILED_REFERENCES%\Northwood.SCPSL.dll" #>
 <#@ assembly name="bin\Release\Exiled.API.dll" #>
 <#@ assembly name="bin\Release\Exiled.Loader.dll" #>
 <#@ import namespace="Exiled.API.Enums" #>
@@ -134,7 +134,7 @@ try
         {
             // Print only concrete classes, or include abstract if you want
             WriteLine($"{new string(' ', depth * 2)}- {child.FullName} : {child.BaseType.FullName}, {string.Join<Type>(", ", child.GetInterfaces()).ToString()}");
-                
+
             // Recurse to process children correctly
             PrintTree(child, depth + 1);
         }

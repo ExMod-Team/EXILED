@@ -210,9 +210,9 @@ namespace Exiled.API.Features.Core
         public static Type FindObjectDefinedTypeByName(string name, bool ignoreAbstractTypes = true)
         {
             Type[] assemblyTypes =
-                ignoreAbstractTypes ?
-                Assembly.GetExecutingAssembly().GetTypes().Where(t => !t.IsAbstract).ToArray() :
-                Assembly.GetExecutingAssembly().GetTypes();
+                ignoreAbstractTypes
+                    ? Assembly.GetExecutingAssembly().GetTypes().Where(t => !t.IsAbstract).ToArray()
+                    : Assembly.GetExecutingAssembly().GetTypes();
 
             List<int> matches = new();
             matches.AddRange(assemblyTypes.Select(type => LevenshteinDistance(type.Name, name)));
@@ -767,17 +767,7 @@ namespace Exiled.API.Features.Core
         }
 
         /// <inheritdoc/>
-        public override int GetHashCode()
-        {
-            unchecked
-            {
-                int hash = 23;
-                hash = (hash * 29) + Base.GetHashCode();
-                hash = (hash * 29) + Name.GetHashCode();
-                hash = (hash * 29) + Tag.GetHashCode();
-                return hash;
-            }
-        }
+        public override int GetHashCode() => HashCode.Combine(Base, Name, Tag);
 
         /// <inheritdoc/>
         public override bool Equals(object other) => other is not null && other is EObject && other == this;

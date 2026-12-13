@@ -24,7 +24,7 @@ namespace Exiled.Events.Patches.Events.Scp3114
 
     /// <summary>
     /// Patches <see cref="Scp3114Disguise.OnProgressSet()" />.
-    /// Adds the <see cref="Handlers.Scp3114.TryUseBody" /> event.
+    /// Adds the <see cref="Scp3114.TryUseBody" /> event.
     /// </summary>
     [EventPatch(typeof(Scp3114), nameof(Scp3114.TryUseBody))]
     [HarmonyPatch(typeof(Scp3114Disguise), nameof(Scp3114Disguise.ServerValidateBegin))]
@@ -47,7 +47,7 @@ namespace Exiled.Events.Patches.Events.Scp3114
                 // Ragdoll.Get(this.CurRagdoll);
                 new(OpCodes.Ldarg_0),
                 new(OpCodes.Callvirt, PropertyGetter(typeof(Scp3114Disguise), nameof(Scp3114Disguise.CurRagdoll))),
-                new(OpCodes.Call, Method(typeof(API.Features.Ragdoll), nameof(API.Features.Ragdoll.Get), new[] { typeof(BasicRagdoll) })),
+                new(OpCodes.Call, Method(typeof(API.Features.Ragdoll.Ragdoll), nameof(API.Features.Ragdoll.Ragdoll.Get), new[] { typeof(BasicRagdoll) })),
 
                 // true
                 new(OpCodes.Ldc_I4_1),
@@ -57,7 +57,7 @@ namespace Exiled.Events.Patches.Events.Scp3114
                 new(OpCodes.Dup),
 
                 // Handlers.Scp3114.OnTryUseBody(ev);
-                new(OpCodes.Call, Method(typeof(Handlers.Scp3114), nameof(Handlers.Scp3114.OnTryUseBody))),
+                new(OpCodes.Call, Method(typeof(Scp3114), nameof(Handlers.Scp3114.OnTryUseBody))),
 
                 // if (!ev.IsAllowed)
                 //      return (sbyte) Scp3114HudTranslation.RagdollErrorPreviouslyUsed;

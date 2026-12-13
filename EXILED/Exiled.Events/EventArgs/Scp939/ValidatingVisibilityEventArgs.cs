@@ -13,6 +13,8 @@ namespace Exiled.Events.EventArgs.Scp939
 
     using Interfaces;
 
+    using PlayerRoles.PlayableScps.Trackers;
+
     /// <summary>
     /// Contains all information before SCP-939 sees the player.
     /// </summary>
@@ -35,7 +37,11 @@ namespace Exiled.Events.EventArgs.Scp939
             Player = Player.Get(player);
             Scp939 = Player.Role.As<Scp939Role>();
             Target = Player.Get(target);
-            TargetVisibilityState = state;
+            TargetVisibilityState = state switch
+            {
+                Scp939VisibilityState.SeenByDetonation when !Warhead.IsDetonated && LastHumanTracker.IsLastTarget(target) => Scp939VisibilityState.SeenByLastHuman,
+                _ => state,
+            };
             IsAllowed = TargetVisibilityState is not (Scp939VisibilityState.NotSeen or Scp939VisibilityState.None);
             IsLateSeen = TargetVisibilityState is Scp939VisibilityState.SeenByRange;
         }
@@ -59,7 +65,7 @@ namespace Exiled.Events.EventArgs.Scp939
         public Scp939VisibilityState TargetVisibilityState { get; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether or not the SCP-939 will detect that vision as <see cref="Scp939VisibilityState.SeenByRange"/>.
+        /// Gets or sets a value indicating whether the SCP-939 will detect that vision as <see cref="Scp939VisibilityState.SeenByRange"/>.
         /// </summary>
         /// <remarks>
         /// Works only when <see cref="IsAllowed"/> = <see langword="true"/>, and makes player visible to SCP-939 for a while, after it's out of range.

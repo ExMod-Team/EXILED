@@ -20,7 +20,7 @@ namespace Exiled.CreditTags.Events
     internal sealed class CreditsHandler
     {
         /// <summary>
-        /// Handles checking if a player should have a credit tag or not upon joining.
+        /// Handles checking if a player should have a credit tag upon joining.
         /// </summary>
         /// <param name="ev"><inheritdoc cref="VerifiedEventArgs"/></param>
         public void OnPlayerVerify(VerifiedEventArgs ev)

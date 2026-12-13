@@ -23,7 +23,7 @@ namespace Exiled.Example.Events
             Log.Info($"Durability of {ev.Firearm.Type} ({ev.OldAmmo}) is changing. New durability: {ev.NewAmmo}");
         }
 
-        /// <inheritdoc cref="Exiled.Events.Handlers.Item.OnChangingAttachments(ChangingAttachmentsEventArgs)"/>
+        /// <inheritdoc cref="Exiled.Events.Handlers.Item.OnChangingAttachments(LabApi.Events.Arguments.PlayerEvents.PlayerChangingAttachmentsEventArgs)"/>
         public void OnChangingAttachments(ChangingAttachmentsEventArgs ev)
         {
             string oldAttachments = ev.CurrentAttachmentIdentifiers.Aggregate(string.Empty, (current, attachmentIdentifier) => current + $"{attachmentIdentifier.Name}\n");
@@ -32,7 +32,7 @@ namespace Exiled.Example.Events
             Log.Info($"Item {ev.Firearm.Type} attachments are changing. Old attachments:\n{oldAttachments} - New Attachments:\n{newAttachments}");
         }
 
-        /// <inheritdoc cref="Exiled.Events.Handlers.Item.OnReceivingPreference(ReceivingPreferenceEventArgs)"/>
+        /// <inheritdoc cref="Exiled.Events.Handlers.Item.OnReceivingPreference(LabApi.Events.Arguments.PlayerEvents.PlayerSendingAttachmentsPrefsEventArgs)"/>
         public void OnReceivingPreference(ReceivingPreferenceEventArgs ev)
         {
             Log.Info($"Receiving a preference from {ev.Player.Nickname} - Item: {ev.Item}");

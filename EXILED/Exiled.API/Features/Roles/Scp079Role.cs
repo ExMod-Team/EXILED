@@ -218,8 +218,17 @@ namespace Exiled.API.Features.Roles
         /// </summary>
         public Camera Camera
         {
-            get => Camera.Get(Base.CurrentCamera) ?? Camera.Get(CameraType.Hcz079ContChamber);
-            set => Base._curCamSync.CurrentCamera = value.Base;
+            get
+            {
+                if (Base.CurrentCameraSync.TryGetCurrentCamera(out Scp079Camera cam))
+                {
+                    return Camera.Get(cam);
+                }
+
+                return Camera.Get(CameraType.Hcz079ContChamber);
+            }
+
+            set => Base.CurrentCameraSync.SetCurrentCamera(value.Base);
         }
 
         /// <summary>
@@ -235,7 +244,7 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Gets the speaker SCP-079 is currently using. Can be <see langword="null"/>.
         /// </summary>
-        public Scp079Speaker Speaker => Scp079Speaker.TryGetSpeaker(Base.CurrentCamera, out Scp079Speaker speaker) ? speaker : null;
+        public Scp079Speaker Speaker => Scp079Speaker.TryGetSpeaker(Camera.Base, out Scp079Speaker speaker) ? speaker : null;
 
         /// <summary>
         /// Gets the doors SCP-079 has locked. Can be <see langword="null"/>.
@@ -451,7 +460,7 @@ namespace Exiled.API.Features.Roles
         /// </summary>
         /// <param name="door">The door to lock.</param>
         /// <returns><see langword="true"/> if the door has been lock; otherwise, <see langword="false"/>.</returns>
-        /// <param name="consumeEnergy">Indicates if the energy cost should be consumed or not.</param>
+        /// <param name="consumeEnergy">Indicates if the energy cost should be consumed.</param>
         public bool LockDoor(Door door, bool consumeEnergy = true)
         {
             if (door is not null)
@@ -529,13 +538,14 @@ namespace Exiled.API.Features.Roles
         /// <param name="door">The door to get the cost to modify.</param>
         /// <param name="action">The action.</param>
         /// <returns>The cost to modify the door.</returns>
-        public int GetCost(Door door, DoorAction action) => action is DoorAction.Locked or DoorAction.Unlocked ? DoorLockChanger.GetCostForDoor(action, door.Base) :
-            DoorStateChanger.GetCostForDoor(action, door.Base);
+        public int GetCost(Door door, DoorAction action) => action is DoorAction.Locked or DoorAction.Unlocked
+            ? DoorLockChanger.GetCostForDoor(action, door.Base)
+            : DoorStateChanger.GetCostForDoor(action, door.Base);
 
         /// <summary>
         /// Blackout the current room.
         /// </summary>
-        /// <param name="consumeEnergy">Indicates if the energy cost should be consumed or not.</param>
+        /// <param name="consumeEnergy">Indicates if the energy cost should be consumed.</param>
         public void BlackoutRoom(bool consumeEnergy = true)
         {
             if (consumeEnergy)
@@ -551,7 +561,7 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Blackout the current zone.
         /// </summary>
-        /// <param name="consumeEnergy">Indicates if the energy cost should be consumed or not.</param>
+        /// <param name="consumeEnergy">Indicates if the energy cost should be consumed.</param>
         public void BlackoutZone(bool consumeEnergy = true)
         {
             foreach (RoomLightController lightController in RoomLightController.Instances)
@@ -575,7 +585,7 @@ namespace Exiled.API.Features.Roles
         /// </summary>
         /// <param name="position">The SyncNormal Position.</param>
         /// <param name="pingType">The PingType to return.</param>
-        /// <param name="consumeEnergy">Indicates if the energy cost should be consumed or not.</param>
+        /// <param name="consumeEnergy">Indicates if the energy cost should be consumed.</param>
         public void Ping(Vector3 position, PingType pingType = PingType.Default, bool consumeEnergy = true)
         {
             PingAbility._syncPos = new(position);
@@ -593,7 +603,7 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Trigger the Lockdown Room Ability to lock the current room.
         /// </summary>
-        public void LockdownRoom() => LockdownRoomAbility.ServerInitLockdown();
+        public void LockdownRoom() => LockdownRoomAbility.ServerInitLockdown(Camera.Room.Identifier);
 
         /// <summary>
         /// Cancels the Actual Lockdown.
@@ -603,10 +613,10 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Trigger the SCP-079's Tesla Gate Ability.
         /// </summary>
-        /// <param name="consumeEnergy">Indicates if the energy cost should be consume or not.</param>
+        /// <param name="consumeEnergy">Indicates if the energy cost should be consume.</param>
         public void ActivateTesla(bool consumeEnergy = true)
         {
-            Scp079Camera cam = CurrentCameraSync.CurrentCamera;
+            Scp079Camera cam = Camera.Base;
             RewardManager.MarkRoom(cam.Room);
 
             if (!global::TeslaGate.AllGates.TryGetFirst(x => cam.Position.TryGetRoom(out RoomIdentifier camRoom) && x.transform.position.TryGetRoom(out RoomIdentifier teslaRoom) && camRoom == teslaRoom, out global::TeslaGate teslaGate))
@@ -615,7 +625,7 @@ namespace Exiled.API.Features.Roles
             if (consumeEnergy)
                 AuxManager.CurrentAux -= TeslaAbility._cost;
 
-            teslaGate.RpcInstantBurst();
+            teslaGate.RpcInstantBurst(global::TeslaGate.TriggerReason.Scp079);
             TeslaAbility._nextUseTime = NetworkTime.time + TeslaAbility._cooldown;
             TeslaAbility.ServerSendRpc(false);
         }

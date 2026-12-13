@@ -42,25 +42,25 @@ namespace Exiled.Events.Patches.Events.Scp939
             Label ret = generator.DefineLabel();
             Label end = generator.DefineLabel();
 
-            int offset = 0;
-            int index = newInstructions.FindIndex(i => i.LoadsConstant(0)) + offset;
+            // if (!base.ValidateVisibility(hub)) return false;
+            int index = newInstructions.FindIndex(i => i.Calls(Method(typeof(PlayerRoles.Visibility.VisibilityController), nameof(PlayerRoles.Visibility.VisibilityController.ValidateVisibility)))) + 2;
 
             newInstructions[index].labels.Add(ret);
 
             newInstructions.InsertRange(index, StaticCallEvent(generator, ev, ret, newInstructions[index], Scp939VisibilityState.None, false));
 
-            offset = 0;
-            index = newInstructions.FindIndex(i => i.LoadsConstant(1)) + offset;
+            // if (!HitboxIdentity.IsEnemy(this.Owner, hub)) return true;
+            // (anchored on the call: the first "ldc.i4.1" now is the one in the event block inserted above)
+            index = newInstructions.FindIndex(i => i.opcode == OpCodes.Call && i.operand is System.Reflection.MethodInfo { Name: nameof(HitboxIdentity.IsEnemy) } method && method.DeclaringType == typeof(HitboxIdentity)) + 2;
 
             newInstructions.InsertRange(index, StaticCallEvent(generator, ev, ret, newInstructions[index], Scp939VisibilityState.SeenAsScp));
 
-            offset = 2;
+            int offset = 4;
             index = newInstructions.FindIndex(i => i.Calls(PropertyGetter(typeof(AlphaWarheadController), nameof(AlphaWarheadController.Detonated)))) + offset;
 
             newInstructions.InsertRange(index, StaticCallEvent(generator, ev, ret, newInstructions[index], Scp939VisibilityState.SeenByDetonation));
 
-            offset = 0;
-            index = newInstructions.FindLastIndex(i => i.opcode == OpCodes.Ldloc_3) + offset;
+            index = newInstructions.FindLastIndex(i => i.opcode == OpCodes.Ldloc_3);
 
             // just pre-check for SeenByLastTime or NotSeen VisibilityState, and then il inject
             newInstructions.InsertRange(index, Enumerable.Concat(
@@ -75,8 +75,7 @@ namespace Exiled.Events.Patches.Events.Scp939
                 },
                 CallEvent(generator, ev, ret)));
 
-            offset = 0;
-            index = newInstructions.FindLastIndex(i => i.LoadsField(Field(typeof(Scp939VisibilityController), nameof(Scp939VisibilityController.LastSeen)))) + offset;
+            index = newInstructions.FindLastIndex(i => i.LoadsField(Field(typeof(Scp939VisibilityController), nameof(Scp939VisibilityController.LastSeen))));
 
             newInstructions.InsertRange(index, StaticCallEvent(generator, ev, ret, newInstructions[index], Scp939VisibilityState.SeenByRange));
 
