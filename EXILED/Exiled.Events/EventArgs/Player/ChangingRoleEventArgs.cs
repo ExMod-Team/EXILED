@@ -83,9 +83,7 @@ namespace Exiled.Events.EventArgs.Player
                 PlayerReceivingLoadoutEventArgs playerReceivingLoadoutEventArgs = new(Player.ReferenceHub, inventory.Items.ToList(), inventory.Ammo, !ShouldPreserveInventory);
                 PlayerEvents.OnReceivingLoadout(playerReceivingLoadoutEventArgs);
                 if (!playerReceivingLoadoutEventArgs.IsAllowed)
-                {
                     return;
-                }
 
                 foreach (ItemType itemType in playerReceivingLoadoutEventArgs.Items)
                     Items.Add(itemType);

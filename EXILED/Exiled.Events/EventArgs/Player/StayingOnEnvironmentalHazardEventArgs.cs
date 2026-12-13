@@ -9,6 +9,7 @@ namespace Exiled.Events.EventArgs.Player
 {
     using System.Collections.Generic;
 
+    using Exiled.API.Features;
     using Exiled.API.Features.Hazards;
 
     using Hazards;
@@ -25,7 +26,7 @@ namespace Exiled.Events.EventArgs.Player
         /// </summary>
         /// <param name="affectedPlayers"><inheritdoc cref="AffectedPlayers"/></param>
         /// <param name="environmentalHazard"><inheritdoc cref="EnvironmentalHazard"/></param>
-        public StayingOnEnvironmentalHazardEventArgs(List<API.Features.Player> affectedPlayers, EnvironmentalHazard environmentalHazard)
+        public StayingOnEnvironmentalHazardEventArgs(List<Player> affectedPlayers, EnvironmentalHazard environmentalHazard)
         {
             AffectedPlayers = affectedPlayers;
             Hazard = Hazard.Get(environmentalHazard);
@@ -34,7 +35,7 @@ namespace Exiled.Events.EventArgs.Player
         /// <summary>
         /// Gets the player who's staying on the environmental hazard.
         /// </summary>
-        public List<API.Features.Player> AffectedPlayers { get; }
+        public List<Player> AffectedPlayers { get; }
 
         /// <inheritdoc cref="EnvironmentalHazard"/>
         public Hazard Hazard { get; }

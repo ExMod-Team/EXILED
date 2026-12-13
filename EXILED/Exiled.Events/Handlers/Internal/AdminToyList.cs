@@ -7,7 +7,7 @@
 
 namespace Exiled.Events.Handlers.Internal
 {
-    using API.Features.Toys;
+    using Exiled.API.Features.Toys;
 
     /// <summary>
     /// Handles adding and removing from <see cref="AdminToy.List"/>.

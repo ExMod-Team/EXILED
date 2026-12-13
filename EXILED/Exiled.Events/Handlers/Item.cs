@@ -9,10 +9,8 @@ namespace Exiled.Events.Handlers
 {
 #pragma warning disable SA1623 // Property summary documentation should match accessors
 
-    using API.Features.Items;
-
+    using Exiled.API.Features.Items;
     using Exiled.Events.EventArgs.Item;
-
     using Exiled.Events.Features;
 
     using InventorySystem.Items;

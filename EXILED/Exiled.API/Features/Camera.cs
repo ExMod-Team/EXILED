@@ -396,7 +396,7 @@ namespace Exiled.API.Features
         /// Get a <see cref="IEnumerable{T}"/> of <see cref="Camera"/> which contains all the <see cref="Camera"/> instance given a <see cref="IEnumerable{T}"/> of <see cref="Scp079Camera"/>.
         /// </summary>
         /// <param name="cameras">the <see cref="IEnumerable{T}"/> of <see cref="Scp079Camera"/>.</param>
-        /// <param name="result">return a <see cref="IEnumerable{T}"/> of <see cref="Camera"/>, it's can be valid, or <see langword="null"/>, depending if <see cref="Scp079Camera"/> it's null or not.</param>
+        /// <param name="result">return a <see cref="IEnumerable{T}"/> of <see cref="Camera"/>, it's can be valid, or <see langword="null"/>, depending if <see cref="Scp079Camera"/> it's null.</param>
         /// <returns>a bool result if return sequence contain valid element.</returns>
         public static bool TryGet(IEnumerable<Scp079Camera> cameras, out IEnumerable<Camera> result) => (result = Get(cameras)).Any();
 

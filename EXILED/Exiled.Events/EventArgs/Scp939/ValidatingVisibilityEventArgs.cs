@@ -65,7 +65,7 @@ namespace Exiled.Events.EventArgs.Scp939
         public Scp939VisibilityState TargetVisibilityState { get; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether or not the SCP-939 will detect that vision as <see cref="Scp939VisibilityState.SeenByRange"/>.
+        /// Gets or sets a value indicating whether the SCP-939 will detect that vision as <see cref="Scp939VisibilityState.SeenByRange"/>.
         /// </summary>
         /// <remarks>
         /// Works only when <see cref="IsAllowed"/> = <see langword="true"/>, and makes player visible to SCP-939 for a while, after it's out of range.

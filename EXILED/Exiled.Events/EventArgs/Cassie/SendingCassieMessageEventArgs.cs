@@ -137,7 +137,6 @@ namespace Exiled.Events.EventArgs.Cassie
             {
                 CassieTtsPayload newPayload;
 
-                // I love readonly fields :)
                 if (SubtitleSource is CassieTtsPayload.SubtitleMode.FromTranslation)
                 {
                     newPayload = new CassieTtsPayload(Words, MakeHold, payload._subtitleMessage.SubtitleParts);
@@ -154,7 +153,7 @@ namespace Exiled.Events.EventArgs.Cassie
                 {
                     CassieScpTerminationAnnouncement =>
 
-                        // this is disabled via patch b/c termination messages are not modifiable at the stage the SendCassieMessage patch is in.
+                        // This is disabled via patch b/c termination messages are not modifiable at the stage the SendCassieMessage patch is in.
                         throw new InvalidOperationException("SendCassieMessage was called for a SCP termination message!"),
 
                     CassieWaveAnnouncement waveAnnc => new CassieWaveAnnouncement(waveAnnc.Wave, newPayload),

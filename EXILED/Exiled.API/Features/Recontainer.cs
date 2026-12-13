@@ -177,10 +177,7 @@ namespace Exiled.API.Features
         /// Playes an announcement.
         /// </summary>
         /// <param name="announcement">The announcement to play.</param>
-        /// <param name="glitchyMultiplier">The glitchy multiplier.</param>
-#pragma warning disable IDE0060 // TODO: glitchyMultiplier is not used
-        public static void PlayAnnouncement(string announcement, float glitchyMultiplier) => Base.PlayAnnouncement(announcement, false, false, null);
-#pragma warning restore IDE0060
+        public static void PlayAnnouncement(string announcement) => Base.PlayAnnouncement(announcement, false, false, null);
 
         /// <summary>
         /// Begins the overcharge procedure.

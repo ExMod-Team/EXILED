@@ -22,7 +22,7 @@ namespace Exiled.API.Features.Core.UserSettings
         /// <param name="id"><inheritdoc cref="SettingBase.Id"/></param>
         /// <param name="name"><inheritdoc cref="SettingBase.Label"/></param>
         /// <param name="hintDescription"><inheritdoc cref="SettingBase.HintDescription"/></param>
-        /// <param name="padding"><inheritdoc cref="ReducedPaddling"/></param>
+        /// <param name="padding"><inheritdoc cref="ReducedPadding"/></param>
         public HeaderSetting(int id, string name, string hintDescription = "", bool padding = false)
             : this(new SSGroupHeader(id, name, padding, hintDescription))
         {
@@ -48,8 +48,7 @@ namespace Exiled.API.Features.Core.UserSettings
         /// <summary>
         /// Gets or sets a value indicating whether to reduce padding.
         /// </summary>
-        // TODO: change to ReducedPadding (thanks Valera)
-        public bool ReducedPaddling
+        public bool ReducedPadding
         {
             get => Base.ReducedPadding;
             set => Base.ReducedPadding = value;
@@ -61,7 +60,7 @@ namespace Exiled.API.Features.Core.UserSettings
         /// <returns>A string in human-readable format.</returns>
         public override string ToString()
         {
-            return base.ToString() + $" /{ReducedPaddling}/";
+            return base.ToString() + $" /{ReducedPadding}/";
         }
     }
 }

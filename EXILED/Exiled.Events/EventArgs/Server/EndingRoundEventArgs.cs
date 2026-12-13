@@ -46,7 +46,7 @@ namespace Exiled.Events.EventArgs.Server
         public LeadingTeam LeadingTeam { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether the round is going to finish or not.
+        /// Gets or sets a value indicating whether the round is going to finish.
         /// </summary>
         public bool IsAllowed { get; set; }
     }

@@ -176,7 +176,7 @@ namespace Exiled.API.Features.Items
         public bool IsWeapon => this is Firearm || Type is ItemType.Jailbird or ItemType.MicroHID or ItemType.SCP1509;
 
         /// <summary>
-        /// Gets a value indicating whether or not this item is a firearm.
+        /// Gets a value indicating whether this item is a firearm.
         /// </summary>
         public bool IsFirearm => this is Firearm;
 

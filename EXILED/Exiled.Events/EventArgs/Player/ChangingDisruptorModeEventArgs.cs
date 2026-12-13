@@ -26,7 +26,7 @@ namespace Exiled.Events.EventArgs.Player
         /// <param name="mode"><inheritdoc cref="NewMode"/></param>
         public ChangingDisruptorModeEventArgs(ItemBase firearm, bool mode)
         {
-            Firearm = Item.Get(firearm).As<Firearm>();
+            Firearm = Item.Get<Firearm>(firearm);
             NewMode = mode ? DisruptorMode.Disintegrator : DisruptorMode.BurstFire;
         }
 

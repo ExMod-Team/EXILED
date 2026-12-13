@@ -32,6 +32,12 @@ namespace Exiled.API.Features
         internal static readonly Dictionary<PrefabType, (GameObject, Component)> Prefabs = new(Enum.GetValues(typeof(PrefabType)).Length);
 
         /// <summary>
+        /// HCZ door connectors spawned by <see cref="SpawnHczDoor"/> that have not started yet.
+        /// The <c>ServerDetectWalls</c> patch keeps their walls instead of detecting new ones.
+        /// </summary>
+        internal static readonly HashSet<WallableSmallNodeRoomConnector> ExplicitWallConnectors = new();
+
+        /// <summary>
         /// Gets a <see cref="IReadOnlyDictionary{TKey,TValue}"/> of <see cref="PrefabType"/> and their corresponding <see cref="GameObject"/>.
         /// </summary>
         public static IReadOnlyDictionary<PrefabType, (GameObject GameObject, Component Component)> PrefabToGameObjectAndComponent => Prefabs;
@@ -55,11 +61,6 @@ namespace Exiled.API.Features
         /// <returns>Returns the <see cref="GameObject"/>.</returns>
         public static GameObject GetPrefab(PrefabType prefabType)
         {
-            if (prefabType is PrefabType.HCZOneSided or PrefabType.HCZTwoSided)
-            {
-                prefabType = PrefabType.HCZBreakableDoor;
-            }
-
             if (Prefabs.TryGetValue(prefabType, out (GameObject, Component) prefab))
                 return prefab.Item1;
 
@@ -110,17 +111,6 @@ namespace Exiled.API.Features
 
             GameObject newGameObject = UnityEngine.Object.Instantiate(gameObject, position, rotation.Value);
 
-            if (prefabType is PrefabType.HCZOneSided or PrefabType.HCZTwoSided or PrefabType.HCZBreakableDoor)
-            {
-                newGameObject.GetComponent<WallableSmallNodeRoomConnector>().Network_syncBitmask = prefabType switch
-                {
-                    PrefabType.HCZTwoSided => 0b00000000,
-                    PrefabType.HCZOneSided => 0b00000001,
-                    PrefabType.HCZBreakableDoor => 0b00000011,
-                    _ => 0,
-                };
-            }
-
             if (spawn)
                 NetworkServer.Spawn(newGameObject);
 
@@ -139,5 +129,49 @@ namespace Exiled.API.Features
         public static T Spawn<T>(PrefabType prefabType, Vector3 position = default, Quaternion? rotation = null, bool spawn = true)
             where T : Component
             => Spawn(prefabType, position, rotation, spawn)?.GetComponent<T>();
+
+        /// <summary>
+        /// Spawns an HCZ door (<see cref="PrefabType.HCZBreakableDoor"/>) with the chosen walls.
+        /// </summary>
+        /// <param name="position">The <see cref="Vector3"/> position where the door will spawn.</param>
+        /// <param name="rotation">The <see cref="Quaternion"/> rotation of the door.</param>
+        /// <param name="frontWall">Whether the wall on the door's forward side is shown.</param>
+        /// <param name="backWall">Whether the wall on the door's back side is shown.</param>
+        /// <param name="spawn">Whether the door should be initially spawned.</param>
+        /// <returns>Returns the <see cref="GameObject"/> instantied, or <see langword="null"/> if the prefab is not loaded.</returns>
+        /// <remarks>Spawned with <see cref="Spawn(PrefabType, Vector3, Quaternion?, bool)"/> instead, the door gets walls where the game finds no room behind it.</remarks>
+        public static GameObject SpawnHczDoor(Vector3 position = default, Quaternion? rotation = null, bool frontWall = false, bool backWall = false, bool spawn = true)
+        {
+            if (!TryGetPrefab(PrefabType.HCZBreakableDoor, out GameObject prefab))
+                return null;
+
+            GameObject door = UnityEngine.Object.Instantiate(prefab, position, rotation ?? Quaternion.identity);
+            WallableSmallNodeRoomConnector connector = door.GetComponent<WallableSmallNodeRoomConnector>();
+
+            ExplicitWallConnectors.Add(connector);
+            SetHczDoorWalls(connector, frontWall, backWall);
+
+            if (spawn)
+                NetworkServer.Spawn(door);
+
+            return door;
+        }
+
+        /// <summary>
+        /// Shows or hides the walls of an HCZ door.
+        /// </summary>
+        /// <param name="connector">The door's <see cref="WallableSmallNodeRoomConnector"/>.</param>
+        /// <param name="frontWall">Whether the wall on the door's forward side is shown.</param>
+        /// <param name="backWall">Whether the wall on the door's back side is shown.</param>
+        public static void SetHczDoorWalls(WallableSmallNodeRoomConnector connector, bool frontWall, bool backWall)
+        {
+            byte oldMask = connector._syncBitmask;
+            byte newMask = (byte)((frontWall ? 1 : 0) | (backWall ? 2 : 0));
+
+            connector.Network_syncBitmask = newMask;
+
+            // The sync hook only runs on a host, so update the server's own walls as well.
+            connector.UpdateMask(oldMask, newMask);
+        }
     }
 }

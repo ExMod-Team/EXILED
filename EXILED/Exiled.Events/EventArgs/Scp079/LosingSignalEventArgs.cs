@@ -8,6 +8,7 @@
 namespace Exiled.Events.EventArgs.Scp079
 {
     using Exiled.API.Features;
+    using Exiled.API.Features.Roles;
     using Exiled.Events.EventArgs.Interfaces;
 
     /// <summary>
@@ -24,7 +25,7 @@ namespace Exiled.Events.EventArgs.Scp079
         public LosingSignalEventArgs(ReferenceHub player)
         {
             Player = Player.Get(player);
-            Scp079 = Player.Role.As<API.Features.Roles.Scp079Role>();
+            Scp079 = Player.Role.As<Scp079Role>();
             IsAllowed = true;
         }
 
@@ -34,11 +35,11 @@ namespace Exiled.Events.EventArgs.Scp079
         public Player Player { get; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether or not SCP-079 will lose his signal.
+        /// Gets or sets a value indicating whether SCP-079 will lose his signal.
         /// </summary>
         public bool IsAllowed { get; set; }
 
         /// <inheritdoc/>
-        public API.Features.Roles.Scp079Role Scp079 { get; }
+        public Scp079Role Scp079 { get; }
     }
 }

@@ -121,7 +121,7 @@ namespace Exiled.Events.Handlers
             Activating.InvokeSafely(exiledEv);
 
             if (API.Features.Scp914.KnobStatus != knobSetting)
-                ev.KnobSetting = API.Features.Scp914.KnobStatus;
+                ev.KnobSetting = exiledEv.KnobSetting;
 
             ev.IsAllowed = exiledEv.IsAllowed;
         }

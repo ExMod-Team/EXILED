@@ -355,7 +355,7 @@ namespace Exiled.API.Features
         /// Starts the spawn sequence of the given <see cref="Faction"/>.
         /// </summary>
         /// <param name="faction">The <see cref="Faction"/> whose wave to spawn.</param>
-        /// <param name="isMini">Whether the wave should be a mini wave or not.</param>
+        /// <param name="isMini">Whether the wave should be a mini wave.</param>
         public static void ForceWave(Faction faction, bool isMini = false)
         {
             if (faction.TryGetSpawnableFaction(out SpawnableFaction spawnableFaction, isMini))
