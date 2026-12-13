@@ -70,7 +70,7 @@ namespace Exiled.API.Features.Items.FirearmModules.Barrel
         }
 
         /// <summary>
-        /// Gets a value indicating whether barrel magazine has open bolt or not.
+        /// Gets a value indicating whether barrel magazine has open bolt.
         /// </summary>
         public bool IsOpenBolted => AutomaticBarrel.OpenBolt;
 

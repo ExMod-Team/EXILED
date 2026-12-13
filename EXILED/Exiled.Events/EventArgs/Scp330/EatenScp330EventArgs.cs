@@ -28,7 +28,7 @@ namespace Exiled.Events.EventArgs.Scp330
         public EatenScp330EventArgs(Player player, Scp330Bag scp330, ICandy candy)
         {
             Player = player;
-            Scp330 = (Scp330)Item.Get(scp330);
+            Scp330 = Item.Get<Scp330>(scp330);
             Candy = candy;
         }
 

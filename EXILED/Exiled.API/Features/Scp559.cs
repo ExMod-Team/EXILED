@@ -89,7 +89,7 @@ namespace Exiled.API.Features
         }
 
         /// <summary>
-        /// Gets or sets a value indicating whether or not cake is spawned.
+        /// Gets or sets a value indicating whether cake is spawned.
         /// </summary>
         public bool IsSpawned
         {

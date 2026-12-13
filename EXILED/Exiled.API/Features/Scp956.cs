@@ -26,7 +26,7 @@ namespace Exiled.API.Features
         public static Scp956Pinata Singleton => Scp956Pinata._instance;
 
         /// <summary>
-        /// Gets or sets a value indicating whether or not SCP-956 is spawned.
+        /// Gets or sets a value indicating whether SCP-956 is spawned.
         /// </summary>
         public static bool IsSpawned
         {
@@ -71,7 +71,7 @@ namespace Exiled.API.Features
         }
 
         /// <summary>
-        /// Gets or sets a value indicating whether or not SCP-956 is flying.
+        /// Gets or sets a value indicating whether SCP-956 is flying.
         /// </summary>
         public static bool IsFlying
         {
@@ -89,7 +89,7 @@ namespace Exiled.API.Features
         }
 
         /// <summary>
-        /// Gets or sets a value indicating whether or not SCP-956 should look like a capybara.
+        /// Gets or sets a value indicating whether SCP-956 should look like a capybara.
         /// </summary>
         public static bool IsCapybara { get; set; } = false;
 

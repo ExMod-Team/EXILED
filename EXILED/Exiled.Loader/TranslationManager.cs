@@ -82,7 +82,7 @@ namespace Exiled.Loader
         /// <summary>
         /// Reads, loads, and saves plugin translations.
         /// </summary>
-        /// <returns>Returns a value indicating if the reloading process has been completed successfully or not.</returns>
+        /// <returns>Returns a value indicating if the reloading process has been completed successfully.</returns>
         public static bool Reload() => Save(Load(Read()));
 
         /// <summary>

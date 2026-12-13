@@ -20,8 +20,6 @@ namespace Exiled.Events.EventArgs.Player
     /// </summary>
     public class SpawningEventArgs : IPlayerEvent
     {
-        private Vector2 spawningRotation;
-
         /// <summary>
         /// Initializes a new instance of the <see cref="SpawningEventArgs" /> class.
         /// </summary>
@@ -41,7 +39,7 @@ namespace Exiled.Events.EventArgs.Player
         {
             Player = player;
             Position = position;
-            spawningRotation = new Vector2(0, rotation);
+            SpawningRotation = new Vector2(0, rotation);
             NewRole = Role.Create(newRole);
         }
 
@@ -66,10 +64,10 @@ namespace Exiled.Events.EventArgs.Player
         /// </remarks>
         public Vector2 SpawningRotation
         {
-            get => spawningRotation;
+            get;
             set
             {
-                spawningRotation = value;
+                field = value;
                 IsRotationModified = true;
             }
         }

@@ -25,7 +25,7 @@ namespace Exiled.Events.EventArgs.Item
         public SwingingEventArgs(ReferenceHub player, InventorySystem.Items.ItemBase swingItem, bool isAllowed = true)
         {
             Player = Player.Get(player);
-            Jailbird = (Jailbird)Item.Get(swingItem);
+            Jailbird = Item.Get<Jailbird>(swingItem);
             IsAllowed = isAllowed;
         }
 

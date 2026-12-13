@@ -32,7 +32,7 @@ namespace Exiled.Events.EventArgs.Player
         public DeactivatingWorkstationEventArgs(WorkstationController controller, bool isAllowed = true)
         {
             Player = Player.Get(controller.KnownUser);
-            WorkstationController = controller;
+            Workstation = Workstation.Get(controller);
             IsAllowed = isAllowed;
         }
 
@@ -44,7 +44,7 @@ namespace Exiled.Events.EventArgs.Player
         /// <summary>
         /// Gets the workstation.
         /// </summary>
-        public WorkstationController WorkstationController { get; }
+        public Workstation Workstation { get; }
 
         /// <summary>
         /// Gets or sets the workstation status.

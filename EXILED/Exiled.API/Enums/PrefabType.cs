@@ -31,13 +31,6 @@ namespace Exiled.API.Enums
         [Prefab(3038351124, "LCZ BreakableDoor")]
         LCZBreakableDoor,
 
-        // TODO: refactor HCZ door wall connector support
-        [Prefab(400539138, "HCZ OneSided")]
-        HCZOneSided,
-
-        [Prefab(2060920286, "HCZ TwoSided")]
-        HCZTwoSided,
-
         [Prefab(3343949480, "OpenHallway")]
         HCZOpenHallway,
 
@@ -92,7 +85,6 @@ namespace Exiled.API.Enums
         [Prefab(2672653014, "KeycardPickup")]
         RegularKeycardPickup,
 
-        // TODO: remove duplicate with KeycardPickupChaos
         [Prefab(2842703865, "KeycardPickup_Chaos")]
         ChaosKeycardPickup,
 
@@ -314,9 +306,6 @@ namespace Exiled.API.Enums
 
         [Prefab(1734743361, "SzCameraToy")]
         SzCameraToy,
-
-        [Prefab(2842703865, "KeycardPickup_Chaos")]
-        KeycardPickupChaos,
 
         [Prefab(162530276, "TextToy")]
         TextToy,

@@ -37,7 +37,7 @@ namespace Exiled.Events.EventArgs.Server
         public IEnumerable<Player> Players { get; }
 
         /// <summary>
-        /// Gets the spawned team.
+        /// Gets the spawned wave.
         /// </summary>
         public SpawnableWaveBase Wave { get; }
     }

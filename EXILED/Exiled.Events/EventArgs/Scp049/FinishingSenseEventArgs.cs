@@ -51,7 +51,7 @@ namespace Exiled.Events.EventArgs.Scp049
         public double CooldownTime { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether the server will finishing or not finishing 049 Sense Ability.
+        /// Gets or sets a value indicating whether the server will finishing 049 Sense Ability.
         /// </summary>
         public bool IsAllowed { get; set; }
     }

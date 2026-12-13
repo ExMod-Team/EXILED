@@ -109,14 +109,14 @@ namespace Exiled.Events.Handlers
             if (!Revealing.Patched)
                 return;
 
-            bool wasAllowed = ev.IsAllowed;
-
             RevealingEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), !ev.Forced, ev.IsAllowed);
             Revealing.InvokeSafely(exiledEv);
 
             ev.IsAllowed = exiledEv.IsAllowed;
 
-            if (ev.Forced && wasAllowed && !exiledEv.IsAllowed && exiledEv.Scp3114 is { } scp3114)
+            // A blocked timeout reveal leaves the timer expired, so the game would raise the event again every frame: restart the timer.
+            // A blocked manual reveal needs nothing, the disguise keeps its remaining time.
+            if (ev.Forced && !ev.IsAllowed && exiledEv.Scp3114 is { } scp3114)
             {
                 scp3114.Identity.RemainingDuration.Trigger(scp3114.Identity._disguiseDurationSeconds);
                 scp3114.Identity.ServerResendIdentity();

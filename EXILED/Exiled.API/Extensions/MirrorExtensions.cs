@@ -679,14 +679,10 @@ namespace Exiled.API.Extensions
         /// </summary>
         /// <param name="player">Target to send.</param>
         /// <param name="words">The message to be reproduced.</param>
-        /// <param name="translation">The translation should be show in the subtitles.</param>
         /// <param name="customSubtitles">The custom subtitles to show.</param>
-        /// <param name="makeHold">Same on <see cref="Cassie.MessageTranslated(string, string, bool, bool, bool)"/>'s isHeld.</param>
-        /// <param name="makeNoise">Same on <see cref="Cassie.MessageTranslated(string, string, bool, bool, bool)"/>'s isNoisy.</param>
-        /// <param name="isSubtitles">Same on <see cref="Cassie.MessageTranslated(string, string, bool, bool, bool)"/>'s isSubtitles.</param>
-#pragma warning disable IDE0060 // TODO: Deleted the unused param
-        public static void MessageTranslated(this Player player, string words, string translation, string customSubtitles, bool makeHold = false, bool makeNoise = true, bool isSubtitles = true)
-#pragma warning restore IDE0060
+        /// <param name="makeHold">Same on <see cref="Cassie.MessageTranslated(string, string, bool, bool)"/>'s isHeld.</param>
+        /// <param name="makeNoise">Same on <see cref="Cassie.MessageTranslated(string, string, bool, bool)"/>'s isNoisy.</param>
+        public static void MessageTranslated(this Player player, string words, string customSubtitles, bool makeHold = false, bool makeNoise = true)
         {
             CassieAnnouncement announcement = new(new CassieTtsPayload(words, customSubtitles, makeHold), 0, makeNoise ? 1 : 0);
 

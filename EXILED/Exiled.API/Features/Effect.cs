@@ -46,7 +46,7 @@ namespace Exiled.API.Features
         /// <param name="type">The type of the effect>.</param>
         /// <param name="duration">The duration of the effect, in seconds.</param>
         /// <param name="intensity">The intensity of the effect.</param>
-        /// <param name="addDurationIfActive">Whether the effect will add duration onto the effect if already active or not.</param>
+        /// <param name="addDurationIfActive">Whether the effect will add duration onto the effect if already active.</param>
         /// <param name="isEnabled">Whether the effect should be enabled.</param>
         public Effect(EffectType type, float duration, byte intensity = 1, bool addDurationIfActive = false, bool isEnabled = true)
         {
@@ -76,7 +76,7 @@ namespace Exiled.API.Features
         public byte Intensity { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether the effect will add duration onto the effect if already active or not.
+        /// Gets or sets a value indicating whether the effect will add duration onto the effect if already active.
         /// </summary>
         [Description("If the effect is already active, setting to true will add this duration onto the effect.")]
         public bool AddDurationIfActive { get; set; }

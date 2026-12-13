@@ -11,6 +11,7 @@ namespace Exiled.CustomItems.API.Features
 
     using Exiled.API.Extensions;
     using Exiled.API.Features;
+    using Exiled.API.Features.Components;
     using Exiled.API.Features.Pickups;
     using Exiled.API.Features.Pickups.Projectiles;
     using Exiled.API.Features.Roles;
@@ -197,7 +198,7 @@ namespace Exiled.CustomItems.API.Features
                 timeGrenade.FuseTime = FuseTime;
 
             if (ExplodeOnCollision)
-                ev.Projectile.GameObject.AddComponent<Exiled.API.Features.Components.CollisionHandler>().Init((ev.Player ?? Server.Host).GameObject, ev.Projectile.Base);
+                ev.Projectile.GameObject.AddComponent<CollisionHandler>().Init((ev.Player ?? Server.Host).GameObject, ev.Projectile.Base);
         }
 
         private void OnInternalExplodingGrenade(ExplodingGrenadeEventArgs ev)
@@ -211,7 +212,7 @@ namespace Exiled.CustomItems.API.Features
 
         private void OnInternalChangedIntoGrenade(ChangedIntoGrenadeEventArgs ev)
         {
-            if (!Check(ev.Pickup))
+            if (!Check(ev.Grenade))
                 return;
 
             if (ev.Projectile is TimeGrenadeProjectile timedGrenade)
@@ -220,7 +221,7 @@ namespace Exiled.CustomItems.API.Features
             OnChangedIntoGrenade(ev);
 
             if (ExplodeOnCollision)
-                ev.Projectile.GameObject.AddComponent<Exiled.API.Features.Components.CollisionHandler>().Init((ev.Pickup.PreviousOwner ?? Server.Host).GameObject, ev.Projectile.Base);
+                ev.Projectile.GameObject.AddComponent<CollisionHandler>().Init((ev.Grenade.PreviousOwner ?? Server.Host).GameObject, ev.Projectile.Base);
         }
     }
 }
