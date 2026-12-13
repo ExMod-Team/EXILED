@@ -62,7 +62,7 @@ namespace Exiled.Events.Patches.Events.Scp939
 
             index = newInstructions.FindLastIndex(i => i.opcode == OpCodes.Ldloc_3);
 
-            // just pre-check for SeenByLastTimeSeen VisibilityState, and then il inject
+            // just pre-check for SeenByLastTime or NotSeen VisibilityState, and then il inject
             newInstructions.InsertRange(index, Enumerable.Concat(
                 new CodeInstruction[]
                 {
