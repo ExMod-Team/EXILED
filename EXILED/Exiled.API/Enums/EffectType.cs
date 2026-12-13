@@ -425,5 +425,10 @@ namespace Exiled.API.Enums
         /// <see cref="CustomPlayerEffects.Hexed"/>.
         /// </summary>
         Hexed,
+
+        /// <summary>
+        /// <see cref="PlayerRoles.FirstPersonControl.Spawnpoints.SpawnSequences.NtfHelicopter.Rappelling"/>.
+        /// </summary>
+        Rappelling,
     }
 }
