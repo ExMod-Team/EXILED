@@ -48,7 +48,7 @@ namespace Exiled.API.Features.Roles
         }
 
         /// <summary>
-        /// Gets a value indicating whether the <see cref="HumanRole"/> uses unit names or not.
+        /// Gets a value indicating whether the <see cref="HumanRole"/> uses unit names.
         /// </summary>
         public bool UsesUnitNames => Base.UsesUnitNames;
 

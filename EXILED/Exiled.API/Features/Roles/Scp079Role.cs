@@ -460,7 +460,7 @@ namespace Exiled.API.Features.Roles
         /// </summary>
         /// <param name="door">The door to lock.</param>
         /// <returns><see langword="true"/> if the door has been lock; otherwise, <see langword="false"/>.</returns>
-        /// <param name="consumeEnergy">Indicates if the energy cost should be consumed or not.</param>
+        /// <param name="consumeEnergy">Indicates if the energy cost should be consumed.</param>
         public bool LockDoor(Door door, bool consumeEnergy = true)
         {
             if (door is not null)
@@ -545,7 +545,7 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Blackout the current room.
         /// </summary>
-        /// <param name="consumeEnergy">Indicates if the energy cost should be consumed or not.</param>
+        /// <param name="consumeEnergy">Indicates if the energy cost should be consumed.</param>
         public void BlackoutRoom(bool consumeEnergy = true)
         {
             if (consumeEnergy)
@@ -561,7 +561,7 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Blackout the current zone.
         /// </summary>
-        /// <param name="consumeEnergy">Indicates if the energy cost should be consumed or not.</param>
+        /// <param name="consumeEnergy">Indicates if the energy cost should be consumed.</param>
         public void BlackoutZone(bool consumeEnergy = true)
         {
             foreach (RoomLightController lightController in RoomLightController.Instances)
@@ -585,7 +585,7 @@ namespace Exiled.API.Features.Roles
         /// </summary>
         /// <param name="position">The SyncNormal Position.</param>
         /// <param name="pingType">The PingType to return.</param>
-        /// <param name="consumeEnergy">Indicates if the energy cost should be consumed or not.</param>
+        /// <param name="consumeEnergy">Indicates if the energy cost should be consumed.</param>
         public void Ping(Vector3 position, PingType pingType = PingType.Default, bool consumeEnergy = true)
         {
             PingAbility._syncPos = new(position);
@@ -613,7 +613,7 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Trigger the SCP-079's Tesla Gate Ability.
         /// </summary>
-        /// <param name="consumeEnergy">Indicates if the energy cost should be consume or not.</param>
+        /// <param name="consumeEnergy">Indicates if the energy cost should be consume.</param>
         public void ActivateTesla(bool consumeEnergy = true)
         {
             Scp079Camera cam = Camera.Base;

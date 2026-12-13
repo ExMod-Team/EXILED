@@ -42,7 +42,7 @@ namespace Exiled.Events.EventArgs.Player
         public Player Player { get; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether the item's being consumed should be allowed or not.
+        /// Gets or sets a value indicating whether the item's being consumed should be allowed.
         /// </summary>
         public bool IsAllowed { get; set; } = true;
     }

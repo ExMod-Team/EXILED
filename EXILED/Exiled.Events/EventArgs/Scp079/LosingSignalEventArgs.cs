@@ -36,7 +36,7 @@ namespace Exiled.Events.EventArgs.Scp079
         public Player Player { get; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether or not SCP-079 will lose his signal.
+        /// Gets or sets a value indicating whether SCP-079 will lose his signal.
         /// </summary>
         public bool IsAllowed { get; set; }
 

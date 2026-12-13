@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // <copyright file="Phone.cs" company="ExMod Team">
 // Copyright (c) ExMod Team. All rights reserved.
 // Licensed under the CC BY-SA 3.0 license.
@@ -183,7 +183,7 @@ namespace Exiled.API.Features
         /// Get a <see cref="IEnumerable{T}"/> of <see cref="Phone"/> which contains all the <see cref="Phone"/> instance given a <see cref="IEnumerable{T}"/> of <see cref="LandlinePhone"/>.
         /// </summary>
         /// <param name="phones">the <see cref="IEnumerable{T}"/> of <see cref="LandlinePhone"/>.</param>
-        /// <param name="result">return a <see cref="IEnumerable{T}"/> of <see cref="Phone"/>, it's can be valid, or <see langword="null"/>, depending if <see cref="LandlinePhone"/> it's null or not.</param>
+        /// <param name="result">return a <see cref="IEnumerable{T}"/> of <see cref="Phone"/>, it's can be valid, or <see langword="null"/>, depending if <see cref="LandlinePhone"/> it's null.</param>
         /// <returns>a bool result if return sequence contain valid element.</returns>
         public static bool TryGet(IEnumerable<LandlinePhone> phones, out IEnumerable<Phone> result) => (result = Get(phones)).Any();
 

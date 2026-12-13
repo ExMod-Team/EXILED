@@ -238,7 +238,7 @@ namespace Exiled.Loader
         /// <summary>
         /// Reads, loads, and saves plugin configs.
         /// </summary>
-        /// <returns>Returns a value indicating if the reloading process has been completed successfully or not.</returns>
+        /// <returns>Returns a value indicating if the reloading process has been completed successfully.</returns>
         public static bool Reload() => Save(LoadSorted(Read()));
 
         /// <summary>

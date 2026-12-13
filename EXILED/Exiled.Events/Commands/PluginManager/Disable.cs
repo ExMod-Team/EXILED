@@ -56,7 +56,7 @@ namespace Exiled.Events.Commands.PluginManager
             IPlugin<IConfig> plugin = Loader.Loader.GetPlugin(arguments.At(0));
             if (plugin is null)
             {
-                response = "Plugin not enabled or not found.";
+                response = "Plugin not enabled found.";
                 return false;
             }
 

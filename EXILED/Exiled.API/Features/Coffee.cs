@@ -61,7 +61,7 @@ namespace Exiled.API.Features
         public BaseCoffee Base { get; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether or not coffee has been drunk.
+        /// Gets or sets a value indicating whether coffee has been drunk.
         /// </summary>
         public bool IsConsumed
         {
