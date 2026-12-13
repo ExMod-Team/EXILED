@@ -41,8 +41,7 @@ namespace Exiled.API.Features
             ["SCP-939 LAB"] = PhoneType.HczScp939Lab,
             ["SCP-079 CC"] = PhoneType.HczScp079Cc,
             ["SCP-096 CC"] = PhoneType.HczScp096Cc,
-            ["UNNAMED PHONE"] = PhoneType.HczEzCheckpointA,
-            ["UNNAMED PHONE BRAVO"] = PhoneType.HczEzCheckpointB,
+            ["UNNAMED PHONE"] = PhoneType.HczEzCheckpoint,
             ["SEGMENTUM LAB"] = PhoneType.HczSegmentumLab,
             ["HCZ ARMORY"] = PhoneType.HczArmory,
             ["TESTROOM"] = PhoneType.HczTestroom,
@@ -50,6 +49,7 @@ namespace Exiled.API.Features
             ["SCP-106 CC"] = PhoneType.HczScp106Cc,
             ["EZ LARGE OFFICE"] = PhoneType.EzLargeOffice,
             ["INTERCOM"] = PhoneType.EzIntercom,
+            ["THREE WAY"] = PhoneType.EzThreeWay,
             ["EZ SMALL OFFICE"] = PhoneType.EzSmallOffice,
             ["EZ TWO-STORY OFFICE"] = PhoneType.EzTwoStoryOffice,
         };
@@ -233,12 +233,6 @@ namespace Exiled.API.Features
         /// <returns>A string containing Phone-related data.</returns>
         public override string ToString() => $"({Type}) [{Room}] *{Name}* |{State}| ={CurrentUser?.ToString() ?? "null"}=";
 
-        private PhoneType GetPhoneType()
-        {
-            if (Name.StartsWith("THREE WAY"))
-                return PhoneType.EzThreeWay;
-
-            return NameToPhoneType.GetValueOrDefault(Name, PhoneType.Unknown);
-        }
+        private PhoneType GetPhoneType() => NameToPhoneType.GetValueOrDefault(Name, PhoneType.Unknown);
     }
 }
