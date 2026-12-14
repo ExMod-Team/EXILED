@@ -6,14 +6,42 @@
 // -----------------------------------------------------------------------
 
 namespace Exiled.API.Features.Hazards
-{/*
-    using System;
+{
     using System.Collections.Generic;
-    using System.Linq;
-    using System.Text;
-    using System.Threading.Tasks;
 
-    internal class BarbedWire
+    using Exiled.API.Features.Core;
+    using Exiled.API.Interfaces;
+
+    using global::Hazards;
+
+    /// <summary>
+    /// A wrapper for <see cref="BarbedWireHazard"/>.
+    /// </summary>
+    public class BarbedWire : TypeCastObject<BarbedWire>, IWrapper<BarbedWireHazard>
     {
-    }*/
+        /// <summary>
+        /// <see cref="Dictionary{TKey,TValue}"/> with <see cref="BarbedWireHazard"/> to it's <see cref="Hazard"/>.
+        /// </summary>
+        internal static readonly Dictionary<BarbedWireHazard, BarbedWire> BarbedWireHazardToBarbedWire = new(new ComponentsEqualityComparer());
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="BarbedWire"/> class.
+        /// </summary>
+        /// <param name="hazard">The <see cref="BarbedWireHazard"/> instance.</param>
+        public BarbedWire(BarbedWireHazard hazard)
+        {
+            Base = hazard;
+            BarbedWireHazardToBarbedWire.Add(hazard, this);
+        }
+
+        /// <summary>
+        /// Gets the list of all hazards.
+        /// </summary>
+        public static IReadOnlyCollection<BarbedWire> List => BarbedWireHazardToBarbedWire.Values;
+
+        /// <summary>
+        /// Gets the <see cref="BarbedWireHazard"/>.
+        /// </summary>
+        public BarbedWireHazard Base { get; }
+    }
 }
