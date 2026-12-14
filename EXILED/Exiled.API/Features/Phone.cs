@@ -89,14 +89,32 @@ namespace Exiled.API.Features
         public Transform Transform => Base.transform;
 
         /// <summary>
-        /// Gets the phone's position.
+        /// Gets or sets the phone's position.
         /// </summary>
-        public Vector3 Position => Base.Position;
+        public Vector3 Position
+        {
+            get => Base.Position;
+
+            set
+            {
+                Base.Position = Base.transform.position = value;
+                Map.Respawn(Base);
+            }
+        }
 
         /// <summary>
-        /// Gets the phone's rotation.
+        /// Gets or sets the phone's rotation.
         /// </summary>
-        public Quaternion Rotation => Transform.rotation;
+        public Quaternion Rotation
+        {
+            get => Transform.rotation;
+
+            set
+            {
+                Base.transform.rotation = value;
+                Map.Respawn(Base);
+            }
+        }
 
         /// <summary>
         /// Gets the phone's <see cref="Room"/>.
@@ -109,24 +127,28 @@ namespace Exiled.API.Features
         public PhoneType Type { get; }
 
         /// <summary>
-        /// Gets the name of the phone.
+        /// Gets or sets the name of the phone.
         /// </summary>
-        public string Name => Base.PhoneName;
+        public string Name
+        {
+            get => Base.PhoneName;
+            set => Base.PhoneName = value;
+        }
 
         /// <summary>
-        /// Gets the current state of the phone.
+        /// Gets or sets the current state of the phone.
         /// </summary>
-        public LandlinePhone.PhoneState State => Base.CurState;
+        public LandlinePhone.PhoneState State
+        {
+            get => Base.CurState;
+            set => Base.CurState = value;
+        }
 
         /// <summary>
         /// Gets the player currently using this phone.
         /// </summary>
         /// <remarks>Can be <see langword="null"/>.</remarks>
-        public Player CurrentUser =>
-            LandlineCallManager.ServerPhoneUsers
-                .Where(user => user.Phone == Base)
-                .Select(user => Player.Get(user.Player))
-                .FirstOrDefault();
+        public Player CurrentUser => Player.Get(LandlineCallManager.ServerGetPhoneUsers(Base));
 
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Phone"/> which contains all the <see cref="Phone"/> instances given a <see cref="IEnumerable{T}"/> of <see cref="LandlinePhone"/>.
