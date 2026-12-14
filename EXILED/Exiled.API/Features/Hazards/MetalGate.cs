@@ -14,6 +14,8 @@ namespace Exiled.API.Features.Hazards
 
     using global::Hazards;
 
+    using PlayerRoles;
+
     /// <summary>
     /// A wrapper for <see cref="MetalGateHazard"/>.
     /// </summary>
@@ -43,5 +45,15 @@ namespace Exiled.API.Features.Hazards
         /// Gets the <see cref="MetalGateHazard"/>.
         /// </summary>
         public MetalGateHazard Base { get; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether than <see cref="RoleTypeId.Scp3114"/> or
+        /// <see cref="RoleTypeId.Scp953"/> trigger the Gate like if they where disguised.
+        /// </summary>
+        public bool TriggerOnDisguisedRoles
+        {
+            get => Base.TriggerOnDisguisedRoles;
+            set => Base.TriggerOnDisguisedRoles = value;
+        }
     }
 }

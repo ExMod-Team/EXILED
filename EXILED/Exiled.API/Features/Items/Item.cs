@@ -136,6 +136,11 @@ namespace Exiled.API.Features.Items
         public ItemRarity ItemRarity => Base.Rarity;
 
         /// <summary>
+        /// Gets the <see cref="InventorySystem.Items.ItemFlags"/> of the item.
+        /// </summary>
+        public ItemFlags ItemFlags => Base.Flags;
+
+        /// <summary>
         /// Gets the Weight of the item.
         /// </summary>
         public float Weight => Base.Weight;
@@ -173,7 +178,7 @@ namespace Exiled.API.Features.Items
         /// <summary>
         /// Gets a value indicating whether this item is a weapon.
         /// </summary>
-        public bool IsWeapon => this is Firearm || Type is ItemType.Jailbird or ItemType.MicroHID or ItemType.SCP1509;
+        public bool IsWeapon => ItemFlags.HasFlagFast(ItemFlags.SpecialWeapon);
 
         /// <summary>
         /// Gets a value indicating whether this item is a firearm.
