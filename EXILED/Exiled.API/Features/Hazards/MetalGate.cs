@@ -47,8 +47,8 @@ namespace Exiled.API.Features.Hazards
         public MetalGateHazard Base { get; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether than <see cref="RoleTypeId.Scp3114"/> or
-        /// <see cref="RoleTypeId.Scp953"/> trigger the Gate like if they where disguised.
+        /// Gets or sets a value indicating whether <see cref="RoleTypeId.Scp3114"/> or
+        /// <see cref="RoleTypeId.Scp953"/> trigger the gate as if they were disguised.
         /// </summary>
         public bool TriggerOnDisguisedRoles
         {
