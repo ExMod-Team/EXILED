@@ -20,7 +20,8 @@ namespace Exiled.API.Features.Hazards
     public class BarbedWire : TypeCastObject<BarbedWire>, IWrapper<BarbedWireHazard>
     {
         /// <summary>
-        /// <see cref="Dictionary{TKey,TValue}"/> with <see cref="BarbedWireHazard"/> to it's <see cref="Hazard"/>.
+        /// A dictionary mapping each <see cref="BarbedWireHazard"/> to its
+        /// corresponding <see cref="BarbedWire"/>.
         /// </summary>
         internal static readonly Dictionary<BarbedWireHazard, BarbedWire> BarbedWireHazardToBarbedWire = new(new ComponentsEqualityComparer());
 
