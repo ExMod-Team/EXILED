@@ -41,7 +41,6 @@ namespace Exiled.API.Features
             ["SCP-939 LAB"] = PhoneType.HczScp939Lab,
             ["SCP-079 CC"] = PhoneType.HczScp079Cc,
             ["SCP-096 CC"] = PhoneType.HczScp096Cc,
-            ["UNNAMED PHONE"] = PhoneType.HczEzCheckpoint,
             ["SEGMENTUM LAB"] = PhoneType.HczSegmentumLab,
             ["HCZ ARMORY"] = PhoneType.HczArmory,
             ["TESTROOM"] = PhoneType.HczTestroom,
@@ -97,7 +96,8 @@ namespace Exiled.API.Features
 
             set
             {
-                Base.Position = Base.transform.position = value;
+                Base.Position = value;
+                Transform.position = value;
                 Map.Respawn(Base);
             }
         }
@@ -111,7 +111,7 @@ namespace Exiled.API.Features
 
             set
             {
-                Base.transform.rotation = value;
+                Transform.rotation = value;
                 Map.Respawn(Base);
             }
         }
@@ -255,6 +255,11 @@ namespace Exiled.API.Features
         /// <returns>A string containing Phone-related data.</returns>
         public override string ToString() => $"({Type}) [{Room}] *{Name}* |{State}| ={CurrentUser?.ToString() ?? "null"}=";
 
-        private PhoneType GetPhoneType() => NameToPhoneType.GetValueOrDefault(Name, PhoneType.Unknown);
+        private PhoneType GetPhoneType()
+        {
+            if (Name is "UNNAMED PHONE" && Room?.Type is RoomType.HczEzCheckpointA or RoomType.HczEzCheckpointB)
+                return PhoneType.HczEzCheckpoint;
+            return NameToPhoneType.GetValueOrDefault(Name, PhoneType.Unknown);
+        }
     }
 }
