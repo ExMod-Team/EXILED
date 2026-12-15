@@ -76,13 +76,6 @@ namespace Exiled.API.Extensions
         public static bool IsHCZ(this DoorType door) => Door.Get(door).Zone == ZoneType.HeavyContainment;
 
         /// <summary>
-        /// Checks if a <see cref="DoorType"/> is located in the Entrance Zone (EZ).
-        /// </summary>
-        /// <param name="door">The door to be checked.</param>
-        /// <returns>Returns <c>true</c> if the <see cref="DoorType"/> is a door from EZ; otherwise, <c>false</c>.</returns>
-        public static bool IsEZ(this DoorType door) => Door.Get(door).Zone == ZoneType.Entrance;
-
-        /// <summary>
         /// Checks if a <see cref="DoorType"/> is located on the Surface.
         /// </summary>
         /// <param name="door">The door to be checked.</param>
