@@ -292,13 +292,10 @@ namespace Exiled.CustomRoles.API.Features
             if (player is null)
                 throw new ArgumentNullException(nameof(player));
 
-            List<CustomRole> tempList = ListPool<CustomRole>.Pool.Get();
-            tempList.AddRange(Registered?.Where(customRole => customRole.Check(player)) ?? Array.Empty<CustomRole>());
+            List<CustomRole> roles = Registered?.Where(customRole => customRole.Check(player)).ToList() ?? new();
+            customRoles = roles.AsReadOnly();
 
-            customRoles = tempList.AsReadOnly();
-            ListPool<CustomRole>.Pool.Return(tempList);
-
-            return customRoles?.Count > 0;
+            return customRoles.Count > 0;
         }
 
         /// <summary>

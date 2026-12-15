@@ -27,8 +27,8 @@ namespace Exiled.CustomRoles.API.Features
     /// </summary>
     internal class KeypressActivator
     {
-        private readonly Dictionary<Player, int> altTracker = DictionaryPool<Player, int>.Pool.Get();
-        private readonly Dictionary<Player, CoroutineHandle> coroutineTracker = DictionaryPool<Player, CoroutineHandle>.Pool.Get();
+        private readonly Dictionary<Player, int> altTracker = new();
+        private readonly Dictionary<Player, CoroutineHandle> coroutineTracker = new();
 
         /// <summary>
         /// Initializes a new instance of the <see cref="KeypressActivator"/> class.
@@ -46,8 +46,6 @@ namespace Exiled.CustomRoles.API.Features
         {
             Exiled.Events.Handlers.Player.TogglingNoClip -= OnTogglingNoClip;
             Exiled.Events.Handlers.Server.EndingRound -= OnEndingRound;
-            DictionaryPool<Player, int>.Pool.Return(altTracker);
-            DictionaryPool<Player, CoroutineHandle>.Pool.Return(coroutineTracker);
         }
 
         private void OnTogglingNoClip(TogglingNoClipEventArgs ev)

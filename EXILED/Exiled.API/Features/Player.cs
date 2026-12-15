@@ -143,17 +143,6 @@ namespace Exiled.API.Features
         }
 
         /// <summary>
-        /// Finalizes an instance of the <see cref="Player"/> class.
-        /// </summary>
-        ~Player()
-        {
-            DictionaryPool<string, object>.Pool.Return(SessionVariables);
-            DictionaryPool<RoleTypeId, float>.Pool.Return(FriendlyFireMultiplier);
-            DictionaryPool<string, Dictionary<RoleTypeId, float>>.Pool.Return(CustomRoleFriendlyFireMultiplier);
-            ListPool<Func<Player, RoleData>>.Pool.Return(FakeRoleGenerator);
-        }
-
-        /// <summary>
         /// Gets a <see cref="Dictionary{TKey, TValue}"/> containing all <see cref="Player"/>'s on the server.
         /// </summary>
         public static Dictionary<GameObject, Player> Dictionary { get; } = new(Server.MaxPlayerCount, new ReferenceHub.GameObjectComparer());
@@ -204,13 +193,13 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets or sets a <see cref="Dictionary{TKey, TValue}"/> containing cached <see cref="RoleTypeId"/> and their FF multiplier. This is for non-unique roles.
         /// </summary>
-        public Dictionary<RoleTypeId, float> FriendlyFireMultiplier { get; set; } = DictionaryPool<RoleTypeId, float>.Pool.Get();
+        public Dictionary<RoleTypeId, float> FriendlyFireMultiplier { get; set; } = new();
 
         /// <summary>
         /// Gets or sets a <see cref="Dictionary{TKey, TValue}"/> containing cached <see cref="string"/> and their  <see cref="Dictionary{TKey, TValue}"/> which is cached Role with FF multiplier. This is for unique custom roles.
         /// </summary>
         /// <remarks> Consider adding this as object, Dict so that CustomRoles, and Strings can be parsed. </remarks>
-        public Dictionary<string, Dictionary<RoleTypeId, float>> CustomRoleFriendlyFireMultiplier { get; set; } = DictionaryPool<string, Dictionary<RoleTypeId, float>>.Pool.Get();
+        public Dictionary<string, Dictionary<RoleTypeId, float>> CustomRoleFriendlyFireMultiplier { get; set; } = new();
 
         /// <summary>
         /// Gets or sets a unique custom role that does not abide to base game for this player. Used in conjunction with <see cref="CustomRoleFriendlyFireMultiplier"/>.
@@ -433,7 +422,7 @@ namespace Exiled.API.Features
         /// Data saved with session variables is not being saved on player disconnect. If the data must be saved after the player's disconnects, a database must be used instead.
         /// </para>
         /// </summary>
-        public Dictionary<string, object> SessionVariables { get; } = DictionaryPool<string, object>.Pool.Get();
+        public Dictionary<string, object> SessionVariables { get; } = new();
 
         /// <summary>
         /// Gets a dictionary that contains from this players POV, a dictionary containing other players and their faked roles with custom data.
@@ -644,7 +633,7 @@ namespace Exiled.API.Features
         /// Gets a <see cref="List{T}"/> of <see cref="Func{T1, T2}"/> generating a <see cref="RoleData"/> to fake this players role whenever this player changes role.
         /// </summary>
         /// <remarks>See <see cref="SetAppearance(Func{Player,RoleData})"/> for usage.</remarks>
-        public List<Func<Player, RoleData>> FakeRoleGenerator { get; } = ListPool<Func<Player, RoleData>>.Pool.Get();
+        public List<Func<Player, RoleData>> FakeRoleGenerator { get; } = new();
 
         /// <summary>
         /// Gets the role that player had before changing role.

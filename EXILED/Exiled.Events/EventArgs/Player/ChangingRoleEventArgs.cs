@@ -13,7 +13,6 @@ namespace Exiled.Events.EventArgs.Player
     using Exiled.API.Enums;
     using Exiled.API.Extensions;
     using Exiled.API.Features;
-    using Exiled.API.Features.Pools;
 
     using Interfaces;
 
@@ -54,15 +53,6 @@ namespace Exiled.Events.EventArgs.Player
         }
 
         /// <summary>
-        /// Finalizes an instance of the <see cref="ChangingRoleEventArgs"/> class.
-        /// </summary>
-        ~ChangingRoleEventArgs()
-        {
-            ListPool<ItemType>.Pool.Return(Items);
-            DictionaryPool<ItemType, ushort>.Pool.Return(Ammo);
-        }
-
-        /// <summary>
         /// Gets the player whose <see cref="RoleTypeId" /> is changing.
         /// </summary>
         public Player Player { get; }
@@ -98,12 +88,12 @@ namespace Exiled.Events.EventArgs.Player
         /// <summary>
         /// Gets base items that the player will receive.
         /// </summary>
-        public List<ItemType> Items { get; } = ListPool<ItemType>.Pool.Get();
+        public List<ItemType> Items { get; } = new();
 
         /// <summary>
         /// Gets the base ammo values for the new role.
         /// </summary>
-        public Dictionary<ItemType, ushort> Ammo { get; } = DictionaryPool<ItemType, ushort>.Pool.Get();
+        public Dictionary<ItemType, ushort> Ammo { get; } = new();
 
         /// <summary>
         /// Gets or sets a value indicating whether the inventory will be preserved.

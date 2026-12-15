@@ -13,7 +13,6 @@ namespace Exiled.API.Features.Core
 
     using Exiled.API.Features.Core.Interfaces;
     using Exiled.API.Features.DynamicEvents;
-    using Exiled.API.Features.Pools;
     using Exiled.API.Interfaces;
 
     using MEC;
@@ -30,7 +29,7 @@ namespace Exiled.API.Features.Core
         /// </summary>
         public const float DefaultFixedTickRate = TickComponent.DefaultFixedTickRate;
 
-        private readonly HashSet<EActor> componentsInChildren = HashSetPool<EActor>.Pool.Get();
+        private readonly HashSet<EActor> componentsInChildren = new();
         private CoroutineHandle serverTick;
 
         /// <summary>
@@ -284,7 +283,6 @@ namespace Exiled.API.Features.Core
         {
             base.OnBeginDestroy();
 
-            HashSetPool<EActor>.Pool.Return(componentsInChildren);
             Timing.KillCoroutines(serverTick);
 
             OnEndPlay();

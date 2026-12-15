@@ -211,7 +211,7 @@ namespace Exiled.Loader
         /// <returns>The <see cref="ITranslation"/> of the desired plugin.</returns>
         private static ITranslation LoadDefaultTranslation(this IPlugin<IConfig> plugin, Dictionary<string, object> rawTranslations)
         {
-            rawTranslations ??= Loader.Deserializer.Deserialize<Dictionary<string, object>>(Read()) ?? DictionaryPool<string, object>.Pool.Get();
+            rawTranslations ??= Loader.Deserializer.Deserialize<Dictionary<string, object>>(Read()) ?? new();
 
             if (!rawTranslations.TryGetValue(plugin.Prefix, out object rawDeserializedTranslation))
             {
@@ -232,7 +232,6 @@ namespace Exiled.Loader
                 translation = plugin.InternalTranslation;
             }
 
-            DictionaryPool<string, object>.Pool.Return(rawTranslations);
             return translation;
         }
 
