@@ -37,7 +37,7 @@ namespace Exiled.API.Features.Hazards
         }
 
         /// <summary>
-        /// Gets the list of all hazards.
+        /// Gets the list of all <see cref="MetalGate"/>.
         /// </summary>
         public static IReadOnlyCollection<MetalGate> List => MetalGateHazardToMetalGate.Values;
 

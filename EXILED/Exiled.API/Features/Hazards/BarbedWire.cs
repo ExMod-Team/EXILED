@@ -36,7 +36,7 @@ namespace Exiled.API.Features.Hazards
         }
 
         /// <summary>
-        /// Gets the list of all hazards.
+        /// Gets the list of all <see cref="BarbedWire"/>.
         /// </summary>
         public static IReadOnlyCollection<BarbedWire> List => BarbedWireHazardToBarbedWire.Values;
 
