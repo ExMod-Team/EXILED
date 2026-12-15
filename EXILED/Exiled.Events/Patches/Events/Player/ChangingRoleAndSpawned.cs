@@ -195,11 +195,11 @@ namespace Exiled.Events.Patches.Events.Player
                 if (ev is null)
                     return;
 
-                if (ev.ShouldPreserveInventory || ev.Reason == API.Enums.SpawnReason.Destroyed)
+                if (ev.ShouldPreserveInventory || ev.Reason == RoleChangeReason.Destroyed)
                     return;
 
                 Inventory inventory = ev.Player.Inventory;
-                if (InventoryItemProvider.KeepItemsAfterEscaping && ev.Reason == API.Enums.SpawnReason.Escaped)
+                if (InventoryItemProvider.KeepItemsAfterEscaping && ev.Reason == RoleChangeReason.Escaped)
                 {
                     List<ItemPickupBase> list = new();
 

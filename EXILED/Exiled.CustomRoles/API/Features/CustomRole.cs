@@ -637,16 +637,16 @@ namespace Exiled.CustomRoles.API.Features
                     if (KeepPositionOnSpawn)
                     {
                         if (KeepInventoryOnSpawn)
-                            player.Role.Set(Role, SpawnReason.ForceClass, RoleSpawnFlags.None);
+                            player.Role.Set(Role, RoleChangeReason.RemoteAdmin, RoleSpawnFlags.None);
                         else
-                            player.Role.Set(Role, SpawnReason.ForceClass, RoleSpawnFlags.AssignInventory);
+                            player.Role.Set(Role, RoleChangeReason.RemoteAdmin, RoleSpawnFlags.AssignInventory);
                     }
                     else
                     {
                         if (KeepInventoryOnSpawn && player.IsAlive)
-                            player.Role.Set(Role, SpawnReason.ForceClass, RoleSpawnFlags.UseSpawnpoint);
+                            player.Role.Set(Role, RoleChangeReason.RemoteAdmin, RoleSpawnFlags.UseSpawnpoint);
                         else
-                            player.Role.Set(Role, SpawnReason.ForceClass, RoleSpawnFlags.All);
+                            player.Role.Set(Role, RoleChangeReason.RemoteAdmin, RoleSpawnFlags.All);
                     }
                 }
                 finally
@@ -1099,7 +1099,7 @@ namespace Exiled.CustomRoles.API.Features
 
         private void OnInternalChangingRole(ChangingRoleEventArgs ev)
         {
-            if (!skipChangingCheck && ev.IsAllowed && ev.Reason != SpawnReason.Destroyed && Check(ev.Player) && ((ev.NewRole == RoleTypeId.Spectator && !KeepRoleOnDeath) || (ev.NewRole != RoleTypeId.Spectator && !KeepRoleOnChangingRole)))
+            if (!skipChangingCheck && ev.IsAllowed && ev.Reason != RoleChangeReason.Destroyed && Check(ev.Player) && ((ev.NewRole == RoleTypeId.Spectator && !KeepRoleOnDeath) || (ev.NewRole != RoleTypeId.Spectator && !KeepRoleOnChangingRole)))
                 RemoveRole(ev.Player);
             else
                 skipChangingCheck = false;

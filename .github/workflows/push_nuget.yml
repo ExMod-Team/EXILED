@@ -17,6 +17,7 @@ jobs:
   build-and-publish:
     permissions:
       id-token: write  # enable GitHub OIDC token issuance for this job
+      packages: write
       
     runs-on: windows-latest
 
@@ -67,4 +68,4 @@ jobs:
         
         
     - name: Push generated package to GitHub registry
-      run: dotnet nuget push ${{ env.PackageFile }} -k ${{ secrets.GITHUB_TOKEN }} -s https://nuget.pkg.github.com/ExMod-Team/index.json --skip-duplicate
+      run: dotnet nuget push ${{ env.PackageFile }} --api-key ${{ secrets.GITHUB_TOKEN }} --source https://nuget.pkg.github.com/ExMod-Team/index.json --skip-duplicate

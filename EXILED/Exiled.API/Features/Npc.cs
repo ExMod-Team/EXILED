@@ -15,7 +15,6 @@ namespace Exiled.API.Features
     using CommandSystem;
     using CommandSystem.Commands.RemoteAdmin.Dummies;
 
-    using Exiled.API.Enums;
     using Exiled.API.Features.CustomStats;
     using Exiled.API.Features.Items;
     using Exiled.API.Features.Roles;
@@ -271,7 +270,7 @@ namespace Exiled.API.Features
 
             Timing.CallDelayed(SpawnSetRoleDelay, () =>
             {
-                npc.Role.Set(role, SpawnReason.ForceClass);
+                npc.Role.Set(role, RoleChangeReason.RemoteAdmin);
                 npc.Position = position;
                 npc.CustomHealthStat = (HealthStat)npc.ReferenceHub.playerStats._dictionarizedTypes[typeof(HealthStat)];
                 npc.Health = npc.MaxHealth; // otherwise the npc will spawn with 0 health
@@ -296,7 +295,7 @@ namespace Exiled.API.Features
 
             Timing.CallDelayed(SpawnSetRoleDelay, () =>
             {
-                npc.Role.Set(role, SpawnReason.ForceClass, position is null ? RoleSpawnFlags.All : RoleSpawnFlags.AssignInventory);
+                npc.Role.Set(role, RoleChangeReason.RemoteAdmin, position is null ? RoleSpawnFlags.All : RoleSpawnFlags.AssignInventory);
                 npc.ReferenceHub.playerStats._dictionarizedTypes[typeof(HealthStat)] = npc.ReferenceHub.playerStats.StatModules[Array.IndexOf(PlayerStats.DefinedModules, typeof(HealthStat))] = npc.CustomHealthStat = new HealthStat { Hub = npc.ReferenceHub };
                 npc.Health = npc.MaxHealth; // otherwise the npc will spawn with 0 health
                 npc.ReferenceHub.playerStats._dictionarizedTypes[typeof(HumeShieldStat)] = npc.ReferenceHub.playerStats.StatModules[Array.IndexOf(PlayerStats.DefinedModules, typeof(HumeShieldStat))] = npc.CustomHumeShieldStat = new CustomHumeShieldStat { Hub = npc.ReferenceHub };
