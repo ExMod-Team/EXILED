@@ -178,7 +178,7 @@ namespace Exiled.API.Features.Items
         /// <summary>
         /// Gets a value indicating whether this item is a weapon.
         /// </summary>
-        public bool IsWeapon => ItemFlags.HasFlagFast(ItemFlags.SpecialWeapon | ItemFlags.Firearm | ItemFlags.Melee);
+        public bool IsWeapon => (ItemFlags & (ItemFlags.SpecialWeapon | ItemFlags.Firearm | ItemFlags.Melee)) is not 0;
 
         /// <summary>
         /// Gets a value indicating whether this item is a firearm.
