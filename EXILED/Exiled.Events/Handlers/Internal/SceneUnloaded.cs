@@ -8,6 +8,7 @@
 namespace Exiled.Events.Handlers.Internal
 {
     using Exiled.API.Features;
+    using Exiled.API.Features.Hazards;
 
     using UnityEngine.SceneManagement;
 
@@ -35,6 +36,13 @@ namespace Exiled.Events.Handlers.Internal
         {
             Player.UserIdsCache.Clear();
             Player.Dictionary.Clear();
+
+            BarbedWire.BarbedWireHazardToBarbedWire.Clear();
+            MetalGate.MetalGateHazardToMetalGate.Clear();
+
+#pragma warning disable CS0618
+            Coffee.BaseToWrapper.Clear();
+#pragma warning restore CS0618
         }
     }
 }
