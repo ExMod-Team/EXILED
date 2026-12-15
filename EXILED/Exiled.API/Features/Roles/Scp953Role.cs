@@ -32,6 +32,8 @@ namespace Exiled.API.Features.Roles
             Base = baseRole;
             SubroutineModule = baseRole.SubroutineModule;
             HumeShieldModule = baseRole.HumeShieldModule;
+            EssenceStat = baseRole._essenceController.Essence;
+            DisguiseController = baseRole._disguiseController;
 
             if (!SubroutineModule.TryGetSubroutine(out Scp953BewitchAbility scp953BewitchAbility))
                 Log.Error("Scp953BewitchAbility not found in Scp953Role::ctor");
@@ -43,10 +45,7 @@ namespace Exiled.API.Features.Roles
 
             DisguiseExpirationModule = scp953DisguiseExpirationModule;
 
-            if (!SubroutineModule.TryGetSubroutine(out Scp953EssenceController scp953EssenceController))
-                Log.Error("Scp953EssenceController not found in Scp953Role::ctor");
-
-            EssenceController = scp953EssenceController;
+            EssenceController = baseRole._essenceController;
 
             if (!SubroutineModule.TryGetSubroutine(out Scp953FoxHuntAbility scp953FoxHuntAbility))
                 Log.Error("Scp953FoxHuntAbility not found in Scp953Role::ctor");
@@ -94,9 +93,19 @@ namespace Exiled.API.Features.Roles
         public HumeShieldModuleBase HumeShieldModule { get; }
 
         /// <summary>
+        /// Gets SCP-953's <see cref="EssenceStat"/>.
+        /// </summary>
+        public EssenceStat EssenceStat { get; }
+
+        /// <summary>
         /// Gets SCP-953's <see cref="Scp953MovementModule"/>.
         /// </summary>
         public new Scp953MovementModule MovementModule => PounceAbility._movementModule;
+
+        /// <summary>
+        /// Gets SCP-953's <see cref="Scp953DisguiseController"/>.
+        /// </summary>
+        public Scp953DisguiseController DisguiseController { get; }
 
         /// <summary>
         /// Gets SCP-953's <see cref="Scp953BewitchAbility"/>.
