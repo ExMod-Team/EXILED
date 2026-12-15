@@ -8,7 +8,6 @@
 namespace Exiled.Events.Handlers.Internal
 {
     using Exiled.API.Features;
-    using Exiled.API.Features.Hazards;
 
     using UnityEngine.SceneManagement;
 
