@@ -8,6 +8,8 @@
 namespace Exiled.API.Features.Roles
 {
     using System;
+    using System.Collections.Generic;
+    using System.Linq;
 
     using Enums;
 
@@ -19,9 +21,11 @@ namespace Exiled.API.Features.Roles
 
     using PlayerRoles;
     using PlayerRoles.PlayableScps.Scp049.Zombies;
+    using PlayerRoles.RoleAssign;
 
     using UnityEngine;
 
+    using ChaosCarGameRole = PlayerRoles.ChaosCar.ChaosCarRole;
     using DestroyedGameRole = PlayerRoles.DestroyedRole;
     using FilmmakerGameRole = PlayerRoles.Filmmaker.FilmmakerRole;
     using HumanGameRole = PlayerRoles.HumanRole;
@@ -56,6 +60,36 @@ namespace Exiled.API.Features.Roles
         }
 
         /// <summary>
+        /// Gets an array of all <see cref="RoleTypeId"/>.
+        /// </summary>
+        public static IEnumerable<RoleTypeId> AllRoles { get; } = EnumExtensions.QueryValues<RoleTypeId>();
+
+        /// <summary>
+        /// Gets a shuffled list of all possible <see cref="RoleTypeId"/>.
+        /// </summary>
+        public static IEnumerable<RoleTypeId> ShuffledAllRoles => AllRoles.Shuffle();
+
+        /// <summary>
+        /// Gets a random human <see cref="RoleTypeId"/>.
+        /// </summary>
+        public static RoleTypeId RandomHuman => RoleExtensions.GetRandomRole(r => r.IsHuman());
+
+        /// <summary>
+        /// Gets a random human <see cref="RoleTypeId"/>.
+        /// </summary>
+        public static RoleTypeId RandomScp => Team.SCPs.GetRandomRole();
+
+        /// <summary>
+        /// Gets the next Scp to spawn according to NW logic.
+        /// </summary>
+        public static RoleTypeId NextScpSpawn => ScpSpawner.NextScp;
+
+        /// <summary>
+        /// Gets the next Human to spawn according to NW logic.
+        /// </summary>
+        public static RoleTypeId NextHumanSpawn => HumanSpawner.NextHumanRoleToSpawn;
+
+        /// <summary>
         /// Gets the <see cref="Player"/> this role is referring to.
         /// </summary>
         public virtual Player Owner { get; }
@@ -88,7 +122,7 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Gets the <see cref="Enums.Side"/> of this <see cref="Role"/>.
         /// </summary>
-        public Side Side => Base.Team.GetSide();
+        public Side Side => Team.GetSide();
 
         /// <summary>
         /// Gets the <see cref="UnityEngine.Color"/> of this <see cref="Role"/>.
@@ -185,6 +219,21 @@ namespace Exiled.API.Features.Roles
         /// <returns><see langword="true"/> if the values are not equal.</returns>
         public static bool operator !=(RoleTypeId type, Role role) => role != type;
 
+        /// <summary>
+        /// Gets a random <see cref="RoleTypeId"/>.
+        /// </summary>
+        /// <param name="includeNonPlayableRoles">Specifies whether non-playable roles should be included.</param>
+        /// <param name="except">An optional collection of role types to exclude.</param>
+        /// <returns>A random <see cref="RoleTypeId"/>.</returns>
+        public static RoleTypeId Random(bool includeNonPlayableRoles = false, IEnumerable<RoleTypeId> except = null)
+        {
+            IEnumerable<RoleTypeId> roles = includeNonPlayableRoles
+                ? ShuffledAllRoles.Except(except ?? Enumerable.Empty<RoleTypeId>())
+                : ShuffledAllRoles.RemoveSpecified(r => RoleExtensions.GetTeam(r) == Team.Dead).Except(except ?? Enumerable.Empty<RoleTypeId>());
+
+            return roles.FirstOrDefault();
+        }
+
         /// <inheritdoc/>
         public override bool Equals(object obj) => base.Equals(obj);
 
@@ -240,6 +289,7 @@ namespace Exiled.API.Features.Roles
             SpectatorGameRole spectatorRole => new SpectatorRole(spectatorRole),
             HumanGameRole humanRole => new HumanRole(humanRole),
             FilmmakerGameRole filmmakerRole => new FilmMakerRole(filmmakerRole),
+            ChaosCarGameRole chaoscarRole => new ChaosCarRole(chaoscarRole),
             NoneGameRole noneRole => new NoneRole(noneRole),
             DestroyedGameRole destroyedRole => new DestroyedRole(destroyedRole),
 #pragma warning disable CS0618

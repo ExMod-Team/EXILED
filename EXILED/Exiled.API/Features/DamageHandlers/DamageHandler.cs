@@ -53,20 +53,28 @@ namespace Exiled.API.Features.DamageHandlers
             Target = target;
             TargetFootprint = target?.Footprint ?? default;
 
-            if (baseHandler is PlayerStatsSystem.AttackerDamageHandler attackerDamageHandler)
+            switch (baseHandler)
             {
-                Attacker = Player.Get(attackerDamageHandler.Attacker.Hub);
-                AttackerFootprint = attackerDamageHandler.Attacker;
-            }
-            else if (baseHandler is GenericDamageHandler genericDamageHandler)
-            {
-                Attacker = Player.Get(genericDamageHandler.Attacker.Hub);
-                AttackerFootprint = genericDamageHandler.Attacker;
-            }
-            else
-            {
-                Attacker = null;
-                AttackerFootprint = default;
+                case PlayerStatsSystem.AttackerDamageHandler attackerDamageHandler:
+                    {
+                        Attacker = Player.Get(attackerDamageHandler.Attacker.Hub);
+                        AttackerFootprint = attackerDamageHandler.Attacker;
+                        break;
+                    }
+
+                case GenericDamageHandler genericDamageHandler:
+                    {
+                        Attacker = Player.Get(genericDamageHandler.Attacker.Hub);
+                        AttackerFootprint = genericDamageHandler.Attacker;
+                        break;
+                    }
+
+                default:
+                    {
+                        Attacker = null;
+                        AttackerFootprint = default;
+                        break;
+                    }
             }
         }
 

@@ -55,6 +55,12 @@ namespace Exiled.API.Features
         public static IReadOnlyCollection<Window> List => BreakableGlassToWindow.Values;
 
         /// <summary>
+        /// Gets a randomly selected <see cref="Window"/>.
+        /// </summary>
+        /// <returns>A randomly selected <see cref="Window"/> object.</returns>
+        public static Window Random => List.Random();
+
+        /// <summary>
         /// Gets the base-game <see cref="BreakableGlass"/> for this window.
         /// </summary>
         public BreakableGlass Base { get; }
@@ -89,8 +95,8 @@ namespace Exiled.API.Features
         /// </summary>
         public Vector3 Position
         {
-            get => GameObject.transform.position;
-            set => GameObject.transform.position = value;
+            get => Transform.position;
+            set => Transform.position = value;
         }
 
         /// <summary>
@@ -121,8 +127,8 @@ namespace Exiled.API.Features
         /// </summary>
         public Quaternion Rotation
         {
-            get => GameObject.transform.rotation;
-            set => GameObject.transform.rotation = value;
+            get => Transform.rotation;
+            set => Transform.rotation = value;
         }
 
         /// <summary>
@@ -156,7 +162,7 @@ namespace Exiled.API.Features
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Window"/> filtered based on a predicate.
         /// </summary>
         /// <param name="predicate">The condition to satisfy.</param>
-        /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Window"/> which contains elements that satify the condition.</returns>
+        /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Window"/> which contains elements that satisfy the condition.</returns>
         public static IEnumerable<Window> Get(Func<Window, bool> predicate) => List.Where(predicate);
 
         /// <summary>
@@ -175,7 +181,7 @@ namespace Exiled.API.Features
         /// Try-get a <see cref="IEnumerable{T}"/> of <see cref="Window"/> filtered based on a predicate.
         /// </summary>
         /// <param name="predicate">The condition to satisfy.</param>
-        /// <param name="windows">A <see cref="IEnumerable{T}"/> of <see cref="Window"/> which contains elements that satify the condition.</param>
+        /// <param name="windows">A <see cref="IEnumerable{T}"/> of <see cref="Window"/> which contains elements that satisfy the condition.</param>
         /// <returns>Whether at least one window was found.</returns>
         public static bool TryGet(Func<Window, bool> predicate, out IEnumerable<Window> windows)
         {
@@ -199,10 +205,8 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="amount">The amount of damage to deal.</param>
         /// <param name="handler">The handler of damage.</param>
-        public void DamageWindow(float amount, DamageHandlerBase handler)
-        {
-            Base.Damage(amount, handler, Vector3.zero);
-        }
+        /// <returns>Whether the Window get Damage.</returns>
+        public bool DamageWindow(float amount, DamageHandlerBase handler) => Base.Damage(amount, handler, Vector3.zero);
 
         /// <summary>
         /// Returns the Window in a human-readable format.

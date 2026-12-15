@@ -170,7 +170,7 @@ namespace Exiled.API.Enums
         HczTesla,
 
         /// <summary>
-        /// Heavy Containment Zone's cruved hall.
+        /// Heavy Containment Zone's curved hall.
         /// </summary>
         HczCurve,
 

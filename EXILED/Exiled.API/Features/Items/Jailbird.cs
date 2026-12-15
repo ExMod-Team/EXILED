@@ -41,8 +41,9 @@ namespace Exiled.API.Features.Items
         /// <summary>
         /// Initializes a new instance of the <see cref="Jailbird"/> class, as well as a new Jailbird item.
         /// </summary>
-        internal Jailbird()
-            : this((JailbirdItem)Server.Host.Inventory.CreateItemInstance(new(ItemType.Jailbird, 0), false))
+        /// <param name="player">The owner of the Jailbird item. Leave <see langword="null"/> for no owner.</param>
+        internal Jailbird(Player player = null)
+            : this((JailbirdItem)(player ?? Server.Host).Inventory.CreateItemInstance(new(ItemType.Jailbird, 0), false))
         {
         }
 
@@ -130,8 +131,8 @@ namespace Exiled.API.Features.Items
             get => Base._deterioration.WearState;
             set
             {
+                TotalCharges = (int)value;
                 TotalDamageDealt = GetDamage(value);
-                TotalCharges = GetCharge(value);
                 Base._deterioration.RecheckUsage();
             }
         }
@@ -153,11 +154,9 @@ namespace Exiled.API.Features.Items
         }
 
         /// <summary>
-        /// Gets the charge needed to reach a specific <see cref="JailbirdWearState"/>.
+        /// Resets the Jailbird to normal.
         /// </summary>
-        /// <param name="wearState">The desired wear state to calculate the charge for.</param>
-        /// <returns>The charge value required to achieve the specified wear state.</returns>
-        public int GetCharge(JailbirdWearState wearState) => (int)wearState;
+        public void Reset() => Base.ServerReset();
 
         /// <summary>
         /// Breaks the Jailbird.

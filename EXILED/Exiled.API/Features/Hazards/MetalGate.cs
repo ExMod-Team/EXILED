@@ -31,7 +31,6 @@ namespace Exiled.API.Features.Hazards
         public MetalGate(MetalGateHazard hazard)
         {
             Base = hazard;
-
             MetalGateHazardToMetalGate.Add(hazard, this);
         }
 

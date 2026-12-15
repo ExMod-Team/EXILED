@@ -175,8 +175,8 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Phone"/> filtered based on a predicate.
         /// </summary>
-        /// <param name="predicate">The condition to satify.</param>
-        /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Phone"/> which contains elements that satify the condition.</returns>
+        /// <param name="predicate">The condition to satisfy.</param>
+        /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Phone"/> which contains elements that satisfy the condition.</returns>
         public static IEnumerable<Phone> Get(Func<Phone, bool> predicate) => List.Where(predicate);
 
         /// <summary>
@@ -222,8 +222,8 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Phone"/> filtered based on a predicate.
         /// </summary>
-        /// <param name="predicate">The condition to satify.</param>
-        /// <param name="result">A <see cref="IEnumerable{T}"/> of <see cref="Phone"/> which contains elements that satify the condition.</param>
+        /// <param name="predicate">The condition to satisfy.</param>
+        /// <param name="result">A <see cref="IEnumerable{T}"/> of <see cref="Phone"/> which contains elements that satisfy the condition.</param>
         /// <returns><see langword="true"/> if <see cref="Phone"/> is not <see langword="null"/>, or <see langword="false"/> if <see cref="Phone"/> is <see langword="null"/>.</returns>
         public static bool TryGet(Func<Phone, bool> predicate, out IEnumerable<Phone> result) => (result = Get(predicate)).Any();
 

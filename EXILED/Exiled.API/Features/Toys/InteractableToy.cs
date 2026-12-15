@@ -39,7 +39,7 @@ namespace Exiled.API.Features.Toys
         public InvisibleInteractableToy Base { get; }
 
         /// <summary>
-        /// Gets or sets the Shape of the Interactable.
+        /// Gets or sets the shape of the collider used for interactions.
         /// </summary>
         public ColliderShape Shape
         {
@@ -48,8 +48,12 @@ namespace Exiled.API.Features.Toys
         }
 
         /// <summary>
-        /// Gets or sets the time to interact with the Interactable.
+        /// Gets or sets the interaction duration in seconds.
         /// </summary>
+        /// <remarks>
+        /// A value of 0 indicates that this toy is not searchable like a pickup and will only fire OnInteracted events.
+        /// A value greater than 0 indicates that this toy is searchable like a pickup and will only fire OnSearch events.
+        /// </remarks>
         public float InteractionDuration
         {
             get => Base.NetworkInteractionDuration;
@@ -59,6 +63,11 @@ namespace Exiled.API.Features.Toys
         /// <summary>
         /// Gets or sets a value indicating whether the interactable is locked.
         /// </summary>
+        /// <remarks>
+        /// If the toy is considered searchable see <see cref="InteractionDuration"/>, this prevents a search from being initiated by the client if <see langword="true"/>.
+        /// Useful if you want behaviour similar to pickups where only 1 player can search the toy at once.
+        /// Note. Unlike pickups this property is not set automatically and by default is never used.
+        /// </remarks>
         public bool IsLocked
         {
             get => Base.NetworkIsLocked;

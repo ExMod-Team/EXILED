@@ -363,13 +363,7 @@ namespace Exiled.API.Features
         /// Schedules the destruction of the NPC after a delay.
         /// </summary>
         /// <param name="time">The delay in seconds before the NPC is destroyed.</param>
-        public void LateDestroy(float time)
-        {
-            Timing.CallDelayed(time, () =>
-            {
-                this?.Destroy();
-            });
-        }
+        public void LateDestroy(float time) => Timing.CallDelayed(time, () => this?.Destroy());
 
         /// <summary>
         /// Moves this Npc by a direction relative to where they are looking.
@@ -501,38 +495,27 @@ namespace Exiled.API.Features
         /// Gets actions that can be done by the Dummy.
         /// </summary>
         /// <returns><see cref="IReadOnlyList{DummyAction}"/>.</returns>
-        public IReadOnlyList<DummyAction> GetActions()
-        {
-            return DummyActionCollector.ServerGetActions(ReferenceHub);
-        }
+        public IReadOnlyList<DummyAction> GetActions() => DummyActionCollector.ServerGetActions(ReferenceHub);
 
         /// <summary>
         /// Equips Item.
         /// <see cref="Inventory.PopulateDummyAction"/>.
         /// </summary>
         /// <param name="item">The <see cref="Item"/> to equip.</param>
-        public void EquipItem(Item item)
-        {
-            Inventory?.ServerSelectItem(item.Serial);
-        }
+        public void EquipItem(Item item) => Inventory?.ServerSelectItem(item.Serial);
 
         /// <summary>
         /// Equips nothing.
         /// <see cref="Inventory.PopulateDummyAction"/>.
         /// </summary>
-        public void HolsterItem()
-        {
-            Inventory?.ServerSelectItem(0);
-        }
+        public void HolsterItem() => Inventory?.ServerSelectItem(0);
 
         /// <summary>
         /// Forces the Npc to stop using item.
         /// </summary>
         /// <param name="item">The <see cref="Item"/> to cancel usage of.</param>
-        public void CancelUseItem(Item item)
-        {
+        public void CancelUseItem(Item item) =>
             UsableItemsController.ServerEmulateMessage(item.Serial, StatusMessage.StatusType.Cancel);
-        }
 
         /// <summary>
         /// Forces the Npc to shoot.

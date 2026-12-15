@@ -149,9 +149,6 @@ namespace Exiled.API.Features.Core.UserSettings
         /// Returns a representation of this <see cref="SliderSetting"/>.
         /// </summary>
         /// <returns>A string in human-readable format.</returns>
-        public override string ToString()
-        {
-            return base.ToString() + $" /{MinimumValue}/ *{MaximumValue}* +{DefaultValue}+ '{SliderValue}'";
-        }
+        public override string ToString() => base.ToString() + $" /{MinimumValue}/ *{MaximumValue}* +{DefaultValue}+ '{SliderValue}'";
     }
 }

@@ -70,7 +70,7 @@ namespace Exiled.API.Features
         /// Gets a random <see cref="Lift"/>.
         /// </summary>
         /// <returns><see cref="Lift"/> object.</returns>
-        public static Lift Random => List.GetRandomValue();
+        public static Lift Random => List.Random();
 
         /// <summary>
         /// Gets the base <see cref="ElevatorChamber"/>.
@@ -113,8 +113,8 @@ namespace Exiled.API.Features
         /// </summary>
         public Vector3 Position
         {
-            get => Base.transform.position;
-            set => Base.transform.position = value;
+            get => Transform.position;
+            set => Transform.position = value;
         }
 
         /// <summary>
@@ -122,8 +122,8 @@ namespace Exiled.API.Features
         /// </summary>
         public Quaternion Rotation
         {
-            get => Base.transform.rotation;
-            set => Base.transform.rotation = value;
+            get => Transform.rotation;
+            set => Transform.rotation = value;
         }
 
         /// <summary>
@@ -188,9 +188,7 @@ namespace Exiled.API.Features
             set
             {
                 if (Base is StandardElevatorChamber standardElevatorChamber)
-                {
                     standardElevatorChamber._travelTime = value;
-                }
             }
         }
 
@@ -262,6 +260,20 @@ namespace Exiled.API.Features
         public static Lift Get(ElevatorGroup type) => Get(lift => lift.Group == type).FirstOrDefault();
 
         /// <summary>
+        /// Gets all lifts corresponding to the specified types, if any.
+        /// </summary>
+        /// <param name="types">The types.</param>
+        /// <returns>All corresponding lifts.</returns>
+        public static IEnumerable<Lift> Get(params ElevatorType[] types) => Get(lift => types.Contains(lift.Type));
+
+        /// <summary>
+        /// Gets all lifts corresponding to the specified types, if any.
+        /// </summary>
+        /// <param name="types">The types.</param>
+        /// <returns>All corresponding lifts.</returns>
+        public static IEnumerable<Lift> Get(IEnumerable<ElevatorType> types) => Get(lift => types.Contains(lift.Type));
+
+        /// <summary>
         /// Gets the <see cref="Lift"/> corresponding to the specified name, if any.
         /// </summary>
         /// <param name="name">The lift's name.</param>
@@ -285,8 +297,8 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Lift"/> filtered based on a predicate.
         /// </summary>
-        /// <param name="predicate">The condition to satify.</param>
-        /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Lift"/> which contains elements that satify the condition.</returns>
+        /// <param name="predicate">The condition to satisfy.</param>
+        /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Lift"/> which contains elements that satisfy the condition.</returns>
         public static IEnumerable<Lift> Get(Func<Lift, bool> predicate) => List.Where(predicate);
 
         /// <summary>
@@ -324,13 +336,13 @@ namespace Exiled.API.Features
             {
                 if (!forceLock)
                 {
-                    door.DoorLockType = 0;
+                    door.DoorLockReason = 0;
 
-                    door.ChangeLock(DoorLockType.None);
+                    door.ChangeLock(DoorLockReason.None);
                 }
                 else
                 {
-                    door.ChangeLock((DoorLockType)lockReason);
+                    door.ChangeLock((DoorLockReason)lockReason);
                 }
             }
         }

@@ -68,6 +68,12 @@ namespace Exiled.API.Features.Ragdoll
         }
 
         /// <summary>
+        /// Gets a randomly selected <see cref="Ragdoll"/>.
+        /// </summary>
+        /// <returns>A randomly selected <see cref="Ragdoll"/> object.</returns>
+        public static Ragdoll Random => List.Random();
+
+        /// <summary>
         /// Gets a value indicating whether the clean-up event can be executed.
         /// </summary>
         public bool AllowCleanUp => NetworkInfo.ExistenceTime < FreezeTime;
@@ -235,18 +241,18 @@ namespace Exiled.API.Features.Ragdoll
         /// </summary>
         public Vector3 Position
         {
-            get => Base.transform.position;
+            get => Transform.position;
             set
             {
                 if (!IsSpawned)
                 {
-                    Base.transform.position = value;
+                    Transform.position = value;
                     return;
                 }
 
                 UnSpawn();
 
-                Base.transform.position = value;
+                Transform.position = value;
 
                 Spawn();
             }
@@ -257,18 +263,18 @@ namespace Exiled.API.Features.Ragdoll
         /// </summary>
         public Quaternion Rotation
         {
-            get => Base.transform.rotation;
+            get => Transform.rotation;
             set
             {
                 if (!IsSpawned)
                 {
-                    Base.transform.rotation = value;
+                    Transform.rotation = value;
                     return;
                 }
 
                 UnSpawn();
 
-                Base.transform.rotation = value;
+                Transform.rotation = value;
 
                 Spawn();
             }
@@ -279,18 +285,18 @@ namespace Exiled.API.Features.Ragdoll
         /// </summary>
         public Vector3 RagdollScale
         {
-            get => Base.transform.localScale;
+            get => Transform.localScale;
             set
             {
                 if (!IsSpawned)
                 {
-                    Base.transform.localScale = value;
+                    Transform.localScale = value;
                     return;
                 }
 
                 UnSpawn();
 
-                Base.transform.localScale = value;
+                Transform.localScale = value;
 
                 Spawn();
             }

@@ -87,8 +87,7 @@ namespace Exiled.API.Features.Pickups
         /// <param name="type">The <see cref="ItemType"/> of the pickup.</param>
         internal Pickup(ItemType type)
         {
-            if (!InventoryItemLoader.AvailableItems.TryGetValue(type, out ItemBase itemBase))
-                return;
+            ItemBase itemBase = type.GetItemBase();
 
             Base = Object.Instantiate(itemBase.PickupDropModel);
 
@@ -110,6 +109,12 @@ namespace Exiled.API.Features.Pickups
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Pickup"/> which contains all the <see cref="Pickup"/> instances.
         /// </summary>
         public static IEnumerable<Pickup> List => BaseToPickup.Values;
+
+        /// <summary>
+        /// Gets a randomly selected <see cref="Pickup"/>.
+        /// </summary>
+        /// <returns>A randomly selected <see cref="Pickup"/> object.</returns>
+        public static Pickup Random => BaseToPickup.Random().Value;
 
         /// <summary>
         /// Gets the <see cref="UnityEngine.GameObject"/> of the Pickup.
@@ -276,7 +281,7 @@ namespace Exiled.API.Features.Pickups
         /// </summary>
         public RelativePosition RelativePosition
         {
-            get => new(Room.transform.TransformPoint(Position));
+            get => new(Room.Transform.TransformPoint(Position));
             set => Position = value.Position;
         }
 
@@ -294,6 +299,11 @@ namespace Exiled.API.Features.Pickups
         /// Gets a value indicating whether this pickup is spawned.
         /// </summary>
         public bool IsSpawned => NetworkServer.spawned.ContainsValue(Base.netIdentity);
+
+        /// <summary>
+        /// Gets a <see cref="Features.Lift"/> in which pickup is now. Can be <see langword="null"/>.
+        /// </summary>
+        public Lift Lift => Lift.Get(Position);
 
         /// <summary>
         /// Gets an existing <see cref="Pickup"/> or creates a new instance of one.

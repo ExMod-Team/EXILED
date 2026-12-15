@@ -4,7 +4,6 @@
 // Licensed under the CC BY-SA 3.0 license.
 // </copyright>
 // -----------------------------------------------------------------------
-#pragma warning disable SA1124 // DoNotUseRegions
 namespace Exiled.API.Features.Toys
 {
     using System;
@@ -456,9 +455,7 @@ namespace Exiled.API.Features.Toys
             HashSet<byte> usedIds = HashSetPool<byte>.Shared.Rent(byte.MaxValue + 1);
 
             foreach (SpeakerToyPlaybackBase playbackBase in SpeakerToyPlaybackBase.AllInstances)
-            {
                 usedIds.Add(playbackBase.ControllerId);
-            }
 
             if (usedIds.Count >= byte.MaxValue + 1)
             {
@@ -475,9 +472,7 @@ namespace Exiled.API.Features.Toys
 
             byte id = 0;
             while (usedIds.Contains(id))
-            {
                 id++;
-            }
 
             HashSetPool<byte>.Shared.Return(usedIds);
             return id;
@@ -597,8 +592,6 @@ namespace Exiled.API.Features.Toys
             return true;
         }
 
-        #region Format Supported PlayFromPool Overloads
-
         /// <summary>
         /// Rents a speaker from the pool, plays a local wav file or web stream one time, and automatically returns it to the pool afterwards. (File must be 16 bit, mono and 48khz.)
         /// </summary>
@@ -636,7 +629,6 @@ namespace Exiled.API.Features.Toys
 
             return PlayFromPool(source, parent, position, settingsFull);
         }
-        #endregion
 
         /// <summary>
         /// Plays audio directly from a provided PCM source.

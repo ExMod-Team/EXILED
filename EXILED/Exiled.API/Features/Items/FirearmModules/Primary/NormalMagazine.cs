@@ -77,7 +77,6 @@ namespace Exiled.API.Features.Items.FirearmModules.Primary
         public bool MagazineInserted
         {
             get => MagazineModule.MagazineInserted;
-
             set
             {
                 MagazineModule.MagazineInserted = value;

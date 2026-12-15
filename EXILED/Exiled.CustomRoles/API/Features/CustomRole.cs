@@ -776,7 +776,7 @@ namespace Exiled.CustomRoles.API.Features
 
             RoleRemoved(player);
             player.UniqueRole = string.Empty;
-            player.TryRemoveCustomeRoleFriendlyFire(Name);
+            player.TryRemoveCustomRoleFriendlyFire(Name);
 
             if (RemovalKillsPlayer && player.Role.Type != RoleTypeId.Destroyed)
                 player.Role.Set(RoleTypeId.Spectator);

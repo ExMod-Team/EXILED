@@ -379,10 +379,7 @@ namespace Exiled.API.Features.Core.UserSettings
         /// Returns a string representation of this <see cref="SettingBase"/>.
         /// </summary>
         /// <returns>A string in human-readable format.</returns>
-        public override string ToString()
-        {
-            return $"{Id} ({Label}) [{HintDescription}] {{{ResponseMode}}} ^{Header}^";
-        }
+        public override string ToString() => $"{Id} ({Label}) [{HintDescription}] {{{ResponseMode}}} ^{Header}^";
 
         /// <summary>
         /// Internal method that fires when a setting is updated.

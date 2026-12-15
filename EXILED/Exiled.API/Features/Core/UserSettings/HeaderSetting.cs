@@ -58,9 +58,6 @@ namespace Exiled.API.Features.Core.UserSettings
         /// Returns a representation of this <see cref="HeaderSetting"/>.
         /// </summary>
         /// <returns>A string in human-readable format.</returns>
-        public override string ToString()
-        {
-            return base.ToString() + $" /{ReducedPadding}/";
-        }
+        public override string ToString() => base.ToString() + $" /{ReducedPadding}/";
     }
 }

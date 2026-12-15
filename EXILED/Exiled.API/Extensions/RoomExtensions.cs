@@ -81,7 +81,7 @@ namespace Exiled.API.Extensions
             ZoneType.Entrance => FacilityZone.Entrance,
             ZoneType.Surface => FacilityZone.Surface,
             ZoneType.Other => FacilityZone.Other,
-            _ => FacilityZone.Other,
+            _ => FacilityZone.None,
         };
     }
 }

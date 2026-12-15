@@ -18,6 +18,8 @@ namespace Exiled.API.Features
     using Exiled.API.Features.Pickups;
     using Exiled.API.Interfaces;
 
+    using Interactables.Interobjects.DoorUtils;
+
     using MapGeneration;
     using MapGeneration.Holidays;
     using MapGeneration.Rooms;
@@ -68,12 +70,12 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets the <see cref="Room"/> position.
         /// </summary>
-        public Vector3 Position => transform.position;
+        public Vector3 Position => Transform.position;
 
         /// <summary>
         /// Gets the <see cref="Room"/> rotation.
         /// </summary>
-        public Quaternion Rotation => transform.rotation;
+        public Quaternion Rotation => Transform.rotation;
 
         /// <summary>
         /// Gets the <see cref="ZoneType"/> in which the room is located.
@@ -116,7 +118,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Player"/> in the <see cref="Room"/>.
         /// </summary>
-        public IEnumerable<Player> Players => Player.List.Where(player => player.IsAlive && player.CurrentRoom is not null && (player.CurrentRoom.Transform == Transform));
+        public IEnumerable<Player> Players => Player.Enumerable.Where(player => player.IsAlive && player.CurrentRoom is not null && (player.CurrentRoom.Transform == Transform));
 
         /// <summary>
         /// Gets a <see cref="IReadOnlyCollection{T}"/> of <see cref="Window"/> in the <see cref="Room"/>.
@@ -285,8 +287,8 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Room"/> filtered based on a predicate.
         /// </summary>
-        /// <param name="predicate">The condition to satify.</param>
-        /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Room"/> which contains elements that satify the condition.</returns>
+        /// <param name="predicate">The condition to satisfy.</param>
+        /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Room"/> which contains elements that satisfy the condition.</returns>
         public static IEnumerable<Room> Get(Func<Room, bool> predicate) => List.Where(predicate);
 
         /// <summary>
@@ -302,10 +304,8 @@ namespace Exiled.API.Features
 
             Room room = null;
 
-            const string playerTag = "Player";
-
             // First try to find the room owner quickly.
-            if (!objectInRoom.CompareTag(playerTag))
+            if (!objectInRoom.CompareTag("Player"))
             {
                 room = objectInRoom.GetComponentInParent<Room>();
             }
@@ -330,7 +330,7 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="zoneType">Filters by <see cref="ZoneType"/>.</param>
         /// <returns><see cref="Room"/> object.</returns>
-        public static Room Random(ZoneType zoneType = ZoneType.Unspecified) => (zoneType is not ZoneType.Unspecified ? Get(r => r.Zone.HasFlag(zoneType)) : List).GetRandomValue();
+        public static Room Random(ZoneType zoneType = ZoneType.Unspecified) => (zoneType is not ZoneType.Unspecified ? Get(r => r.Zone.HasFlag(zoneType)) : List).Random();
 
         /// <summary>
         /// Returns the local space position, based on a world space position.
@@ -372,10 +372,10 @@ namespace Exiled.API.Features
         /// Locks all the doors in the room.
         /// </summary>
         /// <param name="duration">Duration in seconds, or <c>-1</c> for permanent lockdown.</param>
-        /// <param name="lockType">DoorLockType of the lockdown.</param>
-        /// <seealso cref="Door.LockAll(float, ZoneType, DoorLockType)"/>
-        /// <seealso cref="Door.LockAll(float, IEnumerable{ZoneType}, DoorLockType)"/>
-        public void LockDown(float duration, DoorLockType lockType = DoorLockType.Regular079)
+        /// <param name="lockType">DoorLockReason of the lockdown.</param>
+        /// <seealso cref="Door.LockAll(float, ZoneType, DoorLockReason)"/>
+        /// <seealso cref="Door.LockAll(float, IEnumerable{ZoneType}, DoorLockReason)"/>
+        public void LockDown(float duration, DoorLockReason lockType = DoorLockReason.Regular079)
         {
             foreach (Door door in Doors)
             {
@@ -393,10 +393,10 @@ namespace Exiled.API.Features
         /// Locks all the doors and turns off all lights in the room.
         /// </summary>
         /// <param name="duration">Duration in seconds, or <c>-1</c> for permanent blackout.</param>
-        /// <param name="lockType">DoorLockType of the blackout.</param>
+        /// <param name="lockType">DoorLockReason of the blackout.</param>
         /// <seealso cref="Map.TurnOffAllLights(float, ZoneType)"/>
         /// <seealso cref="Map.TurnOffAllLights(float, IEnumerable{ZoneType})"/>
-        public void Blackout(float duration, DoorLockType lockType = DoorLockType.Regular079)
+        public void Blackout(float duration, DoorLockReason lockType = DoorLockReason.Regular079)
         {
             LockDown(duration, lockType);
             TurnOffLights(duration);
@@ -587,11 +587,6 @@ namespace Exiled.API.Features
             };
         }
 
-        private static string TryRemovePostfixes(string str)
-        {
-            if (HolidayUtils.IsAnyHolidayActive())
-                return str.Replace(HolidayUtils.GetActiveHoliday().ToString(), string.Empty).TrimEnd();
-            return str;
-        }
+        private static string TryRemovePostfixes(string str) => HolidayUtils.IsAnyHolidayActive() ? str.Replace(HolidayUtils.GetActiveHoliday().ToString(), string.Empty).TrimEnd() : str;
     }
 }

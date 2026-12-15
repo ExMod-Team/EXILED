@@ -148,6 +148,11 @@ namespace Exiled.API.Features
         }
 
         /// <summary>
+        /// Gets the bounds for the default escape zone on surface.
+        /// </summary>
+        public static Bounds DefaultEscapeZone => Escape.DefaultEscapeZone;
+
+        /// <summary>
         /// Gets the <see cref="Escape.EscapeZones"/> that will trigger Escape for player.
         /// </summary>
         public static List<Bounds> EscapeZones => Escape.EscapeZones;
@@ -387,10 +392,7 @@ namespace Exiled.API.Features
         /// <param name="type">Filters by <see cref="ItemType"/>.</param>
         /// <returns><see cref="Pickup"/> object.</returns>
         public static Pickup GetRandomPickup(ItemType type = ItemType.None)
-        {
-            List<Pickup> pickups = (type != ItemType.None ? Pickup.List.Where(p => p.Type == type) : Pickup.List).ToList();
-            return pickups.GetRandomValue();
-        }
+            => (type is ItemType.None ? Pickup.List : Pickup.Get(type)).Random();
 
         /// <summary>
         /// Plays a random ambient sound.
@@ -527,7 +529,7 @@ namespace Exiled.API.Features
         /// <param name="toleration">The maximum toleration to define the radius from which get the cameras.</param>
         /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Camera"/> which contains all the found cameras.</returns>
         public static IEnumerable<Camera> GetNearCameras(Vector3 position, float toleration = 15f)
-            => Camera.Get(cam => (position - cam.Position).sqrMagnitude <= toleration * toleration);
+            => Camera.Get(cam => MathExtensions.DistanceSquared(position, cam.Position) <= toleration * toleration);
 
         /// <summary>
         /// Explode.

@@ -105,8 +105,9 @@ namespace Exiled.API.Features.Items
         /// Initializes a new instance of the <see cref="Firearm"/> class.
         /// </summary>
         /// <param name="type">The <see cref="ItemType"/> of the firearm.</param>
-        internal Firearm(ItemType type)
-            : this((BaseFirearm)Server.Host.Inventory.CreateItemInstance(new(type, 0), false))
+        /// <param name="player">The owner of the Firearm item. Leave <see langword="null"/> for no owner.</param>
+        internal Firearm(ItemType type, Player player = null)
+            : this((BaseFirearm)(player ?? Server.Host).Inventory.CreateItemInstance(new(type, 0), false))
         {
             FlashlightAttachment flashlight = Attachments.OfType<FlashlightAttachment>().FirstOrDefault();
 
@@ -129,7 +130,8 @@ namespace Exiled.API.Features.Items
             {
                 IEnumerable<KeyValuePair<Player, Dictionary<FirearmType, AttachmentIdentifier[]>>> playerPreferences =
                     AttachmentsServerHandler.PlayerPreferences.Where(
-                        kvp => kvp.Key is not null).Select(keyValuePair =>
+                        kvp => kvp.Key is not null).Select(
+                        keyValuePair =>
                         {
                             return new KeyValuePair<Player, Dictionary<FirearmType, AttachmentIdentifier[]>>(
                                 Player.Get(keyValuePair.Key),
@@ -161,7 +163,7 @@ namespace Exiled.API.Features.Items
         public BarrelMagazine BarrelMagazine { get; }
 
         /// <summary>
-        /// Gets a primaty magazine for current firearm.
+        /// Gets a hitreg module for current firearm.
         /// </summary>
         public HitscanHitregModuleBase HitscanHitregModule { get; }
 
@@ -301,6 +303,16 @@ namespace Exiled.API.Features.Items
         /// Gets a value indicating whether the weapon is reloading.
         /// </summary>
         public bool IsReloading => Base.TryGetModule(out IReloaderModule module) && module.IsReloading;
+
+        /// <summary>
+        /// Gets a value indicating whether the player can reload this firearm.
+        /// </summary>
+        public bool CanReload => IReloadUnloadValidatorModule.ValidateReload(Base);
+
+        /// <summary>
+        /// Gets a value indicating whether the player can unload this firearm.
+        /// </summary>
+        public bool CanUnload => IReloadUnloadValidatorModule.ValidateUnload(Base);
 
         /// <summary>
         /// Gets the <see cref="Enums.FirearmType"/> of the firearm.

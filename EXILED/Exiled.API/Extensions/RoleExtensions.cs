@@ -13,6 +13,7 @@ namespace Exiled.API.Extensions
 
     using Enums;
 
+    using Features.Roles;
     using Features.Spawn;
 
     using Footprinting;
@@ -81,6 +82,27 @@ namespace Exiled.API.Extensions
         };
 
         /// <summary>
+        /// Gets a random <see cref="RoleTypeId"/> from the specified <see cref="Team"/>.
+        /// </summary>
+        /// <param name="team">The team to get a random of.</param>
+        /// <returns>A random role from the specified team.</returns>
+        public static RoleTypeId GetRandomRole(this Team team) => Role.ShuffledAllRoles.FirstOrDefault(r => GetTeam(r) == team);
+
+        /// <summary>
+        /// Gets a random <see cref="RoleTypeId"/> from the specified <see cref="Side"/>.
+        /// </summary>
+        /// <param name="side">The team to get a random of.</param>
+        /// <returns>A random role from the specified side.</returns>
+        public static RoleTypeId GetRandomRole(this Side side) => Role.ShuffledAllRoles.FirstOrDefault(r => GetSide(r) == side);
+
+        /// <summary>
+        /// Gets a random <see cref="RoleTypeId"/> that matches the condition.
+        /// </summary>
+        /// <param name="func">A function defining the condition for selecting.</param>
+        /// <returns>A random <see cref="RoleTypeId"/>.</returns>
+        public static RoleTypeId GetRandomRole(Func<RoleTypeId, bool> func) => Role.ShuffledAllRoles.FirstOrDefault(r => func(r));
+
+        /// <summary>
         /// Gets the <see cref="Team"/> of the given <see cref="RoleTypeId"/>.
         /// </summary>
         /// <param name="roleType">The <see cref="RoleTypeId"/>.</param>
@@ -90,9 +112,9 @@ namespace Exiled.API.Extensions
             RoleTypeId.ChaosConscript or RoleTypeId.ChaosMarauder or RoleTypeId.ChaosRepressor or RoleTypeId.ChaosRifleman or RoleTypeId.ChaosFlamingo => Team.ChaosInsurgency,
             RoleTypeId.Scientist => Team.Scientists,
             RoleTypeId.ClassD => Team.ClassD,
-            RoleTypeId.Scp049 or RoleTypeId.Scp939 or RoleTypeId.Scp0492 or RoleTypeId.Scp079 or RoleTypeId.Scp096 or RoleTypeId.Scp106 or RoleTypeId.Scp173 or RoleTypeId.Scp3114 or RoleTypeId.ZombieFlamingo => Team.SCPs,
+            RoleTypeId.Scp049 or RoleTypeId.Scp939 or RoleTypeId.Scp0492 or RoleTypeId.Scp079 or RoleTypeId.Scp096 or RoleTypeId.Scp106 or RoleTypeId.Scp173 or RoleTypeId.Scp953 or RoleTypeId.Scp3114 or RoleTypeId.ZombieFlamingo => Team.SCPs,
             RoleTypeId.FacilityGuard or RoleTypeId.NtfCaptain or RoleTypeId.NtfPrivate or RoleTypeId.NtfSergeant or RoleTypeId.NtfSpecialist or RoleTypeId.NtfFlamingo => Team.FoundationForces,
-            RoleTypeId.Tutorial => Team.OtherAlive,
+            RoleTypeId.Tutorial or RoleTypeId.DrivableChaosCar => Team.OtherAlive,
             RoleTypeId.Flamingo or RoleTypeId.AlphaFlamingo => Team.Flamingos,
             _ => Team.Dead,
         };
@@ -151,7 +173,7 @@ namespace Exiled.API.Extensions
         public static bool IsFpcRole(this RoleTypeId roleType) => roleType.GetRoleBase() is IFpcRole;
 
         /// <summary>
-        ///  Checks if the role is an SCP role.
+        /// Checks if the role is an SCP role.
         /// </summary>
         /// <param name="roleType">The <see cref="RoleTypeId"/>.</param>
         /// <returns>A boolean which is true when the role is an SCP role.</returns>
@@ -231,12 +253,7 @@ namespace Exiled.API.Extensions
         /// </summary>
         /// <param name="roleType">The <see cref="RoleTypeId"/>.</param>
         /// <returns>An <see cref="Array"/> of <see cref="ItemType"/> that the role receives on spawn. Will be empty for classes that do not spawn with ammo.</returns>
-        public static Dictionary<AmmoType, ushort> GetStartingAmmo(this RoleTypeId roleType)
-        {
-            InventoryRoleInfo info = roleType.GetInventory();
-
-            return info.Ammo.ToDictionary(kvp => kvp.Key.GetAmmoType(), kvp => kvp.Value);
-        }
+        public static Dictionary<AmmoType, ushort> GetStartingAmmo(this RoleTypeId roleType) => roleType.GetInventory().Ammo.ToDictionary(kvp => kvp.Key.GetAmmoType(), kvp => kvp.Value);
 
         /// <summary>
         /// Gets the <see cref="SpawnableFaction"/> of a <see cref="SpawnableWaveBase"/>.

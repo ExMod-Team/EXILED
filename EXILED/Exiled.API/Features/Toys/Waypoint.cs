@@ -37,21 +37,25 @@ namespace Exiled.API.Features.Toys
         public WaypointToy Base { get; }
 
         /// <summary>
-        /// Gets or sets the Waypoint shown.
-        /// </summary>
-        public float Priority
-        {
-            get => Base.NetworkPriority;
-            set => Base.NetworkPriority = value;
-        }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether the Bounds are shown for Debug.
+        /// Gets or sets a value indicating whether to visualize the waypoint's maximum bounds.
         /// </summary>
         public bool VisualizeBounds
         {
             get => Base.NetworkVisualizeBounds;
             set => Base.NetworkVisualizeBounds = value;
+        }
+
+        /// <summary>
+        /// Gets or sets how many meters to bias towards this waypoint.
+        /// </summary>
+        /// <remarks>
+        /// The closest waypoint is determined by its square distance.
+        /// When set this takes away <c>(Priority * Priority)</c> from the sqr distance.
+        /// </remarks>
+        public float Priority
+        {
+            get => Base.NetworkPriority;
+            set => Base.NetworkPriority = value;
         }
 
         /// <summary>

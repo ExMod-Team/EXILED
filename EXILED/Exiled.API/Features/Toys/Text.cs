@@ -12,6 +12,8 @@ namespace Exiled.API.Features.Toys
     using Exiled.API.Enums;
     using Exiled.API.Interfaces;
 
+    using Mirror;
+
     using UnityEngine;
 
     /// <summary>
@@ -37,7 +39,17 @@ namespace Exiled.API.Features.Toys
         public TextToy Base { get; }
 
         /// <summary>
-        /// Gets or sets the Text shown.
+        /// Gets or sets the size of text display used by TMP.
+        /// </summary>
+        public Vector2 DisplaySize
+        {
+            get => Base.Network_displaySize;
+            set => Base.Network_displaySize = value;
+        }
+
+        /// <summary>
+        /// Gets or sets the base text format used when formatting the final text string.<br/>
+        /// Text can be formatted and arguments are replaced with <see cref="Arguments"/>.
         /// </summary>
         public string TextFormat
         {
@@ -46,13 +58,10 @@ namespace Exiled.API.Features.Toys
         }
 
         /// <summary>
-        /// Gets or sets the size of the Display Size of the Text.
+        /// Gets the arguments used while formatting the <see cref="TextFormat"/>.<br/>
+        /// Missing arguments for <see cref="TextFormat"/> are not replaced and any extra arguments are ignored.
         /// </summary>
-        public Vector2 DisplaySize
-        {
-            get => Base.Network_displaySize;
-            set => Base.Network_displaySize = value;
-        }
+        public SyncList<string> Arguments => Base.Arguments;
 
         /// <summary>
         /// Creates a new <see cref="Text"/>.

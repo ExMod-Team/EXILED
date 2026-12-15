@@ -76,7 +76,7 @@ namespace Exiled.API.Features.Spawn
         public void GetSpawningInfo(out Locker locker, out Chamber chamber, out Vector3 position)
         {
             locker = Locker.Random(Zone, Type) ?? throw new NullReferenceException($"No locker found of type {Type} in {Zone}.");
-            chamber = UseChamber ? locker.Chambers.GetRandomValue() : null;
+            chamber = UseChamber ? locker.Chambers.Random() : null;
             position = chamber?.GetRandomSpawnPoint() ?? (Offset == Vector3.zero ? locker.Position : locker.Transform.TransformPoint(Offset));
         }
     }

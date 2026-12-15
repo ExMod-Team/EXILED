@@ -14,7 +14,6 @@ namespace Exiled.Events.Patches.Events.Player
 
     using Exiled.API.Features;
     using Exiled.Events.EventArgs.Player;
-    using Exiled.Loader.Features;
 
     using HarmonyLib;
 
@@ -40,9 +39,7 @@ namespace Exiled.Events.Patches.Events.Player
                 Player.UnverifiedPlayers.Add(hub.gameObject, player);
 
                 if (ReferenceHub._hostHub != null)
-                {
                     Handlers.Player.OnJoined(new JoinedEventArgs(player));
-                }
             }
             catch (Exception exception)
             {
@@ -51,14 +48,6 @@ namespace Exiled.Events.Patches.Events.Player
             }
         }
 
-        private static void Postfix(ReferenceHub __instance)
-        {
-            if (ReferenceHub.AllHubs.Count - 1 >= CustomNetworkManager.slots)
-            {
-                MultiAdminFeatures.CallEvent(MultiAdminFeatures.EventType.SERVER_FULL);
-            }
-
-            CallEvent(__instance, out _);
-        }
+        private static void Postfix(ReferenceHub __instance) => CallEvent(__instance, out _);
     }
 }

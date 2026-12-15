@@ -65,7 +65,7 @@ namespace Exiled.API.Features.Pickups
         public float ConcussionDuration { get; set; }
 
         /// <summary>
-        /// Gets or sets the radius of the Jailbird's hit register.
+        /// Gets or sets the radius of the Jailbird's hit radius.
         /// </summary>
         public float Radius { get; set; }
 

@@ -212,6 +212,30 @@ namespace Exiled.API.Extensions
         public static void SetPlayerInfoForTargetOnly(this Player player, Player target, string info) => player.SendFakeSyncVar(target.ReferenceHub.networkIdentity, typeof(NicknameSync), nameof(NicknameSync.Network_customPlayerInfoString), info);
 
         /// <summary>
+        /// Set <see cref="Player.DisplayNickname"/> to the player that only <paramref name="target"/> can see.
+        /// </summary>
+        /// <param name="player">Only this player can see info.</param>
+        /// <param name="target">Target to set info.</param>
+        /// <param name="name">Nickname to set.</param>
+        public static void SetNameForTargetOnly(this Player player, Player target, string name) => player.SendFakeSyncVar(target.ReferenceHub.networkIdentity, typeof(NicknameSync), nameof(NicknameSync.Network_displayName), name);
+
+        /// <summary>
+        /// Sets <see cref="Color"/> of the room that only the <paramref name="target"/> player can see.
+        /// </summary>
+        /// <param name="player">Only this player can see info.</param>
+        /// <param name="target">Only this player can see room color.</param>
+        /// <param name="color">Color to set.</param>
+        public static void SetColorForTargetOnly(this Player player, Player target, Color color) => player.SendFakeSyncVar(target.ReferenceHub.networkIdentity, typeof(RoomLightController), nameof(RoomLightController.NetworkOverrideColor), color);
+
+        /// <summary>
+        /// Sets the lights of the room to be either on or off, visible only to the <paramref name="target"/> player.
+        /// </summary>
+        /// <param name="player">Only this player can see info.</param>
+        /// <param name="target">The player who will see the lights state change.</param>
+        /// <param name="value">The state to set the lights to. True for on, false for off.</param>
+        public static void SetLightsForTargetOnly(this Player player, Player target, bool value) => player.SendFakeSyncVar(target.ReferenceHub.networkIdentity, typeof(RoomLightController), nameof(RoomLightController.NetworkLightsEnabled), value);
+
+        /// <summary>
         /// Plays a gun sound that only the <paramref name="player"/> can hear.
         /// </summary>
         /// <param name="player">Target to play.</param>
@@ -661,9 +685,9 @@ namespace Exiled.API.Extensions
         /// </summary>
         /// <param name="player">Target to send.</param>
         /// <param name="words">Announcement words.</param>
-        /// <param name="makeHold">Same on <see cref="Cassie.Message(string, bool, bool, bool)"/>'s isHeld.</param>
-        /// <param name="makeNoise">Same on <see cref="Cassie.Message(string, bool, bool, bool)"/>'s isNoisy.</param>
-        /// <param name="isSubtitles">Same on <see cref="Cassie.Message(string, bool, bool, bool)"/>'s isSubtitles.</param>
+        /// <param name="makeHold">Same on <see cref="CASSIE.Message(string, bool, bool, bool)"/>'s isHeld.</param>
+        /// <param name="makeNoise">Same on <see cref="CASSIE.Message(string, bool, bool, bool)"/>'s isNoisy.</param>
+        /// <param name="isSubtitles">Same on <see cref="CASSIE.Message(string, bool, bool, bool)"/>'s isSubtitles.</param>
         public static void PlayCassieAnnouncement(this Player player, string words, bool makeHold = false, bool makeNoise = true, bool isSubtitles = false)
         {
             CassieAnnouncement announcement = new(new CassieTtsPayload(words, isSubtitles, makeHold), 0, makeNoise ? 1 : 0);
@@ -680,8 +704,8 @@ namespace Exiled.API.Extensions
         /// <param name="player">Target to send.</param>
         /// <param name="words">The message to be reproduced.</param>
         /// <param name="customSubtitles">The custom subtitles to show.</param>
-        /// <param name="makeHold">Same on <see cref="Cassie.MessageTranslated(string, string, bool, bool)"/>'s isHeld.</param>
-        /// <param name="makeNoise">Same on <see cref="Cassie.MessageTranslated(string, string, bool, bool)"/>'s isNoisy.</param>
+        /// <param name="makeHold">Same on <see cref="CASSIE.Message(string, string, bool, bool)"/>'s isHeld.</param>
+        /// <param name="makeNoise">Same on <see cref="CASSIE.Message(string, string, bool, bool)"/>'s isNoisy.</param>
         public static void MessageTranslated(this Player player, string words, string customSubtitles, bool makeHold = false, bool makeNoise = true)
         {
             CassieAnnouncement announcement = new(new CassieTtsPayload(words, customSubtitles, makeHold), 0, makeNoise ? 1 : 0);
@@ -1084,10 +1108,7 @@ namespace Exiled.API.Extensions
         }
 
         // Get components index in identity.(private)
-        private static int GetComponentIndex(NetworkIdentity identity, Type type)
-        {
-            return Array.FindIndex(identity.NetworkBehaviours, (x) => x.GetType() == type);
-        }
+        private static int GetComponentIndex(NetworkIdentity identity, Type type) => Array.FindIndex(identity.NetworkBehaviours, (x) => x.GetType() == type);
 
         // Make custom writer(private)
         private static void MakeCustomSyncWriter(NetworkIdentity behaviorOwner, Type targetType, Action<NetworkWriter> customSyncObject, Action<NetworkWriter> customSyncVar, NetworkWriter owner, NetworkWriter observer)

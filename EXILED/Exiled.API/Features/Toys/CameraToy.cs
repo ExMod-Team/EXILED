@@ -59,8 +59,11 @@ namespace Exiled.API.Features.Toys
         public Scp079CameraToy Base { get; }
 
         /// <summary>
-        /// Gets or sets the Vertical Restriction.
+        /// Gets or sets how high and low the camera can move from its initial rotation in degrees.
         /// </summary>
+        /// <remarks>
+        /// X should be less than or equal to y. e.g. <c>Vector2(-10, 30)</c> means you can look up 10 degrees and down 30.
+        /// </remarks>
         public Vector2 VerticalConstraint
         {
             get => Base.NetworkVerticalConstraint;
@@ -68,8 +71,11 @@ namespace Exiled.API.Features.Toys
         }
 
         /// <summary>
-        /// Gets or sets the Horizontal restriction.
+        /// Gets or sets how left and right the camera can move from its initial rotation in degrees.
         /// </summary>
+        /// <remarks>
+        /// X should be less than or equal to y. e.g. <c>Vector2(-10, 30)</c> means you can look left 10 degrees and right 30.
+        /// </remarks>
         public Vector2 HorizontalConstraint
         {
             get => Base.NetworkHorizontalConstraint;
@@ -77,8 +83,12 @@ namespace Exiled.API.Features.Toys
         }
 
         /// <summary>
-        /// Gets or sets the Zoom restriction.
+        /// Gets or sets the min and max zoom level of the camera.
         /// </summary>
+        /// <remarks>
+        /// Values range from 0.0 to 1.0, with zero being the minimum zoom, and 1 being the maximum zoom.
+        /// X should be less than or equal to y.
+        /// </remarks>
         public Vector2 ZoomConstraint
         {
             get => Base.NetworkZoomConstraint;
@@ -86,8 +96,12 @@ namespace Exiled.API.Features.Toys
         }
 
         /// <summary>
-        /// Gets or sets the Room where the Camera is associated with.
+        /// Gets or sets the room associated with this camera.
         /// </summary>
+        /// <remarks>
+        /// Room will never be <see langword="null"/>.
+        /// This determines what cameras are visible to SCP-079 for what room.
+        /// </remarks>
         public Room Room
         {
             get => Room.Get(Base.NetworkRoom);
@@ -95,7 +109,7 @@ namespace Exiled.API.Features.Toys
         }
 
         /// <summary>
-        /// Gets or sets the Name of the Camera.
+        /// Gets or sets the name of the camera displayed to SCP-079 on HUD.
         /// </summary>
         public string Name
         {

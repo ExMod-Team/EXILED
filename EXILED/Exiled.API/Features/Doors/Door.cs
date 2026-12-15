@@ -30,7 +30,6 @@ namespace Exiled.API.Features.Doors
     using Breakable = BreakableDoor;
     using Checkpoint = CheckpointDoor;
     using Elevator = ElevatorDoor;
-    using KeycardPermissions = Enums.KeycardPermissions;
 
     /// <summary>
     /// A wrapper class for <see cref="DoorVariant"/>.
@@ -60,7 +59,7 @@ namespace Exiled.API.Features.Doors
 
             Type = GetDoorType();
             if (Base != null && Type is DoorType.UnknownDoor or DoorType.UnknownGate or DoorType.UnknownElevator)
-                Log.Warn($"[DoorType] Type: {Type} Room: {Room?.Type ?? RoomType.Unknown} Name:{Name} GameObjectName:{GameObject.name}");
+                Log.Warn($"[DoorType] Type: {Type} Room: {Room?.Type ?? RoomType.Unknown} Name: {Name} GameObjectName: {GameObject.name}");
         }
 
         /// <summary>
@@ -133,6 +132,15 @@ namespace Exiled.API.Features.Doors
         }
 
         /// <summary>
+        /// Gets or sets a value indicating whether the door is close.
+        /// </summary>
+        public bool IsClosed
+        {
+            get => !IsOpen;
+            set => IsOpen = !value;
+        }
+
+        /// <summary>
         /// Gets a value indicating whether this door is a gate.
         /// </summary>
         public bool IsGate => this is Gate;
@@ -171,20 +179,20 @@ namespace Exiled.API.Features.Doors
         /// Gets a value indicating whether this door requires a keycard to open.
         /// </summary>
         /// <remarks>
-        /// This value is <see langword="false"/> if <see cref="KeycardPermissions"/> is equal to <see cref="KeycardPermissions.None"/>.
+        /// This value is <see langword="false"/> if <see cref="KeycardPermissions"/> is equal to <see cref="DoorPermissionFlags.None"/>.
         /// </remarks>
-        public bool IsKeycardDoor => KeycardPermissions is not KeycardPermissions.None;
+        public bool IsKeycardDoor => KeycardPermissions is not DoorPermissionFlags.None;
 
         /// <summary>
         /// Gets or sets the keycard permissions required to open the door.
         /// </summary>
         /// <remarks>
-        /// Setting this value to <see cref="KeycardPermissions.None"/> will allow this door to be opened without a keycard.
+        /// Setting this value to <see cref="DoorPermissionFlags.None"/> will allow this door to be opened without a keycard.
         /// </remarks>
-        public KeycardPermissions KeycardPermissions
+        public DoorPermissionFlags KeycardPermissions
         {
-            get => (KeycardPermissions)RequiredPermissions;
-            set => RequiredPermissions = (DoorPermissionFlags)value;
+            get => RequiredPermissions;
+            set => RequiredPermissions = value;
         }
 
         /// <summary>
@@ -192,11 +200,11 @@ namespace Exiled.API.Features.Doors
         /// </summary>
         public Vector3 Position
         {
-            get => GameObject.transform.position;
+            get => Transform.position;
             set
             {
                 NetworkServer.UnSpawn(GameObject);
-                GameObject.transform.position = value;
+                Transform.position = value;
                 NetworkServer.Spawn(GameObject);
             }
         }
@@ -213,14 +221,14 @@ namespace Exiled.API.Features.Doors
         /// <summary>
         /// Gets a value indicating whether the door is locked.
         /// </summary>
-        public bool IsLocked => DoorLockType > 0;
+        public bool IsLocked => DoorLockReason > 0;
 
         /// <summary>
         /// Gets or sets the door lock type.
         /// </summary>
-        public DoorLockType DoorLockType
+        public DoorLockReason DoorLockReason
         {
-            get => (DoorLockType)Base.NetworkActiveLocks;
+            get => (DoorLockReason)Base.NetworkActiveLocks;
             set => ChangeLock(value);
         }
 
@@ -266,11 +274,11 @@ namespace Exiled.API.Features.Doors
         /// </summary>
         public Quaternion Rotation
         {
-            get => GameObject.transform.rotation;
+            get => Transform.rotation;
             set
             {
                 NetworkServer.UnSpawn(GameObject);
-                GameObject.transform.rotation = value;
+                Transform.rotation = value;
                 NetworkServer.Spawn(GameObject);
             }
         }
@@ -280,11 +288,11 @@ namespace Exiled.API.Features.Doors
         /// </summary>
         public Vector3 Scale
         {
-            get => GameObject.transform.localScale;
+            get => Transform.localScale;
             set
             {
                 NetworkServer.UnSpawn(GameObject);
-                GameObject.transform.localScale = value;
+                Transform.localScale = value;
                 NetworkServer.Spawn(GameObject);
             }
         }
@@ -302,7 +310,7 @@ namespace Exiled.API.Features.Doors
         /// <summary>
         /// Gets a <see cref="List{T}"/> containing all <see cref="Features.Room"/>'s that are connected with <see cref="Door"/>.
         /// </summary>
-        internal List<Room> RoomsValue { get; } = new List<Room>();
+        internal List<Room> RoomsValue { get; } = new();
 
         /// <summary>
         /// Gets the door object associated with a specific <see cref="DoorVariant"/>, or creates a new one if there isn't one.
@@ -315,9 +323,7 @@ namespace Exiled.API.Features.Doors
                 return null;
 
             if (doorVariant.Rooms == null)
-            {
                 doorVariant.RegisterRooms();
-            }
 
             // Exiled door must be created after the `RegisterRooms` call
             return DoorVariantToDoor[doorVariant];
@@ -376,6 +382,78 @@ namespace Exiled.API.Features.Doors
         public static Door Get(GameObject gameObject) => gameObject is null ? null : Get(gameObject.GetComponentInParent<DoorVariant>());
 
         /// <summary>
+        /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Door"/> containing all doors present in the specified <see cref="ZoneType"/>.
+        /// </summary>
+        /// <param name="zoneType">The zone from which looking for doors.</param>
+        /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Door"/> containing all doors present in the specified <see cref="ZoneType"/>.</returns>
+        public static IEnumerable<Door> Get(ZoneType zoneType) => Get(door => door.Zone == zoneType);
+
+        /// <summary>
+        /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Door"/> containing all doors present in the specified zones.
+        /// </summary>
+        /// <param name="zoneTypes">The zones to retrieve the doors from.</param>
+        /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Door"/> containing all doors present in the specified zones.</returns>
+        public static IEnumerable<Door> Get(params ZoneType[] zoneTypes) => Get(door => zoneTypes.Contains(door.Zone));
+
+        /// <summary>
+        /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Door"/> containing all doors present in the specified zones.
+        /// </summary>
+        /// <param name="zoneTypes">The zones to retrieve the doors from.</param>
+        /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Door"/> containing all doors present in the specified zones.</returns>
+        public static IEnumerable<Door> Get(IEnumerable<ZoneType> zoneTypes) => Get(door => zoneTypes.Contains(door.Zone));
+
+        /// <summary>
+        /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Door"/> containing all doors present in the specified <see cref="Room"/>.
+        /// </summary>
+        /// <param name="room">The room to retrieve the doors from.</param>
+        /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Door"/> containing all doors present in the specified <see cref="Room"/>.</returns>
+        public static IEnumerable<Door> Get(Room room) => room.Doors;
+
+        /// <summary>
+        /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Door"/> containing all doors present in the specified rooms.
+        /// </summary>
+        /// <param name="rooms">The rooms to retrieve the doors from.</param>
+        /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Door"/> containing all doors present in the specified rooms.</returns>
+        public static IEnumerable<Door> Get(params Room[] rooms)
+        {
+            HashSet<Door> result = new();
+
+            foreach (Room room in rooms)
+                result.AddRange(room.Doors);
+
+            return result;
+        }
+
+        /// <summary>
+        /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Door"/> containing all doors present in the specified rooms.
+        /// </summary>
+        /// <param name="rooms">The rooms to retrieve the doors from.</param>
+        /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Door"/> containing all doors present in the specified rooms.</returns>
+        public static IEnumerable<Door> Get(IEnumerable<Room> rooms)
+        {
+            HashSet<Door> result = new();
+
+            foreach (Room room in rooms)
+                result.AddRange(room.Doors);
+
+            return result;
+        }
+
+        /// <summary>
+        /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Door"/> containing all corresponding doors.
+        /// </summary>
+        /// <param name="types">The types to retrieve the doors from.</param>
+        /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Door"/> containing all corresponding doors.</returns>
+        public static IEnumerable<Door> Get(params DoorType[] types) => Get(door => types.Contains(door.Type));
+
+        /// <summary>
+        /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Door"/> containing all corresponding doors.
+        /// </summary>
+        /// <param name="types">The types to retrieve the doors from.</param>
+        /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Door"/> containing all corresponding doors.</returns>
+        public static IEnumerable<Door> Get(IEnumerable<DoorType> types) => Get(door => types.Contains(door.Type));
+
+        /// <summary>
         /// Returns the closest <see cref="Door"/> to the given <paramref name="position"/>.
         /// </summary>
         /// <param name="position">The <see cref="Vector3">position</see> to find the closest door to.</param>
@@ -383,21 +461,9 @@ namespace Exiled.API.Features.Doors
         /// <returns>The door closest to the provided position.</returns>
         public static Door GetClosest(Vector3 position, out float distance)
         {
-            Door closest = null;
-            float bestSquaredDistance = float.PositiveInfinity;
-
-            foreach (Door door in List)
-            {
-                float squaredDistance = (door.Position - position).sqrMagnitude;
-                if (closest is null || squaredDistance < bestSquaredDistance)
-                {
-                    closest = door;
-                    bestSquaredDistance = squaredDistance;
-                }
-            }
-
-            distance = Mathf.Sqrt(bestSquaredDistance);
-            return closest;
+            Door doorToReturn = List.OrderBy(door => MathExtensions.DistanceSquared(position, door.Position)).FirstOrDefault();
+            distance = Vector3.Distance(position, doorToReturn.Position);
+            return doorToReturn;
         }
 
         /// <summary>
@@ -408,15 +474,17 @@ namespace Exiled.API.Features.Doors
         /// <returns><see cref="Door"/> object.</returns>
         public static Door Random(ZoneType type = ZoneType.Unspecified, bool onlyUnbroken = false)
         {
-            List<Door> doors = onlyUnbroken || type is not ZoneType.Unspecified ? Get(x => (x.Room is null || x.Room.Zone.HasFlag(type) || type == ZoneType.Unspecified) && (x is Breakable { IsDestroyed: true } || !onlyUnbroken)).ToList() : DoorVariantToDoor.Values.ToList();
-            return doors[UnityEngine.Random.Range(0, doors.Count)];
+            if (onlyUnbroken || type != ZoneType.Unspecified)
+                return Get(x => (x.Room == null || x.Room.Zone.HasFlag(type) || type == ZoneType.Unspecified) && (!onlyUnbroken || !(x is Breakable { IsDestroyed: true }))).Random();
+
+            return DoorVariantToDoor.Values.Random();
         }
 
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Door"/> filtered based on a predicate.
         /// </summary>
-        /// <param name="predicate">The condition to satify.</param>
-        /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Door"/> which contains elements that satify the condition.</returns>
+        /// <param name="predicate">The condition to satisfy.</param>
+        /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Door"/> which contains elements that satisfy the condition.</returns>
         public static IEnumerable<Door> Get(Func<Door, bool> predicate) => List.Where(predicate);
 
         /// <summary>
@@ -424,8 +492,8 @@ namespace Exiled.API.Features.Doors
         /// </summary>
         /// <param name="duration">The duration of the lockdown.</param>
         /// <param name="zoneType">The <see cref="ZoneType"/> to affect.</param>
-        /// <param name="lockType">The specified <see cref="Enums.DoorLockType"/>.</param>
-        public static void LockAll(float duration, ZoneType zoneType = ZoneType.Unspecified, DoorLockType lockType = DoorLockType.Regular079)
+        /// <param name="lockType">The specified <see cref="DoorLockReason"/>.</param>
+        public static void LockAll(float duration, ZoneType zoneType = ZoneType.Unspecified, DoorLockReason lockType = DoorLockReason.Regular079)
         {
             foreach (Door door in Get(door => zoneType is not ZoneType.Unspecified && door.Zone.HasFlag(zoneType)))
             {
@@ -440,8 +508,8 @@ namespace Exiled.API.Features.Doors
         /// </summary>
         /// <param name="duration">The duration of the lockdown.</param>
         /// <param name="zoneTypes">The <see cref="ZoneType"/>s to affect.</param>
-        /// <param name="lockType">The specified <see cref="Enums.DoorLockType"/>.</param>
-        public static void LockAll(float duration, IEnumerable<ZoneType> zoneTypes, DoorLockType lockType = DoorLockType.Regular079)
+        /// <param name="lockType">The specified <see cref="DoorLockReason"/>.</param>
+        public static void LockAll(float duration, IEnumerable<ZoneType> zoneTypes, DoorLockReason lockType = DoorLockReason.Regular079)
         {
             foreach (ZoneType zone in zoneTypes)
                 LockAll(duration, zone, lockType);
@@ -451,8 +519,8 @@ namespace Exiled.API.Features.Doors
         /// Locks all <see cref="Door">doors</see> in the facility.
         /// </summary>
         /// <param name="duration">The duration of the lockdown.</param>
-        /// <param name="lockType">The specified <see cref="Enums.DoorLockType"/>.</param>
-        public static void LockAll(float duration, DoorLockType lockType = DoorLockType.Regular079)
+        /// <param name="lockType">The specified <see cref="DoorLockReason"/>.</param>
+        public static void LockAll(float duration, DoorLockReason lockType = DoorLockReason.Regular079)
         {
             foreach (Door door in List)
             {
@@ -486,7 +554,7 @@ namespace Exiled.API.Features.Doors
         /// <summary>
         /// Unlocks all <see cref="Door">doors</see> in the facility.
         /// </summary>
-        /// <param name="predicate">The condition to satify.</param>
+        /// <param name="predicate">The condition to satisfy.</param>
         public static void UnlockAll(Func<Door, bool> predicate)
         {
             foreach (Door door in Get(predicate))
@@ -513,23 +581,13 @@ namespace Exiled.API.Features.Doors
         /// <summary>
         /// Change the door lock with the given lock type.
         /// </summary>
-        /// <param name="lockType">The <see cref="Enums.DoorLockType"/> to use.</param>
-        public void ChangeLock(DoorLockType lockType)
+        /// <param name="lockType">The <see cref="DoorLockReason"/> to use.</param>
+        public void ChangeLock(DoorLockReason lockType)
         {
-            if (lockType is DoorLockType.None)
-            {
+            if (lockType is DoorLockReason.None)
                 Base.NetworkActiveLocks = 0;
-            }
             else
-            {
-                DoorLockType locks = DoorLockType;
-                if (locks.HasFlag(lockType))
-                    locks &= ~lockType;
-                else
-                    locks |= lockType;
-
-                Base.NetworkActiveLocks = (ushort)locks;
-            }
+                Base.NetworkActiveLocks = (ushort)DoorLockReason.ModifyFlags(!DoorLockReason.HasFlag(lockType), lockType);
 
             DoorEvents.TriggerAction(Base, IsLocked ? DoorAction.Locked : DoorAction.Unlocked, null);
         }
@@ -538,8 +596,8 @@ namespace Exiled.API.Features.Doors
         /// Locks all active locks on the door, and then reverts back any changes after a specified length of time.
         /// </summary>
         /// <param name="time">The amount of time that must pass before unlocking the door.</param>
-        /// <param name="lockType">The <see cref="Enums.DoorLockType"/> of the lockdown.</param>
-        public void Lock(float time, DoorLockType lockType)
+        /// <param name="lockType">The <see cref="DoorLockReason"/> of the lockdown.</param>
+        public void Lock(float time, DoorLockReason lockType)
         {
             Lock(lockType);
             Unlock(time, lockType);
@@ -548,10 +606,10 @@ namespace Exiled.API.Features.Doors
         /// <summary>
         /// Locks all active locks on the door for infinite time.
         /// </summary>
-        /// <param name="lockType">The <see cref="Enums.DoorLockType"/> of the lockdown.</param>
-        public void Lock(DoorLockType lockType)
+        /// <param name="lockType">The <see cref="DoorLockReason"/> of the lockdown.</param>
+        public void Lock(DoorLockReason lockType)
         {
-            DoorLockType locks = DoorLockType;
+            DoorLockReason locks = DoorLockReason;
             locks |= lockType;
             Base.NetworkActiveLocks = (ushort)locks;
             DoorEvents.TriggerAction(Base, IsLocked ? DoorAction.Locked : DoorAction.Unlocked, null);
@@ -560,14 +618,14 @@ namespace Exiled.API.Features.Doors
         /// <summary>
         /// Unlocks and clears all active locks on the door.
         /// </summary>
-        public void Unlock() => ChangeLock(DoorLockType.None);
+        public void Unlock() => ChangeLock(DoorLockReason.None);
 
         /// <summary>
         /// Unlocks and clears all active locks on the door after a specified length of time.
         /// </summary>
         /// <param name="time">The amount of time that must pass before unlocking the door.</param>
-        /// <param name="flagsToUnlock">The <see cref="Enums.DoorLockType"/> of the lockdown.</param>
-        public void Unlock(float time, DoorLockType flagsToUnlock) => DoorScheduledUnlocker.UnlockLater(Base, time, (DoorLockReason)flagsToUnlock);
+        /// <param name="flagsToUnlock">The <see cref="DoorLockReason"/> of the lockdown.</param>
+        public void Unlock(float time, DoorLockReason flagsToUnlock) => DoorScheduledUnlocker.UnlockLater(Base, time, (DoorLockReason)flagsToUnlock);
 
         /// <summary>
         /// Checks if specified <see cref="Player"/> can interact with the door.
@@ -580,7 +638,7 @@ namespace Exiled.API.Features.Doors
         /// Returns the Door in a human-readable format.
         /// </summary>
         /// <returns>A string containing Door-related data.</returns>
-        public override string ToString() => $"{Type} ({Zone}) [{Room}] *{DoorLockType}* ={KeycardPermissions}=";
+        public override string ToString() => $"{Type} ({Zone}) [{Room}] *{DoorLockReason}* ={KeycardPermissions}=";
 
         /// <summary>
         /// Creates the door object associated with a specific <see cref="DoorVariant"/>.
@@ -591,9 +649,7 @@ namespace Exiled.API.Features.Doors
         internal static Door Create(DoorVariant doorVariant, List<Room> rooms)
         {
             if (doorVariant == null)
-            {
                 return null;
-            }
 
             return doorVariant switch
             {

@@ -30,6 +30,8 @@ namespace Exiled.Events.Patches.Events.Player
 
     using PlayerRoles;
 
+    using UnityEngine;
+
     using static HarmonyLib.AccessTools;
 
     using Player = Handlers.Player;
@@ -181,7 +183,9 @@ namespace Exiled.Events.Patches.Events.Player
             if (newRole is RoleTypeId.Scp173)
                 Scp173Role.TurnedPlayers.Remove(player);
 
+            player.MaxHumeShield = -1;
             player.MaxHealth = default;
+            player.Scale = Vector3.one;
         }
 
         private static void ChangeInventory(ChangingRoleEventArgs ev)
