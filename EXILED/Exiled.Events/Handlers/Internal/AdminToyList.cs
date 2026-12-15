@@ -15,15 +15,15 @@ namespace Exiled.Events.Handlers.Internal
     internal static class AdminToyList
     {
         /// <summary>
-        /// Called after a ragdoll is spawned. Hooked to <see cref="AdminToys.AdminToyBase.OnAdded"/>.
+        /// Called after a admin toy is spawned. Hooked to <see cref="AdminToys.AdminToyBase.OnAdded"/>.
         /// </summary>
-        /// <param name="adminToy">The spawned ragdoll.</param>
+        /// <param name="adminToy">The spawned admin toy.</param>
         public static void OnAddedAdminToys(AdminToys.AdminToyBase adminToy) => AdminToy.Get(adminToy);
 
         /// <summary>
-        /// Called before a ragdoll is destroyed. Hooked to <see cref="AdminToys.AdminToyBase.OnRemoved"/>.
+        /// Called before a admin toy is destroyed. Hooked to <see cref="AdminToys.AdminToyBase.OnRemoved"/>.
         /// </summary>
-        /// <param name="adminToy">The destroyed ragdoll.</param>
+        /// <param name="adminToy">The destroyed admin toy.</param>
         public static void OnRemovedAdminToys(AdminToys.AdminToyBase adminToy) => AdminToy.BaseToAdminToy.Remove(adminToy);
     }
 }

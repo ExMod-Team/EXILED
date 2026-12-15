@@ -104,30 +104,40 @@ namespace Exiled.Loader.Features.Configs.CustomConverters
 
             Dictionary<string, float> coordinates = DictionaryPool<string, float>.Pool.Get();
 
-            if (value is Vector2 vector2)
+            switch (value)
             {
-                coordinates["x"] = vector2.x;
-                coordinates["y"] = vector2.y;
-            }
-            else if (value is Vector3 vector3)
-            {
-                coordinates["x"] = vector3.x;
-                coordinates["y"] = vector3.y;
-                coordinates["z"] = vector3.z;
-            }
-            else if (value is Vector4 vector4)
-            {
-                coordinates["x"] = vector4.x;
-                coordinates["y"] = vector4.y;
-                coordinates["z"] = vector4.z;
-                coordinates["w"] = vector4.w;
-            }
-            else if (value is Quaternion quaternion)
-            {
-                coordinates["x"] = quaternion.x;
-                coordinates["y"] = quaternion.y;
-                coordinates["z"] = quaternion.z;
-                coordinates["w"] = quaternion.w;
+                case Vector2 vector2:
+                    {
+                        coordinates["x"] = vector2.x;
+                        coordinates["y"] = vector2.y;
+                        break;
+                    }
+
+                case Vector3 vector3:
+                    {
+                        coordinates["x"] = vector3.x;
+                        coordinates["y"] = vector3.y;
+                        coordinates["z"] = vector3.z;
+                        break;
+                    }
+
+                case Vector4 vector4:
+                    {
+                        coordinates["x"] = vector4.x;
+                        coordinates["y"] = vector4.y;
+                        coordinates["z"] = vector4.z;
+                        coordinates["w"] = vector4.w;
+                        break;
+                    }
+
+                case Quaternion quaternion:
+                    {
+                        coordinates["x"] = quaternion.x;
+                        coordinates["y"] = quaternion.y;
+                        coordinates["z"] = quaternion.z;
+                        coordinates["w"] = quaternion.w;
+                        break;
+                    }
             }
 
             emitter.Emit(new MappingStart());

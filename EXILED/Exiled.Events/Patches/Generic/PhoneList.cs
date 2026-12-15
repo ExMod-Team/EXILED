@@ -19,6 +19,6 @@ namespace Exiled.Events.Patches.Generic
     [HarmonyPatch(typeof(LandlinePhone), nameof(LandlinePhone.Start))]
     internal class PhoneList
     {
-        private static void Postfix([HarmonyArgument("__instance")] LandlinePhone phone) => _ = new Phone(phone);
+        private static void Postfix([HarmonyArgument("__instance")] LandlinePhone phone) => Phone.Get(phone);
     }
 }
