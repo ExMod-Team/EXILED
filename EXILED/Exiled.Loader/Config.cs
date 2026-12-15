@@ -82,7 +82,7 @@ namespace Exiled.Loader
         /// Gets or sets which assemblies should be excluded from the update.
         /// </summary>
         [Description("Indicates which assemblies should be excluded from the updater.")]
-        public string[] ExcludeAssemblies { get; set; } = Array.Empty<string>();
+        public string[] ExcludeAssemblies { get; set; } = ["Exiled.Example"];
 
         /// <summary>
         /// Gets or sets a value indicating whether Exiled should auto-update itself as soon as a new release is available.
