@@ -58,9 +58,9 @@ namespace Exiled.API.Features.Roles
         public ChaosCarSynchronizer Synchronizer { get; }
 
         /// <summary>
-        /// Gets the last frame reported by the driver.
-        /// Before the first update, the frame uses the car's spawn pose with no braking or steering.
+        /// Gets the last frame received by the synchronizer.
         /// </summary>
+        /// <remarks>Until the current driver's first update, this may be the default frame or the previous driver's last frame.</remarks>
         public ChaosCarFrame LastFrame => Synchronizer._frameToSend;
 
         /// <summary>
@@ -81,6 +81,7 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Gets the car's pose in world space.
         /// </summary>
+        /// <remarks>Before the current driver's first update, <see cref="LastFrame"/> may contain default or stale data.</remarks>
         public Pose WorldPose
         {
             get
@@ -91,9 +92,11 @@ namespace Exiled.API.Features.Roles
         }
 
         /// <inheritdoc/>
+        /// <remarks>This value may be inaccurate until the current driver sends the first frame.</remarks>
         public Vector3 Position => WorldPose.position;
 
         /// <inheritdoc/>
+        /// <remarks>This value may be inaccurate until the current driver sends the first frame.</remarks>
         public Quaternion Rotation => WorldPose.rotation;
 
         /// <summary>
@@ -161,10 +164,5 @@ namespace Exiled.API.Features.Roles
         /// Sends the current driving settings to all ready clients.
         /// </summary>
         public void SendSettings() => Settings.ServerSendRpc(true);
-
-        /// <summary>
-        /// Initializes <see cref="LastFrame"/> with the car's spawn pose.
-        /// </summary>
-        internal void InitializeFrame() => Synchronizer._frameToSend = new(Base._sharedInstance, false, 0f);
     }
 }
