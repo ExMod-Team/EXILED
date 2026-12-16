@@ -56,7 +56,7 @@ namespace Exiled.Events.Patches.Events.Scp953
                 new(OpCodes.Ldloc, previous),
                 new(OpCodes.Ldarg_1),
 
-                // new PounceStateChangedEventArgs(player, previous, value)
+                // PounceStateChangedEventArgs ev = new(player, previous, value);
                 new(OpCodes.Newobj, GetDeclaredConstructors(typeof(PounceStateChangedEventArgs))[0]),
 
                 // Handlers.Scp953.OnPounceStateChanged(ev);

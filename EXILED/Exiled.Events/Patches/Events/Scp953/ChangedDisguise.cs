@@ -56,14 +56,20 @@ namespace Exiled.Events.Patches.Events.Scp953
                 new(OpCodes.Call, PropertyGetter(typeof(Scp953DisguiseController), nameof(Scp953DisguiseController.CurrentDisguise))),
                 new(OpCodes.Beq, returnLabel),
 
-                // Handlers.Scp953.OnChangedDisguise(new ChangedDisguiseEventArgs(Player.Get(Owner), previous, CurrentDisguise));
+                // Player.Get(Owner)
                 new(OpCodes.Ldarg_0),
                 new(OpCodes.Call, PropertyGetter(typeof(StandardSubroutine<Scp953Role>), nameof(StandardSubroutine<Scp953Role>.Owner))),
                 new(OpCodes.Call, Method(typeof(Player), nameof(Player.Get), new[] { typeof(ReferenceHub) })),
+
+                // previous, CurrentDisguise
                 new(OpCodes.Ldloc, previous),
                 new(OpCodes.Ldarg_0),
                 new(OpCodes.Call, PropertyGetter(typeof(Scp953DisguiseController), nameof(Scp953DisguiseController.CurrentDisguise))),
+
+                // ChangedDisguiseEventArgs ev = new(player, previous, CurrentDisguise);
                 new(OpCodes.Newobj, GetDeclaredConstructors(typeof(ChangedDisguiseEventArgs))[0]),
+
+                // Handlers.Scp953.OnChangedDisguise(ev);
                 new(OpCodes.Call, Method(typeof(Handlers.Scp953), nameof(Handlers.Scp953.OnChangedDisguise))),
             });
 

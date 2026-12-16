@@ -43,13 +43,17 @@ namespace Exiled.Events.Patches.Events.Scp953
 
             newInstructions.InsertRange(index, new CodeInstruction[]
             {
-                // GainingEssenceEventArgs ev = new(Player.Get(Hub), amount, true);
+                // Player.Get(Hub)
                 new(OpCodes.Ldarg_0),
                 new(OpCodes.Call, PropertyGetter(typeof(StatBase), nameof(StatBase.Hub))),
                 new(OpCodes.Call, Method(typeof(Player), nameof(Player.Get), new[] { typeof(ReferenceHub) })),
+
+                // amount, true, EssenceGainReason.Unknown
                 new(OpCodes.Ldarg_1),
                 new(OpCodes.Ldc_I4_1),
                 new(OpCodes.Ldc_I4, (int)EssenceGainReason.Unknown),
+
+                // GainingEssenceEventArgs ev = new(player, amount, true, EssenceGainReason.Unknown);
                 new(OpCodes.Newobj, GetDeclaredConstructors(typeof(GainingEssenceEventArgs))[0]),
                 new(OpCodes.Dup),
                 new(OpCodes.Stloc, ev),

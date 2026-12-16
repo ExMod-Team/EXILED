@@ -108,8 +108,10 @@ namespace Exiled.Events.Patches.Events.Scp953
                 new(OpCodes.Ldarg_0),
                 new(OpCodes.Ldfld, Field(typeof(Scp953BewitchAbility), nameof(Scp953BewitchAbility._serverJumpscareSendFilter))),
 
-                // Handlers.Scp953.OnBewitched(new BewitchedEventArgs(player, targets));
+                // BewitchedEventArgs ev = new(player, targets);
                 new(OpCodes.Newobj, GetDeclaredConstructors(typeof(BewitchedEventArgs))[0]),
+
+                // Handlers.Scp953.OnBewitched(ev);
                 new(OpCodes.Call, Method(typeof(Handlers.Scp953), nameof(Handlers.Scp953.OnBewitched))),
             });
 

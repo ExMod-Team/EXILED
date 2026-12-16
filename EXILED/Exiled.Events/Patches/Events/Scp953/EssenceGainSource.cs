@@ -73,9 +73,11 @@ namespace Exiled.Events.Patches.Events.Scp953
 
                 newInstructions.InsertRange(index + 1, new CodeInstruction[]
                 {
-                    // if (role != null) role.NextEssenceGainReason = EssenceGainReason.Unknown;
+                    // if (role == null) goto done;
                     new(OpCodes.Ldloc, role),
                     new(OpCodes.Brfalse, done),
+
+                    // role.NextEssenceGainReason = EssenceGainReason.Unknown;
                     new(OpCodes.Ldloc, role),
                     new(OpCodes.Ldc_I4, (int)EssenceGainReason.Unknown),
                     new(OpCodes.Callvirt, setReason),
@@ -84,10 +86,12 @@ namespace Exiled.Events.Patches.Events.Scp953
 
                 newInstructions.InsertRange(index, new[]
                 {
-                    // if (Player.Get(Owner).Role is Scp953Role role)
+                    // Player.Get(Owner)
                     new CodeInstruction(OpCodes.Ldarg_0).MoveLabelsFrom(call),
                     new(OpCodes.Call, PropertyGetter(original.DeclaringType, nameof(Scp953EssenceController.Owner))),
                     new(OpCodes.Call, Method(typeof(Player), nameof(Player.Get), new[] { typeof(ReferenceHub) })),
+
+                    // if (player.Role is not Scp953Role role) goto apply;
                     new(OpCodes.Callvirt, PropertyGetter(typeof(Player), nameof(Player.Role))),
                     new(OpCodes.Isinst, typeof(Scp953Role)),
                     new(OpCodes.Dup),

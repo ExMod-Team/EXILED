@@ -38,11 +38,15 @@ namespace Exiled.Events.Patches.Events.Scp953
 
             newInstructions.InsertRange(index, new CodeInstruction[]
             {
-                // Handlers.Scp953.OnStartedFoxHunt(new StartedFoxHuntEventArgs(Player.Get(Owner)));
+                // Player.Get(Owner)
                 new(OpCodes.Ldarg_0),
                 new(OpCodes.Call, PropertyGetter(typeof(StandardSubroutine<Scp953Role>), nameof(StandardSubroutine<Scp953Role>.Owner))),
                 new(OpCodes.Call, Method(typeof(Player), nameof(Player.Get), new[] { typeof(ReferenceHub) })),
+
+                // StartedFoxHuntEventArgs ev = new(player);
                 new(OpCodes.Newobj, GetDeclaredConstructors(typeof(StartedFoxHuntEventArgs))[0]),
+
+                // Handlers.Scp953.OnStartedFoxHunt(ev);
                 new(OpCodes.Call, Method(typeof(Handlers.Scp953), nameof(Handlers.Scp953.OnStartedFoxHunt))),
             });
 

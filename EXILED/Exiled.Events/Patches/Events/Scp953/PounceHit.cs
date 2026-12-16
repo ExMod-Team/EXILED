@@ -110,8 +110,10 @@ namespace Exiled.Events.Patches.Events.Scp953
                 new(OpCodes.Ldloc, grab),
                 new(OpCodes.Callvirt, PropertyGetter(typeof(GrapplingEventArgs), nameof(GrapplingEventArgs.Target))),
 
-                // Handlers.Scp953.OnGrappled(new GrappledEventArgs(player, target));
+                // GrappledEventArgs ev = new(player, target);
                 new(OpCodes.Newobj, GetDeclaredConstructors(typeof(GrappledEventArgs))[0]),
+
+                // Handlers.Scp953.OnGrappled(ev);
                 new(OpCodes.Call, Method(typeof(Handlers.Scp953), nameof(Handlers.Scp953.OnGrappled))),
             });
 
