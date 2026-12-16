@@ -20,15 +20,12 @@ namespace Exiled.Events.Patches.Events.Scp953
     using PlayerRoles.PlayableScps.Scp953;
     using PlayerRoles.Subroutines;
 
-    using PlayerStatsSystem;
-
     using static HarmonyLib.AccessTools;
 
     /// <summary>
-    /// Patches <see cref="Scp953GrappleHandler.ServerProcessHit"/> to raise the attack and grapple events for validated pounce hits.
+    /// Patches <see cref="Scp953GrappleHandler.ServerProcessHit"/> to raise the pounce hit and grapple events.
     /// </summary>
-    [EventPatch(typeof(Handlers.Scp953), nameof(Handlers.Scp953.Attacking))]
-    [EventPatch(typeof(Handlers.Scp953), nameof(Handlers.Scp953.Attacked))]
+    [EventPatch(typeof(Handlers.Scp953), nameof(Handlers.Scp953.PounceHit))]
     [EventPatch(typeof(Handlers.Scp953), nameof(Handlers.Scp953.Grappling))]
     [EventPatch(typeof(Handlers.Scp953), nameof(Handlers.Scp953.Grappled))]
     [HarmonyPatch(typeof(Scp953GrappleHandler), nameof(Scp953GrappleHandler.ServerProcessHit))]
@@ -45,37 +42,24 @@ namespace Exiled.Events.Patches.Events.Scp953
             Label restore = (Label)newInstructions[grapple + 1].operand;
             CodeInstruction storeFailure = newInstructions[regular + 4];
 
-            // target.playerStats.DealDamage(new Scp953DamageHandler(CastRole, damage, Scp953DamageType.Pounce));
-            int hit = newInstructions.FindIndex(i => i.Calls(Method(typeof(PlayerStats), nameof(PlayerStats.DealDamage))));
-            CodeInstruction damage = newInstructions[hit - 3];
-            LocalBuilder attack = generator.DeclareLocal(typeof(AttackingEventArgs));
+            LocalBuilder hit = generator.DeclareLocal(typeof(PounceHitEventArgs));
             LocalBuilder grab = generator.DeclareLocal(typeof(GrapplingEventArgs));
             Label denied = generator.DefineLabel();
-            Label storeResult = generator.DefineLabel();
 
-            newInstructions[hit + 1].WithLabels(storeResult);
-            newInstructions.InsertRange(hit + 1, new CodeInstruction[]
-            {
-                // if (!hit) goto storeResult;
-                new(OpCodes.Dup),
-                new(OpCodes.Brfalse, storeResult),
+            // GrantBonus<EssenceStat>(hit.EssenceBonus);
+            int index = newInstructions.FindIndex(regular, i => i.LoadsConstant(Scp953GrappleHandler.PounceKillEssenceBonus));
+            newInstructions[index] = new CodeInstruction(OpCodes.Ldloc, hit).MoveLabelsFrom(newInstructions[index]);
+            newInstructions.Insert(index + 1, new CodeInstruction(OpCodes.Callvirt, PropertyGetter(typeof(PounceHitEventArgs), nameof(PounceHitEventArgs.EssenceBonus))));
 
-                // Handlers.Scp953.OnAttacked(new AttackedEventArgs(attack.Player, attack.Target, attack.DamageType, attack.Damage));
-                new(OpCodes.Ldloc, attack),
-                new(OpCodes.Callvirt, PropertyGetter(typeof(AttackingEventArgs), nameof(AttackingEventArgs.Player))),
-                new(OpCodes.Ldloc, attack),
-                new(OpCodes.Callvirt, PropertyGetter(typeof(AttackingEventArgs), nameof(AttackingEventArgs.Target))),
-                new(OpCodes.Ldloc, attack),
-                new(OpCodes.Callvirt, PropertyGetter(typeof(AttackingEventArgs), nameof(AttackingEventArgs.DamageType))),
-                new(OpCodes.Ldloc, attack),
-                new(OpCodes.Callvirt, PropertyGetter(typeof(AttackingEventArgs), nameof(AttackingEventArgs.Damage))),
-                new(OpCodes.Newobj, GetDeclaredConstructors(typeof(AttackedEventArgs))[0]),
-                new(OpCodes.Call, Method(typeof(Handlers.Scp953), nameof(Handlers.Scp953.OnAttacked))),
-            });
+            // new Scp953DamageHandler(CastRole, hit.Damage, Scp953DamageType.Pounce)
+            index = newInstructions.FindIndex(regular, i => i.LoadsConstant(Scp953GrappleHandler.RegularHitDamage));
+            newInstructions[index] = new CodeInstruction(OpCodes.Ldloc, hit).MoveLabelsFrom(newInstructions[index]);
+            newInstructions.Insert(index + 1, new CodeInstruction(OpCodes.Callvirt, PropertyGetter(typeof(PounceHitEventArgs), nameof(PounceHitEventArgs.Damage))));
 
-            // damage = attack.Damage;
-            newInstructions[hit - 3] = new CodeInstruction(OpCodes.Ldloc, attack).MoveLabelsFrom(damage);
-            newInstructions.Insert(hit - 2, new CodeInstruction(OpCodes.Callvirt, PropertyGetter(typeof(AttackingEventArgs), nameof(AttackingEventArgs.Damage))));
+            // GrantBonus<HumeShieldStat>(hit.HumeShieldBonus);
+            index = newInstructions.FindIndex(regular, i => i.LoadsConstant(Scp953GrappleHandler.PounceHitHumeShieldBonus));
+            newInstructions[index] = new CodeInstruction(OpCodes.Ldloc, hit).MoveLabelsFrom(newInstructions[index]);
+            newInstructions.Insert(index + 1, new CodeInstruction(OpCodes.Callvirt, PropertyGetter(typeof(PounceHitEventArgs), nameof(PounceHitEventArgs.HumeShieldBonus))));
 
             newInstructions.InsertRange(regular, new[]
             {
@@ -92,47 +76,57 @@ namespace Exiled.Events.Patches.Events.Scp953
                 // goto restore;
                 new(OpCodes.Br, restore),
 
-                // AttackingEventArgs attack = new(Player.Get(Owner), Player.Get(target), Scp953DamageType.Pounce, damage, true);
+                // Player.Get(Owner)
                 new CodeInstruction(OpCodes.Ldarg_0).MoveLabelsFrom(newInstructions[regular]),
                 new(OpCodes.Call, PropertyGetter(typeof(StandardSubroutine<Scp953Role>), nameof(StandardSubroutine<Scp953Role>.Owner))),
                 new(OpCodes.Call, Method(typeof(Player), nameof(Player.Get), new[] { typeof(ReferenceHub) })),
+
+                // Player.Get(target)
                 target.Clone(),
                 new(OpCodes.Call, Method(typeof(Player), nameof(Player.Get), new[] { typeof(ReferenceHub) })),
-                new(OpCodes.Ldc_I4, (int)Scp953DamageType.Pounce),
-                damage.Clone(),
+
+                // PounceHitEventArgs hit = new(player, target, true);
                 new(OpCodes.Ldc_I4_1),
-                new(OpCodes.Newobj, GetDeclaredConstructors(typeof(AttackingEventArgs))[0]),
+                new(OpCodes.Newobj, GetDeclaredConstructors(typeof(PounceHitEventArgs))[0]),
                 new(OpCodes.Dup),
-                new(OpCodes.Stloc, attack),
+                new(OpCodes.Stloc, hit),
 
-                // Handlers.Scp953.OnAttacking(attack);
+                // Handlers.Scp953.OnPounceHit(hit);
                 new(OpCodes.Dup),
-                new(OpCodes.Call, Method(typeof(Handlers.Scp953), nameof(Handlers.Scp953.OnAttacking))),
+                new(OpCodes.Call, Method(typeof(Handlers.Scp953), nameof(Handlers.Scp953.OnPounceHit))),
 
-                // if (!attack.IsAllowed) goto denied;
-                new(OpCodes.Callvirt, PropertyGetter(typeof(AttackingEventArgs), nameof(AttackingEventArgs.IsAllowed))),
+                // if (!hit.IsAllowed) goto denied;
+                new(OpCodes.Callvirt, PropertyGetter(typeof(PounceHitEventArgs), nameof(PounceHitEventArgs.IsAllowed))),
                 new(OpCodes.Brfalse, denied),
             });
 
             newInstructions.InsertRange(grapple + 1, new CodeInstruction[]
             {
-                // Handlers.Scp953.OnGrappled(new GrappledEventArgs(grab.Player, grab.Target));
+                // grab.Player
                 new(OpCodes.Ldloc, grab),
                 new(OpCodes.Callvirt, PropertyGetter(typeof(GrapplingEventArgs), nameof(GrapplingEventArgs.Player))),
+
+                // grab.Target
                 new(OpCodes.Ldloc, grab),
                 new(OpCodes.Callvirt, PropertyGetter(typeof(GrapplingEventArgs), nameof(GrapplingEventArgs.Target))),
+
+                // Handlers.Scp953.OnGrappled(new GrappledEventArgs(player, target));
                 new(OpCodes.Newobj, GetDeclaredConstructors(typeof(GrappledEventArgs))[0]),
                 new(OpCodes.Call, Method(typeof(Handlers.Scp953), nameof(Handlers.Scp953.OnGrappled))),
             });
 
             newInstructions.InsertRange(grapple - 2, new[]
             {
-                // GrapplingEventArgs grab = new(Player.Get(Owner), Player.Get(target), true);
+                // Player.Get(Owner)
                 new CodeInstruction(OpCodes.Ldarg_0).MoveLabelsFrom(newInstructions[grapple - 2]),
                 new(OpCodes.Call, PropertyGetter(typeof(StandardSubroutine<Scp953Role>), nameof(StandardSubroutine<Scp953Role>.Owner))),
                 new(OpCodes.Call, Method(typeof(Player), nameof(Player.Get), new[] { typeof(ReferenceHub) })),
+
+                // Player.Get(target)
                 target.Clone(),
                 new(OpCodes.Call, Method(typeof(Player), nameof(Player.Get), new[] { typeof(ReferenceHub) })),
+
+                // GrapplingEventArgs grab = new(player, target, true);
                 new(OpCodes.Ldc_I4_1),
                 new(OpCodes.Newobj, GetDeclaredConstructors(typeof(GrapplingEventArgs))[0]),
                 new(OpCodes.Dup),

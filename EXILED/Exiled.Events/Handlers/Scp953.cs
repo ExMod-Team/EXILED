@@ -31,18 +31,23 @@ namespace Exiled.Events.Handlers
         /// Invoked after the pounce state changes.
         /// </summary>
         /// <remarks>
-        /// The owning client predicts the jump. Use <see cref="Attacking"/> to cancel damage
+        /// The owning client predicts the jump. Use <see cref="PounceHit"/> to cancel a regular hit
         /// or <see cref="Grappling"/> to prevent a grab.
         /// </remarks>
         public static Event<PounceStateChangedEventArgs> PounceStateChanged { get; set; } = new();
 
         /// <summary>
-        /// Invoked before SCP-953 damages a player with a slash or a pounce.
+        /// Invoked before a regular pounce hit grants Hume Shield and deals damage.
+        /// </summary>
+        public static Event<PounceHitEventArgs> PounceHit { get; set; } = new();
+
+        /// <summary>
+        /// Invoked before SCP-953 damages a player with a slash.
         /// </summary>
         public static Event<AttackingEventArgs> Attacking { get; set; } = new();
 
         /// <summary>
-        /// Invoked after SCP-953 successfully damages a player with a slash or a pounce.
+        /// Invoked after SCP-953 successfully damages a player with a slash.
         /// </summary>
         public static Event<AttackedEventArgs> Attacked { get; set; } = new();
 
@@ -103,6 +108,12 @@ namespace Exiled.Events.Handlers
         /// </summary>
         /// <param name="ev">The <see cref="PounceStateChangedEventArgs"/> instance.</param>
         public static void OnPounceStateChanged(PounceStateChangedEventArgs ev) => PounceStateChanged.InvokeSafely(ev);
+
+        /// <summary>
+        /// Raises the <see cref="PounceHit"/> event.
+        /// </summary>
+        /// <param name="ev">The <see cref="PounceHitEventArgs"/> instance.</param>
+        public static void OnPounceHit(PounceHitEventArgs ev) => PounceHit.InvokeSafely(ev);
 
         /// <summary>
         /// Raises the <see cref="Attacking"/> event.
