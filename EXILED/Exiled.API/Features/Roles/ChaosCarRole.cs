@@ -50,6 +50,12 @@ namespace Exiled.API.Features.Roles
         public ChaosCarSettings Settings { get; }
 
         /// <summary>
+        /// Gets the last frame reported by the driver, or the default frame before the first update.
+        /// The pose is relative to the car's parent transform.
+        /// </summary>
+        public ChaosCarFrame LastFrame { get; internal set; }
+
+        /// <summary>
         /// Gets or sets a value indicating whether the car can fly freely.
         /// </summary>
         public bool FreeFlight
