@@ -5,11 +5,14 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-#pragma warning disable SA1313 // Harmony parameter names
-
 namespace Exiled.Events.Patches.Events.Scp953
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Reflection.Emit;
+
     using Exiled.API.Features;
+    using Exiled.API.Features.Pools;
     using Exiled.Events.Attributes;
     using Exiled.Events.EventArgs.Scp953;
 
@@ -20,21 +23,61 @@ namespace Exiled.Events.Patches.Events.Scp953
     using PlayerRoles.PlayableScps.Scp953;
     using PlayerRoles.PlayableScps.Scp953.Disguises;
 
+    using static HarmonyLib.AccessTools;
+
     /// <summary>
-    /// Reports changes to the actual disguise target, including automatic changes.
+    /// Patches <see cref="Scp953DisguiseController.UpdateQueue"/> to raise <see cref="Handlers.Scp953.ChangedDisguise"/>.
     /// </summary>
     [EventPatch(typeof(Handlers.Scp953), nameof(Handlers.Scp953.ChangedDisguise))]
     [HarmonyPatch(typeof(Scp953DisguiseController), nameof(Scp953DisguiseController.UpdateQueue))]
     internal static class ChangedDisguise
     {
-        private static void Prefix(Scp953DisguiseController __instance, out Scp953DisguiseBase __state) => __state = __instance.CurrentDisguise;
-
-        private static void Postfix(Scp953DisguiseController __instance, Scp953DisguiseBase __state)
+        private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator)
         {
-            if (!NetworkServer.active || __instance.Role.Pooled || __state == __instance.CurrentDisguise)
+            List<CodeInstruction> newInstructions = ListPool<CodeInstruction>.Pool.Get(instructions);
+            try
+            {
+                int index = newInstructions.FindIndex(i => i.Calls(PropertySetter(typeof(Scp953DisguiseController), nameof(Scp953DisguiseController.CurrentDisguise))));
+                if (index < 0)
+                    throw new InvalidOperationException("Could not find the SCP-953 disguise assignment.");
+
+                LocalBuilder previous = generator.DeclareLocal(typeof(Scp953DisguiseBase));
+
+                // Save the previous form just before the setter consumes its arguments.
+                newInstructions.InsertRange(
+                    index,
+                    new CodeInstruction[]
+                    {
+                        new(OpCodes.Ldarg_0),
+                        new(OpCodes.Call, PropertyGetter(typeof(Scp953DisguiseController), nameof(Scp953DisguiseController.CurrentDisguise))),
+                        new(OpCodes.Stloc, previous),
+                    });
+
+                // Notify plugins after the queue and identity override have been cleared.
+                newInstructions.InsertRange(
+                    newInstructions.Count - 1,
+                    new CodeInstruction[]
+                    {
+                        new(OpCodes.Ldarg_0),
+                        new(OpCodes.Ldloc, previous),
+                        new(OpCodes.Call, Method(typeof(ChangedDisguise), nameof(OnChangedDisguise))),
+                    });
+
+                for (int z = 0; z < newInstructions.Count; z++)
+                    yield return newInstructions[z];
+            }
+            finally
+            {
+                ListPool<CodeInstruction>.Pool.Return(newInstructions);
+            }
+        }
+
+        private static void OnChangedDisguise(Scp953DisguiseController controller, Scp953DisguiseBase previous)
+        {
+            if (!NetworkServer.active || controller.Role.Pooled || previous == controller.CurrentDisguise)
                 return;
 
-            Handlers.Scp953.OnChangedDisguise(new ChangedDisguiseEventArgs(Player.Get(__instance.Owner), __state, __instance.CurrentDisguise));
+            Handlers.Scp953.OnChangedDisguise(new ChangedDisguiseEventArgs(Player.Get(controller.Owner), previous, controller.CurrentDisguise));
         }
     }
 }
