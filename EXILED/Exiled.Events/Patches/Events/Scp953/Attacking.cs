@@ -45,7 +45,7 @@ namespace Exiled.Events.Patches.Events.Scp953
 
             // if (UsingDisguiseAttack) goto attacked;
             index = newInstructions.FindIndex(index + 1, i => i.opcode == OpCodes.Ret);
-            newInstructions[index] = new CodeInstruction(OpCodes.Br, attacked);
+            newInstructions[index] = new CodeInstruction(OpCodes.Br, attacked).MoveLabelsFrom(newInstructions[index]);
 
             index = newInstructions.FindLastIndex(i => i.opcode == OpCodes.Ret);
             newInstructions.InsertRange(index, new[]
