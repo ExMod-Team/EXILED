@@ -10,14 +10,19 @@ namespace Exiled.API.Features.Hazards
     using System.Collections.Generic;
 
     using Exiled.API.Features.Core;
+    using Exiled.API.Features.Pickups;
     using Exiled.API.Interfaces;
 
     using global::Hazards;
 
+    using PlayerRoles;
+
+    using UnityEngine;
+
     /// <summary>
     /// A wrapper for <see cref="MetalGateHazard"/>.
     /// </summary>
-    public class MetalGate : TypeCastObject<MetalGate>, IWrapper<MetalGateHazard>
+    public class MetalGate : TypeCastObject<MetalGate>, IWrapper<MetalGateHazard>, IWorldSpace
     {
         /// <summary>
         /// <see cref="Dictionary{TKey,TValue}"/> with <see cref="MetalGateHazard"/> to it's <see cref="Hazard"/>.
@@ -36,7 +41,7 @@ namespace Exiled.API.Features.Hazards
         }
 
         /// <summary>
-        /// Gets the list of all hazards.
+        /// Gets the list of all metal gates.
         /// </summary>
         public static IReadOnlyCollection<MetalGate> List => MetalGateHazardToMetalGate.Values;
 
@@ -44,5 +49,77 @@ namespace Exiled.API.Features.Hazards
         /// Gets the <see cref="MetalGateHazard"/>.
         /// </summary>
         public MetalGateHazard Base { get; }
+
+        /// <summary>
+        /// Gets the gate's <see cref="UnityEngine.GameObject"/>.
+        /// </summary>
+        public GameObject GameObject => Base.gameObject;
+
+        /// <summary>
+        /// Gets the gate's <see cref="UnityEngine.Transform"/>.
+        /// </summary>
+        public Transform Transform => Base.transform;
+
+        /// <inheritdoc/>
+        public Vector3 Position => Transform.position;
+
+        /// <inheritdoc/>
+        public Quaternion Rotation => Transform.rotation;
+
+        /// <summary>
+        /// Gets the room containing the gate.
+        /// </summary>
+        public Room Room => Room.FindParentRoom(GameObject);
+
+        /// <summary>
+        /// Gets or sets the teams that trigger the alarm regardless of their inventory.
+        /// </summary>
+        public Team[] Teams
+        {
+            get => Base.Teams;
+            set => Base.Teams = value;
+        }
+
+        /// <summary>
+        /// Gets or sets the roles that trigger the alarm regardless of their inventory.
+        /// </summary>
+        public RoleTypeId[] Roles
+        {
+            get => Base.Roles;
+            set => Base.Roles = value;
+        }
+
+        /// <summary>
+        /// Gets the wrapper for a <see cref="MetalGateHazard"/>.
+        /// </summary>
+        /// <param name="hazard">The base-game gate.</param>
+        /// <returns>The corresponding <see cref="MetalGate"/>.</returns>
+        public static MetalGate Get(MetalGateHazard hazard) => MetalGateHazardToMetalGate.TryGetValue(hazard, out MetalGate gate)
+            ? gate
+            : new MetalGate(hazard);
+
+        /// <summary>
+        /// Checks the player's team, role, items and ammunition using the gate's detection rules.
+        /// </summary>
+        /// <param name="player">The player to check.</param>
+        public void Detect(Player player) => Base.OnPlayerDetected(player.ReferenceHub);
+
+        /// <summary>
+        /// Checks the pickup for metal without applying the collision cooldown.
+        /// </summary>
+        /// <param name="pickup">The pickup to check.</param>
+        public void Detect(Pickup pickup) => Base.OnPickupDetected(pickup.Base);
+
+        /// <summary>
+        /// Requests an alarm for a player without running the detection checks.
+        /// </summary>
+        /// <param name="player">The player triggering the alarm.</param>
+        public void Trigger(Player player) => Base.ServerActivateAlarm(player.ReferenceHub);
+
+        /// <summary>
+        /// Requests an alarm for a pickup without running the detection checks.
+        /// </summary>
+        /// <param name="pickup">The pickup triggering the alarm.</param>
+        public void Trigger(Pickup pickup) => Base.ServerActivateAlarm(pickup.Base);
     }
 }
