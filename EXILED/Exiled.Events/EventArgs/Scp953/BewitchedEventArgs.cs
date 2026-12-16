@@ -24,7 +24,7 @@ namespace Exiled.Events.EventArgs.Scp953
         /// Initializes a new instance of the <see cref="BewitchedEventArgs"/> class.
         /// </summary>
         /// <param name="player"><inheritdoc cref="Player"/></param>
-        /// <param name="targets">The recipients of the Bewitch RPC, including SCP-953.</param>
+        /// <param name="targets">The Bewitch RPC recipients before filtering out <paramref name="player"/>.</param>
         public BewitchedEventArgs(Player player, HashSet<ReferenceHub> targets)
         {
             Player = player;
@@ -39,7 +39,7 @@ namespace Exiled.Events.EventArgs.Scp953
         public Scp953Role Scp953 { get; }
 
         /// <summary>
-        /// Gets the players targeted by this activation.
+        /// Gets the players affected by Bewitch, excluding the SCP-953 who used the ability.
         /// </summary>
         public IReadOnlyCollection<Player> Targets { get; }
     }
