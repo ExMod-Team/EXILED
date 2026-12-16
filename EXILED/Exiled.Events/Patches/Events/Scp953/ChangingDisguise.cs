@@ -68,7 +68,9 @@ namespace Exiled.Events.Patches.Events.Scp953
         {
             ChangingDisguiseEventArgs ev = new(Player.Get(ability.Owner), ability._disguiseController.CurrentDisguise, disguise, requestType);
             Handlers.Scp953.OnChangingDisguise(ev);
-            return ev.IsAllowed && ev.Scp953 is { IsValid: true };
+
+            // Changing roles in a handler clears the ability's essence stat before the cost is paid.
+            return ev.IsAllowed && ev.Scp953.IsValid;
         }
     }
 }

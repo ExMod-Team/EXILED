@@ -43,7 +43,7 @@ namespace Exiled.Events.Patches.Events.Scp953
         {
             AttackingEventArgs ev = new(Player.Get(ability.Owner), Player.Get(hub), damageType, damage);
             Handlers.Scp953.OnAttacking(ev);
-            return ev.IsAllowed && ev.Scp953 is { IsValid: true } && ev.Target is { IsConnected: true, IsAlive: true } ? ev : null;
+            return ev.IsAllowed && ev.Scp953.IsValid && ev.Target is { IsConnected: true, IsAlive: true } ? ev : null;
         }
 
         /// <summary>

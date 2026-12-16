@@ -71,7 +71,7 @@ namespace Exiled.Events.Patches.Events.Scp953
         {
             StartingFoxHuntEventArgs ev = new(Player.Get(ability.Owner));
             Handlers.Scp953.OnStartingFoxHunt(ev);
-            return ev.IsAllowed && ev.Scp953 is { IsValid: true };
+            return ev.IsAllowed && ev.Scp953.IsValid;
         }
     }
 }

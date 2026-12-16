@@ -18,7 +18,6 @@ namespace Exiled.API.Features.Roles
     using PlayerRoles.PlayableScps.Scp953.Disguises;
     using PlayerRoles.Subroutines;
 
-    using Mathf = UnityEngine.Mathf;
     using Scp953GameRole = PlayerRoles.PlayableScps.Scp953.Scp953Role;
 
     /// <summary>
@@ -189,14 +188,14 @@ namespace Exiled.API.Features.Roles
         public bool IsChangingDisguise => Base.CurDisguiseProcess.InProgress;
 
         /// <summary>
-        /// Gets the role SCP-953 is assuming, or <see langword="null"/> when revealing or revealed.
+        /// Gets the target role, or <see cref="RoleTypeId.Scp953"/> when no disguise is active.
         /// </summary>
-        public RoleTypeId? DisguisedRole => DisguiseController.CurrentDisguise is Scp953RoleDisguise disguise && disguise is not Scp953RevealForm ? disguise.TargetRole : null;
+        public RoleTypeId DisguisedRole => DisguiseController.CurrentDisguise is Scp953RoleDisguise disguise ? disguise.TargetRole : RoleTypeId.Scp953;
 
         /// <summary>
-        /// Gets the nickname displayed by the current disguise, or <see langword="null"/> if there is no disguise.
+        /// Gets the nickname displayed by the current disguise, or the owner's <see cref="Player.CustomName"/> when revealed.
         /// </summary>
-        public string DisguisedNickname => DisguisedRole.HasValue ? DisguiseController.CurrentNickname : null;
+        public string DisguisedNickname => DisguisedRole == RoleTypeId.Scp953 ? Owner.CustomName : DisguiseController.CurrentNickname;
 
         /// <summary>
         /// Gets a value indicating whether SCP-953 is fully in Fox Hunt.
@@ -231,20 +230,21 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Gets or sets SCP-953's current essence.
         /// </summary>
-        /// <remarks>Use <see cref="AddEssence"/> to apply a gain and update the regeneration timer.</remarks>
+        /// <remarks>Use <see cref="AddEssence"/> to apply the game's limits and update the regeneration timer.</remarks>
         public float Essence
         {
             get => EssenceStat.CurValue;
-            set => EssenceStat.CurValue = Mathf.Clamp(value, EssenceStat.MinValue, MaxEssence);
+            set => EssenceStat.CurValue = value;
         }
 
         /// <summary>
         /// Gets or sets the maximum amount of essence SCP-953 can store.
         /// </summary>
+        /// <remarks>The game synchronizes essence values as unsigned 16-bit integers.</remarks>
         public float MaxEssence
         {
             get => EssenceStat.MaxValue;
-            set => EssenceStat.MaxValue = Mathf.Clamp(value, EssenceStat.MinValue, ushort.MaxValue);
+            set => EssenceStat.MaxValue = value;
         }
 
         /// <summary>
@@ -294,8 +294,8 @@ namespace Exiled.API.Features.Roles
             get => KillAssistTracker.HexedKillEssenceGain;
             set
             {
-                if (TrySaveAssistRewards())
-                    KillAssistTracker.HexedKillEssenceGain = value;
+                SaveAssistRewards();
+                KillAssistTracker.HexedKillEssenceGain = value;
             }
         }
 
@@ -307,8 +307,8 @@ namespace Exiled.API.Features.Roles
             get => KillAssistTracker.HexedKillHumeGain;
             set
             {
-                if (TrySaveAssistRewards())
-                    KillAssistTracker.HexedKillHumeGain = value;
+                SaveAssistRewards();
+                KillAssistTracker.HexedKillHumeGain = value;
             }
         }
 
@@ -374,9 +374,6 @@ namespace Exiled.API.Features.Roles
         /// <returns>Whether the request was queued.</returns>
         public bool TryDisguise(Player player)
         {
-            if (player is not { IsConnected: true } || player == Owner)
-                return false;
-
             Footprint identity = new(player.ReferenceHub);
             if (!TryDisguise(identity.Role))
                 return false;
@@ -406,25 +403,22 @@ namespace Exiled.API.Features.Roles
 
         private bool TryChangeDisguise(Scp953DisguiseBase disguise)
         {
-            if (!IsValid || Base.Pooled || DisguiseController.CurrentDisguise == null || DisguiseController._queuedDisguise != null)
+            // A second request for the same queued form must not replace its identity.
+            if (DisguiseController._queuedDisguise != null)
                 return false;
 
             PolymorphicAbility.ServerRequestDisguise(disguise);
-            return IsValid && DisguiseController._queuedDisguise == disguise;
+            return DisguiseController._queuedDisguise == disguise;
         }
 
-        private bool TrySaveAssistRewards()
+        private void SaveAssistRewards()
         {
-            if (!IsValid || Base.Pooled)
-                return false;
+            // The game reuses the tracker without resetting its serialized rewards.
+            if (originalAssistRewards.HasValue)
+                return;
 
-            if (!originalAssistRewards.HasValue)
-            {
-                originalAssistRewards = (HexedKillEssenceGain, HexedKillHumeGain);
-                Base.OnRoleDisabled += RestoreAssistRewards;
-            }
-
-            return true;
+            originalAssistRewards = (HexedKillEssenceGain, HexedKillHumeGain);
+            Base.OnRoleDisabled += RestoreAssistRewards;
         }
 
         private void RestoreAssistRewards(RoleTypeId newRole)

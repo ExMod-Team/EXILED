@@ -74,16 +74,15 @@ namespace Exiled.Events.Patches.Events.Scp953
         {
             BewitchingEventArgs ev = new(Player.Get(ability.Owner));
             Handlers.Scp953.OnBewitching(ev);
-            if (ev.IsAllowed && ev.Scp953 is { IsValid: true })
+            if (!ev.Scp953.IsValid)
+                return false;
+
+            if (ev.IsAllowed)
                 return true;
 
             // Consume the held input so a denial does not trigger again on every update.
-            if (!ability.Role.Pooled)
-            {
-                ability.IsKeyHeld = false;
-                ability.KeyHeldTime = 0f;
-            }
-
+            ability.IsKeyHeld = false;
+            ability.KeyHeldTime = 0f;
             return false;
         }
 

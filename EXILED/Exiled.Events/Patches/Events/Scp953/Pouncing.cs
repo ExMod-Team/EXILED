@@ -69,19 +69,18 @@ namespace Exiled.Events.Patches.Events.Scp953
             Scp953PounceAbility ability = motor._pounce;
             PouncingEventArgs ev = new(Player.Get(ability.Owner));
             Handlers.Scp953.OnPouncing(ev);
-            if (ev.IsAllowed && ev.Scp953 is { IsValid: true })
+            if (!ev.Scp953.IsValid)
+                return false;
+
+            if (ev.IsAllowed)
                 return true;
 
-            if (!ability.Role.Pooled)
-            {
-                // Both the attack button and a jump request can launch a charged pounce.
-                ability.PounceRequested = false;
-                motor.JumpController.WantsToJump = false;
-                ability.IsKeyHeld = false;
-                ability.KeyHeldTime = 0f;
-                ability.State = Scp953PounceState.None;
-            }
-
+            // Both the attack button and a jump request can launch a charged pounce.
+            ability.PounceRequested = false;
+            motor.JumpController.WantsToJump = false;
+            ability.IsKeyHeld = false;
+            ability.KeyHeldTime = 0f;
+            ability.State = Scp953PounceState.None;
             return false;
         }
     }

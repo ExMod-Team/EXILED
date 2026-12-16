@@ -138,12 +138,12 @@ namespace Exiled.Events.Patches.Events.Scp953
         {
             GrapplingEventArgs ev = new(Player.Get(ability.Owner), Player.Get(hub));
             Handlers.Scp953.OnGrappling(ev);
-            return ev.IsAllowed && ev.Scp953 is { IsValid: true } && ev.Target is { IsConnected: true, IsAlive: true } ? ev : null;
+            return ev.IsAllowed && ev.Scp953.IsValid && ev.Target is { IsConnected: true, IsAlive: true } ? ev : null;
         }
 
         private static void Miss(Scp953GrappleHandler ability)
         {
-            if (!ability.Role.Pooled && ability._pounce.State == Scp953PounceState.Triggered)
+            if (ability._pounce.State == Scp953PounceState.Triggered)
                 ability._pounce.State = Scp953PounceState.LandMiss;
         }
     }
