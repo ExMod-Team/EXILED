@@ -62,19 +62,35 @@ namespace Exiled.API.Features.Hazards
         public Transform Transform => Base.transform;
 
         /// <summary>
-        /// Gets the metal gate's position.
+        /// Gets or sets the metal gate's position.
         /// </summary>
-        public Vector3 Position => Transform.position;
+        public Vector3 Position
+        {
+            get => Transform.position;
+            set
+            {
+                Transform.position = value;
+                Map.Respawn(Base);
+            }
+        }
 
         /// <summary>
-        /// Gets the metal gate's rotation.
+        /// Gets or sets the metal gate's rotation.
         /// </summary>
-        public Quaternion Rotation => Transform.rotation;
+        public Quaternion Rotation
+        {
+            get => Transform.rotation;
+            set
+            {
+                Transform.rotation = value;
+                Map.Respawn(Base);
+            }
+        }
 
         /// <summary>
-        /// Gets the room containing the gate.
+        /// Gets the room at the gate's current position, or <see langword="null"/> if none is found.
         /// </summary>
-        public Room Room => Room.FindParentRoom(GameObject);
+        public Room Room => Room.Get(Position);
 
         /// <summary>
         /// Gets or sets the teams that trigger the alarm regardless of their inventory.
