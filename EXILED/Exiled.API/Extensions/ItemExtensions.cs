@@ -91,7 +91,7 @@ namespace Exiled.API.Extensions
         /// </summary>
         /// <param name="type">The item to be checked.</param>
         /// <returns>Returns whether the <see cref="ItemType"/> is an utilty item.</returns>
-        public static bool IsUtility(this ItemType type) => type is ItemType.Flashlight or ItemType.Lantern or ItemType.Coin or ItemType.Radio;
+        public static bool IsUtility(this ItemType type) => type is ItemType.Flashlight or ItemType.Lantern or ItemType.Radio;
 
         /// <summary>
         /// Check if a <see cref="ItemType"/> is an armor item.
