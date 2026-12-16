@@ -120,9 +120,7 @@ namespace Exiled.API.Features
             set
             {
                 Base.Health = value;
-
-                if (value > 0)
-                    Base.IsBroken = false;
+                Base.IsBroken = value <= 0;
             }
         }
 
