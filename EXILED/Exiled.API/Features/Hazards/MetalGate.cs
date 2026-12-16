@@ -154,6 +154,26 @@ namespace Exiled.API.Features.Hazards
         public void Detect(Pickup pickup) => Base.OnPickupDetected(pickup.Base);
 
         /// <summary>
+        /// Checks whether this gate is ignoring repeated collisions with a pickup.
+        /// </summary>
+        /// <remarks>Cancelling an alarm does not clear the pickup's cooldown.</remarks>
+        /// <param name="pickup">The pickup to check.</param>
+        /// <returns>Whether the pickup is on cooldown at this gate.</returns>
+        public bool IsPickupOnCooldown(Pickup pickup) => Base._pickupsEntered.ContainsKey(pickup.Serial);
+
+        /// <summary>
+        /// Clears a pickup's cooldown so this gate can detect its next collision.
+        /// </summary>
+        /// <param name="pickup">The pickup whose cooldown to clear.</param>
+        /// <returns>Whether a cooldown was removed.</returns>
+        public bool ResetPickupCooldown(Pickup pickup) => Base._pickupsEntered.Remove(pickup.Serial);
+
+        /// <summary>
+        /// Requests an alarm without raising the player or pickup events.
+        /// </summary>
+        public void Trigger() => Base.ServerActivateAlarm(null);
+
+        /// <summary>
         /// Requests an alarm for a player without running the detection checks.
         /// </summary>
         /// <param name="player">The player triggering the alarm.</param>
