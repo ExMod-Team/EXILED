@@ -9,10 +9,13 @@ namespace Exiled.API.Features.Roles
 {
     using System.Collections.Generic;
 
+    using Footprinting;
+
     using PlayerRoles;
     using PlayerRoles.PlayableScps;
     using PlayerRoles.PlayableScps.HumeShield;
     using PlayerRoles.PlayableScps.Scp953;
+    using PlayerRoles.PlayableScps.Scp953.Disguises;
     using PlayerRoles.Subroutines;
 
     using Mathf = UnityEngine.Mathf;
@@ -171,6 +174,61 @@ namespace Exiled.API.Features.Roles
         public bool AllowFallback => true;
 
         /// <summary>
+        /// Gets a value indicating whether SCP-953 has finished assuming a disguise.
+        /// </summary>
+        public bool IsDisguised => DisguiseController.CurrentDisguise != null && Base.FullyDisguised;
+
+        /// <summary>
+        /// Gets a value indicating whether SCP-953 is fully revealed.
+        /// </summary>
+        public bool IsRevealed => Base.FullyRevealed;
+
+        /// <summary>
+        /// Gets a value indicating whether SCP-953 is transitioning between forms.
+        /// </summary>
+        public bool IsChangingDisguise => Base.CurDisguiseProcess.InProgress;
+
+        /// <summary>
+        /// Gets the role SCP-953 is assuming, or <see langword="null"/> when revealing or revealed.
+        /// </summary>
+        public RoleTypeId? DisguisedRole => DisguiseController.CurrentDisguise is Scp953RoleDisguise disguise && disguise is not Scp953RevealForm ? disguise.TargetRole : null;
+
+        /// <summary>
+        /// Gets the nickname displayed by the current disguise, or <see langword="null"/> if there is no disguise.
+        /// </summary>
+        public string DisguisedNickname => DisguisedRole.HasValue ? DisguiseController.CurrentNickname : null;
+
+        /// <summary>
+        /// Gets a value indicating whether SCP-953 is fully in Fox Hunt.
+        /// </summary>
+        public bool IsHunting => FoxHuntAbility.IsHunting.FullyTrue;
+
+        /// <summary>
+        /// Gets a value indicating whether SCP-953 can activate Bewitch.
+        /// </summary>
+        public bool CanBewitch => BewitchAbility.CanActivate;
+
+        /// <summary>
+        /// Gets a value indicating whether SCP-953 is in flight during a pounce.
+        /// </summary>
+        public bool IsPouncing => PounceState == Scp953PounceState.Triggered;
+
+        /// <summary>
+        /// Gets the current state of SCP-953's pounce.
+        /// </summary>
+        public Scp953PounceState PounceState => PounceAbility.State;
+
+        /// <summary>
+        /// Gets the charge of the current pounce, from zero to one.
+        /// </summary>
+        public float PounceCharge => PounceAbility.PounceChargeNormalized;
+
+        /// <summary>
+        /// Gets the player currently grappled by SCP-953, or <see langword="null"/> if there is none.
+        /// </summary>
+        public Player GrappleTarget => PounceState == Scp953PounceState.LandGrapple ? Player.Get(GrappleHandler._grappledPlayerFootprint.Hub) : null;
+
+        /// <summary>
         /// Gets or sets SCP-953's current essence.
         /// </summary>
         /// <remarks>Use <see cref="AddEssence"/> to apply a gain and update the regeneration timer.</remarks>
@@ -273,6 +331,67 @@ namespace Exiled.API.Features.Roles
         public new Scp953GameRole Base { get; }
 
         /// <summary>
+        /// Tries to assume an unlocked disguise using the normal essence and cooldown requirements.
+        /// </summary>
+        /// <param name="role">The role to impersonate.</param>
+        /// <param name="nickname">The nickname to display. Leave it unset to let the game choose an identity.</param>
+        /// <returns>Whether the request was queued. The transition may finish later.</returns>
+        public bool TryDisguise(RoleTypeId role, string nickname = null)
+        {
+            if (!Scp953DisguiseRegistry.TryGetDisguise(role, out Scp953RoleDisguise disguise) || disguise is Scp953RevealForm || !TryChangeDisguise(disguise))
+                return false;
+
+            if (!string.IsNullOrEmpty(nickname))
+            {
+                // The game chooses the identity when it processes the queue, just before sending the RPC.
+                DisguiseController.DisguiseChanged += ApplyNickname;
+                Base.OnRoleDisabled += Unsubscribe;
+            }
+
+            return true;
+
+            void ApplyNickname(Scp953DisguiseBase previous, Scp953DisguiseBase current)
+            {
+                Unsubscribe(RoleTypeId.None);
+                if (current != disguise)
+                    return;
+
+                DisguiseController._stolenNickname = nickname;
+                DisguiseController.HasStolenNickname = true;
+            }
+
+            void Unsubscribe(RoleTypeId newRole)
+            {
+                DisguiseController.DisguiseChanged -= ApplyNickname;
+                Base.OnRoleDisabled -= Unsubscribe;
+            }
+        }
+
+        /// <summary>
+        /// Tries to assume another player's role, display name and unit using the normal disguise requirements.
+        /// </summary>
+        /// <param name="player">The player whose current identity to use.</param>
+        /// <returns>Whether the request was queued.</returns>
+        public bool TryDisguise(Player player)
+        {
+            if (player is not { IsConnected: true } || player == Owner)
+                return false;
+
+            Footprint identity = new(player.ReferenceHub);
+            if (!TryDisguise(identity.Role))
+                return false;
+
+            DisguiseController._identityOverride = identity;
+            return true;
+        }
+
+        /// <summary>
+        /// Tries to reveal SCP-953 using the normal essence and cooldown requirements.
+        /// </summary>
+        /// <returns>Whether the request was queued.</returns>
+        public bool TryReveal() => TryChangeDisguise(Scp953DisguiseRegistry.RevealForm);
+
+        /// <summary>
         /// Adds essence using the game's regeneration and capacity rules.
         /// </summary>
         /// <param name="amount">The amount to add. Negative values drain essence.</param>
@@ -284,6 +403,15 @@ namespace Exiled.API.Features.Roles
         /// <param name="alreadySpawned">The List of Roles already spawned.</param>
         /// <returns>The Spawn Chance.</returns>
         public float GetSpawnChance(List<RoleTypeId> alreadySpawned) => Base.GetSpawnChance(alreadySpawned);
+
+        private bool TryChangeDisguise(Scp953DisguiseBase disguise)
+        {
+            if (!IsValid || Base.Pooled || DisguiseController.CurrentDisguise == null || DisguiseController._queuedDisguise != null)
+                return false;
+
+            PolymorphicAbility.ServerRequestDisguise(disguise);
+            return IsValid && DisguiseController._queuedDisguise == disguise;
+        }
 
         private bool TrySaveAssistRewards()
         {
