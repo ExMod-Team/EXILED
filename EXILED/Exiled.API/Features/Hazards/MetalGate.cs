@@ -7,7 +7,9 @@
 
 namespace Exiled.API.Features.Hazards
 {
+    using System;
     using System.Collections.Generic;
+    using System.Linq;
 
     using Exiled.API.Features.Core;
     using Exiled.API.Features.Pickups;
@@ -106,10 +108,37 @@ namespace Exiled.API.Features.Hazards
         /// Gets the wrapper for a <see cref="MetalGateHazard"/>.
         /// </summary>
         /// <param name="hazard">The base-game gate.</param>
-        /// <returns>The corresponding <see cref="MetalGate"/>.</returns>
-        public static MetalGate Get(MetalGateHazard hazard) => MetalGateHazardToMetalGate.TryGetValue(hazard, out MetalGate gate)
-            ? gate
-            : new MetalGate(hazard);
+        /// <returns>The corresponding <see cref="MetalGate"/>, or <see langword="null"/> if the gate does not exist.</returns>
+        public static MetalGate Get(MetalGateHazard hazard)
+        {
+            if (hazard == null)
+                return null;
+
+            return MetalGateHazardToMetalGate.TryGetValue(hazard, out MetalGate gate) ? gate : new MetalGate(hazard);
+        }
+
+        /// <summary>
+        /// Gets the metal gates that match a predicate.
+        /// </summary>
+        /// <param name="predicate">The condition each gate must satisfy.</param>
+        /// <returns>The matching metal gates.</returns>
+        public static IEnumerable<MetalGate> Get(Func<MetalGate, bool> predicate) => List.Where(predicate);
+
+        /// <summary>
+        /// Tries to get the wrapper for a <see cref="MetalGateHazard"/>.
+        /// </summary>
+        /// <param name="hazard">The base-game gate.</param>
+        /// <param name="gate">The corresponding <see cref="MetalGate"/>, or <see langword="null"/> if the gate does not exist.</param>
+        /// <returns>Whether the metal gate was found.</returns>
+        public static bool TryGet(MetalGateHazard hazard, out MetalGate gate) => (gate = Get(hazard)) is not null;
+
+        /// <summary>
+        /// Tries to get the metal gates that match a predicate.
+        /// </summary>
+        /// <param name="predicate">The condition each gate must satisfy.</param>
+        /// <param name="gates">The matching metal gates.</param>
+        /// <returns>Whether at least one metal gate was found.</returns>
+        public static bool TryGet(Func<MetalGate, bool> predicate, out IEnumerable<MetalGate> gates) => (gates = Get(predicate)).Any();
 
         /// <summary>
         /// Checks the player's role, team, items and ammunition against the gate's detection rules.
