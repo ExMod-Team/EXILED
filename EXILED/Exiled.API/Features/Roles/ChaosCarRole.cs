@@ -89,10 +89,14 @@ namespace Exiled.API.Features.Roles
             }
         }
 
-        /// <inheritdoc/>
+        /// <summary>
+        /// Gets the car's world position based on <see cref="LastFrame"/>.
+        /// </summary>
         public Vector3 Position => WorldPose.position;
 
-        /// <inheritdoc/>
+        /// <summary>
+        /// Gets the car's world rotation based on <see cref="LastFrame"/>.
+        /// </summary>
         public Quaternion Rotation => WorldPose.rotation;
 
         /// <summary>
