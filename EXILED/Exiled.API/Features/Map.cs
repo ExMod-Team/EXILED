@@ -21,6 +21,7 @@ namespace Exiled.API.Features
     using Enums;
 
     using Exiled.API.Extensions;
+    using Exiled.API.Features.Hazards;
     using Exiled.API.Features.Items.Keycards;
     using Exiled.API.Features.Pickups;
 
@@ -613,6 +614,8 @@ namespace Exiled.API.Features
             CustomKeycardItem.DataDict.Clear();
 
             SingleUseKeycard.RemainingUses.Clear();
+
+            MetalGate.MetalGateHazardToMetalGate.Clear();
 
 #pragma warning disable CS0618
             Scp559.CakeToWrapper.Clear();
