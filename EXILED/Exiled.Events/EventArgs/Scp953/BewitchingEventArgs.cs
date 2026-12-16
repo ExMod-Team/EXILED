@@ -25,6 +25,9 @@ namespace Exiled.Events.EventArgs.Scp953
         {
             Player = player;
             Scp953 = player.Role.As<Scp953Role>();
+            EssenceCost = Scp953.BewitchAbility.EssenceCost;
+            UsageCooldown = Scp953.BewitchAbility.OnUsageCooldown;
+            AbilityRange = Scp953.BewitchAbility.AbilityRange;
             IsAllowed = isAllowed;
         }
 
@@ -33,6 +36,21 @@ namespace Exiled.Events.EventArgs.Scp953
 
         /// <inheritdoc/>
         public Scp953Role Scp953 { get; }
+
+        /// <summary>
+        /// Gets or sets the essence spent on this use of Bewitch.
+        /// </summary>
+        public float EssenceCost { get; set; }
+
+        /// <summary>
+        /// Gets or sets the cooldown in seconds after using Bewitch.
+        /// </summary>
+        public float UsageCooldown { get; set; }
+
+        /// <summary>
+        /// Gets or sets the range of Bewitch in meters.
+        /// </summary>
+        public float AbilityRange { get; set; }
 
         /// <inheritdoc/>
         public bool IsAllowed { get; set; }

@@ -8,6 +8,7 @@
 namespace Exiled.Events.Patches.Events.Scp953
 {
     using System.Collections.Generic;
+    using System.Reflection;
     using System.Reflection.Emit;
 
     using Exiled.API.Features;
@@ -34,19 +35,45 @@ namespace Exiled.Events.Patches.Events.Scp953
         {
             List<CodeInstruction> newInstructions = ListPool<CodeInstruction>.Pool.Get(instructions);
 
-            // _essence.AddAmount(-EssenceCost);
-            int index = newInstructions.FindIndex(i => i.LoadsField(Field(typeof(Scp953BewitchAbility), nameof(Scp953BewitchAbility._essence)))) - 1;
+            LocalBuilder ev = generator.DeclareLocal(typeof(BewitchingEventArgs));
+
+            // _essence.AddAmount(-ev.EssenceCost);
+            int index = newInstructions.FindIndex(i => i.Calls(PropertyGetter(typeof(Scp953BewitchAbility), nameof(Scp953BewitchAbility.EssenceCost))));
+            newInstructions[index - 1] = new CodeInstruction(OpCodes.Ldloc, ev).MoveLabelsFrom(newInstructions[index - 1]);
+            newInstructions[index] = new CodeInstruction(OpCodes.Callvirt, PropertyGetter(typeof(BewitchingEventArgs), nameof(BewitchingEventArgs.EssenceCost)));
+
+            // Cooldown.Trigger(ev.UsageCooldown);
+            index = newInstructions.FindIndex(i => i.Calls(PropertyGetter(typeof(Scp953BewitchAbility), nameof(Scp953BewitchAbility.OnUsageCooldown))));
+            newInstructions[index - 1] = new CodeInstruction(OpCodes.Ldloc, ev).MoveLabelsFrom(newInstructions[index - 1]);
+            newInstructions[index] = new CodeInstruction(OpCodes.Callvirt, PropertyGetter(typeof(BewitchingEventArgs), nameof(BewitchingEventArgs.UsageCooldown)));
+
+            // float range = ev.AbilityRange * ev.AbilityRange;
+            MethodInfo range = PropertyGetter(typeof(Scp953BewitchAbility), nameof(Scp953BewitchAbility.AbilityRange));
+            for (int i = newInstructions.Count - 1; i > 0; i--)
+            {
+                if (!newInstructions[i].Calls(range))
+                    continue;
+
+                newInstructions[i - 1] = new CodeInstruction(OpCodes.Ldloc, ev).MoveLabelsFrom(newInstructions[i - 1]);
+                newInstructions[i] = new CodeInstruction(OpCodes.Callvirt, PropertyGetter(typeof(BewitchingEventArgs), nameof(BewitchingEventArgs.AbilityRange)));
+            }
+
+            index = newInstructions.FindIndex(i => i.LoadsField(Field(typeof(Scp953BewitchAbility), nameof(Scp953BewitchAbility._essence)))) - 1;
             Label activate = generator.DefineLabel();
             CodeInstruction spendEssence = newInstructions[index];
 
             newInstructions.InsertRange(index, new[]
             {
-                // BewitchingEventArgs ev = new(Player.Get(Owner), true);
+                // Player.Get(Owner)
                 new CodeInstruction(OpCodes.Ldarg_0).MoveLabelsFrom(spendEssence),
                 new(OpCodes.Call, PropertyGetter(typeof(StandardSubroutine<Scp953Role>), nameof(StandardSubroutine<Scp953Role>.Owner))),
                 new(OpCodes.Call, Method(typeof(Player), nameof(Player.Get), new[] { typeof(ReferenceHub) })),
+
+                // BewitchingEventArgs ev = new(player, true);
                 new(OpCodes.Ldc_I4_1),
                 new(OpCodes.Newobj, GetDeclaredConstructors(typeof(BewitchingEventArgs))[0]),
+                new(OpCodes.Dup),
+                new(OpCodes.Stloc, ev),
 
                 // Handlers.Scp953.OnBewitching(ev);
                 new(OpCodes.Dup),
@@ -72,12 +99,16 @@ namespace Exiled.Events.Patches.Events.Scp953
             // ServerSendRpc(_serverJumpscareSendFilter.Contains);
             newInstructions.InsertRange(newInstructions.Count - 1, new CodeInstruction[]
             {
-                // Handlers.Scp953.OnBewitched(new BewitchedEventArgs(Player.Get(Owner), _serverJumpscareSendFilter));
+                // Player.Get(Owner)
                 new(OpCodes.Ldarg_0),
                 new(OpCodes.Call, PropertyGetter(typeof(StandardSubroutine<Scp953Role>), nameof(StandardSubroutine<Scp953Role>.Owner))),
                 new(OpCodes.Call, Method(typeof(Player), nameof(Player.Get), new[] { typeof(ReferenceHub) })),
+
+                // _serverJumpscareSendFilter
                 new(OpCodes.Ldarg_0),
                 new(OpCodes.Ldfld, Field(typeof(Scp953BewitchAbility), nameof(Scp953BewitchAbility._serverJumpscareSendFilter))),
+
+                // Handlers.Scp953.OnBewitched(new BewitchedEventArgs(player, targets));
                 new(OpCodes.Newobj, GetDeclaredConstructors(typeof(BewitchedEventArgs))[0]),
                 new(OpCodes.Call, Method(typeof(Handlers.Scp953), nameof(Handlers.Scp953.OnBewitched))),
             });
