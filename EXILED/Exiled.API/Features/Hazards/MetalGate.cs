@@ -36,12 +36,11 @@ namespace Exiled.API.Features.Hazards
         public MetalGate(MetalGateHazard hazard)
         {
             Base = hazard;
-
             MetalGateHazardToMetalGate.Add(hazard, this);
         }
 
         /// <summary>
-        /// Gets the list of all metal gates.
+        /// Gets the list of all <see cref="MetalGate"/>.
         /// </summary>
         public static IReadOnlyCollection<MetalGate> List => MetalGateHazardToMetalGate.Values;
 
@@ -60,10 +59,14 @@ namespace Exiled.API.Features.Hazards
         /// </summary>
         public Transform Transform => Base.transform;
 
-        /// <inheritdoc/>
+        /// <summary>
+        /// Gets the metal gate's position.
+        /// </summary>
         public Vector3 Position => Transform.position;
 
-        /// <inheritdoc/>
+        /// <summary>
+        /// Gets the metal gate's rotation.
+        /// </summary>
         public Quaternion Rotation => Transform.rotation;
 
         /// <summary>
@@ -90,6 +93,16 @@ namespace Exiled.API.Features.Hazards
         }
 
         /// <summary>
+        /// Gets or sets a value indicating whether <see cref="RoleTypeId.Scp3114"/> or
+        /// <see cref="RoleTypeId.Scp953"/> trigger the gate as if they were disguised.
+        /// </summary>
+        public bool TriggerOnDisguisedRoles
+        {
+            get => Base.TriggerOnDisguisedRoles;
+            set => Base.TriggerOnDisguisedRoles = value;
+        }
+
+        /// <summary>
         /// Gets the wrapper for a <see cref="MetalGateHazard"/>.
         /// </summary>
         /// <param name="hazard">The base-game gate.</param>
@@ -99,7 +112,8 @@ namespace Exiled.API.Features.Hazards
             : new MetalGate(hazard);
 
         /// <summary>
-        /// Checks the player's team, role, items and ammunition using the gate's detection rules.
+        /// Checks the player's role, team, items and ammunition against the gate's detection rules.
+        /// <see cref="TriggerOnDisguisedRoles"/> controls which role and team the gate checks for disguised players.
         /// </summary>
         /// <param name="player">The player to check.</param>
         public void Detect(Player player) => Base.OnPlayerDetected(player.ReferenceHub);
