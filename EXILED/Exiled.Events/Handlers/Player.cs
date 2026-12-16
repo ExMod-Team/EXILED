@@ -395,6 +395,11 @@ namespace Exiled.Events.Handlers
         public static Event<InteractingLockerEventArgs> InteractingLocker { get; set; } = new();
 
         /// <summary>
+        /// Invoked before a player triggers a metal gate alarm.
+        /// </summary>
+        public static Event<TriggeringMetalGateEventArgs> TriggeringMetalGate { get; set; } = new();
+
+        /// <summary>
         /// Invoked before a <see cref="API.Features.Player"/> triggers a tesla gate.
         /// </summary>
         public static Event<TriggeringTeslaEventArgs> TriggeringTesla { get; set; } = new();
@@ -1298,6 +1303,12 @@ namespace Exiled.Events.Handlers
 
             ev.CanOpen = exiledEv.IsAllowed;
         }
+
+        /// <summary>
+        /// Called before a player triggers a metal gate alarm.
+        /// </summary>
+        /// <param name="ev">The <see cref="TriggeringMetalGateEventArgs"/> instance.</param>
+        public static void OnTriggeringMetalGate(TriggeringMetalGateEventArgs ev) => TriggeringMetalGate.InvokeSafely(ev);
 
         /// <summary>
         /// Called before a <see cref="API.Features.Player"/> triggers a tesla.

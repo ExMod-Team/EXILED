@@ -40,6 +40,11 @@ namespace Exiled.Events.Handlers
         public static Event<ReceivingPreferenceEventArgs> ReceivingPreference { get; set; } = new();
 
         /// <summary>
+        /// Invoked before a pickup triggers a metal gate alarm.
+        /// </summary>
+        public static Event<PickupTriggeringMetalGateEventArgs> PickupTriggeringMetalGate { get; set; } = new();
+
+        /// <summary>
         /// Invoked before a keycard interacts with a door.
         /// </summary>
         /// <seealso cref="Player.InteractingDoor"/>
@@ -172,6 +177,12 @@ namespace Exiled.Events.Handlers
             ev.NewAttachments = exiledEv.NewCode;
             ev.IsAllowed = exiledEv.IsAllowed;
         }
+
+        /// <summary>
+        /// Called before a pickup triggers a metal gate alarm.
+        /// </summary>
+        /// <param name="ev">The <see cref="PickupTriggeringMetalGateEventArgs"/> instance.</param>
+        public static void OnPickupTriggeringMetalGate(PickupTriggeringMetalGateEventArgs ev) => PickupTriggeringMetalGate.InvokeSafely(ev);
 
         /// <summary>
         /// Called before keycard interacts with a door.
