@@ -60,7 +60,6 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Gets the last frame received by the synchronizer.
         /// </summary>
-        /// <remarks>Until the current driver's first update, this may be the default frame or the previous driver's last frame.</remarks>
         public ChaosCarFrame LastFrame => Synchronizer._frameToSend;
 
         /// <summary>
@@ -81,7 +80,6 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Gets the car's pose in world space.
         /// </summary>
-        /// <remarks>Before the current driver's first update, <see cref="LastFrame"/> may contain default or stale data.</remarks>
         public Pose WorldPose
         {
             get
@@ -92,11 +90,9 @@ namespace Exiled.API.Features.Roles
         }
 
         /// <inheritdoc/>
-        /// <remarks>This value may be inaccurate until the current driver sends the first frame.</remarks>
         public Vector3 Position => WorldPose.position;
 
         /// <inheritdoc/>
-        /// <remarks>This value may be inaccurate until the current driver sends the first frame.</remarks>
         public Quaternion Rotation => WorldPose.rotation;
 
         /// <summary>
