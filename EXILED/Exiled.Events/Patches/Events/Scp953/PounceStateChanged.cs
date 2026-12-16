@@ -18,6 +18,8 @@ namespace Exiled.Events.Patches.Events.Scp953
 
     using HarmonyLib;
 
+    using Mirror;
+
     using PlayerRoles;
     using PlayerRoles.PlayableScps.Scp953;
     using PlayerRoles.Subroutines;
@@ -25,8 +27,9 @@ namespace Exiled.Events.Patches.Events.Scp953
     using static HarmonyLib.AccessTools;
 
     /// <summary>
-    /// Patches <see cref="Scp953PounceAbility.State"/> to raise <see cref="Handlers.Scp953.PounceStateChanged"/>.
+    /// Patches <see cref="Scp953PounceAbility.State"/> to raise <see cref="Handlers.Scp953.Pouncing"/> and <see cref="Handlers.Scp953.PounceStateChanged"/>.
     /// </summary>
+    [EventPatch(typeof(Handlers.Scp953), nameof(Handlers.Scp953.Pouncing))]
     [EventPatch(typeof(Handlers.Scp953), nameof(Handlers.Scp953.PounceStateChanged))]
     [HarmonyPatch(typeof(Scp953PounceAbility), nameof(Scp953PounceAbility.State), MethodType.Setter)]
     internal static class PounceStateChanged
@@ -37,12 +40,22 @@ namespace Exiled.Events.Patches.Events.Scp953
             try
             {
                 int index = newInstructions.FindIndex(i => i.LoadsField(Field(typeof(Scp953PounceAbility), nameof(Scp953PounceAbility._state))));
-                if (index < 0)
-                    throw new InvalidOperationException("Could not find the SCP-953 pounce state comparison.");
+                int trigger = newInstructions.FindIndex(i => i.Calls(PropertySetter(typeof(Scp953PounceAbility), nameof(Scp953PounceAbility.TriggerPos))));
+                if (index < 0 || trigger <= index)
+                    throw new InvalidOperationException("Could not find the SCP-953 pounce state comparison or launch branch.");
 
                 LocalBuilder previous = generator.DeclareLocal(typeof(Scp953PounceState));
                 Label returnLabel = generator.DefineLabel();
                 newInstructions[newInstructions.Count - 1].WithLabels(returnLabel);
+
+                // The setter records TriggerPos only when entering Triggered, before it changes State.
+                newInstructions.InsertRange(
+                    trigger + 1,
+                    new CodeInstruction[]
+                    {
+                        new(OpCodes.Ldarg_0),
+                        new(OpCodes.Call, Method(typeof(PounceStateChanged), nameof(OnPouncing))),
+                    });
 
                 // Reuse the old value loaded by the setter's equality check.
                 newInstructions.InsertRange(
@@ -81,6 +94,12 @@ namespace Exiled.Events.Patches.Events.Scp953
             {
                 ListPool<CodeInstruction>.Pool.Return(newInstructions);
             }
+        }
+
+        private static void OnPouncing(Scp953PounceAbility ability)
+        {
+            if (NetworkServer.active && Handlers.Scp953.Pouncing.Patched)
+                Handlers.Scp953.OnPouncing(new PouncingEventArgs(Player.Get(ability.Owner)));
         }
     }
 }

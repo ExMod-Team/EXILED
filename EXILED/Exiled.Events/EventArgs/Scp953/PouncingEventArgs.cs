@@ -14,18 +14,16 @@ namespace Exiled.Events.EventArgs.Scp953
     /// <summary>
     /// Contains information before SCP-953 launches a charged pounce.
     /// </summary>
-    public class PouncingEventArgs : IScp953Event, IDeniableEvent
+    public class PouncingEventArgs : IScp953Event
     {
         /// <summary>
         /// Initializes a new instance of the <see cref="PouncingEventArgs"/> class.
         /// </summary>
         /// <param name="player"><inheritdoc cref="Player"/></param>
-        /// <param name="isAllowed"><inheritdoc cref="IsAllowed"/></param>
-        public PouncingEventArgs(Player player, bool isAllowed = true)
+        public PouncingEventArgs(Player player)
         {
             Player = player;
             Scp953 = player.Role.As<Scp953Role>();
-            IsAllowed = isAllowed;
         }
 
         /// <inheritdoc/>
@@ -33,8 +31,5 @@ namespace Exiled.Events.EventArgs.Scp953
 
         /// <inheritdoc/>
         public Scp953Role Scp953 { get; }
-
-        /// <inheritdoc/>
-        public bool IsAllowed { get; set; }
     }
 }

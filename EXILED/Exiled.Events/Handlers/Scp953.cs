@@ -30,6 +30,11 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Invoked before SCP-953 launches a charged pounce.
         /// </summary>
+        /// <remarks>
+        /// The owning client predicts the jump and ignores pounce state updates from the server.
+        /// Cancelling the launch on the server would still let the client jump, so this event is informational.
+        /// Use <see cref="Attacking"/> to cancel damage or <see cref="Grappling"/> to prevent a grab.
+        /// </remarks>
         public static Event<PouncingEventArgs> Pouncing { get; set; } = new();
 
         /// <summary>
