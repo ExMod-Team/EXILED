@@ -27,6 +27,7 @@ namespace Exiled.API.Features.Roles
     using PlayerRoles.PlayableScps.Scp079.Rewards;
     using PlayerRoles.Subroutines;
     using PlayerRoles.Voice;
+    using PlayerRoles.Voice.LandlinePhones;
 
     using RelativePositioning;
 
@@ -55,6 +56,11 @@ namespace Exiled.API.Features.Roles
                 Log.Error("Scp079SpeakerAbility subroutine not found in Scp079Role::ctor");
 
             SpeakerAbility = scp079SpeakerAbility;
+
+            if (!SubroutineModule.TryGetSubroutine(out Scp079LandlinePhoneAbility scp079LandlinePhoneAbility))
+                Log.Error("Scp079LandlinePhoneAbility subroutine not found in Scp079Role::ctor");
+
+            LandlinePhoneAbility = scp079LandlinePhoneAbility;
 
             if (!SubroutineModule.TryGetSubroutine(out Scp079DoorStateChanger scp079DoorAbility))
                 Log.Error("Scp079DoorStateChanger subroutine not found in Scp079Role::ctor");
@@ -141,6 +147,11 @@ namespace Exiled.API.Features.Roles
         /// Gets SCP-079's <see cref="Scp079SpeakerAbility"/>.
         /// </summary>
         public Scp079SpeakerAbility SpeakerAbility { get; }
+
+        /// <summary>
+        /// Gets SCP-079's <see cref="Scp079LandlinePhoneAbility"/>.
+        /// </summary>
+        public Scp079LandlinePhoneAbility LandlinePhoneAbility { get; }
 
         /// <summary>
         /// Gets SCP-079's <see cref="Scp079DoorAbility"/>.
@@ -245,6 +256,12 @@ namespace Exiled.API.Features.Roles
         /// Gets the speaker SCP-079 is currently using. Can be <see langword="null"/>.
         /// </summary>
         public Scp079Speaker Speaker => Scp079Speaker.TryGetSpeaker(Camera.Base, out Scp079Speaker speaker) ? speaker : null;
+
+        /// <summary>
+        /// Gets the phone selected by SCP-079, or <see langword="null"/> if none is selected.
+        /// </summary>
+        /// <remarks>A phone can remain selected after a call ends.</remarks>
+        public Phone CurrentPhone => IsValid && !Base.Pooled && LandlinePhoneAbility != null ? Phone.Get(LandlinePhoneAbility.CurPhone) : null;
 
         /// <summary>
         /// Gets the doors SCP-079 has locked. Can be <see langword="null"/>.
@@ -407,6 +424,58 @@ namespace Exiled.API.Features.Roles
         /// Gets the game <see cref="Scp079GameRole"/>.
         /// </summary>
         public new Scp079GameRole Base { get; }
+
+        /// <summary>
+        /// Checks whether SCP-079 can interact with a phone from the current camera.
+        /// </summary>
+        /// <param name="phone">The phone to check.</param>
+        /// <returns>Whether the signal, phone state and camera allow interaction.</returns>
+        public bool CanInteractWithPhone(Phone phone)
+        {
+            if (!IsValid || Base.Pooled || LandlinePhoneAbility == null || LostSignalHandler == null || IsLost)
+                return false;
+
+            if (phone?.Base == null || phone.State is not (LandlinePhone.PhoneState.Idle or LandlinePhone.PhoneState.Ringing or LandlinePhone.PhoneState.InCall))
+                return false;
+
+            return CurrentCameraSync != null && CurrentCameraSync.TryGetCurrentCamera(out Scp079Camera camera)
+                && camera != null && Scp079LandlinePhoneAbility.ValidateCameraInteraction(phone.Base, camera);
+        }
+
+        /// <summary>
+        /// Tries to interact with a phone as SCP-079. Selecting the same phone again clears the selection.
+        /// </summary>
+        /// <remarks>The phone still processes the click when deselected. Use <see cref="TryLeavePhone"/> to avoid starting or answering another call.</remarks>
+        /// <param name="phone">The phone to interact with.</param>
+        /// <returns>Whether the interaction was sent to the phone. The call state may remain unchanged.</returns>
+        public bool TryInteractWithPhone(Phone phone)
+        {
+            if (!CanInteractWithPhone(phone))
+                return false;
+
+            LandlinePhoneAbility.CurPhone = LandlinePhoneAbility.CurPhone == phone.Base ? null : phone.Base;
+            phone.Base.ServerInteract(Owner.ReferenceHub, 0);
+            LandlinePhoneAbility.ServerSendRpc(true);
+            return true;
+        }
+
+        /// <summary>
+        /// Tries to leave the selected phone without dialing or answering a new call.
+        /// </summary>
+        /// <returns>Whether the selection was cleared. Other users may keep the call active.</returns>
+        public bool TryLeavePhone()
+        {
+            Phone phone = CurrentPhone;
+            if (phone is null)
+                return false;
+
+            if (phone.State == LandlinePhone.PhoneState.InCall)
+                return TryInteractWithPhone(phone);
+
+            LandlinePhoneAbility.CurPhone = null;
+            LandlinePhoneAbility.ServerSendRpc(true);
+            return true;
+        }
 
         /// <summary>
         /// Unlocks all doors that SCP-079 has locked.
