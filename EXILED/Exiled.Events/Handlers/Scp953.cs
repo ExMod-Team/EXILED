@@ -83,8 +83,13 @@ namespace Exiled.Events.Handlers
         public static Event<StartedFoxHuntEventArgs> StartedFoxHunt { get; set; } = new();
 
         /// <summary>
-        /// Invoked before SCP-953 gains essence, including passive regeneration.
+        /// Invoked before SCP-953 gains essence.
         /// </summary>
+        /// <remarks>
+        /// Passive regeneration can raise this event every frame for each SCP-953.
+        /// Use <see cref="GainingEssenceEventArgs.Reason"/> to distinguish sources.
+        /// Setting <see cref="API.Features.Roles.Scp953Role.Essence"/> directly bypasses this event.
+        /// </remarks>
         public static Event<GainingEssenceEventArgs> GainingEssence { get; set; } = new();
 
         /// <summary>

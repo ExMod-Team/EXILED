@@ -8,6 +8,7 @@
 namespace Exiled.API.Features.Roles
 {
     using System.Collections.Generic;
+    using System.Runtime.CompilerServices;
 
     using Footprinting;
 
@@ -228,7 +229,10 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Gets or sets SCP-953's current essence.
         /// </summary>
-        /// <remarks>Use <see cref="AddEssence"/> to apply the game's limits and update the regeneration timer.</remarks>
+        /// <remarks>
+        /// Setting this property directly bypasses the GainingEssence event.
+        /// Use <see cref="AddEssence"/> to apply the game's limits and update the regeneration timer.
+        /// </remarks>
         public float Essence
         {
             get => EssenceStat.CurValue;
@@ -382,6 +386,8 @@ namespace Exiled.API.Features.Roles
         /// Adds essence using the game's regeneration and capacity rules.
         /// </summary>
         /// <param name="amount">The amount to add. Negative values drain essence.</param>
+        /// <remarks>Positive amounts raise GainingEssence with <see cref="Enums.EssenceGainReason.Plugin"/>.</remarks>
+        [MethodImpl(MethodImplOptions.NoInlining)]
         public void AddEssence(float amount) => EssenceStat.AddAmount(amount);
 
         /// <summary>
