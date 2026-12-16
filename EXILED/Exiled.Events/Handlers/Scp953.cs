@@ -42,14 +42,18 @@ namespace Exiled.Events.Handlers
         public static Event<PounceHitEventArgs> PounceHit { get; set; } = new();
 
         /// <summary>
-        /// Invoked before SCP-953 damages a player with a slash.
+        /// Invoked before the server broadcasts the start of a slash.
         /// </summary>
-        public static Event<AttackingEventArgs> Attacking { get; set; } = new();
+        /// <remarks>
+        /// Cancelling prevents the broadcast and hit, but the owning client already plays the animation locally.
+        /// Use <see cref="Player.Hurting"/> to change the damage once a target is known.
+        /// </remarks>
+        public static Event<SlashEventArgs> Slash { get; set; } = new();
 
         /// <summary>
         /// Invoked after SCP-953 successfully damages a player with a slash.
         /// </summary>
-        public static Event<AttackedEventArgs> Attacked { get; set; } = new();
+        public static Event<SlashedEventArgs> Slashed { get; set; } = new();
 
         /// <summary>
         /// Invoked before SCP-953 grabs a player during a pounce.
@@ -116,16 +120,16 @@ namespace Exiled.Events.Handlers
         public static void OnPounceHit(PounceHitEventArgs ev) => PounceHit.InvokeSafely(ev);
 
         /// <summary>
-        /// Raises the <see cref="Attacking"/> event.
+        /// Raises the <see cref="Slash"/> event.
         /// </summary>
-        /// <param name="ev">The <see cref="AttackingEventArgs"/> instance.</param>
-        public static void OnAttacking(AttackingEventArgs ev) => Attacking.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="SlashEventArgs"/> instance.</param>
+        public static void OnSlash(SlashEventArgs ev) => Slash.InvokeSafely(ev);
 
         /// <summary>
-        /// Raises the <see cref="Attacked"/> event.
+        /// Raises the <see cref="Slashed"/> event.
         /// </summary>
-        /// <param name="ev">The <see cref="AttackedEventArgs"/> instance.</param>
-        public static void OnAttacked(AttackedEventArgs ev) => Attacked.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="SlashedEventArgs"/> instance.</param>
+        public static void OnSlashed(SlashedEventArgs ev) => Slashed.InvokeSafely(ev);
 
         /// <summary>
         /// Raises the <see cref="Grappling"/> event.
