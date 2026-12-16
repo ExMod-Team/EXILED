@@ -418,7 +418,7 @@ namespace Exiled.API.Features.Roles
         /// <returns>Whether the requested form was found and queued.</returns>
         /// <remarks>
         /// This replaces any queued request. The game can delay the transition until the current ability ends.
-        /// ChangedDisguise is raised only when the target form changes.
+        /// Forcing the current form can update its nickname without raising ChangedDisguise.
         /// </remarks>
         public bool Disguise(RoleTypeId role, string nickname = null)
         {
@@ -432,14 +432,14 @@ namespace Exiled.API.Features.Roles
         }
 
         /// <summary>
-        /// Tries to assume an unlocked disguise using the normal essence and cooldown requirements.
+        /// Tries to switch to a different unlocked disguise using the normal essence and cooldown requirements.
         /// </summary>
         /// <param name="role">The role to impersonate.</param>
         /// <param name="nickname">The nickname to display. Leave it unset to let the game choose an identity.</param>
         /// <returns>Whether the request was queued. The transition may finish later.</returns>
         /// <remarks>
-        /// Valid requests go through <see cref="Scp953PolymorphicAbility.ServerRequestDisguise"/> and raise
-        /// ChangingDisguise with a <see langword="null"/> RequestType before spending essence.
+        /// <see cref="Scp953PolymorphicAbility.ServerRequestDisguise"/> raises ChangingDisguise with a
+        /// <see langword="null"/> RequestType before checking the final form and spending essence.
         /// </remarks>
         public bool TryDisguise(RoleTypeId role, string nickname = null) =>
             Scp953DisguiseRegistry.TryGetDisguise(role, out Scp953RoleDisguise disguise) &&
@@ -452,8 +452,8 @@ namespace Exiled.API.Features.Roles
         /// <param name="player">The player whose current identity to use.</param>
         /// <returns>Whether the request was queued.</returns>
         /// <remarks>
-        /// Valid requests go through <see cref="Scp953PolymorphicAbility.ServerRequestDisguise"/> and raise
-        /// ChangingDisguise with a <see langword="null"/> RequestType before spending essence.
+        /// <see cref="Scp953PolymorphicAbility.ServerRequestDisguise"/> raises ChangingDisguise with a
+        /// <see langword="null"/> RequestType before checking the final form and spending essence.
         /// </remarks>
         public bool TryDisguise(Player player)
         {
@@ -464,7 +464,9 @@ namespace Exiled.API.Features.Roles
             if (!TryDisguise(identity.Role))
                 return false;
 
-            DisguiseController._identityOverride = identity;
+            if (DisguiseController._queuedDisguise is Scp953RoleDisguise disguise && disguise.TargetRole == identity.Role)
+                DisguiseController._identityOverride = identity;
+
             return true;
         }
 
@@ -473,8 +475,8 @@ namespace Exiled.API.Features.Roles
         /// </summary>
         /// <returns>Whether the request was queued.</returns>
         /// <remarks>
-        /// Valid requests go through <see cref="Scp953PolymorphicAbility.ServerRequestDisguise"/> and raise
-        /// ChangingDisguise with a <see langword="null"/> RequestType before spending essence.
+        /// <see cref="Scp953PolymorphicAbility.ServerRequestDisguise"/> raises ChangingDisguise with a
+        /// <see langword="null"/> RequestType before checking the final form and spending essence.
         /// </remarks>
         public bool TryReveal() => TryChangeDisguise(Scp953DisguiseRegistry.RevealForm);
 
@@ -509,7 +511,8 @@ namespace Exiled.API.Features.Roles
                 return false;
 
             PolymorphicAbility.ServerRequestDisguise(disguise, useEssence: !force);
-            if (DisguiseController._queuedDisguise != disguise)
+            disguise = DisguiseController._queuedDisguise as Scp953RoleDisguise;
+            if (disguise == null)
                 return false;
 
             ClearPendingNickname();

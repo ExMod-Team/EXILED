@@ -18,7 +18,6 @@ namespace Exiled.Events.Patches.Events.Scp953
     using HarmonyLib;
 
     using PlayerRoles.PlayableScps.Scp953;
-    using PlayerRoles.PlayableScps.Scp953.Disguises;
     using PlayerRoles.Subroutines;
 
     using static HarmonyLib.AccessTools;
@@ -34,24 +33,33 @@ namespace Exiled.Events.Patches.Events.Scp953
         {
             List<CodeInstruction> newInstructions = ListPool<CodeInstruction>.Pool.Get(instructions);
 
-            // float cost = disguise.EssenceCost;
-            int index = newInstructions.FindIndex(i => i.Calls(PropertyGetter(typeof(Scp953DisguiseBase), nameof(Scp953DisguiseBase.EssenceCost)))) - 1;
+            // if (!CanChangeDisguise(disguise, out _)) return;
+            int index = newInstructions.FindIndex(i => i.Calls(Method(typeof(Scp953PolymorphicAbility), nameof(Scp953PolymorphicAbility.CanChangeDisguise)))) - 3;
+            LocalBuilder ev = generator.DeclareLocal(typeof(ChangingDisguiseEventArgs));
             Label returnLabel = generator.DefineLabel();
             newInstructions[newInstructions.Count - 1].WithLabels(returnLabel);
 
             newInstructions.InsertRange(index, new[]
             {
-                // ChangingDisguiseEventArgs ev = new(Player.Get(Owner), _disguiseController.CurrentDisguise, disguise, clientRequestType, true);
+                // Player.Get(Owner)
                 new CodeInstruction(OpCodes.Ldarg_0).MoveLabelsFrom(newInstructions[index]),
                 new(OpCodes.Call, PropertyGetter(typeof(StandardSubroutine<Scp953Role>), nameof(StandardSubroutine<Scp953Role>.Owner))),
                 new(OpCodes.Call, Method(typeof(Player), nameof(Player.Get), new[] { typeof(ReferenceHub) })),
+
+                // _disguiseController.CurrentDisguise
                 new(OpCodes.Ldarg_0),
                 new(OpCodes.Ldfld, Field(typeof(Scp953PolymorphicAbility), nameof(Scp953PolymorphicAbility._disguiseController))),
                 new(OpCodes.Callvirt, PropertyGetter(typeof(Scp953DisguiseController), nameof(Scp953DisguiseController.CurrentDisguise))),
+
+                // disguise, clientRequestType, true
                 new(OpCodes.Ldarg_1),
                 new(OpCodes.Ldarg_3),
                 new(OpCodes.Ldc_I4_1),
+
+                // ChangingDisguiseEventArgs ev = new(player, currentDisguise, disguise, clientRequestType, true);
                 new(OpCodes.Newobj, GetDeclaredConstructors(typeof(ChangingDisguiseEventArgs))[0]),
+                new(OpCodes.Dup),
+                new(OpCodes.Stloc, ev),
 
                 // Handlers.Scp953.OnChangingDisguise(ev);
                 new(OpCodes.Dup),
@@ -60,6 +68,11 @@ namespace Exiled.Events.Patches.Events.Scp953
                 // if (!ev.IsAllowed) return;
                 new(OpCodes.Callvirt, PropertyGetter(typeof(ChangingDisguiseEventArgs), nameof(ChangingDisguiseEventArgs.IsAllowed))),
                 new(OpCodes.Brfalse, returnLabel),
+
+                // disguise = ev.NewDisguise;
+                new(OpCodes.Ldloc, ev),
+                new(OpCodes.Callvirt, PropertyGetter(typeof(ChangingDisguiseEventArgs), nameof(ChangingDisguiseEventArgs.NewDisguise))),
+                new(OpCodes.Starg_S, (byte)1),
             });
 
             for (int z = 0; z < newInstructions.Count; z++)

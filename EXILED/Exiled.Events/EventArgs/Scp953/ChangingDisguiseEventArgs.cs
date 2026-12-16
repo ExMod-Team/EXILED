@@ -10,6 +10,7 @@ namespace Exiled.Events.EventArgs.Scp953
     using Exiled.API.Features;
     using Exiled.Events.EventArgs.Interfaces;
 
+    using PlayerRoles;
     using PlayerRoles.PlayableScps.Scp953;
     using PlayerRoles.PlayableScps.Scp953.Disguises;
 
@@ -50,9 +51,19 @@ namespace Exiled.Events.EventArgs.Scp953
         public Scp953DisguiseBase OldDisguise { get; }
 
         /// <summary>
-        /// Gets the target form, including the revealed form.
+        /// Gets the target form, or <see langword="null"/> if the requested role is unavailable.
         /// </summary>
-        public Scp953DisguiseBase NewDisguise { get; }
+        public Scp953DisguiseBase NewDisguise { get; private set; }
+
+        /// <summary>
+        /// Gets or sets the target role. Use <see cref="RoleTypeId.Scp953"/> to reveal SCP-953.
+        /// </summary>
+        /// <remarks>The game checks availability and essence requirements against the final role.</remarks>
+        public RoleTypeId NewRole
+        {
+            get => NewDisguise is Scp953RoleDisguise disguise ? disguise.TargetRole : RoleTypeId.None;
+            set => NewDisguise = Scp953DisguiseRegistry.TryGetDisguise(value, out Scp953RoleDisguise disguise) ? disguise : null;
+        }
 
         /// <summary>
         /// Gets the client request type, or <see langword="null"/> for a server request.
