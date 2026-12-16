@@ -25,8 +25,6 @@ namespace Exiled.API.Features.Roles
     /// </summary>
     public class Scp953Role : FpcRole, ISubroutinedScpRole, IHumeShieldRole, ISpawnableScp
     {
-        private (float Essence, float HumeShield)? originalAssistRewards;
-
         /// <summary>
         /// Initializes a new instance of the <see cref="Scp953Role"/> class.
         /// </summary>
@@ -175,7 +173,7 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Gets a value indicating whether SCP-953 has finished assuming a disguise.
         /// </summary>
-        public bool IsDisguised => DisguiseController.CurrentDisguise != null && Base.FullyDisguised;
+        public bool IsDisguised => DisguisedRole != Type && !IsChangingDisguise;
 
         /// <summary>
         /// Gets a value indicating whether SCP-953 is fully revealed.
@@ -190,12 +188,12 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Gets the target role, or <see cref="RoleTypeId.Scp953"/> when no disguise is active.
         /// </summary>
-        public RoleTypeId DisguisedRole => DisguiseController.CurrentDisguise is Scp953RoleDisguise disguise ? disguise.TargetRole : RoleTypeId.Scp953;
+        public RoleTypeId DisguisedRole => DisguiseController.CurrentDisguise is Scp953RoleDisguise disguise ? disguise.TargetRole : Type;
 
         /// <summary>
         /// Gets the nickname displayed by the current disguise, or the owner's <see cref="Player.CustomName"/> when revealed.
         /// </summary>
-        public string DisguisedNickname => DisguisedRole == RoleTypeId.Scp953 ? Owner.CustomName : DisguiseController.CurrentNickname;
+        public string DisguisedNickname => DisguisedRole == Type ? Owner.CustomName : DisguiseController.CurrentNickname;
 
         /// <summary>
         /// Gets a value indicating whether SCP-953 is fully in Fox Hunt.
@@ -225,7 +223,7 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Gets the player currently grappled by SCP-953, or <see langword="null"/> if there is none.
         /// </summary>
-        public Player GrappleTarget => PounceState == Scp953PounceState.LandGrapple ? Player.Get(GrappleHandler._grappledPlayerFootprint.Hub) : null;
+        public Player GrappleTarget => PounceState == Scp953PounceState.LandGrapple ? Player.Get(GrappleHandler._grappledPlayerFootprint) : null;
 
         /// <summary>
         /// Gets or sets SCP-953's current essence.
@@ -292,11 +290,7 @@ namespace Exiled.API.Features.Roles
         public float HexedKillEssenceGain
         {
             get => KillAssistTracker.HexedKillEssenceGain;
-            set
-            {
-                SaveAssistRewards();
-                KillAssistTracker.HexedKillEssenceGain = value;
-            }
+            set => KillAssistTracker.HexedKillEssenceGain = value;
         }
 
         /// <summary>
@@ -305,11 +299,7 @@ namespace Exiled.API.Features.Roles
         public float HexedKillHumeGain
         {
             get => KillAssistTracker.HexedKillHumeGain;
-            set
-            {
-                SaveAssistRewards();
-                KillAssistTracker.HexedKillHumeGain = value;
-            }
+            set => KillAssistTracker.HexedKillHumeGain = value;
         }
 
         /// <summary>
@@ -374,7 +364,7 @@ namespace Exiled.API.Features.Roles
         /// <returns>Whether the request was queued.</returns>
         public bool TryDisguise(Player player)
         {
-            Footprint identity = new(player.ReferenceHub);
+            Footprint identity = player.Footprint;
             if (!TryDisguise(identity.Role))
                 return false;
 
@@ -409,23 +399,6 @@ namespace Exiled.API.Features.Roles
 
             PolymorphicAbility.ServerRequestDisguise(disguise);
             return DisguiseController._queuedDisguise == disguise;
-        }
-
-        private void SaveAssistRewards()
-        {
-            // The game reuses the tracker without resetting its serialized rewards.
-            if (originalAssistRewards.HasValue)
-                return;
-
-            originalAssistRewards = (HexedKillEssenceGain, HexedKillHumeGain);
-            Base.OnRoleDisabled += RestoreAssistRewards;
-        }
-
-        private void RestoreAssistRewards(RoleTypeId newRole)
-        {
-            Base.OnRoleDisabled -= RestoreAssistRewards;
-            (KillAssistTracker.HexedKillEssenceGain, KillAssistTracker.HexedKillHumeGain) = originalAssistRewards.Value;
-            originalAssistRewards = null;
         }
     }
 }
