@@ -35,6 +35,12 @@ namespace Exiled.Events.EventArgs.Scp953
             Amount = amount;
             IsAllowed = isAllowed;
             Reason = reason;
+
+            if (Scp953 is not null && reason == EssenceGainReason.Unknown)
+            {
+                Reason = Scp953.NextEssenceGainReason;
+                Scp953.NextEssenceGainReason = EssenceGainReason.Unknown;
+            }
         }
 
         /// <inheritdoc/>

@@ -21,8 +21,6 @@ namespace Exiled.Events.Patches.Events.Scp953
     using PlayerRoles.PlayableScps.Scp953;
     using PlayerRoles.Subroutines;
 
-    using PlayerStatsSystem;
-
     using static HarmonyLib.AccessTools;
 
     /// <summary>
@@ -49,9 +47,8 @@ namespace Exiled.Events.Patches.Events.Scp953
             index = newInstructions.FindIndex(index + 1, i => i.opcode == OpCodes.Ret);
             newInstructions[index] = new CodeInstruction(OpCodes.Br, attacked);
 
-            // _essenceStat.AddAmount(EssenceGainPerHit);
-            index = newInstructions.FindIndex(i => i.Calls(Method(typeof(StatBase), nameof(StatBase.AddAmount), new[] { typeof(float) })));
-            newInstructions.InsertRange(index + 1, new[]
+            index = newInstructions.FindLastIndex(i => i.opcode == OpCodes.Ret);
+            newInstructions.InsertRange(index, new[]
             {
                 // Handlers.Scp953.OnAttacked(new AttackedEventArgs(ev.Player, ev.Target, ev.DamageType, ev.Damage));
                 new CodeInstruction(OpCodes.Ldloc, ev).WithLabels(attacked),

@@ -12,6 +12,7 @@ namespace Exiled.Events.Patches.Events.Scp953
     using System.Reflection.Emit;
 
     using Exiled.API.Enums;
+    using Exiled.API.Features;
     using Exiled.API.Features.Pools;
     using Exiled.Events.Attributes;
 
@@ -40,27 +41,60 @@ namespace Exiled.Events.Patches.Events.Scp953
             [Method(typeof(Scp953GrappleHandler), nameof(Scp953GrappleHandler.ServerProcessHit))] = EssenceGainReason.PounceKill,
             [Method(typeof(Scp953GrappleHandler), nameof(Scp953GrappleHandler.ServerProcessDecision))] = EssenceGainReason.GrappleKill,
             [Method(typeof(Scp953KillAssistTracker), nameof(Scp953KillAssistTracker.OnKillAssist))] = EssenceGainReason.KillAssist,
-            [Method(typeof(Scp953Role), nameof(Scp953Role.AddEssence))] = EssenceGainReason.Custom,
         };
 
         private static IEnumerable<MethodBase> TargetMethods() => Reasons.Keys;
 
-        private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, MethodBase original)
+        private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, MethodBase original, ILGenerator generator)
         {
             List<CodeInstruction> newInstructions = ListPool<CodeInstruction>.Pool.Get(instructions);
+            EssenceGainReason reason = Reasons[original];
+            LocalBuilder role = generator.DeclareLocal(typeof(Scp953Role));
+            Label apply = generator.DefineLabel();
+            Label done = generator.DefineLabel();
+            MethodInfo setReason = PropertySetter(typeof(Scp953Role), nameof(Scp953Role.NextEssenceGainReason));
+
+            // _essence.AddAmount(HexedKillEssenceGain);
+            int start = reason == EssenceGainReason.KillAssist
+                ? newInstructions.FindIndex(i => i.Calls(PropertyGetter(typeof(Scp953KillAssistTracker), nameof(Scp953KillAssistTracker.HexedKillEssenceGain))))
+                : 0;
 
             // GrantBonus<EssenceStat>(amount) or Essence.AddAmount(amount);
             MethodInfo gain = original.DeclaringType == typeof(Scp953GrappleHandler)
                 ? Method(typeof(Scp953GrappleHandler), nameof(Scp953GrappleHandler.GrantBonus)).MakeGenericMethod(typeof(EssenceStat))
                 : Method(typeof(StatBase), nameof(StatBase.AddAmount), new[] { typeof(float) });
-            int index = newInstructions.FindIndex(i => i.Calls(gain));
+            int index = newInstructions.FindIndex(start, i => i.Calls(gain));
+            CodeInstruction call = newInstructions[index];
+
+            newInstructions.InsertRange(index + 1, new CodeInstruction[]
+            {
+                // if (role != null) role.NextEssenceGainReason = EssenceGainReason.Unknown;
+                new(OpCodes.Ldloc, role),
+                new(OpCodes.Brfalse, done),
+                new(OpCodes.Ldloc, role),
+                new(OpCodes.Ldc_I4, (int)EssenceGainReason.Unknown),
+                new(OpCodes.Callvirt, setReason),
+                new CodeInstruction(OpCodes.Nop).WithLabels(done),
+            });
 
             newInstructions.InsertRange(index, new[]
             {
-                // GainingEssence.NextReason = reason;
-                new CodeInstruction(OpCodes.Ldc_I4, (int)Reasons[original]).MoveLabelsFrom(newInstructions[index]),
-                new(OpCodes.Call, PropertySetter(typeof(GainingEssence), nameof(GainingEssence.NextReason))),
+                // if (Player.Get(Owner).Role is Scp953Role role)
+                new CodeInstruction(OpCodes.Ldarg_0).MoveLabelsFrom(call),
+                new(OpCodes.Call, PropertyGetter(original.DeclaringType, nameof(Scp953EssenceController.Owner))),
+                new(OpCodes.Call, Method(typeof(Player), nameof(Player.Get), new[] { typeof(ReferenceHub) })),
+                new(OpCodes.Callvirt, PropertyGetter(typeof(Player), nameof(Player.Role))),
+                new(OpCodes.Isinst, typeof(Scp953Role)),
+                new(OpCodes.Dup),
+                new(OpCodes.Stloc, role),
+                new(OpCodes.Brfalse, apply),
+
+                // role.NextEssenceGainReason = reason;
+                new(OpCodes.Ldloc, role),
+                new(OpCodes.Ldc_I4, (int)reason),
+                new(OpCodes.Callvirt, setReason),
             });
+            call.WithLabels(apply);
 
             for (int z = 0; z < newInstructions.Count; z++)
                 yield return newInstructions[z];

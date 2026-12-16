@@ -7,7 +7,6 @@
 
 namespace Exiled.Events.Patches.Events.Scp953
 {
-    using System;
     using System.Collections.Generic;
     using System.Reflection.Emit;
 
@@ -32,27 +31,9 @@ namespace Exiled.Events.Patches.Events.Scp953
     [HarmonyPatch(typeof(EssenceStat), nameof(EssenceStat.AddAmount), new[] { typeof(float) })]
     internal static class GainingEssence
     {
-        /// <summary>
-        /// Gets or sets the source of the next call to <see cref="EssenceStat.AddAmount(float)"/>.
-        /// </summary>
-        [field: ThreadStatic]
-        internal static EssenceGainReason NextReason { get; set; }
-
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator)
         {
             List<CodeInstruction> newInstructions = ListPool<CodeInstruction>.Pool.Get(instructions);
-
-            LocalBuilder reason = generator.DeclareLocal(typeof(EssenceGainReason));
-            newInstructions.InsertRange(0, new CodeInstruction[]
-            {
-                // EssenceGainReason reason = NextReason;
-                new(OpCodes.Call, PropertyGetter(typeof(GainingEssence), nameof(NextReason))),
-                new(OpCodes.Stloc, reason),
-
-                // NextReason = EssenceGainReason.Unknown;
-                new(OpCodes.Ldc_I4_0),
-                new(OpCodes.Call, PropertySetter(typeof(GainingEssence), nameof(NextReason))),
-            });
 
             // if (amount > 0f)
             int index = newInstructions.FindIndex(i => i.opcode == OpCodes.Ble_Un_S || i.opcode == OpCodes.Ble_Un) + 1;
@@ -62,13 +43,13 @@ namespace Exiled.Events.Patches.Events.Scp953
 
             newInstructions.InsertRange(index, new CodeInstruction[]
             {
-                // GainingEssenceEventArgs ev = new(Player.Get(Hub), amount, true, reason);
+                // GainingEssenceEventArgs ev = new(Player.Get(Hub), amount, true);
                 new(OpCodes.Ldarg_0),
                 new(OpCodes.Call, PropertyGetter(typeof(StatBase), nameof(StatBase.Hub))),
                 new(OpCodes.Call, Method(typeof(Player), nameof(Player.Get), new[] { typeof(ReferenceHub) })),
                 new(OpCodes.Ldarg_1),
                 new(OpCodes.Ldc_I4_1),
-                new(OpCodes.Ldloc, reason),
+                new(OpCodes.Ldc_I4, (int)EssenceGainReason.Unknown),
                 new(OpCodes.Newobj, GetDeclaredConstructors(typeof(GainingEssenceEventArgs))[0]),
                 new(OpCodes.Dup),
                 new(OpCodes.Stloc, ev),
