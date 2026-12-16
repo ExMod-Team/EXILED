@@ -78,6 +78,11 @@ namespace Exiled.Events.Handlers
         public static Event<StartedFoxHuntEventArgs> StartedFoxHunt { get; set; } = new();
 
         /// <summary>
+        /// Invoked before SCP-953 gains essence, including passive regeneration.
+        /// </summary>
+        public static Event<GainingEssenceEventArgs> GainingEssence { get; set; } = new();
+
+        /// <summary>
         /// Raises the <see cref="ChangingDisguise"/> event.
         /// </summary>
         /// <param name="ev">The <see cref="ChangingDisguiseEventArgs"/> instance.</param>
@@ -148,5 +153,11 @@ namespace Exiled.Events.Handlers
         /// </summary>
         /// <param name="ev">The <see cref="StartedFoxHuntEventArgs"/> instance.</param>
         public static void OnStartedFoxHunt(StartedFoxHuntEventArgs ev) => StartedFoxHunt.InvokeSafely(ev);
+
+        /// <summary>
+        /// Raises the <see cref="GainingEssence"/> event.
+        /// </summary>
+        /// <param name="ev">The <see cref="GainingEssenceEventArgs"/> instance.</param>
+        public static void OnGainingEssence(GainingEssenceEventArgs ev) => GainingEssence.InvokeSafely(ev);
     }
 }
