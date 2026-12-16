@@ -38,6 +38,26 @@ namespace Exiled.Events.Handlers
         public static Event<PounceStateChangedEventArgs> PounceStateChanged { get; set; } = new();
 
         /// <summary>
+        /// Invoked before SCP-953 damages a player with a slash or a pounce.
+        /// </summary>
+        public static Event<AttackingEventArgs> Attacking { get; set; } = new();
+
+        /// <summary>
+        /// Invoked after SCP-953 successfully damages a player with a slash or a pounce.
+        /// </summary>
+        public static Event<AttackedEventArgs> Attacked { get; set; } = new();
+
+        /// <summary>
+        /// Invoked before SCP-953 grabs a player during a pounce.
+        /// </summary>
+        public static Event<GrapplingEventArgs> Grappling { get; set; } = new();
+
+        /// <summary>
+        /// Invoked after SCP-953 grabs a player during a pounce.
+        /// </summary>
+        public static Event<GrappledEventArgs> Grappled { get; set; } = new();
+
+        /// <summary>
         /// Raises the <see cref="ChangingDisguise"/> event.
         /// </summary>
         /// <param name="ev">The <see cref="ChangingDisguiseEventArgs"/> instance.</param>
@@ -60,5 +80,29 @@ namespace Exiled.Events.Handlers
         /// </summary>
         /// <param name="ev">The <see cref="PounceStateChangedEventArgs"/> instance.</param>
         public static void OnPounceStateChanged(PounceStateChangedEventArgs ev) => PounceStateChanged.InvokeSafely(ev);
+
+        /// <summary>
+        /// Raises the <see cref="Attacking"/> event.
+        /// </summary>
+        /// <param name="ev">The <see cref="AttackingEventArgs"/> instance.</param>
+        public static void OnAttacking(AttackingEventArgs ev) => Attacking.InvokeSafely(ev);
+
+        /// <summary>
+        /// Raises the <see cref="Attacked"/> event.
+        /// </summary>
+        /// <param name="ev">The <see cref="AttackedEventArgs"/> instance.</param>
+        public static void OnAttacked(AttackedEventArgs ev) => Attacked.InvokeSafely(ev);
+
+        /// <summary>
+        /// Raises the <see cref="Grappling"/> event.
+        /// </summary>
+        /// <param name="ev">The <see cref="GrapplingEventArgs"/> instance.</param>
+        public static void OnGrappling(GrapplingEventArgs ev) => Grappling.InvokeSafely(ev);
+
+        /// <summary>
+        /// Raises the <see cref="Grappled"/> event.
+        /// </summary>
+        /// <param name="ev">The <see cref="GrappledEventArgs"/> instance.</param>
+        public static void OnGrappled(GrappledEventArgs ev) => Grappled.InvokeSafely(ev);
     }
 }
