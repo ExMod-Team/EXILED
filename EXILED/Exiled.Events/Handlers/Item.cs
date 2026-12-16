@@ -40,7 +40,7 @@ namespace Exiled.Events.Handlers
         public static Event<ReceivingPreferenceEventArgs> ReceivingPreference { get; set; } = new();
 
         /// <summary>
-        /// Invoked before a pickup triggers a metal gate alarm.
+        /// Invoked when a metal gate checks a pickup or an alarm is requested for that pickup.
         /// </summary>
         public static Event<PickupTriggeringMetalGateEventArgs> PickupTriggeringMetalGate { get; set; } = new();
 
@@ -179,7 +179,7 @@ namespace Exiled.Events.Handlers
         }
 
         /// <summary>
-        /// Called before a pickup triggers a metal gate alarm.
+        /// Called when a metal gate checks a pickup or an alarm is requested for that pickup.
         /// </summary>
         /// <param name="ev">The <see cref="PickupTriggeringMetalGateEventArgs"/> instance.</param>
         public static void OnPickupTriggeringMetalGate(PickupTriggeringMetalGateEventArgs ev) => PickupTriggeringMetalGate.InvokeSafely(ev);

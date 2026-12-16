@@ -15,7 +15,7 @@ namespace Exiled.Events.EventArgs.Interfaces
     public interface IMetalGateEvent : IExiledEvent
     {
         /// <summary>
-        /// Gets the gate about to sound its alarm.
+        /// Gets the metal gate involved in the event.
         /// </summary>
         MetalGate MetalGate { get; }
     }

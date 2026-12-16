@@ -10,6 +10,7 @@ namespace Exiled.API.Features.Hazards
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using System.Runtime.CompilerServices;
 
     using Exiled.API.Features.Core;
     using Exiled.API.Features.Pickups;
@@ -190,15 +191,17 @@ namespace Exiled.API.Features.Hazards
         public void Trigger() => Base.ServerActivateAlarm(null);
 
         /// <summary>
-        /// Requests an alarm for a player without running the detection checks.
+        /// Requests a cancellable alarm for a player without running the detection checks.
         /// </summary>
         /// <param name="player">The player triggering the alarm.</param>
+        [MethodImpl(MethodImplOptions.NoInlining)]
         public void Trigger(Player player) => Base.ServerActivateAlarm(player.ReferenceHub);
 
         /// <summary>
-        /// Requests an alarm for a pickup without running the detection checks.
+        /// Requests a cancellable alarm for a pickup without running the detection checks.
         /// </summary>
         /// <param name="pickup">The pickup triggering the alarm.</param>
+        [MethodImpl(MethodImplOptions.NoInlining)]
         public void Trigger(Pickup pickup) => Base.ServerActivateAlarm(pickup.Base);
     }
 }

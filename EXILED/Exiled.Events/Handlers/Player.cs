@@ -395,7 +395,7 @@ namespace Exiled.Events.Handlers
         public static Event<InteractingLockerEventArgs> InteractingLocker { get; set; } = new();
 
         /// <summary>
-        /// Invoked before a player triggers a metal gate alarm.
+        /// Invoked when a metal gate checks a player or an alarm is requested for that player.
         /// </summary>
         public static Event<TriggeringMetalGateEventArgs> TriggeringMetalGate { get; set; } = new();
 
@@ -1305,7 +1305,7 @@ namespace Exiled.Events.Handlers
         }
 
         /// <summary>
-        /// Called before a player triggers a metal gate alarm.
+        /// Called when a metal gate checks a player or an alarm is requested for that player.
         /// </summary>
         /// <param name="ev">The <see cref="TriggeringMetalGateEventArgs"/> instance.</param>
         public static void OnTriggeringMetalGate(TriggeringMetalGateEventArgs ev) => TriggeringMetalGate.InvokeSafely(ev);

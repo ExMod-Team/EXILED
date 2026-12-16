@@ -12,7 +12,7 @@ namespace Exiled.Events.EventArgs.Item
     using Exiled.Events.EventArgs.Interfaces;
 
     /// <summary>
-    /// Contains information about a pickup triggering a metal gate before the server sends the alarm.
+    /// Contains information about a metal gate checking a pickup or receiving a manual alarm request.
     /// </summary>
     public class PickupTriggeringMetalGateEventArgs : IPickupEvent, IMetalGateEvent, IDeniableEvent
     {
@@ -35,7 +35,10 @@ namespace Exiled.Events.EventArgs.Item
         /// <inheritdoc/>
         public MetalGate MetalGate { get; }
 
-        /// <inheritdoc/>
+        /// <summary>
+        /// Gets or sets a value indicating whether the gate should sound its alarm.
+        /// Defaults to the detection result, or <see langword="true"/> for a manual alarm.
+        /// </summary>
         public bool IsAllowed { get; set; }
     }
 }
