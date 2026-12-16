@@ -48,8 +48,8 @@ namespace Exiled.API.Enums
         KillAssist,
 
         /// <summary>
-        /// A plugin calls <see cref="Features.Roles.Scp953Role.AddEssence"/>.
+        /// Essence is granted through <see cref="Features.Roles.Scp953Role.AddEssence"/>.
         /// </summary>
-        Plugin,
+        Custom,
     }
 }

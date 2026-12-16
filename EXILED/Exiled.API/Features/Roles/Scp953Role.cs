@@ -386,7 +386,7 @@ namespace Exiled.API.Features.Roles
         /// Adds essence using the game's regeneration and capacity rules.
         /// </summary>
         /// <param name="amount">The amount to add. Negative values drain essence.</param>
-        /// <remarks>Positive amounts raise GainingEssence with <see cref="Enums.EssenceGainReason.Plugin"/>.</remarks>
+        /// <remarks>Positive amounts raise GainingEssence with <see cref="Enums.EssenceGainReason.Custom"/>.</remarks>
         [MethodImpl(MethodImplOptions.NoInlining)]
         public void AddEssence(float amount) => EssenceStat.AddAmount(amount);
 

@@ -40,7 +40,7 @@ namespace Exiled.Events.Patches.Events.Scp953
             [Method(typeof(Scp953GrappleHandler), nameof(Scp953GrappleHandler.ServerProcessHit))] = EssenceGainReason.PounceKill,
             [Method(typeof(Scp953GrappleHandler), nameof(Scp953GrappleHandler.ServerProcessDecision))] = EssenceGainReason.GrappleKill,
             [Method(typeof(Scp953KillAssistTracker), nameof(Scp953KillAssistTracker.OnKillAssist))] = EssenceGainReason.KillAssist,
-            [Method(typeof(Scp953Role), nameof(Scp953Role.AddEssence))] = EssenceGainReason.Plugin,
+            [Method(typeof(Scp953Role), nameof(Scp953Role.AddEssence))] = EssenceGainReason.Custom,
         };
 
         private static IEnumerable<MethodBase> TargetMethods() => Reasons.Keys;
