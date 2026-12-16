@@ -7,6 +7,8 @@
 
 namespace Exiled.API.Features.Roles
 {
+    using Exiled.API.Interfaces;
+
     using PlayerRoles;
     using PlayerRoles.ChaosCar;
     using PlayerRoles.Subroutines;
@@ -18,7 +20,7 @@ namespace Exiled.API.Features.Roles
     /// <summary>
     /// Represents the drivable Chaos Insurgency car.
     /// </summary>
-    public class ChaosCarRole : Role
+    public class ChaosCarRole : Role, IWorldSpace
     {
         /// <summary>
         /// Initializes a new instance of the <see cref="ChaosCarRole"/> class.
@@ -29,6 +31,7 @@ namespace Exiled.API.Features.Roles
         {
             Base = baseRole;
             Settings = SubroutineModule.GetSubroutine<ChaosCarSettings>();
+            Synchronizer = SubroutineModule.GetSubroutine<ChaosCarSynchronizer>();
         }
 
         /// <inheritdoc/>
@@ -50,10 +53,48 @@ namespace Exiled.API.Features.Roles
         public ChaosCarSettings Settings { get; }
 
         /// <summary>
-        /// Gets the last frame reported by the driver, or the default frame before the first update.
-        /// The pose is relative to the car's parent transform.
+        /// Gets the car's movement synchronizer.
         /// </summary>
-        public ChaosCarFrame LastFrame { get; internal set; }
+        public ChaosCarSynchronizer Synchronizer { get; }
+
+        /// <summary>
+        /// Gets the last frame reported by the driver.
+        /// Before the first update, the frame uses the car's spawn pose with no braking or steering.
+        /// </summary>
+        public ChaosCarFrame LastFrame => Synchronizer._frameToSend;
+
+        /// <summary>
+        /// Gets a value indicating whether the driver is braking.
+        /// </summary>
+        public bool IsBraking => LastFrame.IsBraking;
+
+        /// <summary>
+        /// Gets the steering angle in degrees.
+        /// </summary>
+        public float SteeringAngle => LastFrame.SteeringAngle;
+
+        /// <summary>
+        /// Gets the car's pose relative to its parent transform.
+        /// </summary>
+        public Pose LocalPose => LastFrame.Pose;
+
+        /// <summary>
+        /// Gets the car's pose in world space.
+        /// </summary>
+        public Pose WorldPose
+        {
+            get
+            {
+                Transform parent = Base._sharedInstance.parent;
+                return parent == null ? LocalPose : LocalPose.GetTransformedBy(parent);
+            }
+        }
+
+        /// <inheritdoc/>
+        public Vector3 Position => WorldPose.position;
+
+        /// <inheritdoc/>
+        public Quaternion Rotation => WorldPose.rotation;
 
         /// <summary>
         /// Gets or sets a value indicating whether the car can fly freely.
@@ -104,7 +145,7 @@ namespace Exiled.API.Features.Roles
             Settings.Scale = Mathf.Clamp(scale, ChaosCarSettings.ServerScaleRange.x, ChaosCarSettings.ServerScaleRange.y);
             Settings.MotorTorque = Mathf.Clamp(motorTorque, ChaosCarSettings.ServerMotorTorqueRange.x, ChaosCarSettings.ServerMotorTorqueRange.y);
             Settings.BrakeTorque = Mathf.Clamp(brakeTorque, ChaosCarSettings.ServerBrakeTorqueRange.x, ChaosCarSettings.ServerBrakeTorqueRange.y);
-            Settings.ServerSendRpc(true);
+            SendSettings();
         }
 
         /// <summary>
@@ -113,7 +154,12 @@ namespace Exiled.API.Features.Roles
         public void ResetSettings()
         {
             Settings.ResetObject();
-            Settings.ServerSendRpc(true);
+            SendSettings();
         }
+
+        /// <summary>
+        /// Sends the current driving settings to all ready clients.
+        /// </summary>
+        public void SendSettings() => Settings.ServerSendRpc(true);
     }
 }

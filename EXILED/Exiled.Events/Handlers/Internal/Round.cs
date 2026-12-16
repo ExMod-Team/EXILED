@@ -111,6 +111,9 @@ namespace Exiled.Events.Handlers.Internal
         /// <inheritdoc cref="Handlers.Player.OnSpawned(SpawnedEventArgs)" />
         public static void OnSpawned(SpawnedEventArgs ev)
         {
+            if (ev.Player.Role is ChaosCarRole car)
+                car.Synchronizer._frameToSend = new(car.Base._sharedInstance, false, 0f);
+
             foreach (Player viewer in Player.Enumerable.Where(p => !p.IsNPC && !p.IsHost))
             {
                 if (viewer.FakeRoles.TryGetValue(ev.Player, out RoleData existing) && !existing.DataAuthority.HasFlag(RoleData.Authority.Persist))
