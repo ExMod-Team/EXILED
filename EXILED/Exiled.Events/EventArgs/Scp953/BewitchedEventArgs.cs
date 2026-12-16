@@ -13,8 +13,6 @@ namespace Exiled.Events.EventArgs.Scp953
     using Exiled.API.Features;
     using Exiled.Events.EventArgs.Interfaces;
 
-    using PlayerRoles.PlayableScps.Scp953;
-
     using Scp953Role = API.Features.Roles.Scp953Role;
 
     /// <summary>
@@ -26,21 +24,12 @@ namespace Exiled.Events.EventArgs.Scp953
         /// Initializes a new instance of the <see cref="BewitchedEventArgs"/> class.
         /// </summary>
         /// <param name="player"><inheritdoc cref="Player"/></param>
-        /// <param name="targets"><inheritdoc cref="Targets"/></param>
-        public BewitchedEventArgs(Player player, IReadOnlyCollection<Player> targets)
+        /// <param name="targets">The recipients of the Bewitch RPC, including SCP-953.</param>
+        public BewitchedEventArgs(Player player, HashSet<ReferenceHub> targets)
         {
             Player = player;
             Scp953 = player.Role.As<Scp953Role>();
-            Targets = targets;
-        }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="BewitchedEventArgs"/> class.
-        /// </summary>
-        /// <param name="ability">The ability that applied the effects.</param>
-        internal BewitchedEventArgs(Scp953BewitchAbility ability)
-            : this(Player.Get(ability.Owner), ability._serverJumpscareSendFilter.Where(hub => hub != ability.Owner).Select(Player.Get).ToList())
-        {
+            Targets = targets.Where(hub => hub != player.ReferenceHub).Select(Player.Get).ToList();
         }
 
         /// <inheritdoc/>

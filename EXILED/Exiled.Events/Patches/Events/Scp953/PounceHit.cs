@@ -56,11 +56,20 @@ namespace Exiled.Events.Patches.Events.Scp953
             newInstructions[hit + 1].WithLabels(storeResult);
             newInstructions.InsertRange(hit + 1, new CodeInstruction[]
             {
-                // if (hit) Handlers.Scp953.OnAttacked(new AttackedEventArgs(attack));
+                // if (!hit) goto storeResult;
                 new(OpCodes.Dup),
                 new(OpCodes.Brfalse, storeResult),
+
+                // Handlers.Scp953.OnAttacked(new AttackedEventArgs(attack.Player, attack.Target, attack.DamageType, attack.Damage));
                 new(OpCodes.Ldloc, attack),
-                new(OpCodes.Newobj, Constructor(typeof(AttackedEventArgs), new[] { typeof(AttackingEventArgs) })),
+                new(OpCodes.Callvirt, PropertyGetter(typeof(AttackingEventArgs), nameof(AttackingEventArgs.Player))),
+                new(OpCodes.Ldloc, attack),
+                new(OpCodes.Callvirt, PropertyGetter(typeof(AttackingEventArgs), nameof(AttackingEventArgs.Target))),
+                new(OpCodes.Ldloc, attack),
+                new(OpCodes.Callvirt, PropertyGetter(typeof(AttackingEventArgs), nameof(AttackingEventArgs.DamageType))),
+                new(OpCodes.Ldloc, attack),
+                new(OpCodes.Callvirt, PropertyGetter(typeof(AttackingEventArgs), nameof(AttackingEventArgs.Damage))),
+                new(OpCodes.Newobj, GetDeclaredConstructors(typeof(AttackedEventArgs))[0]),
                 new(OpCodes.Call, Method(typeof(Handlers.Scp953), nameof(Handlers.Scp953.OnAttacked))),
             });
 

@@ -7,6 +7,7 @@
 
 namespace Exiled.Events.Patches.Events.Scp953
 {
+    using System;
     using System.Collections.Generic;
     using System.Reflection.Emit;
 
@@ -19,6 +20,8 @@ namespace Exiled.Events.Patches.Events.Scp953
 
     using PlayerRoles.PlayableScps.Scp953;
     using PlayerRoles.Subroutines;
+
+    using PlayerStatsSystem;
 
     using static HarmonyLib.AccessTools;
 
@@ -37,18 +40,29 @@ namespace Exiled.Events.Patches.Events.Scp953
             LocalBuilder ev = generator.DeclareLocal(typeof(AttackingEventArgs));
             Label returnLabel = generator.DefineLabel();
             Label attacked = generator.DefineLabel();
-            newInstructions[newInstructions.Count - 1].WithLabels(returnLabel);
+
+            // if (!LastAttackResult.HasFlag(AttackResult.AttackedPlayer)) return;
+            int index = newInstructions.FindIndex(i => i.Calls(Method(typeof(Enum), nameof(Enum.HasFlag)))) + 2;
+            newInstructions[index].WithLabels(returnLabel);
 
             // if (UsingDisguiseAttack) goto attacked;
-            int index = newInstructions.FindIndex(i => i.Calls(PropertyGetter(typeof(Scp953SlashAbility), nameof(Scp953SlashAbility.UsingDisguiseAttack))));
-            newInstructions[index + 2] = new CodeInstruction(OpCodes.Br, attacked);
+            index = newInstructions.FindIndex(index + 1, i => i.opcode == OpCodes.Ret);
+            newInstructions[index] = new CodeInstruction(OpCodes.Br, attacked);
 
             // _essenceStat.AddAmount(EssenceGainPerHit);
-            newInstructions.InsertRange(newInstructions.Count - 1, new[]
+            index = newInstructions.FindIndex(i => i.Calls(Method(typeof(StatBase), nameof(StatBase.AddAmount), new[] { typeof(float) })));
+            newInstructions.InsertRange(index + 1, new[]
             {
-                // Handlers.Scp953.OnAttacked(new AttackedEventArgs(ev));
+                // Handlers.Scp953.OnAttacked(new AttackedEventArgs(ev.Player, ev.Target, ev.DamageType, ev.Damage));
                 new CodeInstruction(OpCodes.Ldloc, ev).WithLabels(attacked),
-                new(OpCodes.Newobj, Constructor(typeof(AttackedEventArgs), new[] { typeof(AttackingEventArgs) })),
+                new(OpCodes.Callvirt, PropertyGetter(typeof(AttackingEventArgs), nameof(AttackingEventArgs.Player))),
+                new(OpCodes.Ldloc, ev),
+                new(OpCodes.Callvirt, PropertyGetter(typeof(AttackingEventArgs), nameof(AttackingEventArgs.Target))),
+                new(OpCodes.Ldloc, ev),
+                new(OpCodes.Callvirt, PropertyGetter(typeof(AttackingEventArgs), nameof(AttackingEventArgs.DamageType))),
+                new(OpCodes.Ldloc, ev),
+                new(OpCodes.Callvirt, PropertyGetter(typeof(AttackingEventArgs), nameof(AttackingEventArgs.Damage))),
+                new(OpCodes.Newobj, GetDeclaredConstructors(typeof(AttackedEventArgs))[0]),
                 new(OpCodes.Call, Method(typeof(Handlers.Scp953), nameof(Handlers.Scp953.OnAttacked))),
             });
 

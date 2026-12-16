@@ -35,15 +35,6 @@ namespace Exiled.Events.EventArgs.Scp953
             Damage = damage;
         }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="AttackedEventArgs"/> class.
-        /// </summary>
-        /// <param name="ev">The attack that dealt damage.</param>
-        internal AttackedEventArgs(AttackingEventArgs ev)
-            : this(ev.Player, ev.Target, ev.DamageType, ev.Damage)
-        {
-        }
-
         /// <inheritdoc/>
         public Player Player { get; }
 

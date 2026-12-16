@@ -26,6 +26,8 @@ namespace Exiled.API.Features.Roles
     /// </summary>
     public class Scp953Role : FpcRole, ISubroutinedScpRole, IHumeShieldRole, ISpawnableScp
     {
+        private (Scp953RoleDisguise Disguise, string Nickname) pendingNickname;
+
         /// <summary>
         /// Initializes a new instance of the <see cref="Scp953Role"/> class.
         /// </summary>
@@ -269,9 +271,82 @@ namespace Exiled.API.Features.Roles
         public bool IsLastScpStanding => EssenceController.IsLastScpStanding;
 
         /// <summary>
+        /// Gets or sets the round time in seconds at which essence regeneration becomes available before the first reveal.
+        /// </summary>
+        public float RegenerationActivateCountdown
+        {
+            get => EssenceController.RegenerationActivateCountdown;
+            set => EssenceController.RegenerationActivateCountdown = value;
+        }
+
+        /// <summary>
         /// Gets the regeneration settings currently used by SCP-953.
         /// </summary>
         public Scp953EssenceController.RegenerationSettings RegenerationSettings => EssenceController.CurRegenSettings;
+
+        /// <summary>
+        /// Gets the regeneration settings used while other SCPs are alive.
+        /// </summary>
+        public Scp953EssenceController.RegenerationSettings NormalRegenerationSettings => EssenceController.NormalRegenerationSettings;
+
+        /// <summary>
+        /// Gets the regeneration settings used when SCP-953 is the last remaining SCP.
+        /// </summary>
+        public Scp953EssenceController.RegenerationSettings AloneRegenerationSettings => EssenceController.AloneRegenerationSettings;
+
+        /// <summary>
+        /// Gets or sets the essence lost per second while revealed outside Fox Hunt.
+        /// </summary>
+        public float RevealedDecayPerSecond
+        {
+            get => EssenceController.RevealedDecayPerSecond;
+            set => EssenceController.RevealedDecayPerSecond = value;
+        }
+
+        /// <summary>
+        /// Gets or sets the essence lost per second during Fox Hunt.
+        /// </summary>
+        public float HuntingDecayPerSecond
+        {
+            get => EssenceController.HuntingDecayPerSecond;
+            set => EssenceController.HuntingDecayPerSecond = value;
+        }
+
+        /// <summary>
+        /// Gets or sets the essence lost per second above the passive regeneration cap while disguised and idle.
+        /// </summary>
+        public float IdleDecayPerSecond
+        {
+            get => EssenceController.IdleDecayPerSecond;
+            set => EssenceController.IdleDecayPerSecond = value;
+        }
+
+        /// <summary>
+        /// Gets or sets the time in seconds after the last essence gain before idle decay starts.
+        /// </summary>
+        public float IdleDecayTimeThreshold
+        {
+            get => EssenceController.IdleDecayTimeThreshold;
+            set => EssenceController.IdleDecayTimeThreshold = value;
+        }
+
+        /// <summary>
+        /// Gets or sets the fraction of maximum essence retained during revealed decay as the last remaining SCP.
+        /// </summary>
+        public float LastStandingDecayCap
+        {
+            get => EssenceController.LastStandingDecayCap;
+            set => EssenceController.LastStandingDecayCap = value;
+        }
+
+        /// <summary>
+        /// Gets or sets the distance in meters at which humans contribute to essence regeneration.
+        /// </summary>
+        public float HumanDetectionDistanceMeters
+        {
+            get => EssenceController.HumanDetectionDistanceMeters;
+            set => EssenceController.HumanDetectionDistanceMeters = value;
+        }
 
         /// <summary>
         /// Gets the bonus essence per second from nearby humans before the regeneration cap is applied.
@@ -325,49 +400,55 @@ namespace Exiled.API.Features.Roles
         public new Scp953GameRole Base { get; }
 
         /// <summary>
+        /// Forces a registered disguise without checking unlocks or cooldowns, spending essence, or raising ChangingDisguise.
+        /// </summary>
+        /// <param name="role">The role to impersonate, or <see cref="RoleTypeId.Scp953"/> to reveal SCP-953.</param>
+        /// <param name="nickname">The nickname to display while disguised. Leave it unset to keep the game's choice.</param>
+        /// <returns>Whether the requested form was found and queued.</returns>
+        /// <remarks>
+        /// This replaces any queued request. The game can delay the transition until the current ability ends.
+        /// ChangedDisguise is raised only when the target form changes.
+        /// </remarks>
+        public bool Disguise(RoleTypeId role, string nickname = null)
+        {
+            foreach (Scp953DisguiseBase form in Scp953DisguiseRegistry.All)
+            {
+                if (form is Scp953RoleDisguise disguise && disguise.TargetRole == role)
+                    return TryChangeDisguise(disguise, nickname, force: true);
+            }
+
+            return false;
+        }
+
+        /// <summary>
         /// Tries to assume an unlocked disguise using the normal essence and cooldown requirements.
         /// </summary>
         /// <param name="role">The role to impersonate.</param>
         /// <param name="nickname">The nickname to display. Leave it unset to let the game choose an identity.</param>
         /// <returns>Whether the request was queued. The transition may finish later.</returns>
-        public bool TryDisguise(RoleTypeId role, string nickname = null)
-        {
-            if (!Scp953DisguiseRegistry.TryGetDisguise(role, out Scp953RoleDisguise disguise) || disguise is Scp953RevealForm || !TryChangeDisguise(disguise))
-                return false;
-
-            if (!string.IsNullOrEmpty(nickname))
-            {
-                // The game chooses the identity when it processes the queue, just before sending the RPC.
-                DisguiseController.DisguiseChanged += ApplyNickname;
-                Base.OnRoleDisabled += Unsubscribe;
-            }
-
-            return true;
-
-            void ApplyNickname(Scp953DisguiseBase previous, Scp953DisguiseBase current)
-            {
-                Unsubscribe(RoleTypeId.None);
-                if (current != disguise)
-                    return;
-
-                DisguiseController._stolenNickname = nickname;
-                DisguiseController.HasStolenNickname = true;
-            }
-
-            void Unsubscribe(RoleTypeId newRole)
-            {
-                DisguiseController.DisguiseChanged -= ApplyNickname;
-                Base.OnRoleDisabled -= Unsubscribe;
-            }
-        }
+        /// <remarks>
+        /// Valid requests go through <see cref="Scp953PolymorphicAbility.ServerRequestDisguise"/> and raise
+        /// ChangingDisguise with a <see langword="null"/> RequestType before spending essence.
+        /// </remarks>
+        public bool TryDisguise(RoleTypeId role, string nickname = null) =>
+            Scp953DisguiseRegistry.TryGetDisguise(role, out Scp953RoleDisguise disguise) &&
+            disguise is not Scp953RevealForm &&
+            TryChangeDisguise(disguise, nickname);
 
         /// <summary>
         /// Tries to assume another player's role, display name and unit using the normal disguise requirements.
         /// </summary>
         /// <param name="player">The player whose current identity to use.</param>
         /// <returns>Whether the request was queued.</returns>
+        /// <remarks>
+        /// Valid requests go through <see cref="Scp953PolymorphicAbility.ServerRequestDisguise"/> and raise
+        /// ChangingDisguise with a <see langword="null"/> RequestType before spending essence.
+        /// </remarks>
         public bool TryDisguise(Player player)
         {
+            if (player is null)
+                return false;
+
             Footprint identity = player.Footprint;
             if (!TryDisguise(identity.Role))
                 return false;
@@ -380,6 +461,10 @@ namespace Exiled.API.Features.Roles
         /// Tries to reveal SCP-953 using the normal essence and cooldown requirements.
         /// </summary>
         /// <returns>Whether the request was queued.</returns>
+        /// <remarks>
+        /// Valid requests go through <see cref="Scp953PolymorphicAbility.ServerRequestDisguise"/> and raise
+        /// ChangingDisguise with a <see langword="null"/> RequestType before spending essence.
+        /// </remarks>
         public bool TryReveal() => TryChangeDisguise(Scp953DisguiseRegistry.RevealForm);
 
         /// <summary>
@@ -397,14 +482,53 @@ namespace Exiled.API.Features.Roles
         /// <returns>The Spawn Chance.</returns>
         public float GetSpawnChance(List<RoleTypeId> alreadySpawned) => Base.GetSpawnChance(alreadySpawned);
 
-        private bool TryChangeDisguise(Scp953DisguiseBase disguise)
+        private bool TryChangeDisguise(Scp953RoleDisguise disguise, string nickname = null, bool force = false)
         {
-            // A second request for the same queued form must not replace its identity.
-            if (DisguiseController._queuedDisguise != null)
+            if (!force && DisguiseController._queuedDisguise != null)
                 return false;
 
-            PolymorphicAbility.ServerRequestDisguise(disguise);
-            return DisguiseController._queuedDisguise == disguise;
+            PolymorphicAbility.ServerRequestDisguise(disguise, useEssence: !force);
+            if (DisguiseController._queuedDisguise != disguise)
+                return false;
+
+            ClearPendingNickname();
+            if (disguise is Scp953RevealForm || string.IsNullOrEmpty(nickname))
+                return true;
+
+            if (disguise == DisguiseController.CurrentDisguise)
+            {
+                SetDisguiseNickname(nickname);
+                DisguiseController.ServerSendRpc(true);
+            }
+            else
+            {
+                pendingNickname = (disguise, nickname);
+                DisguiseController.DisguiseChanged += OnDisguiseChanged;
+                Base.OnRoleDisabled += ClearPendingNickname;
+            }
+
+            return true;
+        }
+
+        private void SetDisguiseNickname(string nickname)
+        {
+            DisguiseController._stolenNickname = nickname;
+            DisguiseController.HasStolenNickname = true;
+        }
+
+        private void OnDisguiseChanged(Scp953DisguiseBase previous, Scp953DisguiseBase current)
+        {
+            if (current == pendingNickname.Disguise)
+                SetDisguiseNickname(pendingNickname.Nickname);
+
+            ClearPendingNickname();
+        }
+
+        private void ClearPendingNickname(RoleTypeId newRole = RoleTypeId.None)
+        {
+            DisguiseController.DisguiseChanged -= OnDisguiseChanged;
+            Base.OnRoleDisabled -= ClearPendingNickname;
+            pendingNickname = default;
         }
     }
 }

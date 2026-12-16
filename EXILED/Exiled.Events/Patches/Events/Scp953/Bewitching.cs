@@ -72,9 +72,13 @@ namespace Exiled.Events.Patches.Events.Scp953
             // ServerSendRpc(_serverJumpscareSendFilter.Contains);
             newInstructions.InsertRange(newInstructions.Count - 1, new CodeInstruction[]
             {
-                // Handlers.Scp953.OnBewitched(new BewitchedEventArgs(this));
+                // Handlers.Scp953.OnBewitched(new BewitchedEventArgs(Player.Get(Owner), _serverJumpscareSendFilter));
                 new(OpCodes.Ldarg_0),
-                new(OpCodes.Newobj, Constructor(typeof(BewitchedEventArgs), new[] { typeof(Scp953BewitchAbility) })),
+                new(OpCodes.Call, PropertyGetter(typeof(StandardSubroutine<Scp953Role>), nameof(StandardSubroutine<Scp953Role>.Owner))),
+                new(OpCodes.Call, Method(typeof(Player), nameof(Player.Get), new[] { typeof(ReferenceHub) })),
+                new(OpCodes.Ldarg_0),
+                new(OpCodes.Ldfld, Field(typeof(Scp953BewitchAbility), nameof(Scp953BewitchAbility._serverJumpscareSendFilter))),
+                new(OpCodes.Newobj, GetDeclaredConstructors(typeof(BewitchedEventArgs))[0]),
                 new(OpCodes.Call, Method(typeof(Handlers.Scp953), nameof(Handlers.Scp953.OnBewitched))),
             });
 
