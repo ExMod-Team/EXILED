@@ -56,12 +56,15 @@ namespace Exiled.Events.EventArgs.Scp953
         public Scp953DisguiseBase NewDisguise { get; private set; }
 
         /// <summary>
-        /// Gets or sets the target role. Use <see cref="RoleTypeId.Scp953"/> to reveal SCP-953.
+        /// Gets or sets the target role, or <see cref="RoleTypeId.Scp953"/> when no role disguise is set.
         /// </summary>
-        /// <remarks>The game checks availability and essence requirements against the final role.</remarks>
+        /// <remarks>
+        /// Set this to <see cref="RoleTypeId.Scp953"/> to reveal SCP-953.
+        /// The game checks availability and essence requirements against the final form.
+        /// </remarks>
         public RoleTypeId NewRole
         {
-            get => NewDisguise is Scp953RoleDisguise disguise ? disguise.TargetRole : RoleTypeId.None;
+            get => NewDisguise is Scp953RoleDisguise disguise ? disguise.TargetRole : RoleTypeId.Scp953;
             set => NewDisguise = Scp953DisguiseRegistry.TryGetDisguise(value, out Scp953RoleDisguise disguise) ? disguise : null;
         }
 
