@@ -104,18 +104,10 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets or sets a value indicating whether this window is broken.
         /// </summary>
-        /// <remarks>Setting this to <see langword="false"/> restores the original <see cref="Health"/> if the window has none left.</remarks>
         public bool IsBroken
         {
             get => Base.IsBroken;
-            set
-            {
-                Base.IsBroken = value;
-
-                // Without any health left, the next hit would break the window again, no matter how weak it is.
-                if (!value && Base.Health <= 0)
-                    Base.Health = initialHealth;
-            }
+            set => Base.IsBroken = value;
         }
 
         /// <summary>
