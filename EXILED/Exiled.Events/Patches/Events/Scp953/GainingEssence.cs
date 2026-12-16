@@ -7,7 +7,6 @@
 
 namespace Exiled.Events.Patches.Events.Scp953
 {
-    using System;
     using System.Collections.Generic;
     using System.Reflection.Emit;
 
@@ -19,6 +18,8 @@ namespace Exiled.Events.Patches.Events.Scp953
     using HarmonyLib;
 
     using PlayerRoles.PlayableScps.Scp953;
+
+    using PlayerStatsSystem;
 
     using static HarmonyLib.AccessTools;
 
@@ -32,45 +33,48 @@ namespace Exiled.Events.Patches.Events.Scp953
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator)
         {
             List<CodeInstruction> newInstructions = ListPool<CodeInstruction>.Pool.Get(instructions);
-            try
+
+            // if (amount > 0f)
+            int index = newInstructions.FindIndex(i => i.opcode == OpCodes.Ble_Un_S || i.opcode == OpCodes.Ble_Un) + 1;
+            LocalBuilder ev = generator.DeclareLocal(typeof(GainingEssenceEventArgs));
+            Label returnLabel = generator.DefineLabel();
+            newInstructions[newInstructions.Count - 1].WithLabels(returnLabel);
+
+            newInstructions.InsertRange(index, new CodeInstruction[]
             {
-                // Only enter the positive amount branch, before the regeneration timestamp is updated.
-                int index = newInstructions.FindIndex(i => i.opcode == OpCodes.Ble_Un || i.opcode == OpCodes.Ble_Un_S);
-                if (index < 0 || !newInstructions[index + 1].IsLdarg(0))
-                    throw new InvalidOperationException("Could not find the SCP-953 essence gain branch.");
+                // GainingEssenceEventArgs ev = new(Player.Get(Hub), amount, true);
+                new(OpCodes.Ldarg_0),
+                new(OpCodes.Call, PropertyGetter(typeof(StatBase), nameof(StatBase.Hub))),
+                new(OpCodes.Call, Method(typeof(Player), nameof(Player.Get), new[] { typeof(ReferenceHub) })),
+                new(OpCodes.Ldarg_1),
+                new(OpCodes.Ldc_I4_1),
+                new(OpCodes.Newobj, GetDeclaredConstructors(typeof(GainingEssenceEventArgs))[0]),
+                new(OpCodes.Dup),
+                new(OpCodes.Stloc, ev),
 
-                Label returnLabel = generator.DefineLabel();
-                newInstructions[newInstructions.Count - 1].WithLabels(returnLabel);
+                // Handlers.Scp953.OnGainingEssence(ev);
+                new(OpCodes.Dup),
+                new(OpCodes.Call, Method(typeof(Handlers.Scp953), nameof(Handlers.Scp953.OnGainingEssence))),
 
-                newInstructions.InsertRange(
-                    index + 1,
-                    new CodeInstruction[]
-                    {
-                        // if (!CanGainEssence(this, ref amount)) return;
-                        new(OpCodes.Ldarg_0),
-                        new(OpCodes.Ldarga_S, (byte)1),
-                        new(OpCodes.Call, Method(typeof(GainingEssence), nameof(CanGainEssence))),
-                        new(OpCodes.Brfalse, returnLabel),
-                    });
+                // if (!ev.IsAllowed) return;
+                new(OpCodes.Callvirt, PropertyGetter(typeof(GainingEssenceEventArgs), nameof(GainingEssenceEventArgs.IsAllowed))),
+                new(OpCodes.Brfalse, returnLabel),
 
-                for (int z = 0; z < newInstructions.Count; z++)
-                    yield return newInstructions[z];
-            }
-            finally
-            {
-                ListPool<CodeInstruction>.Pool.Return(newInstructions);
-            }
-        }
+                // amount = ev.Amount;
+                new(OpCodes.Ldloc, ev),
+                new(OpCodes.Callvirt, PropertyGetter(typeof(GainingEssenceEventArgs), nameof(GainingEssenceEventArgs.Amount))),
+                new(OpCodes.Starg_S, (byte)1),
 
-        private static bool CanGainEssence(EssenceStat stat, ref float amount)
-        {
-            if (!Player.TryGet(stat.Hub, out Player player) || player.Role is not API.Features.Roles.Scp953Role)
-                return true;
+                // if (amount <= 0f) return;
+                new(OpCodes.Ldarg_1),
+                new(OpCodes.Ldc_R4, 0f),
+                new(OpCodes.Ble_Un, returnLabel),
+            });
 
-            GainingEssenceEventArgs ev = new(player, amount);
-            Handlers.Scp953.OnGainingEssence(ev);
-            amount = ev.Amount;
-            return ev.IsAllowed && amount > 0f && !float.IsInfinity(amount) && ev.Scp953.IsValid;
+            for (int z = 0; z < newInstructions.Count; z++)
+                yield return newInstructions[z];
+
+            ListPool<CodeInstruction>.Pool.Return(newInstructions);
         }
     }
 }

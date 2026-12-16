@@ -8,10 +8,14 @@
 namespace Exiled.Events.EventArgs.Scp953
 {
     using System.Collections.Generic;
+    using System.Linq;
 
     using Exiled.API.Features;
-    using Exiled.API.Features.Roles;
     using Exiled.Events.EventArgs.Interfaces;
+
+    using PlayerRoles.PlayableScps.Scp953;
+
+    using Scp953Role = API.Features.Roles.Scp953Role;
 
     /// <summary>
     /// Contains information after SCP-953 applies Bewitch to nearby targets.
@@ -28,6 +32,15 @@ namespace Exiled.Events.EventArgs.Scp953
             Player = player;
             Scp953 = player.Role.As<Scp953Role>();
             Targets = targets;
+        }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="BewitchedEventArgs"/> class.
+        /// </summary>
+        /// <param name="ability">The ability that applied the effects.</param>
+        internal BewitchedEventArgs(Scp953BewitchAbility ability)
+            : this(Player.Get(ability.Owner), ability._serverJumpscareSendFilter.Where(hub => hub != ability.Owner).Select(Player.Get).ToList())
+        {
         }
 
         /// <inheritdoc/>

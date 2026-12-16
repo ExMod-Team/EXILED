@@ -7,7 +7,6 @@
 
 namespace Exiled.Events.Patches.Events.Scp953
 {
-    using System;
     using System.Collections.Generic;
     using System.Reflection.Emit;
 
@@ -19,6 +18,7 @@ namespace Exiled.Events.Patches.Events.Scp953
     using HarmonyLib;
 
     using PlayerRoles.PlayableScps.Scp953;
+    using PlayerRoles.Subroutines;
 
     using static HarmonyLib.AccessTools;
 
@@ -33,73 +33,55 @@ namespace Exiled.Events.Patches.Events.Scp953
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator)
         {
             List<CodeInstruction> newInstructions = ListPool<CodeInstruction>.Pool.Get(instructions);
-            try
+
+            // _essence.AddAmount(-EssenceCost);
+            int index = newInstructions.FindIndex(i => i.LoadsField(Field(typeof(Scp953BewitchAbility), nameof(Scp953BewitchAbility._essence)))) - 1;
+            Label activate = generator.DefineLabel();
+            CodeInstruction spendEssence = newInstructions[index];
+
+            newInstructions.InsertRange(index, new[]
             {
-                int index = newInstructions.FindIndex(i => i.LoadsField(Field(typeof(Scp953BewitchAbility), nameof(Scp953BewitchAbility._essence)))) - 1;
-                if (index < 0 || !newInstructions[index].IsLdarg(0))
-                    throw new InvalidOperationException("Could not find the SCP-953 Bewitch cost.");
+                // BewitchingEventArgs ev = new(Player.Get(Owner), true);
+                new CodeInstruction(OpCodes.Ldarg_0).MoveLabelsFrom(spendEssence),
+                new(OpCodes.Call, PropertyGetter(typeof(StandardSubroutine<Scp953Role>), nameof(StandardSubroutine<Scp953Role>.Owner))),
+                new(OpCodes.Call, Method(typeof(Player), nameof(Player.Get), new[] { typeof(ReferenceHub) })),
+                new(OpCodes.Ldc_I4_1),
+                new(OpCodes.Newobj, GetDeclaredConstructors(typeof(BewitchingEventArgs))[0]),
 
-                Label returnLabel = generator.DefineLabel();
-                newInstructions[newInstructions.Count - 1].WithLabels(returnLabel);
+                // Handlers.Scp953.OnBewitching(ev);
+                new(OpCodes.Dup),
+                new(OpCodes.Call, Method(typeof(Handlers.Scp953), nameof(Handlers.Scp953.OnBewitching))),
 
-                // After the server check, before spending essence, revealing or starting the cooldown.
-                newInstructions.InsertRange(
-                    index,
-                    new[]
-                    {
-                        new CodeInstruction(OpCodes.Ldarg_0).MoveLabelsFrom(newInstructions[index]),
-                        new(OpCodes.Call, Method(typeof(Bewitching), nameof(CanBewitch))),
-                        new(OpCodes.Brfalse, returnLabel),
-                    });
+                // if (ev.IsAllowed) goto activate;
+                new(OpCodes.Callvirt, PropertyGetter(typeof(BewitchingEventArgs), nameof(BewitchingEventArgs.IsAllowed))),
+                new(OpCodes.Brtrue, activate),
 
-                // The server has finished applying effects and sending the jumpscare RPC.
-                newInstructions.InsertRange(
-                    newInstructions.Count - 1,
-                    new CodeInstruction[]
-                    {
-                        new(OpCodes.Ldarg_0),
-                        new(OpCodes.Call, Method(typeof(Bewitching), nameof(OnBewitched))),
-                    });
+                // IsKeyHeld = false;
+                new(OpCodes.Ldarg_0),
+                new(OpCodes.Ldc_I4_0),
+                new(OpCodes.Callvirt, PropertySetter(typeof(KeySyncSubroutine<Scp953Role>), nameof(Scp953BewitchAbility.IsKeyHeld))),
 
-                for (int z = 0; z < newInstructions.Count; z++)
-                    yield return newInstructions[z];
-            }
-            finally
+                // KeyHeldTime = 0f;
+                new(OpCodes.Ldarg_0),
+                new(OpCodes.Ldc_R4, 0f),
+                new(OpCodes.Call, PropertySetter(typeof(KeySubroutine<Scp953Role>), nameof(Scp953BewitchAbility.KeyHeldTime))),
+                new(OpCodes.Ret),
+            });
+            spendEssence.WithLabels(activate);
+
+            // ServerSendRpc(_serverJumpscareSendFilter.Contains);
+            newInstructions.InsertRange(newInstructions.Count - 1, new CodeInstruction[]
             {
-                ListPool<CodeInstruction>.Pool.Return(newInstructions);
-            }
-        }
+                // Handlers.Scp953.OnBewitched(new BewitchedEventArgs(this));
+                new(OpCodes.Ldarg_0),
+                new(OpCodes.Newobj, Constructor(typeof(BewitchedEventArgs), new[] { typeof(Scp953BewitchAbility) })),
+                new(OpCodes.Call, Method(typeof(Handlers.Scp953), nameof(Handlers.Scp953.OnBewitched))),
+            });
 
-        private static bool CanBewitch(Scp953BewitchAbility ability)
-        {
-            BewitchingEventArgs ev = new(Player.Get(ability.Owner));
-            Handlers.Scp953.OnBewitching(ev);
-            if (!ev.Scp953.IsValid)
-                return false;
+            for (int z = 0; z < newInstructions.Count; z++)
+                yield return newInstructions[z];
 
-            if (ev.IsAllowed)
-                return true;
-
-            // Consume the held input so a denial does not trigger again on every update.
-            ability.IsKeyHeld = false;
-            ability.KeyHeldTime = 0f;
-            return false;
-        }
-
-        private static void OnBewitched(Scp953BewitchAbility ability)
-        {
-            if (!Handlers.Scp953.Bewitched.Patched || ability.Role.Pooled)
-                return;
-
-            // The owner receives the sound as well, but is not a target of the effects.
-            List<Player> targets = new();
-            foreach (ReferenceHub hub in ability._serverJumpscareSendFilter)
-            {
-                if (hub != ability.Owner && Player.TryGet(hub, out Player target))
-                    targets.Add(target);
-            }
-
-            Handlers.Scp953.OnBewitched(new BewitchedEventArgs(Player.Get(ability.Owner), targets));
+            ListPool<CodeInstruction>.Pool.Return(newInstructions);
         }
     }
 }

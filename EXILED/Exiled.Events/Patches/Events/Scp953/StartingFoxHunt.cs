@@ -7,7 +7,6 @@
 
 namespace Exiled.Events.Patches.Events.Scp953
 {
-    using System;
     using System.Collections.Generic;
     using System.Reflection.Emit;
 
@@ -20,6 +19,7 @@ namespace Exiled.Events.Patches.Events.Scp953
 
     using PlayerRoles;
     using PlayerRoles.PlayableScps.Scp953;
+    using PlayerRoles.Subroutines;
 
     using static HarmonyLib.AccessTools;
 
@@ -33,45 +33,41 @@ namespace Exiled.Events.Patches.Events.Scp953
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator)
         {
             List<CodeInstruction> newInstructions = ListPool<CodeInstruction>.Pool.Get(instructions);
-            try
+
+            // IsHunting.TargetState = value;
+            int index = newInstructions.FindIndex(i => i.Calls(PropertySetter(typeof(SmoothBoolean), nameof(SmoothBoolean.TargetState)))) - 3;
+            Label setState = generator.DefineLabel();
+            Label returnLabel = generator.DefineLabel();
+
+            newInstructions[newInstructions.Count - 1].WithLabels(returnLabel);
+            CodeInstruction assignment = newInstructions[index];
+            newInstructions.InsertRange(index, new[]
             {
-                // Reuse the game's validated target state immediately before IsHunting.TargetState = value.
-                int index = newInstructions.FindIndex(i => i.Calls(PropertySetter(typeof(SmoothBoolean), nameof(SmoothBoolean.TargetState)))) - 3;
-                if (index < 0 || !newInstructions[index].IsLdarg(0) || !newInstructions[index + 2].IsLdloc())
-                    throw new InvalidOperationException("Could not find the SCP-953 Fox Hunt toggle.");
+                // if (!value) goto setState;
+                newInstructions[index + 2].Clone().MoveLabelsFrom(assignment),
+                new(OpCodes.Brfalse, setState),
 
-                CodeInstruction assignment = newInstructions[index];
-                Label setState = generator.DefineLabel();
-                Label returnLabel = generator.DefineLabel();
-                newInstructions[newInstructions.Count - 1].WithLabels(returnLabel);
+                // StartingFoxHuntEventArgs ev = new(Player.Get(Owner), true);
+                new(OpCodes.Ldarg_0),
+                new(OpCodes.Call, PropertyGetter(typeof(StandardSubroutine<Scp953Role>), nameof(StandardSubroutine<Scp953Role>.Owner))),
+                new(OpCodes.Call, Method(typeof(Player), nameof(Player.Get), new[] { typeof(ReferenceHub) })),
+                new(OpCodes.Ldc_I4_1),
+                new(OpCodes.Newobj, GetDeclaredConstructors(typeof(StartingFoxHuntEventArgs))[0]),
 
-                newInstructions.InsertRange(
-                    index,
-                    new[]
-                    {
-                        // if (value && !CanStartHunt(this)) return;
-                        newInstructions[index + 2].Clone().MoveLabelsFrom(assignment),
-                        new(OpCodes.Brfalse, setState),
-                        new(OpCodes.Ldarg_0),
-                        new(OpCodes.Call, Method(typeof(StartingFoxHunt), nameof(CanStartHunt))),
-                        new(OpCodes.Brfalse, returnLabel),
-                    });
-                assignment.WithLabels(setState);
+                // Handlers.Scp953.OnStartingFoxHunt(ev);
+                new(OpCodes.Dup),
+                new(OpCodes.Call, Method(typeof(Handlers.Scp953), nameof(Handlers.Scp953.OnStartingFoxHunt))),
 
-                for (int z = 0; z < newInstructions.Count; z++)
-                    yield return newInstructions[z];
-            }
-            finally
-            {
-                ListPool<CodeInstruction>.Pool.Return(newInstructions);
-            }
-        }
+                // if (!ev.IsAllowed) return;
+                new(OpCodes.Callvirt, PropertyGetter(typeof(StartingFoxHuntEventArgs), nameof(StartingFoxHuntEventArgs.IsAllowed))),
+                new(OpCodes.Brfalse, returnLabel),
+            });
+            assignment.WithLabels(setState);
 
-        private static bool CanStartHunt(Scp953FoxHuntAbility ability)
-        {
-            StartingFoxHuntEventArgs ev = new(Player.Get(ability.Owner));
-            Handlers.Scp953.OnStartingFoxHunt(ev);
-            return ev.IsAllowed && ev.Scp953.IsValid;
+            for (int z = 0; z < newInstructions.Count; z++)
+                yield return newInstructions[z];
+
+            ListPool<CodeInstruction>.Pool.Return(newInstructions);
         }
     }
 }

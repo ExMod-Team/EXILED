@@ -7,7 +7,6 @@
 
 namespace Exiled.Events.Patches.Events.Scp953
 {
-    using System;
     using System.Collections.Generic;
     using System.Reflection.Emit;
 
@@ -18,10 +17,9 @@ namespace Exiled.Events.Patches.Events.Scp953
 
     using HarmonyLib;
 
-    using Mirror;
-
     using PlayerRoles.PlayableScps.Scp953;
     using PlayerRoles.PlayableScps.Scp953.Disguises;
+    using PlayerRoles.Subroutines;
 
     using static HarmonyLib.AccessTools;
 
@@ -35,49 +33,44 @@ namespace Exiled.Events.Patches.Events.Scp953
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator)
         {
             List<CodeInstruction> newInstructions = ListPool<CodeInstruction>.Pool.Get(instructions);
-            try
+
+            // CurrentDisguise = _queuedDisguise;
+            int index = newInstructions.FindIndex(i => i.Calls(PropertySetter(typeof(Scp953DisguiseController), nameof(Scp953DisguiseController.CurrentDisguise))));
+            LocalBuilder previous = generator.DeclareLocal(typeof(Scp953DisguiseBase));
+            Label returnLabel = generator.DefineLabel();
+            newInstructions[newInstructions.Count - 1].WithLabels(returnLabel);
+
+            newInstructions.InsertRange(index, new CodeInstruction[]
             {
-                int index = newInstructions.FindIndex(i => i.Calls(PropertySetter(typeof(Scp953DisguiseController), nameof(Scp953DisguiseController.CurrentDisguise))));
-                if (index < 0)
-                    throw new InvalidOperationException("Could not find the SCP-953 disguise assignment.");
+                // Scp953DisguiseBase previous = CurrentDisguise;
+                new(OpCodes.Ldarg_0),
+                new(OpCodes.Call, PropertyGetter(typeof(Scp953DisguiseController), nameof(Scp953DisguiseController.CurrentDisguise))),
+                new(OpCodes.Stloc, previous),
+            });
 
-                LocalBuilder previous = generator.DeclareLocal(typeof(Scp953DisguiseBase));
-
-                // Save the previous form just before the setter consumes its arguments.
-                newInstructions.InsertRange(
-                    index,
-                    new CodeInstruction[]
-                    {
-                        new(OpCodes.Ldarg_0),
-                        new(OpCodes.Call, PropertyGetter(typeof(Scp953DisguiseController), nameof(Scp953DisguiseController.CurrentDisguise))),
-                        new(OpCodes.Stloc, previous),
-                    });
-
-                // Notify plugins after the queue and identity override have been cleared.
-                newInstructions.InsertRange(
-                    newInstructions.Count - 1,
-                    new CodeInstruction[]
-                    {
-                        new(OpCodes.Ldarg_0),
-                        new(OpCodes.Ldloc, previous),
-                        new(OpCodes.Call, Method(typeof(ChangedDisguise), nameof(OnChangedDisguise))),
-                    });
-
-                for (int z = 0; z < newInstructions.Count; z++)
-                    yield return newInstructions[z];
-            }
-            finally
+            newInstructions.InsertRange(newInstructions.Count - 1, new CodeInstruction[]
             {
-                ListPool<CodeInstruction>.Pool.Return(newInstructions);
-            }
-        }
+                // if (previous == CurrentDisguise) return;
+                new(OpCodes.Ldloc, previous),
+                new(OpCodes.Ldarg_0),
+                new(OpCodes.Call, PropertyGetter(typeof(Scp953DisguiseController), nameof(Scp953DisguiseController.CurrentDisguise))),
+                new(OpCodes.Beq, returnLabel),
 
-        private static void OnChangedDisguise(Scp953DisguiseController controller, Scp953DisguiseBase previous)
-        {
-            if (!NetworkServer.active || controller.Role.Pooled || previous == controller.CurrentDisguise)
-                return;
+                // Handlers.Scp953.OnChangedDisguise(new ChangedDisguiseEventArgs(Player.Get(Owner), previous, CurrentDisguise));
+                new(OpCodes.Ldarg_0),
+                new(OpCodes.Call, PropertyGetter(typeof(StandardSubroutine<Scp953Role>), nameof(StandardSubroutine<Scp953Role>.Owner))),
+                new(OpCodes.Call, Method(typeof(Player), nameof(Player.Get), new[] { typeof(ReferenceHub) })),
+                new(OpCodes.Ldloc, previous),
+                new(OpCodes.Ldarg_0),
+                new(OpCodes.Call, PropertyGetter(typeof(Scp953DisguiseController), nameof(Scp953DisguiseController.CurrentDisguise))),
+                new(OpCodes.Newobj, GetDeclaredConstructors(typeof(ChangedDisguiseEventArgs))[0]),
+                new(OpCodes.Call, Method(typeof(Handlers.Scp953), nameof(Handlers.Scp953.OnChangedDisguise))),
+            });
 
-            Handlers.Scp953.OnChangedDisguise(new ChangedDisguiseEventArgs(Player.Get(controller.Owner), previous, controller.CurrentDisguise));
+            for (int z = 0; z < newInstructions.Count; z++)
+                yield return newInstructions[z];
+
+            ListPool<CodeInstruction>.Pool.Return(newInstructions);
         }
     }
 }
