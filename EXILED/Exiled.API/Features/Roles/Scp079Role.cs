@@ -261,7 +261,7 @@ namespace Exiled.API.Features.Roles
         /// Gets the phone selected by SCP-079, or <see langword="null"/> if none is selected.
         /// </summary>
         /// <remarks>A phone can remain selected after a call ends.</remarks>
-        public Phone CurrentPhone => IsValid && !Base.Pooled && LandlinePhoneAbility != null ? Phone.Get(LandlinePhoneAbility.CurPhone) : null;
+        public Phone CurrentPhone => Phone.Get(LandlinePhoneAbility.CurPhone);
 
         /// <summary>
         /// Gets the doors SCP-079 has locked. Can be <see langword="null"/>.
@@ -432,14 +432,11 @@ namespace Exiled.API.Features.Roles
         /// <returns>Whether the signal, phone state and camera allow interaction.</returns>
         public bool CanInteractWithPhone(Phone phone)
         {
-            if (!IsValid || Base.Pooled || LandlinePhoneAbility == null || LostSignalHandler == null || IsLost)
+            if (IsLost || phone?.State is not (LandlinePhone.PhoneState.Idle or LandlinePhone.PhoneState.Ringing or LandlinePhone.PhoneState.InCall))
                 return false;
 
-            if (phone?.Base == null || phone.State is not (LandlinePhone.PhoneState.Idle or LandlinePhone.PhoneState.Ringing or LandlinePhone.PhoneState.InCall))
-                return false;
-
-            return CurrentCameraSync != null && CurrentCameraSync.TryGetCurrentCamera(out Scp079Camera camera)
-                && camera != null && Scp079LandlinePhoneAbility.ValidateCameraInteraction(phone.Base, camera);
+            return CurrentCameraSync.TryGetCurrentCamera(out Scp079Camera camera)
+                && Scp079LandlinePhoneAbility.ValidateCameraInteraction(phone.Base, camera);
         }
 
         /// <summary>
