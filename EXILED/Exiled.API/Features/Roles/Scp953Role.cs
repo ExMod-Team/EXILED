@@ -15,6 +15,7 @@ namespace Exiled.API.Features.Roles
     using PlayerRoles.PlayableScps.Scp953;
     using PlayerRoles.Subroutines;
 
+    using Mathf = UnityEngine.Mathf;
     using Scp953GameRole = PlayerRoles.PlayableScps.Scp953.Scp953Role;
 
     /// <summary>
@@ -22,6 +23,8 @@ namespace Exiled.API.Features.Roles
     /// </summary>
     public class Scp953Role : FpcRole, ISubroutinedScpRole, IHumeShieldRole, ISpawnableScp
     {
+        private (float Essence, float HumeShield)? originalAssistRewards;
+
         /// <summary>
         /// Initializes a new instance of the <see cref="Scp953Role"/> class.
         /// </summary>
@@ -168,6 +171,90 @@ namespace Exiled.API.Features.Roles
         public bool AllowFallback => true;
 
         /// <summary>
+        /// Gets or sets SCP-953's current essence.
+        /// </summary>
+        /// <remarks>Use <see cref="AddEssence"/> to apply a gain and update the regeneration timer.</remarks>
+        public float Essence
+        {
+            get => EssenceStat.CurValue;
+            set => EssenceStat.CurValue = Mathf.Clamp(value, EssenceStat.MinValue, MaxEssence);
+        }
+
+        /// <summary>
+        /// Gets or sets the maximum amount of essence SCP-953 can store.
+        /// </summary>
+        public float MaxEssence
+        {
+            get => EssenceStat.MaxValue;
+            set => EssenceStat.MaxValue = Mathf.Clamp(value, EssenceStat.MinValue, ushort.MaxValue);
+        }
+
+        /// <summary>
+        /// Gets or sets the remaining time in seconds before essence can decay again.
+        /// </summary>
+        public float EssenceDrainCooldown
+        {
+            get => EssenceController.DrainCooldown;
+            set => EssenceController.DrainCooldown = value;
+        }
+
+        /// <summary>
+        /// Gets a value indicating whether SCP-953 can regenerate essence.
+        /// </summary>
+        public bool CanRegenerateEssence => EssenceController.IsEssenceRegenerationAllowed;
+
+        /// <summary>
+        /// Gets a value indicating whether SCP-953 is the last remaining SCP.
+        /// </summary>
+        public bool IsLastScpStanding => EssenceController.IsLastScpStanding;
+
+        /// <summary>
+        /// Gets the regeneration settings currently used by SCP-953.
+        /// </summary>
+        public Scp953EssenceController.RegenerationSettings RegenerationSettings => EssenceController.CurRegenSettings;
+
+        /// <summary>
+        /// Gets the bonus essence per second from nearby humans before the regeneration cap is applied.
+        /// </summary>
+        public float NearbyHumansBonusRegeneration => EssenceController.NearbyHumansBonusRegeneration;
+
+        /// <summary>
+        /// Gets the number of seconds SCP-953 has continuously had full essence.
+        /// </summary>
+        public float TimeSinceFullEssence => EssenceStat.TimeSinceFull;
+
+        /// <summary>
+        /// Gets the number of seconds since the last essence gain.
+        /// </summary>
+        public float TimeSinceLastRegeneration => EssenceStat.TimeSinceLastRegen;
+
+        /// <summary>
+        /// Gets or sets the essence granted for a kill assist on a hexed player.
+        /// </summary>
+        public float HexedKillEssenceGain
+        {
+            get => KillAssistTracker.HexedKillEssenceGain;
+            set
+            {
+                if (TrySaveAssistRewards())
+                    KillAssistTracker.HexedKillEssenceGain = value;
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets the Hume Shield granted for a kill assist on a hexed player.
+        /// </summary>
+        public float HexedKillHumeGain
+        {
+            get => KillAssistTracker.HexedKillHumeGain;
+            set
+            {
+                if (TrySaveAssistRewards())
+                    KillAssistTracker.HexedKillHumeGain = value;
+            }
+        }
+
+        /// <summary>
         /// Gets or sets the amount of time before SCP-953 can attack again.
         /// </summary>
         public float AttackCooldown
@@ -186,10 +273,37 @@ namespace Exiled.API.Features.Roles
         public new Scp953GameRole Base { get; }
 
         /// <summary>
+        /// Adds essence using the game's regeneration and capacity rules.
+        /// </summary>
+        /// <param name="amount">The amount to add. Negative values drain essence.</param>
+        public void AddEssence(float amount) => EssenceStat.AddAmount(amount);
+
+        /// <summary>
         /// Gets the Spawn Chance of SCP-953.
         /// </summary>
         /// <param name="alreadySpawned">The List of Roles already spawned.</param>
         /// <returns>The Spawn Chance.</returns>
         public float GetSpawnChance(List<RoleTypeId> alreadySpawned) => Base.GetSpawnChance(alreadySpawned);
+
+        private bool TrySaveAssistRewards()
+        {
+            if (!IsValid || Base.Pooled)
+                return false;
+
+            if (!originalAssistRewards.HasValue)
+            {
+                originalAssistRewards = (HexedKillEssenceGain, HexedKillHumeGain);
+                Base.OnRoleDisabled += RestoreAssistRewards;
+            }
+
+            return true;
+        }
+
+        private void RestoreAssistRewards(RoleTypeId newRole)
+        {
+            Base.OnRoleDisabled -= RestoreAssistRewards;
+            (KillAssistTracker.HexedKillEssenceGain, KillAssistTracker.HexedKillHumeGain) = originalAssistRewards.Value;
+            originalAssistRewards = null;
+        }
     }
 }
