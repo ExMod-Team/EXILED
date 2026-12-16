@@ -29,7 +29,6 @@ namespace Exiled.API.Features.Roles
         {
             Base = baseRole;
             Settings = SubroutineModule.GetSubroutine<ChaosCarSettings>();
-            Synchronizer = SubroutineModule.GetSubroutine<ChaosCarSynchronizer>();
         }
 
         /// <inheritdoc/>
@@ -49,17 +48,6 @@ namespace Exiled.API.Features.Roles
         /// Gets the car's settings subroutine.
         /// </summary>
         public ChaosCarSettings Settings { get; }
-
-        /// <summary>
-        /// Gets the car's movement synchronizer.
-        /// </summary>
-        public ChaosCarSynchronizer Synchronizer { get; }
-
-        /// <summary>
-        /// Gets the last frame reported by the driver, or the default frame before the first update.
-        /// The pose is relative to the car's parent transform.
-        /// </summary>
-        public ChaosCarFrame LastFrame => Synchronizer._frameToSend;
 
         /// <summary>
         /// Gets or sets a value indicating whether the car can fly freely.
@@ -110,6 +98,15 @@ namespace Exiled.API.Features.Roles
             Settings.Scale = Mathf.Clamp(scale, ChaosCarSettings.ServerScaleRange.x, ChaosCarSettings.ServerScaleRange.y);
             Settings.MotorTorque = Mathf.Clamp(motorTorque, ChaosCarSettings.ServerMotorTorqueRange.x, ChaosCarSettings.ServerMotorTorqueRange.y);
             Settings.BrakeTorque = Mathf.Clamp(brakeTorque, ChaosCarSettings.ServerBrakeTorqueRange.x, ChaosCarSettings.ServerBrakeTorqueRange.y);
+            Settings.ServerSendRpc(true);
+        }
+
+        /// <summary>
+        /// Restores the default driving settings and synchronizes them with all clients.
+        /// </summary>
+        public void ResetSettings()
+        {
+            Settings.ResetObject();
             Settings.ServerSendRpc(true);
         }
     }
