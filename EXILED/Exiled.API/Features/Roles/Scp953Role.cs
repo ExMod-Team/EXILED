@@ -401,6 +401,11 @@ namespace Exiled.API.Features.Roles
         public new Scp953GameRole Base { get; }
 
         /// <summary>
+        /// Gets or sets the manual exit cooldown for the current Fox Hunt.
+        /// </summary>
+        internal float FoxHuntExitCooldown { get; set; } = Scp953FoxHuntAbility.ManualExitCooldown;
+
+        /// <summary>
         /// Gets or sets the source of the next essence gain for this SCP-953.
         /// </summary>
         internal EssenceGainReason NextEssenceGainReason { get; set; }

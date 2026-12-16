@@ -8,8 +8,11 @@
 namespace Exiled.Events.EventArgs.Scp953
 {
     using Exiled.API.Features;
-    using Exiled.API.Features.Roles;
     using Exiled.Events.EventArgs.Interfaces;
+
+    using PlayerRoles.PlayableScps.Scp953;
+
+    using Scp953Role = API.Features.Roles.Scp953Role;
 
     /// <summary>
     /// Contains information before SCP-953 starts entering Fox Hunt.
@@ -25,6 +28,7 @@ namespace Exiled.Events.EventArgs.Scp953
         {
             Player = player;
             Scp953 = player.Role.As<Scp953Role>();
+            Cooldown = Scp953FoxHuntAbility.ManualExitCooldown;
             IsAllowed = isAllowed;
         }
 
@@ -33,6 +37,11 @@ namespace Exiled.Events.EventArgs.Scp953
 
         /// <inheritdoc/>
         public Scp953Role Scp953 { get; }
+
+        /// <summary>
+        /// Gets or sets the cooldown in seconds applied when SCP-953 manually exits this Fox Hunt.
+        /// </summary>
+        public float Cooldown { get; set; }
 
         /// <inheritdoc/>
         public bool IsAllowed { get; set; }
