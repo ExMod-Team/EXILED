@@ -112,7 +112,7 @@ namespace Exiled.Events.Handlers.Internal
         public static void OnSpawned(SpawnedEventArgs ev)
         {
             if (ev.Player.Role is ChaosCarRole car)
-                car.Synchronizer._frameToSend = new(car.Base._sharedInstance, false, 0f);
+                car.InitializeFrame();
 
             foreach (Player viewer in Player.Enumerable.Where(p => !p.IsNPC && !p.IsHost))
             {

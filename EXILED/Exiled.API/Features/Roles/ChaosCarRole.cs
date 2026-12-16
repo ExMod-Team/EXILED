@@ -161,5 +161,10 @@ namespace Exiled.API.Features.Roles
         /// Sends the current driving settings to all ready clients.
         /// </summary>
         public void SendSettings() => Settings.ServerSendRpc(true);
+
+        /// <summary>
+        /// Initializes <see cref="LastFrame"/> with the car's spawn pose.
+        /// </summary>
+        internal void InitializeFrame() => Synchronizer._frameToSend = new(Base._sharedInstance, false, 0f);
     }
 }
