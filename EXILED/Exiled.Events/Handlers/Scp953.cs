@@ -58,6 +58,26 @@ namespace Exiled.Events.Handlers
         public static Event<GrappledEventArgs> Grappled { get; set; } = new();
 
         /// <summary>
+        /// Invoked before SCP-953 spends essence and activates Bewitch.
+        /// </summary>
+        public static Event<BewitchingEventArgs> Bewitching { get; set; } = new();
+
+        /// <summary>
+        /// Invoked after SCP-953 applies Bewitch to nearby targets.
+        /// </summary>
+        public static Event<BewitchedEventArgs> Bewitched { get; set; } = new();
+
+        /// <summary>
+        /// Invoked before SCP-953 starts entering Fox Hunt.
+        /// </summary>
+        public static Event<StartingFoxHuntEventArgs> StartingFoxHunt { get; set; } = new();
+
+        /// <summary>
+        /// Invoked after SCP-953 has fully entered Fox Hunt.
+        /// </summary>
+        public static Event<StartedFoxHuntEventArgs> StartedFoxHunt { get; set; } = new();
+
+        /// <summary>
         /// Raises the <see cref="ChangingDisguise"/> event.
         /// </summary>
         /// <param name="ev">The <see cref="ChangingDisguiseEventArgs"/> instance.</param>
@@ -104,5 +124,29 @@ namespace Exiled.Events.Handlers
         /// </summary>
         /// <param name="ev">The <see cref="GrappledEventArgs"/> instance.</param>
         public static void OnGrappled(GrappledEventArgs ev) => Grappled.InvokeSafely(ev);
+
+        /// <summary>
+        /// Raises the <see cref="Bewitching"/> event.
+        /// </summary>
+        /// <param name="ev">The <see cref="BewitchingEventArgs"/> instance.</param>
+        public static void OnBewitching(BewitchingEventArgs ev) => Bewitching.InvokeSafely(ev);
+
+        /// <summary>
+        /// Raises the <see cref="Bewitched"/> event.
+        /// </summary>
+        /// <param name="ev">The <see cref="BewitchedEventArgs"/> instance.</param>
+        public static void OnBewitched(BewitchedEventArgs ev) => Bewitched.InvokeSafely(ev);
+
+        /// <summary>
+        /// Raises the <see cref="StartingFoxHunt"/> event.
+        /// </summary>
+        /// <param name="ev">The <see cref="StartingFoxHuntEventArgs"/> instance.</param>
+        public static void OnStartingFoxHunt(StartingFoxHuntEventArgs ev) => StartingFoxHunt.InvokeSafely(ev);
+
+        /// <summary>
+        /// Raises the <see cref="StartedFoxHunt"/> event.
+        /// </summary>
+        /// <param name="ev">The <see cref="StartedFoxHuntEventArgs"/> instance.</param>
+        public static void OnStartedFoxHunt(StartedFoxHuntEventArgs ev) => StartedFoxHunt.InvokeSafely(ev);
     }
 }
