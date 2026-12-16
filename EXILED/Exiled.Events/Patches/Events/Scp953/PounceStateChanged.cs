@@ -23,9 +23,8 @@ namespace Exiled.Events.Patches.Events.Scp953
     using static HarmonyLib.AccessTools;
 
     /// <summary>
-    /// Patches <see cref="Scp953PounceAbility.State"/> to raise <see cref="Handlers.Scp953.Pouncing"/> and <see cref="Handlers.Scp953.PounceStateChanged"/>.
+    /// Patches <see cref="Scp953PounceAbility.State"/> to raise <see cref="Handlers.Scp953.PounceStateChanged"/>.
     /// </summary>
-    [EventPatch(typeof(Handlers.Scp953), nameof(Handlers.Scp953.Pouncing))]
     [EventPatch(typeof(Handlers.Scp953), nameof(Handlers.Scp953.PounceStateChanged))]
     [HarmonyPatch(typeof(Scp953PounceAbility), nameof(Scp953PounceAbility.State), MethodType.Setter)]
     internal static class PounceStateChanged
@@ -45,28 +44,22 @@ namespace Exiled.Events.Patches.Events.Scp953
                 new(OpCodes.Stloc, previous),
             });
 
-            // TriggerPos = CurPos;
-            index = newInstructions.FindIndex(i => i.Calls(PropertySetter(typeof(Scp953PounceAbility), nameof(Scp953PounceAbility.TriggerPos)))) + 1;
-            newInstructions.InsertRange(index, new CodeInstruction[]
-            {
-                // Handlers.Scp953.OnPouncing(new PouncingEventArgs(Player.Get(Owner)));
-                new(OpCodes.Ldarg_0),
-                new(OpCodes.Call, PropertyGetter(typeof(StandardSubroutine<Scp953Role>), nameof(StandardSubroutine<Scp953Role>.Owner))),
-                new(OpCodes.Call, Method(typeof(Player), nameof(Player.Get), new[] { typeof(ReferenceHub) })),
-                new(OpCodes.Newobj, GetDeclaredConstructors(typeof(PouncingEventArgs))[0]),
-                new(OpCodes.Call, Method(typeof(Handlers.Scp953), nameof(Handlers.Scp953.OnPouncing))),
-            });
-
             // ServerSendRpc(true);
             newInstructions.InsertRange(newInstructions.Count - 1, new CodeInstruction[]
             {
-                // Handlers.Scp953.OnPounceStateChanged(new PounceStateChangedEventArgs(Player.Get(Owner), previous, value));
+                // Player.Get(Owner)
                 new(OpCodes.Ldarg_0),
                 new(OpCodes.Call, PropertyGetter(typeof(StandardSubroutine<Scp953Role>), nameof(StandardSubroutine<Scp953Role>.Owner))),
                 new(OpCodes.Call, Method(typeof(Player), nameof(Player.Get), new[] { typeof(ReferenceHub) })),
+
+                // previous, value
                 new(OpCodes.Ldloc, previous),
                 new(OpCodes.Ldarg_1),
+
+                // new PounceStateChangedEventArgs(player, previous, value)
                 new(OpCodes.Newobj, GetDeclaredConstructors(typeof(PounceStateChangedEventArgs))[0]),
+
+                // Handlers.Scp953.OnPounceStateChanged(ev);
                 new(OpCodes.Call, Method(typeof(Handlers.Scp953), nameof(Handlers.Scp953.OnPounceStateChanged))),
             });
 

@@ -28,18 +28,12 @@ namespace Exiled.Events.Handlers
         public static Event<ChangedDisguiseEventArgs> ChangedDisguise { get; set; } = new();
 
         /// <summary>
-        /// Invoked before SCP-953 launches a charged pounce.
-        /// </summary>
-        /// <remarks>
-        /// The owning client predicts the jump and ignores pounce state updates from the server.
-        /// Cancelling the launch on the server would still let the client jump, so this event is informational.
-        /// Use <see cref="Attacking"/> to cancel damage or <see cref="Grappling"/> to prevent a grab.
-        /// </remarks>
-        public static Event<PouncingEventArgs> Pouncing { get; set; } = new();
-
-        /// <summary>
         /// Invoked after the pounce state changes.
         /// </summary>
+        /// <remarks>
+        /// The owning client predicts the jump. Use <see cref="Attacking"/> to cancel damage
+        /// or <see cref="Grappling"/> to prevent a grab.
+        /// </remarks>
         public static Event<PounceStateChangedEventArgs> PounceStateChanged { get; set; } = new();
 
         /// <summary>
@@ -103,12 +97,6 @@ namespace Exiled.Events.Handlers
         /// </summary>
         /// <param name="ev">The <see cref="ChangedDisguiseEventArgs"/> instance.</param>
         public static void OnChangedDisguise(ChangedDisguiseEventArgs ev) => ChangedDisguise.InvokeSafely(ev);
-
-        /// <summary>
-        /// Raises the <see cref="Pouncing"/> event.
-        /// </summary>
-        /// <param name="ev">The <see cref="PouncingEventArgs"/> instance.</param>
-        public static void OnPouncing(PouncingEventArgs ev) => Pouncing.InvokeSafely(ev);
 
         /// <summary>
         /// Raises the <see cref="PounceStateChanged"/> event.

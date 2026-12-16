@@ -45,7 +45,8 @@ namespace Exiled.Events.EventArgs.Scp953
         public Scp953PounceState OldState { get; }
 
         /// <summary>
-        /// Gets the current pounce state.
+        /// Gets the current pounce state. <see cref="Scp953PounceState.Charging"/> indicates preparation
+        /// and <see cref="Scp953PounceState.Triggered"/> indicates the launch.
         /// </summary>
         public Scp953PounceState NewState { get; }
     }
