@@ -5,8 +5,6 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-#pragma warning disable SA1313 // Parameter names should begin with lower-case letter
-
 namespace Exiled.Events.Patches.Events.Player
 {
     using System.Collections.Generic;
@@ -28,25 +26,12 @@ namespace Exiled.Events.Patches.Events.Player
     using static HarmonyLib.AccessTools;
 
     /// <summary>
-    /// Patches player detection and manual alarms to raise <see cref="Handlers.Player.TriggeringMetalGate"/>.
+    /// Patches <see cref="MetalGateHazard.OnPlayerDetected"/> to raise <see cref="Handlers.Player.TriggeringMetalGate"/>.
     /// </summary>
     [EventPatch(typeof(Handlers.Player), nameof(Handlers.Player.TriggeringMetalGate))]
-    [HarmonyPatch]
+    [HarmonyPatch(typeof(MetalGateHazard), nameof(MetalGateHazard.OnPlayerDetected))]
     internal static class TriggeringMetalGate
     {
-        [HarmonyPatch(typeof(MetalGate), nameof(MetalGate.Trigger), typeof(Player))]
-        [HarmonyPrefix]
-        private static bool Prefix(MetalGate __instance, Player player)
-        {
-            TriggeringMetalGateEventArgs ev = new(player, __instance);
-
-            Handlers.Player.OnTriggeringMetalGate(ev);
-
-            return ev.IsAllowed;
-        }
-
-        [HarmonyPatch(typeof(MetalGateHazard), nameof(MetalGateHazard.OnPlayerDetected))]
-        [HarmonyTranspiler]
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator)
         {
             List<CodeInstruction> newInstructions = ListPool<CodeInstruction>.Pool.Get(instructions);

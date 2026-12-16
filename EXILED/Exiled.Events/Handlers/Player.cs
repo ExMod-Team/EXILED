@@ -2051,6 +2051,24 @@ namespace Exiled.Events.Handlers
         /// <param name="ev">The <see cref="ChangingWearablesEventArgs"/> instance.</param>
         public static void OnChangingWearables(ChangingWearablesEventArgs ev) => ChangingWearables.InvokeSafely(ev);
 
+        /// <summary>
+        /// Raises <see cref="TriggeringMetalGate"/> for a manual alarm.
+        /// </summary>
+        /// <param name="gate">The metal gate.</param>
+        /// <param name="player">The player triggering the alarm.</param>
+        /// <returns>Whether the gate should sound its alarm.</returns>
+        internal static bool OnPlayerAlarmRequested(API.Features.Hazards.MetalGate gate, API.Features.Player player)
+        {
+            if (!TriggeringMetalGate.Patched)
+                return true;
+
+            TriggeringMetalGateEventArgs ev = new(player, gate);
+
+            OnTriggeringMetalGate(ev);
+
+            return ev.IsAllowed;
+        }
+
         private static IEnumerator<float> WaitForMouseLookAndApply(FirstPersonMovementModule fpcModule, Vector2 rotation)
         {
             yield return Timing.WaitUntilFalse(() => fpcModule != null && fpcModule.MouseLook == null);

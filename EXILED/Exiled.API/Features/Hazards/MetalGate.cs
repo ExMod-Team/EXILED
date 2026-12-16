@@ -10,7 +10,6 @@ namespace Exiled.API.Features.Hazards
     using System;
     using System.Collections.Generic;
     using System.Linq;
-    using System.Runtime.CompilerServices;
 
     using Exiled.API.Features.Core;
     using Exiled.API.Features.Pickups;
@@ -122,6 +121,16 @@ namespace Exiled.API.Features.Hazards
         }
 
         /// <summary>
+        /// Gets or sets the callback for manual alarms requested for a player.
+        /// </summary>
+        internal static Func<MetalGate, Player, bool> PlayerAlarmRequested { get; set; }
+
+        /// <summary>
+        /// Gets or sets the callback for manual alarms requested for a pickup.
+        /// </summary>
+        internal static Func<MetalGate, Pickup, bool> PickupAlarmRequested { get; set; }
+
+        /// <summary>
         /// Gets the wrapper for a <see cref="MetalGateHazard"/>.
         /// </summary>
         /// <param name="hazard">The base-game gate.</param>
@@ -194,14 +203,20 @@ namespace Exiled.API.Features.Hazards
         /// Requests a cancellable alarm for a player without running the detection checks.
         /// </summary>
         /// <param name="player">The player triggering the alarm.</param>
-        [MethodImpl(MethodImplOptions.NoInlining)]
-        public void Trigger(Player player) => Base.ServerActivateAlarm(player.ReferenceHub);
+        public void Trigger(Player player)
+        {
+            if (PlayerAlarmRequested?.Invoke(this, player) ?? true)
+                Base.ServerActivateAlarm(player.ReferenceHub);
+        }
 
         /// <summary>
         /// Requests a cancellable alarm for a pickup without running the detection checks.
         /// </summary>
         /// <param name="pickup">The pickup triggering the alarm.</param>
-        [MethodImpl(MethodImplOptions.NoInlining)]
-        public void Trigger(Pickup pickup) => Base.ServerActivateAlarm(pickup.Base);
+        public void Trigger(Pickup pickup)
+        {
+            if (PickupAlarmRequested?.Invoke(this, pickup) ?? true)
+                Base.ServerActivateAlarm(pickup.Base);
+        }
     }
 }

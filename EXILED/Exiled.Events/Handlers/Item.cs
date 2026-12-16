@@ -308,6 +308,24 @@ namespace Exiled.Events.Handlers
         /// <param name="ev">The <see cref="CacklingEventArgs"/> instance.</param>
         public static void OnCackling(CacklingEventArgs ev) => Cackling.InvokeSafely(ev);
 
+        /// <summary>
+        /// Raises <see cref="PickupTriggeringMetalGate"/> for a manual alarm.
+        /// </summary>
+        /// <param name="gate">The metal gate.</param>
+        /// <param name="pickup">The pickup triggering the alarm.</param>
+        /// <returns>Whether the gate should sound its alarm.</returns>
+        internal static bool OnPickupAlarmRequested(API.Features.Hazards.MetalGate gate, API.Features.Pickups.Pickup pickup)
+        {
+            if (!PickupTriggeringMetalGate.Patched)
+                return true;
+
+            PickupTriggeringMetalGateEventArgs ev = new(pickup, gate);
+
+            OnPickupTriggeringMetalGate(ev);
+
+            return ev.IsAllowed;
+        }
+
         private static bool InvokeInspecting(ItemBase item, bool isAllowed)
         {
             InspectingItemEventArgs exiledEv = new(item, isAllowed);

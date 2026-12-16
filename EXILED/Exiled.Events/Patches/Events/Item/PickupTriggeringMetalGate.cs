@@ -5,8 +5,6 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-#pragma warning disable SA1313 // Parameter names should begin with lower-case letter
-
 namespace Exiled.Events.Patches.Events.Item
 {
     using System.Collections.Generic;
@@ -29,25 +27,12 @@ namespace Exiled.Events.Patches.Events.Item
     using static HarmonyLib.AccessTools;
 
     /// <summary>
-    /// Patches pickup detection and manual alarms to raise <see cref="Handlers.Item.PickupTriggeringMetalGate"/>.
+    /// Patches <see cref="MetalGateHazard.OnPickupDetected"/> to raise <see cref="Handlers.Item.PickupTriggeringMetalGate"/>.
     /// </summary>
     [EventPatch(typeof(Handlers.Item), nameof(Handlers.Item.PickupTriggeringMetalGate))]
-    [HarmonyPatch]
+    [HarmonyPatch(typeof(MetalGateHazard), nameof(MetalGateHazard.OnPickupDetected))]
     internal static class PickupTriggeringMetalGate
     {
-        [HarmonyPatch(typeof(MetalGate), nameof(MetalGate.Trigger), typeof(Pickup))]
-        [HarmonyPrefix]
-        private static bool Prefix(MetalGate __instance, Pickup pickup)
-        {
-            PickupTriggeringMetalGateEventArgs ev = new(pickup, __instance);
-
-            Handlers.Item.OnPickupTriggeringMetalGate(ev);
-
-            return ev.IsAllowed;
-        }
-
-        [HarmonyPatch(typeof(MetalGateHazard), nameof(MetalGateHazard.OnPickupDetected))]
-        [HarmonyTranspiler]
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator)
         {
             List<CodeInstruction> newInstructions = ListPool<CodeInstruction>.Pool.Get(instructions);
