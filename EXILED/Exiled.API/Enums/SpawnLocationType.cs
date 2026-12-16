@@ -52,16 +52,6 @@ namespace Exiled.API.Enums
         Inside173Connector,
 
         /// <summary>
-        /// Inside the first Escape door.
-        /// </summary>
-        InsideEscapePrimary,
-
-        /// <summary>
-        /// Inside the second Escape door.
-        /// </summary>
-        InsideEscapeSecondary,
-
-        /// <summary>
         /// Just inside the Intercom door.
         /// </summary>
         InsideIntercom,
@@ -77,7 +67,7 @@ namespace Exiled.API.Enums
         InsideLczCafe,
 
         /// <summary>
-        /// Inside the surface nuke room.
+        /// Inside the surface CASSIE room, which contains the nuke panel.
         /// </summary>
         InsideSurfaceNuke,
 
@@ -92,7 +82,7 @@ namespace Exiled.API.Enums
         Inside173Gate,
 
         /// <summary>
-        /// Just inside of SCP-914.
+        /// Just inside of SCP-914's machine room.
         /// </summary>
         Inside914,
 

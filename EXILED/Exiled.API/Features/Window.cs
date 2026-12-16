@@ -33,6 +33,8 @@ namespace Exiled.API.Features
         /// </summary>
         internal static readonly Dictionary<BreakableGlass, Window> BreakableGlassToWindow = new(new ComponentsEqualityComparer());
 
+        private readonly float initialHealth;
+
         /// <summary>
         /// Initializes a new instance of the <see cref="Window"/> class.
         /// </summary>
@@ -44,6 +46,7 @@ namespace Exiled.API.Features
             Base = window;
             Room = room;
             Type = GetGlassType();
+            initialHealth = window.Health;
 
             if (Type is GlassType.Unknown)
                 Log.Warn($"[GLASSTYPE UNKNOWN] Room = ({Room}) BASE = [{Base}] HP = {{{Base?.Health}}}");
@@ -53,12 +56,6 @@ namespace Exiled.API.Features
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Window"/> which contains all the <see cref="Window"/> instances.
         /// </summary>
         public static IReadOnlyCollection<Window> List => BreakableGlassToWindow.Values;
-
-        /// <summary>
-        /// Gets a randomly selected <see cref="Window"/>.
-        /// </summary>
-        /// <returns>A randomly selected <see cref="Window"/> object.</returns>
-        public static Window Random => List.Random();
 
         /// <summary>
         /// Gets the base-game <see cref="BreakableGlass"/> for this window.
@@ -107,19 +104,34 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets or sets a value indicating whether this window is broken.
         /// </summary>
+        /// <remarks>Setting this to <see langword="false"/> restores the original <see cref="Health"/> if the window has none left.</remarks>
         public bool IsBroken
         {
             get => Base.IsBroken;
-            set => Base.IsBroken = value;
+            set
+            {
+                Base.IsBroken = value;
+
+                // Without any health left, the next hit would break the window again, no matter how weak it is.
+                if (!value && Base.Health <= 0)
+                    Base.Health = initialHealth;
+            }
         }
 
         /// <summary>
-        /// Gets or sets if the window's remaining health. No effect if the window cannot be broken.
+        /// Gets or sets the window's remaining health.
         /// </summary>
+        /// <remarks>Setting this to a positive value repairs the window if it is broken.</remarks>
         public float Health
         {
             get => Base.Health;
-            set => Base.Health = value;
+            set
+            {
+                Base.Health = value;
+
+                if (value > 0)
+                    Base.IsBroken = false;
+            }
         }
 
         /// <summary>
@@ -193,6 +205,11 @@ namespace Exiled.API.Features
         /// Break the window.
         /// </summary>
         public void BreakWindow() => Base.ServerDamageWindow(Health);
+
+        /// <summary>
+        /// Repairs the window and restores its original <see cref="Health"/>.
+        /// </summary>
+        public void RepairWindow() => Health = initialHealth;
 
         /// <summary>
         /// Damages the window.

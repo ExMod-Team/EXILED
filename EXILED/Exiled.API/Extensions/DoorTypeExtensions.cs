@@ -8,7 +8,6 @@
 namespace Exiled.API.Extensions
 {
     using Exiled.API.Enums;
-    using Exiled.API.Features.Doors;
 
     /// <summary>
     /// A set of extensions for <see cref="DoorType"/>.
@@ -53,34 +52,6 @@ namespace Exiled.API.Extensions
         public static bool IsScp(this DoorType door) => door is DoorType.Scp914Door or DoorType.Scp049Gate or DoorType.Scp049Armory or DoorType.Scp079First or DoorType.Scp079Second
             or DoorType.Scp096 or DoorType.Scp079Armory or DoorType.Scp106Primary or DoorType.Scp106Secondary or DoorType.Scp173Gate or DoorType.Scp173Connector or DoorType.Scp173Armory
             or DoorType.Scp173Bottom or DoorType.Scp939Cryo or DoorType.Scp330 or DoorType.Scp330Chamber or DoorType.Scp173NewGate;
-
-        /// <summary>
-        /// Checks if a <see cref="DoorType">door type</see> is an escape door.
-        /// </summary>
-        /// <param name="door">The door to be checked.</param>
-        /// <returns>Returns whether the <see cref="DoorType"/> is an escape door.</returns>
-        public static bool IsEscape(this DoorType door) => door is DoorType.EscapeFinal or DoorType.EscapeSecondary or DoorType.EscapePrimary;
-
-        /// <summary>
-        /// Checks if a <see cref="DoorType"/> is located in the Light Containment Zone (LCZ).
-        /// </summary>
-        /// <param name="door">The door to be checked.</param>
-        /// <returns>Returns <c>true</c> if the <see cref="DoorType"/> is a door from LCZ; otherwise, <c>false</c>.</returns>
-        public static bool IsLCZ(this DoorType door) => Door.Get(door).Zone == ZoneType.LightContainment;
-
-        /// <summary>
-        /// Checks if a <see cref="DoorType"/> is located in the Heavy Containment Zone (HCZ).
-        /// </summary>
-        /// <param name="door">The door to be checked.</param>
-        /// <returns>Returns <c>true</c> if the <see cref="DoorType"/> is a door from HCZ; otherwise, <c>false</c>.</returns>
-        public static bool IsHCZ(this DoorType door) => Door.Get(door).Zone == ZoneType.HeavyContainment;
-
-        /// <summary>
-        /// Checks if a <see cref="DoorType"/> is located on the Surface.
-        /// </summary>
-        /// <param name="door">The door to be checked.</param>
-        /// <returns>Returns <c>true</c> if the <see cref="DoorType"/> is a door from Surface; otherwise, <c>false</c>.</returns>
-        public static bool IsSurface(this DoorType door) => Door.Get(door).Zone == ZoneType.Surface;
 
         /// <summary>
         /// Checks if a <see cref="DoorType"/> is of an unknown type.

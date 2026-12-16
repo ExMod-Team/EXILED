@@ -172,12 +172,6 @@ namespace Exiled.API.Features
         public static int ConnectedCount => ReferenceHub.GetPlayerCount(CentralAuth.ClientInstanceMode.ReadyClient);
 
         /// <summary>
-        /// Gets a randomly selected <see cref="Player"/>.
-        /// </summary>
-        /// <returns>A randomly selected <see cref="Player"/> object.</returns>
-        public static Player Random => Enumerable.Random();
-
-        /// <summary>
         /// Gets a <see cref="Dictionary{TKey, TValue}"/> containing cached <see cref="Player"/> and their user ids.
         /// </summary>
         public static Dictionary<string, Player> UserIdsCache { get; } = new(20);
@@ -999,11 +993,7 @@ namespace Exiled.API.Features
 
                 AhpProcess ahp = ActiveArtificialHealthProcesses.FirstOrDefault();
 
-                if (ahp is not null)
-                {
-                    ahp.Limit = value;
-                    AhpStat.MaxValue = value;
-                }
+                ahp?.Limit = value;
             }
         }
 
@@ -1366,38 +1356,6 @@ namespace Exiled.API.Features
         /// <param name="predicate">The condition to satisfy.</param>
         /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Player"/> which contains elements that satisfy the condition.</returns>
         public static IEnumerable<Player> Get(Func<Player, bool> predicate) => Enumerable.Where(predicate);
-
-        /// <summary>
-        /// Gets the nearest player to the specified <see cref="Vector3"/> within the given distance.
-        /// </summary>
-        /// <param name="vector">The <see cref="Vector3"/> to compare.</param>
-        /// <param name="distance">The maximum distance the player can be from the <paramref name="vector"/> to be included.</param>
-        /// <returns>The nearest <see cref="Player"/> within the specified distance, or <see langword="null"/> if no player is found.</returns>
-        public static Player GetNearestPlayer(Vector3 vector, float distance) => GetNearestPlayers(vector, distance).OrderBy(p => MathExtensions.DistanceSquared(vector, p.Position)).FirstOrDefault();
-
-        /// <summary>
-        /// Gets all players near the specified <see cref="Vector3"/> within the given distance.
-        /// </summary>
-        /// <param name="vector">The <see cref="Vector3"/> to compare.</param>
-        /// <param name="distance">The maximum distance the player can be from the <paramref name="vector"/> to be included.</param>
-        /// <returns>The filtered collection of <see cref="Player"/> objects.</returns>
-        public static IEnumerable<Player> GetNearestPlayers(Vector3 vector, float distance) => Enumerable.Where(p => MathExtensions.DistanceSquared(vector, p.Position) <= distance * distance);
-
-        /// <summary>
-        /// Gets the farthest player from the specified <see cref="Vector3"/> within the given distance.
-        /// </summary>
-        /// <param name="vector">The <see cref="Vector3"/> to compare.</param>
-        /// <param name="distance">The minimum distance the player can be from the <paramref name="vector"/> to be included.</param>
-        /// <returns>The farthest <see cref="Player"/> from the specified <paramref name="vector"/> within the given distance, or <see langword="null"/> if no player is found.</returns>
-        public static Player GetFarthestPlayer(Vector3 vector, float distance) => GetFarthestPlayers(vector, distance).OrderByDescending(p => MathExtensions.DistanceSquared(vector, p.Position)).FirstOrDefault();
-
-        /// <summary>
-        /// Gets all players that have a distance greater than the specified distance from the given <see cref="Vector3"/>.
-        /// </summary>
-        /// <param name="vector">The <see cref="Vector3"/> to compare.</param>
-        /// <param name="distance">The minimum distance the player can be from the <paramref name="vector"/> to be included.</param>
-        /// <returns>The filtered collection of <see cref="Player"/> objects.</returns>
-        public static IEnumerable<Player> GetFarthestPlayers(Vector3 vector, float distance) => Enumerable.Where(p => MathExtensions.DistanceSquared(vector, p.Position) >= distance * distance);
 
         /// <summary>
         /// Gets the <see cref="Player"/> belonging to the <see cref="CommandSystem.ICommandSender"/>, if any.
@@ -3967,9 +3925,7 @@ namespace Exiled.API.Features
             if (TryGetEffect(out T statusEffect))
             {
                 intensity = (byte)Mathf.Clamp(statusEffect.Intensity + intensity, byte.MinValue, byte.MaxValue);
-
-                statusEffect.Intensity = intensity;
-                statusEffect.ServerChangeDuration(duration, addDuration);
+                statusEffect.ServerSetState(intensity, duration, addDuration);
             }
         }
 
@@ -3985,9 +3941,7 @@ namespace Exiled.API.Features
             if (TryGetEffect(type, out StatusEffectBase statusEffect))
             {
                 intensity = (byte)Mathf.Clamp(statusEffect.Intensity + intensity, byte.MinValue, byte.MaxValue);
-
-                statusEffect.Intensity = intensity;
-                statusEffect.ServerChangeDuration(duration, addDuration);
+                statusEffect.ServerSetState(intensity, duration, addDuration);
             }
         }
 
@@ -4205,16 +4159,16 @@ namespace Exiled.API.Features
         {
             object randomObject = type.Name switch
             {
-                nameof(Camera) => Camera.Random,
+                nameof(Camera) => Camera.List.Random(),
                 nameof(Door) => Door.Random(),
                 nameof(Room) => Room.Random(),
-                nameof(TeslaGate) => TeslaGate.Random,
-                nameof(Player) => Random,
+                nameof(TeslaGate) => TeslaGate.List.Random(),
+                nameof(Player) => Enumerable.Random(),
                 nameof(Pickup) => Pickup.Random,
-                nameof(Ragdoll) => Ragdoll.Ragdoll.Random,
+                nameof(Ragdoll) => Ragdoll.Ragdoll.List.Random(),
                 nameof(Locker) => Lockers.Locker.Random().Base,
-                nameof(Generator) => Generator.Random,
-                nameof(Window) => Window.Random,
+                nameof(Generator) => Generator.List.Random(),
+                nameof(Window) => Window.List.Random(),
                 nameof(Scp914) => Scp914.Scp914Controller,
                 nameof(LockerChamber) => Lockers.Locker.Random().Chambers.Random().Base,
                 _ => null,

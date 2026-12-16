@@ -120,12 +120,12 @@ namespace Exiled.API.Extensions
         };
 
         /// <summary>
-        /// Check if a <see cref="DamageType">damage type</see> is caused by a experimental weapon.
+        /// Checks if a <see cref="DamageType">damage type</see> is caused by a special weapon (Micro H.I.D., Particle Disruptor, Jailbird or SCP-127).
         /// </summary>
         /// <param name="type">The damage type to be checked.</param>
         /// <param name="checkScp127">Indicates whether the SCP-127 damage type should be taken into account.</param>
-        /// <returns>Returns whether the <see cref="DamageType"/> is caused by experimental weapont.</returns>
-        public static bool IsExperimental(this DamageType type, bool checkScp127 = true) => type switch
+        /// <returns>Returns whether the <see cref="DamageType"/> is caused by a special weapon.</returns>
+        public static bool IsSpecialWeapon(this DamageType type, bool checkScp127 = true) => type switch
         {
             DamageType d when d.IsMicroHid() || d.IsParticleDisruptor() || d.IsJailbird() => true,
             DamageType.Scp127 when checkScp127 => true,

@@ -12,7 +12,6 @@ namespace Exiled.API.Features
     using System.Linq;
 
     using Exiled.API.Enums;
-    using Exiled.API.Extensions;
     using Exiled.API.Features.Doors;
     using Exiled.API.Features.Pools;
     using Exiled.API.Interfaces;
@@ -65,12 +64,6 @@ namespace Exiled.API.Features
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Lift"/> which contains all the <see cref="Lift"/> instances.
         /// </summary>
         public static IReadOnlyCollection<Lift> List => ElevatorChamberToLift.Values;
-
-        /// <summary>
-        /// Gets a random <see cref="Lift"/>.
-        /// </summary>
-        /// <returns><see cref="Lift"/> object.</returns>
-        public static Lift Random => List.Random();
 
         /// <summary>
         /// Gets the base <see cref="ElevatorChamber"/>.
@@ -258,13 +251,6 @@ namespace Exiled.API.Features
         /// <param name="type">The <see cref="ElevatorGroup"/>.</param>
         /// <returns>A <see cref="Lift"/> or <see langword="null"/> if not found.</returns>
         public static Lift Get(ElevatorGroup type) => Get(lift => lift.Group == type).FirstOrDefault();
-
-        /// <summary>
-        /// Gets all lifts corresponding to the specified types, if any.
-        /// </summary>
-        /// <param name="types">The types.</param>
-        /// <returns>All corresponding lifts.</returns>
-        public static IEnumerable<Lift> Get(params ElevatorType[] types) => Get(lift => types.Contains(lift.Type));
 
         /// <summary>
         /// Gets all lifts corresponding to the specified types, if any.

@@ -405,21 +405,6 @@ namespace Exiled.API.Features.Doors
         /// </summary>
         /// <param name="rooms">The rooms to retrieve the doors from.</param>
         /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Door"/> containing all doors present in the specified rooms.</returns>
-        public static IEnumerable<Door> Get(params Room[] rooms)
-        {
-            HashSet<Door> result = new();
-
-            foreach (Room room in rooms)
-                result.AddRange(room.Doors);
-
-            return result;
-        }
-
-        /// <summary>
-        /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Door"/> containing all doors present in the specified rooms.
-        /// </summary>
-        /// <param name="rooms">The rooms to retrieve the doors from.</param>
-        /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Door"/> containing all doors present in the specified rooms.</returns>
         public static IEnumerable<Door> Get(IEnumerable<Room> rooms)
         {
             HashSet<Door> result = new();
@@ -429,13 +414,6 @@ namespace Exiled.API.Features.Doors
 
             return result;
         }
-
-        /// <summary>
-        /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Door"/> containing all corresponding doors.
-        /// </summary>
-        /// <param name="types">The types to retrieve the doors from.</param>
-        /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Door"/> containing all corresponding doors.</returns>
-        public static IEnumerable<Door> Get(params DoorType[] types) => Get(door => types.Contains(door.Type));
 
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Door"/> containing all corresponding doors.
@@ -702,10 +680,11 @@ namespace Exiled.API.Features.Doors
                         RoomType.Hcz049 => Position.y < -10 ? DoorType.Scp049Gate : DoorType.Scp173NewGate,
                         _ => DoorType.UnknownGate,
                     },
-                    "Cargo Elevator Door" => DoorType.ElevatorServerRoom,
                     "Nuke Elevator Door" => DoorType.ElevatorNuke,
                     not null when Base is Interactables.Interobjects.ElevatorDoor elevatorGroup => elevatorGroup?.Group switch
                     {
+                        // "Cargo Elevator Door" is used by both the server room and the Gate B elevators, so only the group can tell them apart.
+                        ElevatorGroup.ServerRoom => DoorType.ElevatorServerRoom,
                         ElevatorGroup.Scp914 => DoorType.ElevatorScp914,
                         ElevatorGroup.Scp049 => DoorType.ElevatorScp049,
                         ElevatorGroup.GateB => DoorType.ElevatorGateB,
@@ -726,7 +705,13 @@ namespace Exiled.API.Features.Doors
             {
                 // Doors contains the DoorNameTagExtension component
                 "CHECKPOINT_LCZ_A" => DoorType.CheckpointLczA,
-                "CHECKPOINT_LCZ_B" => DoorType.CheckpointLczB,
+
+                // The base game also uses the CHECKPOINT_LCZ_B nametag for the checkpoint C door.
+                "CHECKPOINT_LCZ_B" => Room?.Type switch
+                {
+                    RoomType.LczCheckpointC => DoorType.CheckpointLczC,
+                    _ => DoorType.CheckpointLczB,
+                },
                 "CHECKPOINT_LCZ_C" => DoorType.CheckpointLczC,
 
                 // TODO: Remove when it's fix https://git.scpslgame.com/northwood-qa/scpsl-bug-reporting/-/issues/782
@@ -742,8 +727,6 @@ namespace Exiled.API.Features.Doors
                 },
                 "106_PRIMARY" => DoorType.Scp106Primary,
                 "106_SECONDARY" => DoorType.Scp106Secondary,
-                "ESCAPE_PRIMARY" => DoorType.EscapePrimary,
-                "ESCAPE_SECONDARY" => DoorType.EscapeSecondary,
                 "INTERCOM" => DoorType.Intercom,
                 "LCZ_ARMORY" => DoorType.LczArmory,
                 "SURFACE_NUKE" => DoorType.NukeSurface,
@@ -753,7 +736,13 @@ namespace Exiled.API.Features.Doors
                 "079_ARMORY" => DoorType.Scp079Armory,
                 "GATE_A" => DoorType.GateA,
                 "079_FIRST" => DoorType.Scp079First,
-                "GATE_B" => DoorType.GateB,
+
+                // The base game also uses the GATE_B nametag for both gates of the Gate A room.
+                "GATE_B" => Room?.Type switch
+                {
+                    RoomType.EzGateA => DoorType.GateA,
+                    _ => DoorType.GateB,
+                },
                 "079_SECOND" => DoorType.Scp079Second,
                 "173_CONNECTOR" => DoorType.Scp173Connector,
                 "LCZ_WC" => DoorType.LczWc,
@@ -768,7 +757,6 @@ namespace Exiled.API.Features.Doors
                 "330_CHAMBER" => DoorType.Scp330Chamber,
                 "GR18_INNER" => DoorType.GR18Inner,
                 "939_CRYO" => DoorType.Scp939Cryo,
-                "ESCAPE_FINAL" => DoorType.EscapeFinal,
                 "LCZ_CAFE" => DoorType.LczCafe,
                 "173_BOTTOM" => DoorType.Scp173Bottom,
                 "SZ_CASSIE_EXT" => DoorType.SurfaceCassieExterior,

@@ -58,12 +58,6 @@ namespace Exiled.API.Features
         public static IReadOnlyCollection<Generator> List => Scp079GeneratorToGenerator.Values;
 
         /// <summary>
-        /// Gets a randomly selected <see cref="Generator"/>.
-        /// </summary>
-        /// <returns>A randomly selected <see cref="Generator"/> object.</returns>
-        public static Generator Random => List.Random();
-
-        /// <summary>
         /// Gets the base <see cref="Scp079Generator"/>.
         /// </summary>
         public Scp079Generator Base { get; }

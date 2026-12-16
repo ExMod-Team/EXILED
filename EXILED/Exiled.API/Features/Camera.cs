@@ -13,7 +13,6 @@ namespace Exiled.API.Features
 
     using Enums;
 
-    using Exiled.API.Extensions;
     using Exiled.API.Interfaces;
 
     using PlayerRoles.PlayableScps.Scp079;
@@ -241,12 +240,6 @@ namespace Exiled.API.Features
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Camera"/> which contains all the <see cref="Camera"/> instances.
         /// </summary>
         public static IReadOnlyCollection<Camera> List => Camera079ToCamera.Values;
-
-        /// <summary>
-        /// Gets a randomly selected <see cref="Camera"/>.
-        /// </summary>
-        /// <returns>A randomly selected <see cref="Camera"/> object.</returns>
-        public static Camera Random => List.Random();
 
         /// <summary>
         /// Gets the base <see cref="Scp079Camera"/>.
