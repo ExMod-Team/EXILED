@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------
-// <copyright file="FoxHuntExitSource.cs" company="ExMod Team">
+// <copyright file="FoxHuntExit.cs" company="ExMod Team">
 // Copyright (c) ExMod Team. All rights reserved.
 // Licensed under the CC BY-SA 3.0 license.
 // </copyright>
@@ -30,7 +30,7 @@ namespace Exiled.Events.Patches.Events.Scp953
     /// </summary>
     [EventPatch(typeof(Handlers.Scp953), nameof(Handlers.Scp953.EndedFoxHunt))]
     [HarmonyPatch]
-    internal static class FoxHuntExitSource
+    internal static class FoxHuntExit
     {
         private static readonly Dictionary<MethodBase, FoxHuntExitReason> Reasons = new()
         {
