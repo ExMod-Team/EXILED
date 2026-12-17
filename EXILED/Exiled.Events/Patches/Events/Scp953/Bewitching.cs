@@ -7,21 +7,21 @@
 
 namespace Exiled.Events.Patches.Events.Scp953
 {
-    using System.Collections.Generic;
-    using System.Reflection;
-    using System.Reflection.Emit;
+#pragma warning disable SA1313
+
+    using CustomPlayerEffects;
 
     using Exiled.API.Features;
-    using Exiled.API.Features.Pools;
     using Exiled.Events.Attributes;
     using Exiled.Events.EventArgs.Scp953;
 
     using HarmonyLib;
 
-    using PlayerRoles.PlayableScps.Scp953;
-    using PlayerRoles.Subroutines;
+    using Mirror;
 
-    using static HarmonyLib.AccessTools;
+    using PlayerRoles.PlayableScps.Scp953;
+
+    using RpcType = PlayerRoles.PlayableScps.Scp953.Scp953BewitchAbility.RpcType;
 
     /// <summary>
     /// Patches <see cref="Scp953BewitchAbility.ServerActivateAbility"/> to raise <see cref="Handlers.Scp953.Bewitching"/> and <see cref="Handlers.Scp953.Bewitched"/>.
@@ -31,99 +31,48 @@ namespace Exiled.Events.Patches.Events.Scp953
     [HarmonyPatch(typeof(Scp953BewitchAbility), nameof(Scp953BewitchAbility.ServerActivateAbility))]
     internal static class Bewitching
     {
-        private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator)
+        private static bool Prefix(Scp953BewitchAbility __instance)
         {
-            List<CodeInstruction> newInstructions = ListPool<CodeInstruction>.Pool.Get(instructions);
+            if (!NetworkServer.active)
+                return true;
 
-            LocalBuilder ev = generator.DeclareLocal(typeof(BewitchingEventArgs));
+            BewitchingEventArgs ev = new(Player.Get(__instance.Owner));
+            Handlers.Scp953.OnBewitching(ev);
 
-            // _essence.AddAmount(-ev.EssenceCost);
-            int index = newInstructions.FindIndex(i => i.Calls(PropertyGetter(typeof(Scp953BewitchAbility), nameof(Scp953BewitchAbility.EssenceCost))));
-            newInstructions[index - 1] = new CodeInstruction(OpCodes.Ldloc, ev).MoveLabelsFrom(newInstructions[index - 1]);
-            newInstructions[index] = new CodeInstruction(OpCodes.Callvirt, PropertyGetter(typeof(BewitchingEventArgs), nameof(BewitchingEventArgs.EssenceCost)));
-
-            // Cooldown.Trigger(ev.UsageCooldown);
-            index = newInstructions.FindIndex(i => i.Calls(PropertyGetter(typeof(Scp953BewitchAbility), nameof(Scp953BewitchAbility.OnUsageCooldown))));
-            newInstructions[index - 1] = new CodeInstruction(OpCodes.Ldloc, ev).MoveLabelsFrom(newInstructions[index - 1]);
-            newInstructions[index] = new CodeInstruction(OpCodes.Callvirt, PropertyGetter(typeof(BewitchingEventArgs), nameof(BewitchingEventArgs.UsageCooldown)));
-
-            // float range = ev.AbilityRange * ev.AbilityRange;
-            MethodInfo range = PropertyGetter(typeof(Scp953BewitchAbility), nameof(Scp953BewitchAbility.AbilityRange));
-            for (int i = newInstructions.Count - 1; i > 0; i--)
+            if (!ev.IsAllowed)
             {
-                if (!newInstructions[i].Calls(range))
-                    continue;
-
-                newInstructions[i - 1] = new CodeInstruction(OpCodes.Ldloc, ev).MoveLabelsFrom(newInstructions[i - 1]);
-                newInstructions[i] = new CodeInstruction(OpCodes.Callvirt, PropertyGetter(typeof(BewitchingEventArgs), nameof(BewitchingEventArgs.AbilityRange)));
+                __instance.IsKeyHeld = false;
+                __instance.KeyHeldTime = 0f;
+                return false;
             }
 
-            // foreach (ReferenceHub hub in ev.PlayerHubs)
-            index = newInstructions.FindIndex(i => i.Calls(PropertyGetter(typeof(ReferenceHub), nameof(ReferenceHub.AllHubs))));
-            newInstructions[index] = new CodeInstruction(OpCodes.Ldloc, ev).MoveLabelsFrom(newInstructions[index]);
-            newInstructions.Insert(index + 1, new CodeInstruction(OpCodes.Callvirt, PropertyGetter(typeof(BewitchingEventArgs), nameof(BewitchingEventArgs.PlayerHubs))));
+            __instance._essence.AddAmount(-ev.EssenceCost);
+            __instance._polymorphicAbility.ServerRequestReveal(useEssence: false);
+            __instance.Cooldown.Trigger(ev.UsageCooldown);
+            __instance._rpcToSend = RpcType.CooldownSync;
+            __instance.ServerSendRpc(true);
 
-            index = newInstructions.FindIndex(i => i.LoadsField(Field(typeof(Scp953BewitchAbility), nameof(Scp953BewitchAbility._essence)))) - 1;
-            Label activate = generator.DefineLabel();
-            CodeInstruction spendEssence = newInstructions[index];
+            float range = ev.AbilityRange * ev.AbilityRange;
+            __instance._serverJumpscareSendFilter.Clear();
+            __instance._serverJumpscareSendFilter.Add(__instance.Owner);
 
-            newInstructions.InsertRange(index, new[]
+            foreach (Player player in ev.Players)
             {
-                // Player.Get(Owner)
-                new CodeInstruction(OpCodes.Ldarg_0).MoveLabelsFrom(spendEssence),
-                new(OpCodes.Call, PropertyGetter(typeof(StandardSubroutine<Scp953Role>), nameof(StandardSubroutine<Scp953Role>.Owner))),
-                new(OpCodes.Call, Method(typeof(Player), nameof(Player.Get), new[] { typeof(ReferenceHub) })),
+                ReferenceHub hub = player.ReferenceHub;
+                if (!__instance.IsValidTarget(hub, range))
+                    continue;
 
-                // BewitchingEventArgs ev = new(player, true);
-                new(OpCodes.Ldc_I4_1),
-                new(OpCodes.Newobj, GetDeclaredConstructors(typeof(BewitchingEventArgs))[0]),
-                new(OpCodes.Dup),
-                new(OpCodes.Stloc, ev),
+                hub.playerEffectsController.EnableEffect<Flashed>(__instance.FlashedEffectDuration);
+                hub.playerEffectsController.EnableEffect<Concussed>(__instance.ConcussedEffectDuration);
+                hub.playerEffectsController.EnableEffect<Hexed>(__instance.HexedEffectDuration);
+                __instance._serverJumpscareSendFilter.Add(hub);
+            }
 
-                // Handlers.Scp953.OnBewitching(ev);
-                new(OpCodes.Dup),
-                new(OpCodes.Call, Method(typeof(Handlers.Scp953), nameof(Handlers.Scp953.OnBewitching))),
+            __instance._rpcToSend = RpcType.BewitchJumpscare;
+            __instance.ServerSendRpc(__instance._serverJumpscareSendFilter.Contains);
 
-                // if (ev.IsAllowed) goto activate;
-                new(OpCodes.Callvirt, PropertyGetter(typeof(BewitchingEventArgs), nameof(BewitchingEventArgs.IsAllowed))),
-                new(OpCodes.Brtrue, activate),
-
-                // IsKeyHeld = false;
-                new(OpCodes.Ldarg_0),
-                new(OpCodes.Ldc_I4_0),
-                new(OpCodes.Callvirt, PropertySetter(typeof(KeySyncSubroutine<Scp953Role>), nameof(Scp953BewitchAbility.IsKeyHeld))),
-
-                // KeyHeldTime = 0f;
-                new(OpCodes.Ldarg_0),
-                new(OpCodes.Ldc_R4, 0f),
-                new(OpCodes.Call, PropertySetter(typeof(KeySubroutine<Scp953Role>), nameof(Scp953BewitchAbility.KeyHeldTime))),
-                new(OpCodes.Ret),
-            });
-            spendEssence.WithLabels(activate);
-
-            // ServerSendRpc(_serverJumpscareSendFilter.Contains);
-            newInstructions.InsertRange(newInstructions.Count - 1, new CodeInstruction[]
-            {
-                // Player.Get(Owner)
-                new(OpCodes.Ldarg_0),
-                new(OpCodes.Call, PropertyGetter(typeof(StandardSubroutine<Scp953Role>), nameof(StandardSubroutine<Scp953Role>.Owner))),
-                new(OpCodes.Call, Method(typeof(Player), nameof(Player.Get), new[] { typeof(ReferenceHub) })),
-
-                // _serverJumpscareSendFilter
-                new(OpCodes.Ldarg_0),
-                new(OpCodes.Ldfld, Field(typeof(Scp953BewitchAbility), nameof(Scp953BewitchAbility._serverJumpscareSendFilter))),
-
-                // BewitchedEventArgs ev = new(player, targets);
-                new(OpCodes.Newobj, GetDeclaredConstructors(typeof(BewitchedEventArgs))[0]),
-
-                // Handlers.Scp953.OnBewitched(ev);
-                new(OpCodes.Call, Method(typeof(Handlers.Scp953), nameof(Handlers.Scp953.OnBewitched))),
-            });
-
-            for (int z = 0; z < newInstructions.Count; z++)
-                yield return newInstructions[z];
-
-            ListPool<CodeInstruction>.Pool.Return(newInstructions);
+            Handlers.Scp953.OnBewitched(new BewitchedEventArgs(ev.Player, __instance._serverJumpscareSendFilter));
+            return false;
         }
     }
 }

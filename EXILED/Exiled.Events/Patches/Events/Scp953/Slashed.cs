@@ -7,78 +7,51 @@
 
 namespace Exiled.Events.Patches.Events.Scp953
 {
-    using System.Collections.Generic;
-    using System.Reflection.Emit;
+#pragma warning disable SA1313
 
+    using Exiled.API.Enums;
     using Exiled.API.Features;
-    using Exiled.API.Features.Pools;
     using Exiled.Events.Attributes;
     using Exiled.Events.EventArgs.Scp953;
 
     using HarmonyLib;
 
     using PlayerRoles.PlayableScps.Scp953;
-    using PlayerRoles.Subroutines;
+    using PlayerRoles.PlayableScps.Subroutines;
 
-    using static HarmonyLib.AccessTools;
+    using PlayerStatsSystem;
 
-    using ExiledScp953Role = API.Features.Roles.Scp953Role;
+    using Scp953Role = API.Features.Roles.Scp953Role;
 
     /// <summary>
     /// Patches <see cref="Scp953SlashAbility.DamagePlayer"/> to apply the slash reward and raise <see cref="Handlers.Scp953.Slashed"/>.
     /// </summary>
     [EventPatch(typeof(Handlers.Scp953), nameof(Handlers.Scp953.Slash))]
     [EventPatch(typeof(Handlers.Scp953), nameof(Handlers.Scp953.Slashed))]
+    [EventPatch(typeof(Handlers.Scp953), nameof(Handlers.Scp953.GainingEssence))]
     [HarmonyPatch(typeof(Scp953SlashAbility), nameof(Scp953SlashAbility.DamagePlayer))]
     internal static class Slashed
     {
-        private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator)
+        private static bool Prefix(Scp953SlashAbility __instance, ReferenceHub hub, float damage)
         {
-            List<CodeInstruction> newInstructions = ListPool<CodeInstruction>.Pool.Get(instructions);
+            __instance.LastAttackResult |= AttackResult.MissedPlayer;
+            if (!hub.playerStats.DealDamage(__instance.DamageHandler(damage)))
+                return false;
 
-            // if (UsingDisguiseAttack) goto slashed;
-            int index = newInstructions.FindIndex(i => i.Calls(PropertyGetter(typeof(Scp953SlashAbility), nameof(Scp953SlashAbility.UsingDisguiseAttack)))) + 2;
-            Label slashed = generator.DefineLabel();
-            newInstructions[index] = new CodeInstruction(OpCodes.Br, slashed).MoveLabelsFrom(newInstructions[index]);
+            __instance.LastAttackResult &= ~AttackResult.MissedPlayer;
+            __instance.LastAttackResult |= AttackResult.AttackedPlayer;
+            if (hub.playerStats.GetModule<HealthStat>().CurValue <= 0f)
+                __instance.LastAttackResult |= AttackResult.KilledPlayer;
 
-            // _essenceStat.AddAmount(role.SlashEssenceGain);
-            index = newInstructions.FindIndex(i => i.Calls(PropertyGetter(typeof(Scp953SlashAbility), nameof(Scp953SlashAbility.EssenceGainPerHit))));
-            newInstructions.RemoveAt(index);
-            newInstructions.InsertRange(index, new CodeInstruction[]
+            Player player = Player.Get(__instance.Owner);
+            if (!__instance.UsingDisguiseAttack)
             {
-                // Player.Get(Owner)
-                new(OpCodes.Call, PropertyGetter(typeof(StandardSubroutine<Scp953Role>), nameof(StandardSubroutine<Scp953Role>.Owner))),
-                new(OpCodes.Call, Method(typeof(Player), nameof(Player.Get), new[] { typeof(ReferenceHub) })),
+                Scp953Role role = player.Role.As<Scp953Role>();
+                role.GrantEssence(role.SlashEssenceGain, EssenceGainReason.Slash);
+            }
 
-                // player.Role.As<Scp953Role>().SlashEssenceGain
-                new(OpCodes.Callvirt, PropertyGetter(typeof(Player), nameof(Player.Role))),
-                new(OpCodes.Castclass, typeof(ExiledScp953Role)),
-                new(OpCodes.Callvirt, PropertyGetter(typeof(ExiledScp953Role), nameof(ExiledScp953Role.SlashEssenceGain))),
-            });
-
-            newInstructions.InsertRange(newInstructions.Count - 1, new[]
-            {
-                // Player.Get(Owner)
-                new CodeInstruction(OpCodes.Ldarg_0).WithLabels(slashed),
-                new(OpCodes.Call, PropertyGetter(typeof(StandardSubroutine<Scp953Role>), nameof(StandardSubroutine<Scp953Role>.Owner))),
-                new(OpCodes.Call, Method(typeof(Player), nameof(Player.Get), new[] { typeof(ReferenceHub) })),
-
-                // Player.Get(hub)
-                new(OpCodes.Ldarg_1),
-                new(OpCodes.Call, Method(typeof(Player), nameof(Player.Get), new[] { typeof(ReferenceHub) })),
-
-                // SlashedEventArgs ev = new(player, target, damage);
-                new(OpCodes.Ldarg_2),
-                new(OpCodes.Newobj, GetDeclaredConstructors(typeof(SlashedEventArgs))[0]),
-
-                // Handlers.Scp953.OnSlashed(ev);
-                new(OpCodes.Call, Method(typeof(Handlers.Scp953), nameof(Handlers.Scp953.OnSlashed))),
-            });
-
-            for (int z = 0; z < newInstructions.Count; z++)
-                yield return newInstructions[z];
-
-            ListPool<CodeInstruction>.Pool.Return(newInstructions);
+            Handlers.Scp953.OnSlashed(new SlashedEventArgs(player, Player.Get(hub), damage));
+            return false;
         }
     }
 }

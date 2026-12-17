@@ -499,18 +499,7 @@ namespace Exiled.API.Features.Roles
         /// </summary>
         /// <param name="amount">The amount to add. Negative values drain essence.</param>
         /// <remarks>Positive amounts raise GainingEssence with <see cref="EssenceGainReason.Custom"/>.</remarks>
-        public void AddEssence(float amount)
-        {
-            NextEssenceGainReason = EssenceGainReason.Custom;
-            try
-            {
-                EssenceStat.AddAmount(amount);
-            }
-            finally
-            {
-                NextEssenceGainReason = EssenceGainReason.Unknown;
-            }
-        }
+        public void AddEssence(float amount) => GrantEssence(amount, EssenceGainReason.Custom);
 
         /// <summary>
         /// Gets the Spawn Chance of SCP-953.
@@ -518,6 +507,26 @@ namespace Exiled.API.Features.Roles
         /// <param name="alreadySpawned">The List of Roles already spawned.</param>
         /// <returns>The Spawn Chance.</returns>
         public float GetSpawnChance(List<RoleTypeId> alreadySpawned) => Base.GetSpawnChance(alreadySpawned);
+
+        /// <summary>
+        /// Applies an essence gain with its source.
+        /// </summary>
+        /// <param name="amount">The amount to add.</param>
+        /// <param name="reason">The source of the gain.</param>
+        internal void GrantEssence(float amount, EssenceGainReason reason)
+        {
+            EssenceGainReason previous = NextEssenceGainReason;
+            NextEssenceGainReason = reason;
+
+            try
+            {
+                EssenceStat.AddAmount(amount);
+            }
+            finally
+            {
+                NextEssenceGainReason = previous;
+            }
+        }
 
         private bool TryChangeDisguise(Scp953RoleDisguise disguise, string nickname = null, bool force = false)
         {

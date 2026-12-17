@@ -64,10 +64,5 @@ namespace Exiled.Events.EventArgs.Scp953
 
         /// <inheritdoc/>
         public bool IsAllowed { get; set; }
-
-        /// <summary>
-        /// Gets the hubs of the remaining Bewitch candidates.
-        /// </summary>
-        internal HashSet<ReferenceHub> PlayerHubs => Players.Select(player => player.ReferenceHub).ToHashSet();
     }
 }

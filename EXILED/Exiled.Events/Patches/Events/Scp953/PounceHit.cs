@@ -7,20 +7,28 @@
 
 namespace Exiled.Events.Patches.Events.Scp953
 {
-    using System.Collections.Generic;
-    using System.Reflection.Emit;
+#pragma warning disable SA1313
 
+    using Exiled.API.Enums;
     using Exiled.API.Features;
-    using Exiled.API.Features.Pools;
     using Exiled.Events.Attributes;
     using Exiled.Events.EventArgs.Scp953;
 
     using HarmonyLib;
 
-    using PlayerRoles.PlayableScps.Scp953;
-    using PlayerRoles.Subroutines;
+    using Mirror;
 
-    using static HarmonyLib.AccessTools;
+    using PlayerRoles;
+    using PlayerRoles.FirstPersonControl;
+    using PlayerRoles.PlayableScps.Scp953;
+
+    using PlayerStatsSystem;
+
+    using RelativePositioning;
+
+    using UnityEngine;
+
+    using Utils.Networking;
 
     /// <summary>
     /// Patches <see cref="Scp953GrappleHandler.ServerProcessHit"/> to raise the pounce hit and grapple events.
@@ -28,125 +36,102 @@ namespace Exiled.Events.Patches.Events.Scp953
     [EventPatch(typeof(Handlers.Scp953), nameof(Handlers.Scp953.PounceHit))]
     [EventPatch(typeof(Handlers.Scp953), nameof(Handlers.Scp953.Grappling))]
     [EventPatch(typeof(Handlers.Scp953), nameof(Handlers.Scp953.Grappled))]
+    [EventPatch(typeof(Handlers.Scp953), nameof(Handlers.Scp953.GainingEssence))]
     [HarmonyPatch(typeof(Scp953GrappleHandler), nameof(Scp953GrappleHandler.ServerProcessHit))]
     internal static class PounceHit
     {
-        private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator)
+        private static bool Prefix(Scp953GrappleHandler __instance, NetworkReader reader, bool wantsToGrapple, ref bool __result)
         {
-            List<CodeInstruction> newInstructions = ListPool<CodeInstruction>.Pool.Get(instructions);
+            __result = false;
+            if (__instance._pounce.State != Scp953PounceState.Triggered)
+                return false;
 
-            // ServerInitializeGrapple(target);
-            int grapple = newInstructions.FindIndex(i => i.Calls(Method(typeof(Scp953GrappleHandler), nameof(Scp953GrappleHandler.ServerInitializeGrapple))));
-            int regular = grapple + 2;
-            CodeInstruction target = newInstructions[grapple - 1];
-            Label restore = (Label)newInstructions[grapple + 1].operand;
-            CodeInstruction storeFailure = newInstructions[regular + 4];
+            ReferenceHub owner = __instance.Owner;
+            Vector3 position = reader.ReadRelativePosition().Position;
+            ReferenceHub target = reader.ReadReferenceHub();
+            RelativePosition targetPosition = reader.ReadRelativePosition();
 
-            LocalBuilder hit = generator.DeclareLocal(typeof(PounceHitEventArgs));
-            LocalBuilder grab = generator.DeclareLocal(typeof(GrapplingEventArgs));
-            Label denied = generator.DefineLabel();
+            if (target == null || !HitboxIdentity.IsEnemy(owner, target))
+                return false;
 
-            // GrantBonus<EssenceStat>(hit.EssenceBonus);
-            int index = newInstructions.FindIndex(regular, i => i.LoadsConstant(Scp953GrappleHandler.PounceKillEssenceBonus));
-            newInstructions[index] = new CodeInstruction(OpCodes.Ldloc, hit).MoveLabelsFrom(newInstructions[index]);
-            newInstructions.Insert(index + 1, new CodeInstruction(OpCodes.Callvirt, PropertyGetter(typeof(PounceHitEventArgs), nameof(PounceHitEventArgs.EssenceBonus))));
+            if (target.roleManager.CurrentRole is not FpcStandardRoleBase { FpcModule: var module })
+                return false;
 
-            // new Scp953DamageHandler(CastRole, hit.Damage, Scp953DamageType.Pounce)
-            index = newInstructions.FindIndex(regular, i => i.LoadsConstant(Scp953GrappleHandler.RegularHitDamage));
-            newInstructions[index] = new CodeInstruction(OpCodes.Ldloc, hit).MoveLabelsFrom(newInstructions[index]);
-            newInstructions.Insert(index + 1, new CodeInstruction(OpCodes.Callvirt, PropertyGetter(typeof(PounceHitEventArgs), nameof(PounceHitEventArgs.Damage))));
-
-            // GrantBonus<HumeShieldStat>(hit.HumeShieldBonus);
-            index = newInstructions.FindIndex(regular, i => i.LoadsConstant(Scp953GrappleHandler.PounceHitHumeShieldBonus));
-            newInstructions[index] = new CodeInstruction(OpCodes.Ldloc, hit).MoveLabelsFrom(newInstructions[index]);
-            newInstructions.Insert(index + 1, new CodeInstruction(OpCodes.Callvirt, PropertyGetter(typeof(PounceHitEventArgs), nameof(PounceHitEventArgs.HumeShieldBonus))));
-
-            newInstructions.InsertRange(regular, new[]
+            using (new FpcBacktracker(target, targetPosition.Position))
+            using (new FpcBacktracker(owner, module.Position, Quaternion.identity))
             {
-                // _pounce.State = Scp953PounceState.LandMiss;
-                new CodeInstruction(OpCodes.Ldarg_0).WithLabels(denied),
-                new(OpCodes.Ldfld, Field(typeof(Scp953GrappleHandler), nameof(Scp953GrappleHandler._pounce))),
-                new(OpCodes.Ldc_I4, (int)Scp953PounceState.LandMiss),
-                new(OpCodes.Callvirt, PropertySetter(typeof(Scp953PounceAbility), nameof(Scp953PounceAbility.State))),
+                Vector3 offset = module.Position - __instance.CastRole.FpcModule.Position;
+                if (offset.SqrMagnitudeIgnoreY() > __instance._overallTolerance * __instance._overallTolerance)
+                    return false;
 
-                // grappleFailed = wantsToGrapple;
-                new(OpCodes.Ldarg_2),
-                storeFailure.Clone(),
+                if (offset.y > __instance._overallTolerance || offset.y < -__instance._bottomTolerance)
+                    return false;
+            }
 
-                // goto restore;
-                new(OpCodes.Br, restore),
+            using (new FpcBacktracker(owner, position, Quaternion.identity))
+                position = __instance.CastRole.FpcModule.Position;
 
-                // Player.Get(Owner)
-                new CodeInstruction(OpCodes.Ldarg_0).MoveLabelsFrom(newInstructions[regular]),
-                new(OpCodes.Call, PropertyGetter(typeof(StandardSubroutine<Scp953Role>), nameof(StandardSubroutine<Scp953Role>.Owner))),
-                new(OpCodes.Call, Method(typeof(Player), nameof(Player.Get), new[] { typeof(ReferenceHub) })),
+            Transform transform = target.transform;
+            Vector3 previousPosition = module.Position;
+            Quaternion previousRotation = transform.rotation;
+            bool damaged = false;
+            __result = true;
 
-                // Player.Get(target)
-                target.Clone(),
-                new(OpCodes.Call, Method(typeof(Player), nameof(Player.Get), new[] { typeof(ReferenceHub) })),
-
-                // PounceHitEventArgs hit = new(player, target, true);
-                new(OpCodes.Ldc_I4_1),
-                new(OpCodes.Newobj, GetDeclaredConstructors(typeof(PounceHitEventArgs))[0]),
-                new(OpCodes.Dup),
-                new(OpCodes.Stloc, hit),
-
-                // Handlers.Scp953.OnPounceHit(hit);
-                new(OpCodes.Dup),
-                new(OpCodes.Call, Method(typeof(Handlers.Scp953), nameof(Handlers.Scp953.OnPounceHit))),
-
-                // if (!hit.IsAllowed) goto denied;
-                new(OpCodes.Callvirt, PropertyGetter(typeof(PounceHitEventArgs), nameof(PounceHitEventArgs.IsAllowed))),
-                new(OpCodes.Brfalse, denied),
-            });
-
-            newInstructions.InsertRange(grapple + 1, new CodeInstruction[]
+            try
             {
-                // grab.Player
-                new(OpCodes.Ldloc, grab),
-                new(OpCodes.Callvirt, PropertyGetter(typeof(GrapplingEventArgs), nameof(GrapplingEventArgs.Player))),
+                transform.forward = -owner.transform.forward;
+                module.Position = new Vector3(position.x, previousPosition.y, position.z);
 
-                // grab.Target
-                new(OpCodes.Ldloc, grab),
-                new(OpCodes.Callvirt, PropertyGetter(typeof(GrapplingEventArgs), nameof(GrapplingEventArgs.Target))),
+                if (Physics.Linecast(position, previousPosition, PlayerRolesUtils.AttackMask))
+                    return false;
 
-                // GrappledEventArgs ev = new(player, target);
-                new(OpCodes.Newobj, GetDeclaredConstructors(typeof(GrappledEventArgs))[0]),
+                Player player = Player.Get(owner);
+                Player victim = Player.Get(target);
+                if (wantsToGrapple && Scp953GrappleHandler.ValidateGrappling(target))
+                {
+                    GrapplingEventArgs grab = new(player, victim);
+                    Handlers.Scp953.OnGrappling(grab);
 
-                // Handlers.Scp953.OnGrappled(ev);
-                new(OpCodes.Call, Method(typeof(Handlers.Scp953), nameof(Handlers.Scp953.OnGrappled))),
-            });
+                    if (!grab.IsAllowed)
+                    {
+                        __instance._pounce.State = Scp953PounceState.LandMiss;
+                        __result = false;
+                        return false;
+                    }
 
-            newInstructions.InsertRange(grapple - 2, new[]
+                    __instance.ServerInitializeGrapple(target);
+                    Handlers.Scp953.OnGrappled(new GrappledEventArgs(player, victim));
+                    return false;
+                }
+
+                __result = !wantsToGrapple;
+                PounceHitEventArgs hit = new(player, victim);
+                Handlers.Scp953.OnPounceHit(hit);
+
+                if (!hit.IsAllowed)
+                {
+                    __instance._pounce.State = Scp953PounceState.LandMiss;
+                    return false;
+                }
+
+                __instance.GrantBonus<HumeShieldStat>(hit.HumeShieldBonus);
+                damaged = target.playerStats.DealDamage(new Scp953DamageHandler(__instance.CastRole, hit.Damage, Scp953DamageType.Pounce));
+                Hitmarker.SendHitmarkerDirectly(owner, 1f);
+                __instance._pounce.State = Scp953PounceState.LandHitRegular;
+
+                if (damaged && !target.IsAlive())
+                    hit.Scp953.GrantEssence(hit.EssenceBonus, EssenceGainReason.PounceKill);
+
+                return false;
+            }
+            finally
             {
-                // Player.Get(Owner)
-                new CodeInstruction(OpCodes.Ldarg_0).MoveLabelsFrom(newInstructions[grapple - 2]),
-                new(OpCodes.Call, PropertyGetter(typeof(StandardSubroutine<Scp953Role>), nameof(StandardSubroutine<Scp953Role>.Owner))),
-                new(OpCodes.Call, Method(typeof(Player), nameof(Player.Get), new[] { typeof(ReferenceHub) })),
-
-                // Player.Get(target)
-                target.Clone(),
-                new(OpCodes.Call, Method(typeof(Player), nameof(Player.Get), new[] { typeof(ReferenceHub) })),
-
-                // GrapplingEventArgs grab = new(player, target, true);
-                new(OpCodes.Ldc_I4_1),
-                new(OpCodes.Newobj, GetDeclaredConstructors(typeof(GrapplingEventArgs))[0]),
-                new(OpCodes.Dup),
-                new(OpCodes.Stloc, grab),
-
-                // Handlers.Scp953.OnGrappling(grab);
-                new(OpCodes.Dup),
-                new(OpCodes.Call, Method(typeof(Handlers.Scp953), nameof(Handlers.Scp953.OnGrappling))),
-
-                // if (!grab.IsAllowed) goto denied;
-                new(OpCodes.Callvirt, PropertyGetter(typeof(GrapplingEventArgs), nameof(GrapplingEventArgs.IsAllowed))),
-                new(OpCodes.Brfalse, denied),
-            });
-
-            for (int z = 0; z < newInstructions.Count; z++)
-                yield return newInstructions[z];
-
-            ListPool<CodeInstruction>.Pool.Return(newInstructions);
+                if (!damaged || target.IsAlive())
+                {
+                    module.Position = previousPosition;
+                    transform.rotation = previousRotation;
+                }
+            }
         }
     }
 }
