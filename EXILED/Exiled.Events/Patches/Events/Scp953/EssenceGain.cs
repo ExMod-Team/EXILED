@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------
-// <copyright file="EssenceGainSource.cs" company="ExMod Team">
+// <copyright file="EssenceGain.cs" company="ExMod Team">
 // Copyright (c) ExMod Team. All rights reserved.
 // Licensed under the CC BY-SA 3.0 license.
 // </copyright>
@@ -31,24 +31,33 @@ namespace Exiled.Events.Patches.Events.Scp953
     /// </summary>
     [EventPatch(typeof(Handlers.Scp953), nameof(Handlers.Scp953.GainingEssence))]
     [HarmonyPatch]
-    internal static class EssenceGainSource
+    internal static class EssenceGain
     {
-        private static readonly Dictionary<MethodBase, EssenceGainReason> Reasons = new()
+        private static IEnumerable<MethodBase> TargetMethods()
         {
-            [Method(typeof(Scp953EssenceController), nameof(Scp953EssenceController.UpdateRegeneration))] = EssenceGainReason.Regeneration,
-            [Method(typeof(Scp953EssenceController), nameof(Scp953EssenceController.OnDamaged))] = EssenceGainReason.DamageConversion,
-            [Method(typeof(Scp953SlashAbility), nameof(Scp953SlashAbility.DamagePlayer))] = EssenceGainReason.Slash,
-            [Method(typeof(Scp953GrappleHandler), nameof(Scp953GrappleHandler.ServerProcessHit))] = EssenceGainReason.PounceKill,
-            [Method(typeof(Scp953GrappleHandler), nameof(Scp953GrappleHandler.ServerProcessDecision))] = EssenceGainReason.GrappleKill,
-            [Method(typeof(Scp953KillAssistTracker), nameof(Scp953KillAssistTracker.OnKillAssist))] = EssenceGainReason.KillAssist,
-        };
-
-        private static IEnumerable<MethodBase> TargetMethods() => Reasons.Keys;
+            yield return Method(typeof(Scp953EssenceController), nameof(Scp953EssenceController.UpdateRegeneration));
+            yield return Method(typeof(Scp953EssenceController), nameof(Scp953EssenceController.OnDamaged));
+            yield return Method(typeof(Scp953SlashAbility), nameof(Scp953SlashAbility.DamagePlayer));
+            yield return Method(typeof(Scp953GrappleHandler), nameof(Scp953GrappleHandler.ServerProcessHit));
+            yield return Method(typeof(Scp953GrappleHandler), nameof(Scp953GrappleHandler.ServerProcessDecision));
+            yield return Method(typeof(Scp953KillAssistTracker), nameof(Scp953KillAssistTracker.OnKillAssist));
+        }
 
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, MethodBase original, ILGenerator generator)
         {
             List<CodeInstruction> newInstructions = ListPool<CodeInstruction>.Pool.Get(instructions);
-            EssenceGainReason reason = Reasons[original];
+
+            EssenceGainReason reason = original.Name switch
+            {
+                nameof(Scp953EssenceController.UpdateRegeneration) => EssenceGainReason.Regeneration,
+                nameof(Scp953EssenceController.OnDamaged) => EssenceGainReason.DamageConversion,
+                nameof(Scp953SlashAbility.DamagePlayer) => EssenceGainReason.Slash,
+                nameof(Scp953GrappleHandler.ServerProcessHit) => EssenceGainReason.PounceKill,
+                nameof(Scp953GrappleHandler.ServerProcessDecision) => EssenceGainReason.GrappleKill,
+                nameof(Scp953KillAssistTracker.OnKillAssist) => EssenceGainReason.KillAssist,
+                _ => EssenceGainReason.Unknown,
+            };
+
             LocalBuilder role = generator.DeclareLocal(typeof(Scp953Role));
             MethodInfo setReason = PropertySetter(typeof(Scp953Role), nameof(Scp953Role.NextEssenceGainReason));
             MethodInfo assistGain = PropertyGetter(typeof(Scp953KillAssistTracker), nameof(Scp953KillAssistTracker.HexedKillEssenceGain));

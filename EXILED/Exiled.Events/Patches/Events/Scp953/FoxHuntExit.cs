@@ -32,14 +32,12 @@ namespace Exiled.Events.Patches.Events.Scp953
     [HarmonyPatch]
     internal static class FoxHuntExit
     {
-        private static readonly Dictionary<MethodBase, FoxHuntExitReason> Reasons = new()
+        private static IEnumerable<MethodBase> TargetMethods()
         {
-            [Method(typeof(Scp953FoxHuntAbility), nameof(Scp953FoxHuntAbility.ServerProcessCmd))] = FoxHuntExitReason.Manual,
-            [Method(typeof(Scp953FoxHuntAbility), nameof(Scp953FoxHuntAbility.ValidateDisguiseChange))] = FoxHuntExitReason.Disguise,
-            [Method(typeof(Scp953FoxHuntAbility), nameof(Scp953FoxHuntAbility.OnGrappleDecisionMade))] = FoxHuntExitReason.GrappleDecision,
-        };
-
-        private static IEnumerable<MethodBase> TargetMethods() => Reasons.Keys;
+            yield return Method(typeof(Scp953FoxHuntAbility), nameof(Scp953FoxHuntAbility.ServerProcessCmd));
+            yield return Method(typeof(Scp953FoxHuntAbility), nameof(Scp953FoxHuntAbility.ValidateDisguiseChange));
+            yield return Method(typeof(Scp953FoxHuntAbility), nameof(Scp953FoxHuntAbility.OnGrappleDecisionMade));
+        }
 
         private static void Prefix(Scp953FoxHuntAbility __instance, out bool __state) => __state = __instance.IsHunting.TargetState;
 
@@ -49,7 +47,13 @@ namespace Exiled.Events.Patches.Events.Scp953
                 return;
 
             Player player = Player.Get(__instance.Owner);
-            FoxHuntExitReason reason = Reasons[__originalMethod];
+            FoxHuntExitReason reason = __originalMethod.Name switch
+            {
+                nameof(Scp953FoxHuntAbility.ServerProcessCmd) => FoxHuntExitReason.Manual,
+                nameof(Scp953FoxHuntAbility.ValidateDisguiseChange) => FoxHuntExitReason.Disguise,
+                nameof(Scp953FoxHuntAbility.OnGrappleDecisionMade) => FoxHuntExitReason.GrappleDecision,
+                _ => FoxHuntExitReason.Unknown,
+            };
 
             if (__instance.IsHunting.FullyFalse)
                 Handlers.Scp953.OnEndedFoxHunt(new EndedFoxHuntEventArgs(player, reason));
