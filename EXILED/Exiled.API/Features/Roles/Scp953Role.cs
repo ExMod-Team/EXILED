@@ -406,6 +406,11 @@ namespace Exiled.API.Features.Roles
         internal float FoxHuntExitCooldown { get; set; } = Scp953FoxHuntAbility.ManualExitCooldown;
 
         /// <summary>
+        /// Gets or sets the reason for the current Fox Hunt exit until the transition ends.
+        /// </summary>
+        internal FoxHuntExitReason? PendingFoxHuntExitReason { get; set; }
+
+        /// <summary>
         /// Gets or sets the essence reward for the current slash.
         /// </summary>
         internal float SlashEssenceGain
