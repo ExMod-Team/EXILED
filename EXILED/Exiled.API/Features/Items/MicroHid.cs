@@ -168,13 +168,15 @@ namespace Exiled.API.Features.Items
         }
 
         /// <summary>
-        /// Gets a value indicating whether the primary action is held and unblocked.
+        /// Gets a value indicating whether the player is holding the fire control.
         /// </summary>
+        /// <remarks>Returns <see langword="false"/> when <see cref="ModularAutosyncItem.PrimaryActionBlocked"/> is <see langword="true"/>.</remarks>
         public bool IsPrimary => InputModule.Primary;
 
         /// <summary>
-        /// Gets a value indicating whether the secondary action is held and unblocked.
+        /// Gets a value indicating whether the player is holding the charge control.
         /// </summary>
+        /// <remarks>Returns <see langword="false"/> when <see cref="ModularAutosyncItem.PrimaryActionBlocked"/> is <see langword="true"/>.</remarks>
         public bool IsSecondary => InputModule.Secondary;
 
         /// <summary>
