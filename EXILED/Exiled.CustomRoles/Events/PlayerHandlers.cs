@@ -9,11 +9,12 @@ namespace Exiled.CustomRoles.Events
 {
     using System.Collections.Generic;
 
-    using Exiled.API.Enums;
     using Exiled.API.Features;
     using Exiled.CustomRoles.API;
     using Exiled.CustomRoles.API.Features;
     using Exiled.Events.EventArgs.Player;
+
+    using PlayerRoles;
 
     using UnityEngine;
 
@@ -22,14 +23,14 @@ namespace Exiled.CustomRoles.Events
     /// </summary>
     public class PlayerHandlers
     {
-        private static readonly HashSet<SpawnReason> ValidSpawnReasons = new()
+        private static readonly HashSet<RoleChangeReason> ValidSpawnReasons = new()
         {
-            SpawnReason.RoundStart,
-            SpawnReason.Respawn,
-            SpawnReason.LateJoin,
-            SpawnReason.Revived,
-            SpawnReason.Escaped,
-            SpawnReason.ItemUsage,
+            RoleChangeReason.RoundStart,
+            RoleChangeReason.Respawn,
+            RoleChangeReason.LateJoin,
+            RoleChangeReason.Revived,
+            RoleChangeReason.Escaped,
+            RoleChangeReason.ItemUsage,
         };
 
         private readonly CustomRoles plugin;

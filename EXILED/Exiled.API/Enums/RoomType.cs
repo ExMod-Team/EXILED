@@ -170,7 +170,7 @@ namespace Exiled.API.Enums
         HczTesla,
 
         /// <summary>
-        /// Heavy Containment Zone's cruved hall.
+        /// Heavy Containment Zone's curved hall.
         /// </summary>
         HczCurve,
 
@@ -330,34 +330,34 @@ namespace Exiled.API.Enums
         HczCornerDeep,
 
         /// <summary>
-        /// Heavy Containment Zone's corner but Variant.
+        /// Heavy Containment Zone's corner with a block of concret in the corner.
         /// </summary>
-        HczCornerDeepVariant,
+        HczCornerDeepConcrete,
 
         /// <summary>
-        /// Heavy Containment Zone's corner but Variant1.
+        /// Heavy Containment Zone's corner but with a shutter partially open.
         /// </summary>
-        HczCornerDeepVariant1,
+        HczCornerDeepShutter,
 
         /// <summary>
-        /// Heavy Containment Zone's corner but Variant2.
+        /// Heavy Containment Zone's corner but with large number of Shelf space.
         /// </summary>
-        HczCornerDeepVariant2,
+        HczCornerDeepShelf,
 
         /// <summary>
-        /// Heavy Containment Zone's corner but Variant3.
+        /// Heavy Containment Zone's corner but with Pipes everywhere in the Room.
         /// </summary>
-        HczCornerDeepVariant3,
+        HczCornerDeepPipes,
 
         /// <summary>
-        /// Heavy Containment Zone's corner but Variant4.
+        /// Heavy Containment Zone's corner but with a large number of Storage space.
         /// </summary>
-        HczCornerDeepVariant4,
+        HczCornerDeepStorage,
 
         /// <summary>
-        /// Heavy Containment Zone's corner but Variant5.
+        /// Heavy Containment Zone's corner but with a half block of concrete compared to <see cref="HczCornerDeepConcrete"/>.
         /// </summary>
-        HczCornerDeepVariant5,
+        HczCornerDeepHalfConcrete,
 
         /// <summary>
         /// Heavy Containment Zone's 3-way intersection with storage crates obstructing the passage.
