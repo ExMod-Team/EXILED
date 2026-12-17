@@ -69,7 +69,7 @@ namespace Exiled.API.Enums
         /// <summary>
         /// Inside the surface CASSIE room, which contains the nuke panel.
         /// </summary>
-        InsideSurfaceNuke,
+        InsideSurfaceCassie,
 
         /// <summary>
         /// Inside the first SCP-079 gate.

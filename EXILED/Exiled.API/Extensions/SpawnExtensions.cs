@@ -53,7 +53,7 @@ namespace Exiled.API.Extensions
                 SpawnLocationType.InsideGateA => DoorType.GateA,
                 SpawnLocationType.InsideGateB => DoorType.GateB,
                 SpawnLocationType.Inside914 => DoorType.Lcz914Down,
-                SpawnLocationType.InsideSurfaceNuke => DoorType.SurfaceExteriorDoubleDoor,
+                SpawnLocationType.InsideSurfaceCassie => DoorType.SurfaceExteriorDoubleDoor,
                 _ => DoorType.UnknownDoor,
             };
 

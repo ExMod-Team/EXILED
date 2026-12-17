@@ -21,7 +21,7 @@ namespace Exiled.Events.Patches.Generic
     {
         [HarmonyPatch(typeof(LandlinePhone), nameof(LandlinePhone.Start))]
         [HarmonyPostfix]
-        private static void Adding([HarmonyArgument("__instance")] LandlinePhone phone) => new Phone(phone);
+        private static void Adding([HarmonyArgument("__instance")] LandlinePhone phone) => Phone.Get(phone);
 
         [HarmonyPatch(typeof(LandlinePhone), nameof(LandlinePhone.OnDestroy))]
         [HarmonyPostfix]

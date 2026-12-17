@@ -62,7 +62,7 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Gets an array of all <see cref="RoleTypeId"/>.
         /// </summary>
-        public static IEnumerable<RoleTypeId> AllRoles { get; } = EnumExtensions.QueryValues<RoleTypeId>();
+        public static IEnumerable<RoleTypeId> AllRoles { get; } = EnumUtils<RoleTypeId>.Values;
 
         /// <summary>
         /// Gets a shuffled list of all possible <see cref="RoleTypeId"/>.

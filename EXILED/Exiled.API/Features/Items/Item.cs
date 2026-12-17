@@ -100,7 +100,7 @@ namespace Exiled.API.Features.Items
         /// <summary>
         /// Gets an array of all <see cref="ItemType"/>.
         /// </summary>
-        public static IEnumerable<ItemType> AllItemTypes { get; } = EnumExtensions.QueryValues<ItemType>();
+        public static IEnumerable<ItemType> AllItemTypes { get; } = EnumUtils<ItemType>.Values;
 
         /// <summary>
         /// Gets or sets the unique serial number for the item.
