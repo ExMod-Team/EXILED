@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------
-// <copyright file="SlashEventArgs.cs" company="ExMod Team">
+// <copyright file="SlashingEventArgs.cs" company="ExMod Team">
 // Copyright (c) ExMod Team. All rights reserved.
 // Licensed under the CC BY-SA 3.0 license.
 // </copyright>
@@ -14,14 +14,14 @@ namespace Exiled.Events.EventArgs.Scp953
     /// <summary>
     /// Contains information before SCP-953 starts a slash.
     /// </summary>
-    public class SlashEventArgs : IScp953Event, IDeniableEvent
+    public class SlashingEventArgs : IScp953Event, IDeniableEvent
     {
         /// <summary>
-        /// Initializes a new instance of the <see cref="SlashEventArgs"/> class.
+        /// Initializes a new instance of the <see cref="SlashingEventArgs"/> class.
         /// </summary>
         /// <param name="player"><inheritdoc cref="Player"/></param>
         /// <param name="isAllowed"><inheritdoc cref="IsAllowed"/></param>
-        public SlashEventArgs(Player player, bool isAllowed = true)
+        public SlashingEventArgs(Player player, bool isAllowed = true)
         {
             Player = player;
             Scp953 = player.Role.As<Scp953Role>();

@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------
-// <copyright file="Slash.cs" company="ExMod Team">
+// <copyright file="Slashing.cs" company="ExMod Team">
 // Copyright (c) ExMod Team. All rights reserved.
 // Licensed under the CC BY-SA 3.0 license.
 // </copyright>
@@ -24,11 +24,11 @@ namespace Exiled.Events.Patches.Events.Scp953
     using AttackAbility = PlayerRoles.PlayableScps.Subroutines.ScpAttackAbilityBase<PlayerRoles.PlayableScps.Scp953.Scp953Role>;
 
     /// <summary>
-    /// Patches <see cref="AttackAbility.ServerProcessCmd"/> to raise <see cref="Handlers.Scp953.Slash"/>.
+    /// Patches <see cref="AttackAbility.ServerProcessCmd"/> to raise <see cref="Handlers.Scp953.Slashing"/>.
     /// </summary>
-    [EventPatch(typeof(Handlers.Scp953), nameof(Handlers.Scp953.Slash))]
+    [EventPatch(typeof(Handlers.Scp953), nameof(Handlers.Scp953.Slashing))]
     [HarmonyPatch(typeof(AttackAbility), nameof(AttackAbility.ServerProcessCmd))]
-    internal static class Slash
+    internal static class Slashing
     {
         private static bool Prefix(AttackAbility __instance, NetworkReader reader)
         {
@@ -42,8 +42,8 @@ namespace Exiled.Events.Patches.Events.Scp953
             if (!isTrigger)
                 return slash.AttackTriggered;
 
-            SlashEventArgs ev = new(Player.Get(slash.Owner));
-            Handlers.Scp953.OnSlash(ev);
+            SlashingEventArgs ev = new(Player.Get(slash.Owner));
+            Handlers.Scp953.OnSlashing(ev);
 
             if (!ev.IsAllowed)
             {

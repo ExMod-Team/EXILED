@@ -48,7 +48,7 @@ namespace Exiled.Events.Handlers
         /// Cancelling prevents the broadcast and hit, but the owning client already plays the animation locally.
         /// Use <see cref="Player.Hurting"/> to change the damage once a target is known.
         /// </remarks>
-        public static Event<SlashEventArgs> Slash { get; set; } = new();
+        public static Event<SlashingEventArgs> Slashing { get; set; } = new();
 
         /// <summary>
         /// Invoked after SCP-953 successfully damages a player with a slash.
@@ -130,10 +130,10 @@ namespace Exiled.Events.Handlers
         public static void OnPounceHit(PounceHitEventArgs ev) => PounceHit.InvokeSafely(ev);
 
         /// <summary>
-        /// Raises the <see cref="Slash"/> event.
+        /// Raises the <see cref="Slashing"/> event.
         /// </summary>
-        /// <param name="ev">The <see cref="SlashEventArgs"/> instance.</param>
-        public static void OnSlash(SlashEventArgs ev) => Slash.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="SlashingEventArgs"/> instance.</param>
+        public static void OnSlashing(SlashingEventArgs ev) => Slashing.InvokeSafely(ev);
 
         /// <summary>
         /// Raises the <see cref="Slashed"/> event.

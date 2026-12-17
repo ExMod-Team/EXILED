@@ -26,7 +26,7 @@ namespace Exiled.Events.Patches.Events.Scp953
     /// <summary>
     /// Patches <see cref="Scp953SlashAbility.DamagePlayer"/> to apply the slash reward and raise <see cref="Handlers.Scp953.Slashed"/>.
     /// </summary>
-    [EventPatch(typeof(Handlers.Scp953), nameof(Handlers.Scp953.Slash))]
+    [EventPatch(typeof(Handlers.Scp953), nameof(Handlers.Scp953.Slashing))]
     [EventPatch(typeof(Handlers.Scp953), nameof(Handlers.Scp953.Slashed))]
     [EventPatch(typeof(Handlers.Scp953), nameof(Handlers.Scp953.GainingEssence))]
     [HarmonyPatch(typeof(Scp953SlashAbility), nameof(Scp953SlashAbility.DamagePlayer))]
