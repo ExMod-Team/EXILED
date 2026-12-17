@@ -29,6 +29,9 @@ namespace Exiled.API.Features.Items
             : base(itemBase)
         {
             Base = itemBase;
+
+            Base.TryGetSubcomponent(out MovementSpeedModule movementSpeedModule);
+            MovementSpeedModule = movementSpeedModule;
         }
 
         /// <summary>
@@ -53,6 +56,11 @@ namespace Exiled.API.Features.Items
         /// Gets the <see cref="InputSyncModule"/> of the MicroHID.
         /// </summary>
         public InputSyncModule InputModule => Base.InputSync;
+
+        /// <summary>
+        /// Gets the <see cref="MovementSpeedModule"/> of the MicroHID.
+        /// </summary>
+        public MovementSpeedModule MovementSpeedModule { get; }
 
         /// <summary>
         /// Gets the <see cref="CycleController"/> of the MicroHID.
@@ -90,6 +98,33 @@ namespace Exiled.API.Features.Items
         public float BrokeTime => BrokenSyncModule.TryGetBrokenElapsed(Serial, out float time) ? time : 0;
 
         /// <summary>
+        /// Gets or sets a value indicating whether the MicroHID modifies movement speed while equipped.
+        /// </summary>
+        public bool IsMovementModifierActive
+        {
+            get => MovementSpeedModule.MovementModifierActive;
+            set => SetMovementSpeedModifier(value, MovementSpeedMultiplier, MovementSpeedLimit);
+        }
+
+        /// <summary>
+        /// Gets or sets the movement speed multiplier applied while the MicroHID is equipped.
+        /// </summary>
+        public float MovementSpeedMultiplier
+        {
+            get => MovementSpeedModule.MovementSpeedMultiplier;
+            set => SetMovementSpeedModifier(IsMovementModifierActive, value, MovementSpeedLimit);
+        }
+
+        /// <summary>
+        /// Gets or sets the movement speed limit applied while the MicroHID is equipped.
+        /// </summary>
+        public float MovementSpeedLimit
+        {
+            get => MovementSpeedModule.MovementSpeedLimit;
+            set => SetMovementSpeedModifier(IsMovementModifierActive, MovementSpeedMultiplier, value);
+        }
+
+        /// <summary>
         /// Gets or sets the <see cref="MicroHidPhase"/>.
         /// </summary>
         public MicroHidPhase State
@@ -97,6 +132,12 @@ namespace Exiled.API.Features.Items
             get => CycleController.Phase;
             set => CycleController.Phase = value;
         }
+
+        /// <summary>
+        /// Gets the time in seconds since the MicroHID entered its current <see cref="State"/>.
+        /// </summary>
+        /// <remarks>Returns the time since level load if the phase has no recorded start time.</remarks>
+        public float PhaseElapsed => CycleController.CurrentPhaseElapsed;
 
         /// <summary>
         /// Gets or sets progress of winging up.
@@ -127,9 +168,27 @@ namespace Exiled.API.Features.Items
         }
 
         /// <summary>
-        /// Gets a value indicating whether the <see cref="LastReceived"/> is <see cref="InputSyncModule.SyncData.Primary"/>.
+        /// Gets a value indicating whether the primary action is held and unblocked.
         /// </summary>
         public bool IsPrimary => InputModule.Primary;
+
+        /// <summary>
+        /// Gets a value indicating whether the secondary action is held and unblocked.
+        /// </summary>
+        public bool IsSecondary => InputModule.Secondary;
+
+        /// <summary>
+        /// Sets the movement speed modifier of the MicroHID.
+        /// </summary>
+        /// <param name="active">Whether the modifier is active.</param>
+        /// <param name="multiplier">The movement speed multiplier.</param>
+        /// <param name="limit">The maximum movement speed.</param>
+        public void SetMovementSpeedModifier(bool active = true, float multiplier = 1f, float limit = 5.4f) => MovementSpeedModule.ServerSetModifier(Serial, active, multiplier, limit);
+
+        /// <summary>
+        /// Restores the default movement speed modifier of the MicroHID.
+        /// </summary>
+        public void ClearMovementSpeedModifier() => MovementSpeedModule.ServerClearModifier(Serial);
 
         /// <summary>
         /// Starts firing the MicroHID.
