@@ -91,11 +91,6 @@ namespace Exiled.Events.Handlers
         public static Event<StartedFoxHuntEventArgs> StartedFoxHunt { get; set; } = new();
 
         /// <summary>
-        /// Invoked when SCP-953 starts leaving Fox Hunt.
-        /// </summary>
-        public static Event<EndingFoxHuntEventArgs> EndingFoxHunt { get; set; } = new();
-
-        /// <summary>
         /// Invoked after SCP-953 has fully left Fox Hunt.
         /// </summary>
         public static Event<EndedFoxHuntEventArgs> EndedFoxHunt { get; set; } = new();
@@ -187,12 +182,6 @@ namespace Exiled.Events.Handlers
         /// </summary>
         /// <param name="ev">The <see cref="StartedFoxHuntEventArgs"/> instance.</param>
         public static void OnStartedFoxHunt(StartedFoxHuntEventArgs ev) => StartedFoxHunt.InvokeSafely(ev);
-
-        /// <summary>
-        /// Raises the <see cref="EndingFoxHunt"/> event.
-        /// </summary>
-        /// <param name="ev">The <see cref="EndingFoxHuntEventArgs"/> instance.</param>
-        public static void OnEndingFoxHunt(EndingFoxHuntEventArgs ev) => EndingFoxHunt.InvokeSafely(ev);
 
         /// <summary>
         /// Raises the <see cref="EndedFoxHunt"/> event.

@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------
-// <copyright file="EndingFoxHunt.cs" company="ExMod Team">
+// <copyright file="FoxHuntExitSource.cs" company="ExMod Team">
 // Copyright (c) ExMod Team. All rights reserved.
 // Licensed under the CC BY-SA 3.0 license.
 // </copyright>
@@ -23,13 +23,14 @@ namespace Exiled.Events.Patches.Events.Scp953
 
     using static HarmonyLib.AccessTools;
 
+    using Scp953Role = API.Features.Roles.Scp953Role;
+
     /// <summary>
-    /// Tracks the reason for leaving Fox Hunt and raises <see cref="Handlers.Scp953.EndingFoxHunt"/>.
+    /// Identifies the exit reason for <see cref="Handlers.Scp953.EndedFoxHunt"/>.
     /// </summary>
-    [EventPatch(typeof(Handlers.Scp953), nameof(Handlers.Scp953.EndingFoxHunt))]
     [EventPatch(typeof(Handlers.Scp953), nameof(Handlers.Scp953.EndedFoxHunt))]
     [HarmonyPatch]
-    internal static class EndingFoxHunt
+    internal static class FoxHuntExitSource
     {
         private static readonly Dictionary<MethodBase, FoxHuntExitReason> Reasons = new()
         {
@@ -47,16 +48,13 @@ namespace Exiled.Events.Patches.Events.Scp953
             if (!__state || __instance.IsHunting.TargetState)
                 return;
 
-            EndingFoxHuntEventArgs ev = new(Player.Get(__instance.Owner), Reasons[__originalMethod]);
-            Handlers.Scp953.OnEndingFoxHunt(ev);
-
-            if (!Handlers.Scp953.EndedFoxHunt.Patched)
-                return;
+            Player player = Player.Get(__instance.Owner);
+            FoxHuntExitReason reason = Reasons[__originalMethod];
 
             if (__instance.IsHunting.FullyFalse)
-                Handlers.Scp953.OnEndedFoxHunt(new EndedFoxHuntEventArgs(ev.Player, ev.Reason));
+                Handlers.Scp953.OnEndedFoxHunt(new EndedFoxHuntEventArgs(player, reason));
             else
-                ev.Scp953.PendingFoxHuntExitReason = ev.Reason;
+                player.Role.As<Scp953Role>().PendingFoxHuntExitReason = reason;
         }
     }
 }
