@@ -66,6 +66,11 @@ namespace Exiled.Events.Handlers
         public static Event<GrappledEventArgs> Grappled { get; set; } = new();
 
         /// <summary>
+        /// Invoked before the server applies a grapple decision, including the default decision on timeout.
+        /// </summary>
+        public static Event<DecidingGrappleEventArgs> DecidingGrapple { get; set; } = new();
+
+        /// <summary>
         /// Invoked before SCP-953 spends essence and activates Bewitch.
         /// </summary>
         public static Event<BewitchingEventArgs> Bewitching { get; set; } = new();
@@ -152,6 +157,12 @@ namespace Exiled.Events.Handlers
         /// </summary>
         /// <param name="ev">The <see cref="GrappledEventArgs"/> instance.</param>
         public static void OnGrappled(GrappledEventArgs ev) => Grappled.InvokeSafely(ev);
+
+        /// <summary>
+        /// Raises the <see cref="DecidingGrapple"/> event.
+        /// </summary>
+        /// <param name="ev">The <see cref="DecidingGrappleEventArgs"/> instance.</param>
+        public static void OnDecidingGrapple(DecidingGrappleEventArgs ev) => DecidingGrapple.InvokeSafely(ev);
 
         /// <summary>
         /// Raises the <see cref="Bewitching"/> event.
