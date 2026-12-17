@@ -408,7 +408,7 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Gets or sets the reason for the current Fox Hunt exit until the transition ends.
         /// </summary>
-        internal FoxHuntExitReason? PendingFoxHuntExitReason { get; set; }
+        internal FoxHuntExitReason PendingFoxHuntExitReason { get; set; }
 
         /// <summary>
         /// Gets or sets the essence reward for the current slash.

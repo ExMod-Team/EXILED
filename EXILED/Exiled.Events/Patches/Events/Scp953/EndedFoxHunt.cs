@@ -34,11 +34,9 @@ namespace Exiled.Events.Patches.Events.Scp953
 
             Player player = Player.Get(__instance.Owner);
             Scp953Role role = player.Role.As<Scp953Role>();
+            FoxHuntExitReason reason = role.PendingFoxHuntExitReason;
+            role.PendingFoxHuntExitReason = FoxHuntExitReason.Unknown;
 
-            if (role.PendingFoxHuntExitReason is not FoxHuntExitReason reason)
-                return;
-
-            role.PendingFoxHuntExitReason = null;
             Handlers.Scp953.OnEndedFoxHunt(new EndedFoxHuntEventArgs(player, reason));
         }
     }

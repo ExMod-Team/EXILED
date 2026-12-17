@@ -13,6 +13,11 @@ namespace Exiled.API.Enums
     public enum FoxHuntExitReason
     {
         /// <summary>
+        /// The reason for leaving Fox Hunt is unknown.
+        /// </summary>
+        Unknown,
+
+        /// <summary>
         /// SCP-953 manually toggled Fox Hunt off.
         /// </summary>
         Manual,
