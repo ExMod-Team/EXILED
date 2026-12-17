@@ -16,9 +16,15 @@ namespace Exiled.Events.Patches.Generic
     /// <summary>
     /// Patches <see cref="LandlinePhone.Start"/>.
     /// </summary>
-    [HarmonyPatch(typeof(LandlinePhone), nameof(LandlinePhone.Start))]
+    [HarmonyPatch]
     internal class PhoneList
     {
-        private static void Postfix([HarmonyArgument("__instance")] LandlinePhone phone) => Phone.Get(phone);
+        [HarmonyPatch(typeof(LandlinePhone), nameof(LandlinePhone.Start))]
+        [HarmonyPostfix]
+        private static void Adding([HarmonyArgument("__instance")] LandlinePhone phone) => new Phone(phone);
+
+        [HarmonyPatch(typeof(LandlinePhone), nameof(LandlinePhone.OnDestroy))]
+        [HarmonyPostfix]
+        private static void Removing([HarmonyArgument("__instance")] LandlinePhone phone) => Phone.LandlinePhoneToPhone.Remove(phone);
     }
 }
