@@ -22,6 +22,7 @@ namespace Exiled.API.Features.Roles
 
     using UnityEngine;
 
+    using ChaosCarGameRole = PlayerRoles.ChaosCar.ChaosCarRole;
     using DestroyedGameRole = PlayerRoles.DestroyedRole;
     using FilmmakerGameRole = PlayerRoles.Filmmaker.FilmmakerRole;
     using HumanGameRole = PlayerRoles.HumanRole;
@@ -240,6 +241,7 @@ namespace Exiled.API.Features.Roles
             SpectatorGameRole spectatorRole => new SpectatorRole(spectatorRole),
             HumanGameRole humanRole => new HumanRole(humanRole),
             FilmmakerGameRole filmmakerRole => new FilmMakerRole(filmmakerRole),
+            ChaosCarGameRole chaoscarRole => new ChaosCarRole(chaoscarRole),
             NoneGameRole noneRole => new NoneRole(noneRole),
             DestroyedGameRole destroyedRole => new DestroyedRole(destroyedRole),
 #pragma warning disable CS0618
