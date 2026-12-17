@@ -1558,11 +1558,10 @@ namespace Exiled.Events.Handlers
             if (!TogglingNoClip.Patched)
                 return;
 
-            TogglingNoClipEventArgs exiledEv = new(ev.Player.ReferenceHub, ev.NewNoclipState);
+            TogglingNoClipEventArgs exiledEv = new(ev.Player.ReferenceHub, ev.NewNoclipState, ev.IsAllowed);
             TogglingNoClip.InvokeSafely(exiledEv);
 
-            if (!exiledEv.IsAllowed)
-                ev.IsAllowed = false;
+            ev.IsAllowed = exiledEv.IsAllowed;
         }
 
         /// <summary>

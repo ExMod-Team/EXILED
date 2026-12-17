@@ -13,7 +13,6 @@ namespace Exiled.CustomItems.API.Features
     using System.Linq;
     using System.Reflection;
 
-    using Exiled.API.Enums;
     using Exiled.API.Extensions;
     using Exiled.API.Features;
     using Exiled.API.Features.Attributes;
@@ -941,7 +940,7 @@ namespace Exiled.CustomItems.API.Features
 
         private void OnInternalOwnerChangingRole(ChangingRoleEventArgs ev)
         {
-            if (ev.Reason is SpawnReason.Escaped or SpawnReason.Destroyed or SpawnReason.LateJoin)
+            if (ev.Reason is RoleChangeReason.Escaped or RoleChangeReason.Destroyed or RoleChangeReason.LateJoin)
                 return;
 
             foreach (Item item in ev.Player.Items.ToList())
