@@ -7,6 +7,9 @@
 
 namespace Exiled.Events.EventArgs.Scp953
 {
+    using System.Collections.Generic;
+    using System.Linq;
+
     using Exiled.API.Features;
     using Exiled.API.Features.Roles;
     using Exiled.Events.EventArgs.Interfaces;
@@ -25,6 +28,7 @@ namespace Exiled.Events.EventArgs.Scp953
         {
             Player = player;
             Scp953 = player.Role.As<Scp953Role>();
+            Players = ReferenceHub.AllHubs.Select(Player.Get).Where(target => target is not null && target != player).ToHashSet();
             EssenceCost = Scp953.BewitchAbility.EssenceCost;
             UsageCooldown = Scp953.BewitchAbility.OnUsageCooldown;
             AbilityRange = Scp953.BewitchAbility.AbilityRange;
@@ -36,6 +40,12 @@ namespace Exiled.Events.EventArgs.Scp953
 
         /// <inheritdoc/>
         public Scp953Role Scp953 { get; }
+
+        /// <summary>
+        /// Gets the candidates for Bewitch, excluding the caster.
+        /// The game still checks whether each candidate is an enemy within <see cref="AbilityRange"/>.
+        /// </summary>
+        public HashSet<Player> Players { get; }
 
         /// <summary>
         /// Gets or sets the essence spent on this use of Bewitch.
@@ -54,5 +64,10 @@ namespace Exiled.Events.EventArgs.Scp953
 
         /// <inheritdoc/>
         public bool IsAllowed { get; set; }
+
+        /// <summary>
+        /// Gets the hubs of the remaining Bewitch candidates.
+        /// </summary>
+        internal HashSet<ReferenceHub> PlayerHubs => Players.Select(player => player.ReferenceHub).ToHashSet();
     }
 }

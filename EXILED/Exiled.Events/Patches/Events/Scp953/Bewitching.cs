@@ -58,6 +58,11 @@ namespace Exiled.Events.Patches.Events.Scp953
                 newInstructions[i] = new CodeInstruction(OpCodes.Callvirt, PropertyGetter(typeof(BewitchingEventArgs), nameof(BewitchingEventArgs.AbilityRange)));
             }
 
+            // foreach (ReferenceHub hub in ev.PlayerHubs)
+            index = newInstructions.FindIndex(i => i.Calls(PropertyGetter(typeof(ReferenceHub), nameof(ReferenceHub.AllHubs))));
+            newInstructions[index] = new CodeInstruction(OpCodes.Ldloc, ev).MoveLabelsFrom(newInstructions[index]);
+            newInstructions.Insert(index + 1, new CodeInstruction(OpCodes.Callvirt, PropertyGetter(typeof(BewitchingEventArgs), nameof(BewitchingEventArgs.PlayerHubs))));
+
             index = newInstructions.FindIndex(i => i.LoadsField(Field(typeof(Scp953BewitchAbility), nameof(Scp953BewitchAbility._essence)))) - 1;
             Label activate = generator.DefineLabel();
             CodeInstruction spendEssence = newInstructions[index];
