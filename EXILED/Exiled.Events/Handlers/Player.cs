@@ -691,6 +691,16 @@ namespace Exiled.Events.Handlers
         public static Event<ChangingWearablesEventArgs> ChangingWearables { get; set; } = new();
 
         /// <summary>
+        /// Invoked before a <see cref="API.Features.Player"/> interacts with a phone.
+        /// </summary>
+        public static Event<InteractingPhoneEventArgs> InteractingPhone { get; set; } = new();
+
+        /// <summary>
+        /// Invoked before a <see cref="API.Features.Player"/>  through a phone.
+        /// </summary>
+        public static Event<TalkingPhoneEventArgs> TalkingPhone { get; set; } = new();
+
+        /// <summary>
         /// Called before a player's emotion changed.
         /// </summary>
         /// <param name="ev">The <see cref="ChangingEmotionEventArgs"/> instance.</param>
@@ -2039,6 +2049,18 @@ namespace Exiled.Events.Handlers
         /// </summary>
         /// <param name="ev">The <see cref="ChangingWearablesEventArgs"/> instance.</param>
         public static void OnChangingWearables(ChangingWearablesEventArgs ev) => ChangingWearables.InvokeSafely(ev);
+
+        /// <summary>
+        /// Called before a <see cref="API.Features.Player"/> interacts with a phone.
+        /// </summary>
+        /// <param name="ev">The <see cref="InteractingPhoneEventArgs"/> instance.</param>
+        public static void OnInteractingPhone(InteractingPhoneEventArgs ev) => InteractingPhone.InvokeSafely(ev);
+
+        /// <summary>
+        /// Called before a <see cref="API.Features.Player"/> talks through a phone.
+        /// </summary>
+        /// <param name="ev">The <see cref="TalkingPhoneEventArgs"/> instance.</param>
+        public static void OnTalkingPhone(TalkingPhoneEventArgs ev) => TalkingPhone.InvokeSafely(ev);
 
         private static IEnumerator<float> WaitForMouseLookAndApply(FirstPersonMovementModule fpcModule, Vector2 rotation)
         {
