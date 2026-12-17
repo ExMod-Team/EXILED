@@ -11,6 +11,7 @@ namespace Exiled.Events.EventArgs.Scp953
     using Exiled.API.Features.Roles;
     using Exiled.Events.EventArgs.Interfaces;
 
+    using PlayerRoles;
     using PlayerRoles.PlayableScps.Scp953.Disguises;
 
     /// <summary>
@@ -47,5 +48,15 @@ namespace Exiled.Events.EventArgs.Scp953
         /// Gets the target form, including the revealed form.
         /// </summary>
         public Scp953DisguiseBase NewDisguise { get; }
+
+        /// <summary>
+        /// Gets the previous role type, or <see cref="RoleTypeId.Scp953"/> if SCP-953 was not disguised.
+        /// </summary>
+        public RoleTypeId OldRoleType => OldDisguise is Scp953RoleDisguise disguise ? disguise.TargetRole : RoleTypeId.Scp953;
+
+        /// <summary>
+        /// Gets the target role type, or <see cref="RoleTypeId.Scp953"/> when SCP-953 reveals itself.
+        /// </summary>
+        public RoleTypeId NewRoleType => NewDisguise is Scp953RoleDisguise disguise ? disguise.TargetRole : RoleTypeId.Scp953;
     }
 }

@@ -28,7 +28,6 @@ namespace Exiled.API.Features.Roles
     public class Scp953Role : FpcRole, ISubroutinedScpRole, IHumeShieldRole, ISpawnableScp
     {
         private (Scp953RoleDisguise Disguise, string Nickname) pendingNickname;
-        private float? slashEssenceGain;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Scp953Role"/> class.
@@ -411,9 +410,9 @@ namespace Exiled.API.Features.Roles
         /// </summary>
         internal float SlashEssenceGain
         {
-            get => slashEssenceGain ?? SlashAbility.EssenceGainPerHit;
-            set => slashEssenceGain = value;
-        }
+            get => float.IsNaN(field) ? SlashAbility.EssenceGainPerHit : field;
+            set;
+        } = float.NaN;
 
         /// <summary>
         /// Gets or sets the source of the next essence gain for this SCP-953.
