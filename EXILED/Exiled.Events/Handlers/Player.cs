@@ -92,6 +92,11 @@ namespace Exiled.Events.Handlers
         public static Event<BannedEventArgs> Banned { get; set; } = new();
 
         /// <summary>
+        /// Invoked before the driver changes the Chaos car settings.
+        /// </summary>
+        public static Event<ChangingChaosCarSettingsEventArgs> ChangingChaosCarSettings { get; set; } = new();
+
+        /// <summary>
         /// Invoked after a <see cref="API.Features.Player"/> is changing danger state.
         /// </summary>
         public static Event<ChangingDangerStateEventArgs> ChangingDangerState { get; set; } = new();
@@ -735,6 +740,12 @@ namespace Exiled.Events.Handlers
         /// </summary>
         /// <param name="ev">The <see cref="BanningEventArgs"/> instance.</param>
         public static void OnBanning(BanningEventArgs ev) => Banning.InvokeSafely(ev);
+
+        /// <summary>
+        /// Called before the driver changes the Chaos car settings.
+        /// </summary>
+        /// <param name="ev">The <see cref="ChangingChaosCarSettingsEventArgs"/> instance.</param>
+        public static void OnChangingChaosCarSettings(ChangingChaosCarSettingsEventArgs ev) => ChangingChaosCarSettings.InvokeSafely(ev);
 
         /// <summary>
         /// Called before a player's danger state changes.
