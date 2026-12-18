@@ -82,8 +82,13 @@ namespace Exiled.API.Features.Doors
         /// </summary>
         /// <param name="emergencyDoorRelease">The <see cref="EmergencyDoorRelease"/> instance.</param>
         /// <returns>An <see cref="EmergencyReleaseButton"/> instance if found. Otherwise, <c>null</c>.</returns>
-        public static EmergencyReleaseButton Get(EmergencyDoorRelease emergencyDoorRelease) =>
-            emergencyDoorRelease != null ? (BaseToExiledControllers.TryGetValue(emergencyDoorRelease, out EmergencyReleaseButton airlockController) ? airlockController : new EmergencyReleaseButton(emergencyDoorRelease)) : null;
+        public static EmergencyReleaseButton Get(EmergencyDoorRelease emergencyDoorRelease)
+        {
+            if (BaseToExiledControllers.TryGetValue(emergencyDoorRelease, out EmergencyReleaseButton wrapper))
+                return wrapper;
+
+            return new(emergencyDoorRelease);
+        }
 
         /// <summary>
         /// Gets an <see cref="EmergencyReleaseButton"/> by door.
