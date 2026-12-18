@@ -20,8 +20,8 @@ namespace Exiled.Events.Patches.Generic
     internal class PhoneList
     {
         [HarmonyPatch(typeof(LandlinePhone), nameof(LandlinePhone.Start))]
-        [HarmonyPostfix]
-        private static void Adding([HarmonyArgument("__instance")] LandlinePhone phone) => new Phone(phone);
+        [HarmonyPrefix]
+        private static void Adding([HarmonyArgument("__instance")] LandlinePhone phone) => Phone.Get(phone);
 
         [HarmonyPatch(typeof(LandlinePhone), nameof(LandlinePhone.OnDestroy))]
         [HarmonyPostfix]

@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // <copyright file="PhoneType.cs" company="ExMod Team">
 // Copyright (c) ExMod Team. All rights reserved.
 // Licensed under the CC BY-SA 3.0 license.
@@ -38,8 +38,7 @@ namespace Exiled.API.Enums
         HczScp939Lab,
         HczScp079Cc,
         HczScp096Cc,
-        HczEzCheckpointA,
-        HczEzCheckpointB,
+        HczEzCheckpoint,
         HczSegmentumLab,
         HczArmory,
         HczTestroom,
