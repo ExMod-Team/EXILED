@@ -36,7 +36,6 @@ namespace Exiled.API.Features
         public Coffee(BaseCoffee coffee)
         {
             Base = coffee;
-
             BaseToWrapper.Add(coffee, this);
         }
 
