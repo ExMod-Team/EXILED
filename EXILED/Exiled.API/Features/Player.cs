@@ -93,6 +93,7 @@ namespace Exiled.API.Features
 
     using static InventorySystem.Items.Firearms.Modules.AnimatorReloaderModuleBase;
 
+    using BaseConsumable = InventorySystem.Items.Usables.Consumable;
     using DamageHandlerBase = PlayerStatsSystem.DamageHandlerBase;
     using Firearm = Items.Firearm;
     using FirearmPickup = Pickups.FirearmPickup;
@@ -2565,20 +2566,35 @@ namespace Exiled.API.Features
         }
 
         /// <summary>
-        /// Forces the player to use an item.
+        /// Forces the player to use an item of the given type.
         /// </summary>
+        /// <remarks>
+        /// Consumables are applied straight away and leave nothing behind.
+        /// Other usable items (SCP-268, SCP-1344, SCP-1576, SCP-244) only keep their effect while the item exists,
+        /// so they are added to the player's inventory and used from there. This fails if the inventory is full.
+        /// SCP-330 is not supported, as it is unclear which candy should be eaten.
+        /// </remarks>
         /// <param name="usableItem">The ItemType to be used.</param>
         /// <returns><see langword="true"/> if item was used successfully. Otherwise, <see langword="false"/>.</returns>
         public bool UseItem(ItemType usableItem)
         {
-            if (usableItem.GetTemplate() is not UsableItem)
-                return false;
+            switch (usableItem.GetTemplate())
+            {
+                case BaseConsumable:
+                    Usable consumable = Item.Create<Usable>(usableItem);
+                    UseItem(consumable);
+                    consumable.Destroy();
+                    return true;
 
-            Item usable = Item.Create<Usable>(usableItem);
+                case Scp330Bag:
+                    return false;
 
-            UseItem(usable);
-            usable.Destroy();
-            return true;
+                case UsableItem when !IsInventoryFull:
+                    return UseItem(AddItem(usableItem));
+
+                default:
+                    return false;
+            }
         }
 
         /// <summary>
