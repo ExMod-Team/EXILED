@@ -22,6 +22,7 @@ namespace Exiled.API.Extensions
     using InventorySystem.Items;
 
     using PlayerRoles;
+    using PlayerRoles.ChaosCar;
     using PlayerRoles.FirstPersonControl;
 
     using Respawning.Waves;
@@ -199,6 +200,12 @@ namespace Exiled.API.Extensions
         /// <returns>Returns a <see cref="SpawnLocation"/> representing the spawn, or <see langword="null"/> if no spawns were found.</returns>
         public static SpawnLocation GetRandomSpawnLocation(this RoleTypeId roleType)
         {
+            if (roleType is RoleTypeId.DrivableChaosCar && ChaosCarAnimPlayer.Singleton != null)
+            {
+                Transform spawnpoint = ChaosCarAnimPlayer.Singleton.Spawnpoint;
+                return spawnpoint == null ? null : new(roleType, spawnpoint.position, spawnpoint.eulerAngles.y);
+            }
+
             if (roleType.TryGetRoleBase(out FpcStandardRoleBase fpcRole) &&
                 fpcRole.SpawnpointHandler != null &&
                 fpcRole.SpawnpointHandler.TryGetSpawnpoint(out Vector3 position, out float horizontalRotation))

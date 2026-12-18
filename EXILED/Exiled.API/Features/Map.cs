@@ -615,6 +615,7 @@ namespace Exiled.API.Features
 
             SingleUseKeycard.RemainingUses.Clear();
 
+            BarbedWire.BarbedWireHazardToBarbedWire.Clear();
             MetalGate.MetalGateHazardToMetalGate.Clear();
 
 #pragma warning disable CS0618

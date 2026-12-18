@@ -99,6 +99,11 @@ namespace Exiled.Events.Handlers
         public static Event<ChangedIntoGrenadeEventArgs> ChangedIntoGrenade { get; set; } = new();
 
         /// <summary>
+        /// Invoked before the status of a phone changes.
+        /// </summary>
+        public static Event<ChangingPhoneStatusEventArgs> ChangingPhoneStatus { get; set; } = new();
+
+        /// <summary>
         /// Invoked before turning off lights.
         /// </summary>
         public static Event<TurningOffLightsEventArgs> TurningOffLights { get; set; } = new();
@@ -331,5 +336,11 @@ namespace Exiled.Events.Handlers
             ev.Position = exiledEv.Position;
             ev.IsAllowed = exiledEv.IsAllowed;
         }
+
+        /// <summary>
+        /// Called before the status of a phone changes.
+        /// </summary>
+        /// <param name="ev">The <see cref="ChangingPhoneStatusEventArgs"/> instance.</param>
+        public static void OnChangingPhoneStatus(ChangingPhoneStatusEventArgs ev) => ChangingPhoneStatus.InvokeSafely(ev);
     }
 }
