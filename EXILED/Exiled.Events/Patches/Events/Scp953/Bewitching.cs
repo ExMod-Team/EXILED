@@ -52,15 +52,12 @@ namespace Exiled.Events.Patches.Events.Scp953
             __instance._rpcToSend = RpcType.CooldownSync;
             __instance.ServerSendRpc(true);
 
-            float range = ev.AbilityRange * ev.AbilityRange;
             __instance._serverJumpscareSendFilter.Clear();
             __instance._serverJumpscareSendFilter.Add(__instance.Owner);
 
             foreach (Player player in ev.Players)
             {
                 ReferenceHub hub = player.ReferenceHub;
-                if (!__instance.IsValidTarget(hub, range))
-                    continue;
 
                 hub.playerEffectsController.EnableEffect<Flashed>(__instance.FlashedEffectDuration);
                 hub.playerEffectsController.EnableEffect<Concussed>(__instance.ConcussedEffectDuration);

@@ -8,7 +8,6 @@
 namespace Exiled.Events.EventArgs.Scp953
 {
     using System.Collections.Generic;
-    using System.Linq;
 
     using Exiled.API.Features;
     using Exiled.API.Features.Roles;
@@ -28,7 +27,6 @@ namespace Exiled.Events.EventArgs.Scp953
         {
             Player = player;
             Scp953 = player.Role.As<Scp953Role>();
-            Players = ReferenceHub.AllHubs.Select(Player.Get).Where(target => target is not null && target != player).ToHashSet();
             EssenceCost = Scp953.BewitchAbility.EssenceCost;
             UsageCooldown = Scp953.BewitchAbility.OnUsageCooldown;
             AbilityRange = Scp953.BewitchAbility.AbilityRange;
@@ -42,10 +40,10 @@ namespace Exiled.Events.EventArgs.Scp953
         public Scp953Role Scp953 { get; }
 
         /// <summary>
-        /// Gets the candidates for Bewitch, excluding the caster.
-        /// The game still checks whether each candidate is an enemy within <see cref="AbilityRange"/>.
+        /// Gets the players who will be affected by Bewitch. Defaults to enemies within <see cref="AbilityRange"/>.
         /// </summary>
-        public HashSet<Player> Players { get; }
+        /// <remarks>Players added by plugins bypass the usual team and distance checks.</remarks>
+        public HashSet<Player> Players { get; } = new();
 
         /// <summary>
         /// Gets or sets the essence spent on this use of Bewitch.
@@ -60,7 +58,24 @@ namespace Exiled.Events.EventArgs.Scp953
         /// <summary>
         /// Gets or sets the range of Bewitch in meters.
         /// </summary>
-        public float AbilityRange { get; set; }
+        /// <remarks>Setting the range resets <see cref="Players"/>. Set it before adding or removing players.</remarks>
+        public float AbilityRange
+        {
+            get;
+            set
+            {
+                field = value;
+                Players.Clear();
+
+                float rangeSquared = value * value;
+
+                foreach (ReferenceHub hub in ReferenceHub.AllHubs)
+                {
+                    if (Scp953.BewitchAbility.IsValidTarget(hub, rangeSquared) && Player.Get(hub) is Player target)
+                        Players.Add(target);
+                }
+            }
+        }
 
         /// <inheritdoc/>
         public bool IsAllowed { get; set; }

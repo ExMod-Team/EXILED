@@ -16,7 +16,7 @@ namespace Exiled.Events.EventArgs.Scp953
     using Scp953Role = API.Features.Roles.Scp953Role;
 
     /// <summary>
-    /// Contains information after SCP-953 applies Bewitch to nearby targets.
+    /// Contains information after SCP-953 applies Bewitch to the selected targets.
     /// </summary>
     public class BewitchedEventArgs : IScp953Event
     {

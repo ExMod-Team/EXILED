@@ -76,7 +76,7 @@ namespace Exiled.Events.Handlers
         public static Event<BewitchingEventArgs> Bewitching { get; set; } = new();
 
         /// <summary>
-        /// Invoked after SCP-953 applies Bewitch to nearby targets.
+        /// Invoked after SCP-953 applies Bewitch to the selected targets.
         /// </summary>
         public static Event<BewitchedEventArgs> Bewitched { get; set; } = new();
 
