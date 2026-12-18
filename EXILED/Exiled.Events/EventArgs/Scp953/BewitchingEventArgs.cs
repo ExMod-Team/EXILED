@@ -71,7 +71,7 @@ namespace Exiled.Events.EventArgs.Scp953
 
                 foreach (ReferenceHub hub in ReferenceHub.AllHubs)
                 {
-                    if (Scp953.BewitchAbility.IsValidTarget(hub, rangeSquared) && Player.Get(hub) is Player target)
+                    if (Scp953.BewitchAbility.IsValidTarget(hub, rangeSquared) && Player.TryGet(hub, out Player target))
                         Players.Add(target);
                 }
             }
