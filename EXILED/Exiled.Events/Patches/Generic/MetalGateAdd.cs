@@ -5,6 +5,8 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+#pragma warning disable SA1313 // Parameter names should begin with lower-case letter
+
 namespace Exiled.Events.Patches.Generic
 {
     using Exiled.API.Features.Hazards;
@@ -12,14 +14,13 @@ namespace Exiled.Events.Patches.Generic
     using HarmonyLib;
 
     using Hazards;
-#pragma warning disable SA1313
-#pragma warning disable CS0618
+
     /// <summary>
-    /// Patches <see cref="MetalGateHazard.Start"/> to control coffee list.
+    /// Registers each metal gate when it starts.
     /// </summary>
     [HarmonyPatch(typeof(MetalGateHazard), nameof(MetalGateHazard.Start))]
-    internal class MetalGateAdd
+    internal static class MetalGateAdd
     {
-        private static void Postfix(MetalGateHazard __instance) => new MetalGate(__instance);
+        private static void Postfix(MetalGateHazard __instance) => MetalGate.Get(__instance);
     }
 }

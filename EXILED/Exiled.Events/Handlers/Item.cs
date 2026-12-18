@@ -40,6 +40,11 @@ namespace Exiled.Events.Handlers
         public static Event<ReceivingPreferenceEventArgs> ReceivingPreference { get; set; } = new();
 
         /// <summary>
+        /// Invoked when a metal gate checks a pickup or an alarm is requested for that pickup.
+        /// </summary>
+        public static Event<PickupTriggeringMetalGateEventArgs> PickupTriggeringMetalGate { get; set; } = new();
+
+        /// <summary>
         /// Invoked before a keycard interacts with a door.
         /// </summary>
         /// <seealso cref="Player.InteractingDoor"/>
@@ -174,6 +179,12 @@ namespace Exiled.Events.Handlers
         }
 
         /// <summary>
+        /// Called when a metal gate checks a pickup or an alarm is requested for that pickup.
+        /// </summary>
+        /// <param name="ev">The <see cref="PickupTriggeringMetalGateEventArgs"/> instance.</param>
+        public static void OnPickupTriggeringMetalGate(PickupTriggeringMetalGateEventArgs ev) => PickupTriggeringMetalGate.InvokeSafely(ev);
+
+        /// <summary>
         /// Called before keycard interacts with a door.
         /// </summary>
         /// <param name="ev">The <see cref="KeycardInteractingEventArgs"/> instance.</param>
@@ -296,6 +307,24 @@ namespace Exiled.Events.Handlers
         /// </summary>
         /// <param name="ev">The <see cref="CacklingEventArgs"/> instance.</param>
         public static void OnCackling(CacklingEventArgs ev) => Cackling.InvokeSafely(ev);
+
+        /// <summary>
+        /// Raises <see cref="PickupTriggeringMetalGate"/> for a manual alarm.
+        /// </summary>
+        /// <param name="gate">The metal gate.</param>
+        /// <param name="pickup">The pickup triggering the alarm.</param>
+        /// <returns>Whether the gate should sound its alarm.</returns>
+        internal static bool OnPickupAlarmRequested(API.Features.Hazards.MetalGate gate, API.Features.Pickups.Pickup pickup)
+        {
+            if (!PickupTriggeringMetalGate.Patched)
+                return true;
+
+            PickupTriggeringMetalGateEventArgs ev = new(pickup, gate);
+
+            OnPickupTriggeringMetalGate(ev);
+
+            return ev.IsAllowed;
+        }
 
         private static bool InvokeInspecting(ItemBase item, bool isAllowed)
         {

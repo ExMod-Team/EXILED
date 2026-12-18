@@ -7,10 +7,12 @@
 
 namespace Exiled.Events.Handlers.Internal.Registration
 {
+    using Exiled.API.Features.Hazards;
+
     using LabApi.Events.Handlers;
 
     /// <summary>
-    /// Registers the <see cref="Handlers.Player"/> methods that are fed by LabAPI events and game delegates.
+    /// Registers the <see cref="Handlers.Player"/> methods for events and callbacks.
     /// </summary>
     internal static class Player
     {
@@ -19,6 +21,8 @@ namespace Exiled.Events.Handlers.Internal.Registration
         /// </summary>
         public static void Register()
         {
+            MetalGate.PlayerAlarmRequested = Handlers.Player.OnPlayerAlarmRequested;
+
             InventorySystem.InventoryExtensions.OnItemAdded += Handlers.Player.OnItemAdded;
             InventorySystem.InventoryExtensions.OnItemRemoved += Handlers.Player.OnItemRemoved;
 
@@ -83,6 +87,8 @@ namespace Exiled.Events.Handlers.Internal.Registration
         /// </summary>
         public static void Unregister()
         {
+            MetalGate.PlayerAlarmRequested = null;
+
             InventorySystem.InventoryExtensions.OnItemAdded -= Handlers.Player.OnItemAdded;
             InventorySystem.InventoryExtensions.OnItemRemoved -= Handlers.Player.OnItemRemoved;
 

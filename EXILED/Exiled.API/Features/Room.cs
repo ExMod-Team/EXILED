@@ -15,6 +15,7 @@ namespace Exiled.API.Features
 
     using Exiled.API.Extensions;
     using Exiled.API.Features.Doors;
+    using Exiled.API.Features.Hazards;
     using Exiled.API.Features.Pickups;
     using Exiled.API.Interfaces;
 
@@ -114,6 +115,11 @@ namespace Exiled.API.Features
         /// Gets a reference to the <see cref="global::TeslaGate"/> in the room, or <see langword="null"/> if this room does not contain one.
         /// </summary>
         public TeslaGate TeslaGate { get; internal set; }
+
+        /// <summary>
+        /// Gets the metal gates in this room.
+        /// </summary>
+        public IEnumerable<MetalGate> MetalGates => MetalGate.Get(gate => gate.Room == this);
 
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Player"/> in the <see cref="Room"/>.

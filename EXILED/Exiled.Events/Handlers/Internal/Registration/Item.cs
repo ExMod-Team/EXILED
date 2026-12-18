@@ -7,10 +7,12 @@
 
 namespace Exiled.Events.Handlers.Internal.Registration
 {
+    using Exiled.API.Features.Hazards;
+
     using LabApi.Events.Handlers;
 
     /// <summary>
-    /// Registers the <see cref="Handlers.Item"/> methods that are fed by LabAPI events and game delegates.
+    /// Registers the <see cref="Handlers.Item"/> methods for events and callbacks.
     /// </summary>
     internal static class Item
     {
@@ -19,6 +21,8 @@ namespace Exiled.Events.Handlers.Internal.Registration
         /// </summary>
         public static void Register()
         {
+            MetalGate.PickupAlarmRequested = Handlers.Item.OnPickupAlarmRequested;
+
             PlayerEvents.ChangingAttachments += Handlers.Item.OnChangingAttachments;
             PlayerEvents.SendingAttachmentsPrefs += Handlers.Item.OnReceivingPreference;
             PlayerEvents.InspectingItem += Handlers.Item.OnInspectingItem;
@@ -33,6 +37,8 @@ namespace Exiled.Events.Handlers.Internal.Registration
         /// </summary>
         public static void Unregister()
         {
+            MetalGate.PickupAlarmRequested = null;
+
             PlayerEvents.ChangingAttachments -= Handlers.Item.OnChangingAttachments;
             PlayerEvents.SendingAttachmentsPrefs -= Handlers.Item.OnReceivingPreference;
             PlayerEvents.InspectingItem -= Handlers.Item.OnInspectingItem;
