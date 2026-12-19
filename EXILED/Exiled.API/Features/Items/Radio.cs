@@ -16,6 +16,8 @@ namespace Exiled.API.Features.Items
 
     using Structs;
 
+    using VoiceChat.Playbacks;
+
     /// <summary>
     /// A wrapper class for <see cref="RadioItem"/>.
     /// </summary>
@@ -34,8 +36,9 @@ namespace Exiled.API.Features.Items
         /// <summary>
         /// Initializes a new instance of the <see cref="Radio"/> class, as well as a new Radio item.
         /// </summary>
-        internal Radio()
-            : this((RadioItem)Server.Host.Inventory.CreateItemInstance(new(ItemType.Radio, 0), false))
+        /// <param name="player">The owner of the Radio item. Leave <see langword="null"/> for no owner.</param>
+        internal Radio(Player player = null)
+            : this((RadioItem)(player ?? Server.Host).Inventory.CreateItemInstance(new(ItemType.Radio, 0), false))
         {
         }
 
@@ -91,6 +94,11 @@ namespace Exiled.API.Features.Items
             get => Base._enabled;
             set => Base._enabled = value;
         }
+
+        /// <summary>
+        /// Gets a value indicating whether the radio is transmitting.
+        /// </summary>
+        public bool IsTransmitting => PersonalRadioPlayback.IsTransmitting(Owner.ReferenceHub);
 
         /// <summary>
         /// Sets the <see cref="RadioRangeSettings"/> of the given <paramref name="range"/>.

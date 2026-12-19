@@ -13,7 +13,6 @@ namespace Exiled.API.Features
 
     using Enums;
 
-    using Exiled.API.Extensions;
     using Exiled.API.Interfaces;
 
     using PlayerRoles.PlayableScps.Scp079;
@@ -223,6 +222,7 @@ namespace Exiled.API.Features
             Base = camera079;
             Camera079ToCamera.Add(camera079, this);
             Type = GetCameraType();
+
             if (Base != null && Type is CameraType.Unknown)
             {
                 if (Base.IsToy)
@@ -240,12 +240,6 @@ namespace Exiled.API.Features
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Camera"/> which contains all the <see cref="Camera"/> instances.
         /// </summary>
         public static IReadOnlyCollection<Camera> List => Camera079ToCamera.Values;
-
-        /// <summary>
-        /// Gets a random <see cref="Camera"/>.
-        /// </summary>
-        /// <returns><see cref="Camera"/> object.</returns>
-        public static Camera Random => List.GetRandomValue();
 
         /// <summary>
         /// Gets the base <see cref="Scp079Camera"/>.
@@ -388,8 +382,8 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Camera"/> filtered based on a predicate.
         /// </summary>
-        /// <param name="predicate">The condition to satify.</param>
-        /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Camera"/> which contains elements that satify the condition.</returns>
+        /// <param name="predicate">The condition to satisfy.</param>
+        /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Camera"/> which contains elements that satisfy the condition.</returns>
         public static IEnumerable<Camera> Get(Func<Camera, bool> predicate) => List.Where(predicate);
 
         /// <summary>
@@ -443,8 +437,8 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Camera"/> filtered based on a predicate.
         /// </summary>
-        /// <param name="predicate">The condition to satify.</param>
-        /// <param name="result">A <see cref="IEnumerable{T}"/> of <see cref="Camera"/> which contains elements that satify the condition.</param>
+        /// <param name="predicate">The condition to satisfy.</param>
+        /// <param name="result">A <see cref="IEnumerable{T}"/> of <see cref="Camera"/> which contains elements that satisfy the condition.</param>
         /// <returns><see langword="true"/> if <see cref="Camera"/> is not <see langword="null"/>, or <see langword="false"/> if <see cref="Camera"/> is <see langword="null"/>.</returns>
         public static bool TryGet(Func<Camera, bool> predicate, out IEnumerable<Camera> result) => (result = Get(predicate)).Any();
 

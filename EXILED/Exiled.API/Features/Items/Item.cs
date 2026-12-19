@@ -86,8 +86,9 @@ namespace Exiled.API.Features.Items
         /// Initializes a new instance of the <see cref="Item"/> class.
         /// </summary>
         /// <param name="type">The <see cref="ItemType"/> of the item to create.</param>
-        internal Item(ItemType type)
-            : this(Server.Host.Inventory.CreateItemInstance(new(type, 0), false))
+        /// <param name="player">The owner of the item. Leave <see langword="null"/> for no owner.</param>
+        internal Item(ItemType type, Player player = null)
+            : this((player ?? Server.Host).Inventory.CreateItemInstance(new(type, 0), false))
         {
         }
 
@@ -95,6 +96,11 @@ namespace Exiled.API.Features.Items
         /// Gets a list of all <see cref="Item"/>'s on the server.
         /// </summary>
         public static IEnumerable<Item> List => BaseToItem.Values;
+
+        /// <summary>
+        /// Gets an array of all <see cref="ItemType"/>.
+        /// </summary>
+        public static IEnumerable<ItemType> AllItemTypes { get; } = EnumUtils<ItemType>.Values;
 
         /// <summary>
         /// Gets or sets the unique serial number for the item.
@@ -342,37 +348,37 @@ namespace Exiled.API.Features.Items
         {
             InventorySystem.Items.Firearms.Firearm => type switch
             {
-                ItemType.GunSCP127 => new Scp127(),
-                _ => new Firearm(type),
+                ItemType.GunSCP127 => new Scp127(owner),
+                _ => new Firearm(type, owner),
             },
             KeycardItem keycard => keycard switch
             {
-                ChaosKeycardItem => new ChaosKeycard(type),
-                SingleUseKeycardItem => new SingleUseKeycard(type),
+                ChaosKeycardItem => new ChaosKeycard(type, owner),
+                SingleUseKeycardItem => new SingleUseKeycard(type, owner),
                 _ => type switch
                 {
-                    ItemType.KeycardCustomTaskForce => new TaskForceKeycard(type),
-                    ItemType.KeycardCustomSite02 => new Site02Keycard(type),
-                    ItemType.KeycardCustomManagement => new ManagementKeycard(type),
-                    ItemType.KeycardCustomMetalCase => new MetalKeycard(type),
+                    ItemType.KeycardCustomTaskForce => new TaskForceKeycard(type, owner),
+                    ItemType.KeycardCustomSite02 => new Site02Keycard(type, owner),
+                    ItemType.KeycardCustomManagement => new ManagementKeycard(type, owner),
+                    ItemType.KeycardCustomMetalCase => new MetalKeycard(type, owner),
                     _ => new Keycard(type, owner),
                 },
             },
             UsableItem usable => usable switch
             {
                 Scp330Bag => new Scp330(),
-                Scp244Item => new Scp244(type),
-                Scp1576Item => new Scp1576(),
-                Scp1344Item => new Scp1344(),
-                BaseConsumable => new Consumable(type),
-                _ => new Usable(type),
+                Scp244Item => new Scp244(type, owner),
+                Scp1576Item => new Scp1576(owner),
+                Scp1344Item => new Scp1344(owner),
+                BaseConsumable => new Consumable(type, owner),
+                _ => new Usable(type, owner),
             },
-            RadioItem => new Radio(),
-            MicroHIDItem => new MicroHid(),
+            RadioItem => new Radio(owner),
+            MicroHIDItem => new MicroHid(owner),
             BodyArmor => new Armor(type),
             AmmoItem => new Ammo(type),
-            ToggleableLightItemBase => new Flashlight(type),
-            JailbirdItem => new Jailbird(),
+            ToggleableLightItemBase => new Flashlight(type, owner),
+            JailbirdItem => new Jailbird(owner),
             ThrowableItem throwable => throwable.Projectile switch
             {
                 FlashbangGrenade => new FlashGrenade(owner),
@@ -381,9 +387,9 @@ namespace Exiled.API.Features.Items
                 Scp018Projectile => new Scp018(type, owner),
                 _ => new Throwable(type, owner),
             },
-            Scp1509Item => new Scp1509(),
+            Scp1509Item => new Scp1509(owner),
             MarshmallowItem => new Marshmallow(type, owner),
-            _ => new(type),
+            _ => new(type, owner),
         };
 
         /// <summary>
@@ -471,7 +477,7 @@ namespace Exiled.API.Features.Items
         /// Clones the current item with a different serial.
         /// </summary>
         /// <returns> Cloned item object. </returns>
-        public virtual Item Clone() => Create(Type);
+        public virtual Item Clone() => Create(Type, Owner);
 
         /// <summary>
         /// Returns the Item in a human readable format.

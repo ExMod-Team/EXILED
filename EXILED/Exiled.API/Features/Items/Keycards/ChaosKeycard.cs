@@ -30,8 +30,9 @@ namespace Exiled.API.Features.Items.Keycards
         /// Initializes a new instance of the <see cref="ChaosKeycard"/> class.
         /// </summary>
         /// <param name="type">The <see cref="ItemType"/> of the item to create.</param>
-        internal ChaosKeycard(ItemType type)
-            : this((ChaosKeycardItem)Server.Host.Inventory.CreateItemInstance(new(type, 0), false))
+        /// <param name="player">The owner of the Keycard item. Leave <see langword="null"/> for no owner.</param>
+        internal ChaosKeycard(ItemType type, Player player = null)
+            : this((ChaosKeycardItem)(player ?? Server.Host).Inventory.CreateItemInstance(new(type, 0), false))
         {
         }
 

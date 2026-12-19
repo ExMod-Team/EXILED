@@ -7,7 +7,9 @@
 
 namespace Exiled.API.Features.Toys
 {
+    using System;
     using System.Collections.Generic;
+    using System.Linq;
 
     using AdminToys;
 
@@ -166,7 +168,7 @@ namespace Exiled.API.Features.Toys
         }
 
         /// <summary>
-        /// Gets or sets a value indicating whether IsStatic.
+        /// Gets or sets a value indicating whether the <see cref="AdminToy"/> should be network updated.
         /// </summary>
         public bool IsStatic
         {
@@ -198,7 +200,7 @@ namespace Exiled.API.Features.Toys
                 InvisibleInteractableToy invisibleInteractableToy => new InteractableToy(invisibleInteractableToy),
                 TextToy textToy => new Text(textToy),
                 WaypointToy waypointToy => new Waypoint(waypointToy),
-                _ => throw new System.NotImplementedException(),
+                _ => throw new NotImplementedException(),
             };
         }
 
@@ -220,6 +222,13 @@ namespace Exiled.API.Features.Toys
         public static T Get<T>(GameObject gameObject)
             where T : AdminToy
             => Get(gameObject.GetComponent<AdminToyBase>()) as T;
+
+        /// <summary>
+        /// Gets a <see cref="IEnumerable{T}"/> of <see cref="AdminToy"/> filtered given a predicate.
+        /// </summary>
+        /// <param name="predicate">The condition to satisfy.</param>
+        /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="AdminToy"/> which contains elements that satisfy the condition.</returns>
+        public static IEnumerable<AdminToy> Get(Func<AdminToy, bool> predicate) => List.Where(predicate);
 
         /// <summary>
         /// Spawns the toy into the game. Use <see cref="UnSpawn"/> to remove it.

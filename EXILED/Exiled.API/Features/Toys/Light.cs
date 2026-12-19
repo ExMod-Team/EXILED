@@ -27,10 +27,7 @@ namespace Exiled.API.Features.Toys
         /// </summary>
         /// <param name="lightSourceToy">The <see cref="LightSourceToy"/> of the toy.</param>
         internal Light(LightSourceToy lightSourceToy)
-            : base(lightSourceToy, AdminToyType.LightSource)
-        {
-            Base = lightSourceToy;
-        }
+            : base(lightSourceToy, AdminToyType.LightSource) => Base = lightSourceToy;
 
         /// <summary>
         /// Gets the prefab.
@@ -106,7 +103,7 @@ namespace Exiled.API.Features.Toys
         }
 
         /// <summary>
-        /// Gets or sets the type of shadows the light casts.
+        /// Gets or sets the type of shadows the Light casts.
         /// </summary>
         public LightShadows ShadowType
         {

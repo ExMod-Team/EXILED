@@ -152,7 +152,7 @@ namespace Exiled.API.Extensions
         public static bool IsFpcRole(this RoleTypeId roleType) => roleType.GetRoleBase() is IFpcRole;
 
         /// <summary>
-        ///  Checks if the role is an SCP role.
+        /// Checks if the role is an SCP role.
         /// </summary>
         /// <param name="roleType">The <see cref="RoleTypeId"/>.</param>
         /// <returns>A boolean which is true when the role is an SCP role.</returns>
@@ -238,12 +238,7 @@ namespace Exiled.API.Extensions
         /// </summary>
         /// <param name="roleType">The <see cref="RoleTypeId"/>.</param>
         /// <returns>An <see cref="Array"/> of <see cref="ItemType"/> that the role receives on spawn. Will be empty for classes that do not spawn with ammo.</returns>
-        public static Dictionary<AmmoType, ushort> GetStartingAmmo(this RoleTypeId roleType)
-        {
-            InventoryRoleInfo info = roleType.GetInventory();
-
-            return info.Ammo.ToDictionary(kvp => kvp.Key.GetAmmoType(), kvp => kvp.Value);
-        }
+        public static Dictionary<AmmoType, ushort> GetStartingAmmo(this RoleTypeId roleType) => roleType.GetInventory().Ammo.ToDictionary(kvp => kvp.Key.GetAmmoType(), kvp => kvp.Value);
 
         /// <summary>
         /// Gets the <see cref="SpawnableFaction"/> of a <see cref="SpawnableWaveBase"/>.

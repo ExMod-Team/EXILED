@@ -9,8 +9,6 @@ namespace Exiled.API.Features.Doors
 {
     using System.Collections.Generic;
 
-    using Exiled.API.Enums;
-
     using Interactables.Interobjects;
     using Interactables.Interobjects.DoorUtils;
 
@@ -67,12 +65,12 @@ namespace Exiled.API.Features.Doors
         }
 
         /// <summary>
-        /// Gets or sets <see cref="DoorLockType"/> which will block prying if door has them.
+        /// Gets or sets <see cref="DoorLockReason"/> which will block prying if door has them.
         /// </summary>
-        public DoorLockType BlockingPryingMask
+        public DoorLockReason BlockingPryingMask
         {
-            get => (DoorLockType)Base._blockPryingMask;
-            set => Base._blockPryingMask = (DoorLockReason)value;
+            get => Base._blockPryingMask;
+            set => Base._blockPryingMask = value;
         }
 
         /// <summary>

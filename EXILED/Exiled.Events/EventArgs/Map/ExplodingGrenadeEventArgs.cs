@@ -12,7 +12,6 @@ namespace Exiled.Events.EventArgs.Map
     using Exiled.API.Features;
     using Exiled.API.Features.Pickups;
     using Exiled.API.Features.Pickups.Projectiles;
-    using Exiled.API.Features.Pools;
     using Exiled.Events.EventArgs.Interfaces;
     using Exiled.Events.Patches.Generic;
 
@@ -40,7 +39,7 @@ namespace Exiled.Events.EventArgs.Map
             Player = Player.Get(thrower.Hub);
             Projectile = Pickup.Get<EffectGrenadeProjectile>(grenade);
             Position = position;
-            TargetsToAffect = HashSetPool<Player>.Pool.Get();
+            TargetsToAffect = new();
             ExplosionType = explosionType;
 
             if (Projectile.Base is not ExplosionGrenade)
@@ -100,16 +99,8 @@ namespace Exiled.Events.EventArgs.Map
             Projectile = Pickup.Get<EffectGrenadeProjectile>(grenade);
             Position = Projectile.Position;
             ExplosionType = ExplosionType.Custom;
-            TargetsToAffect = HashSetPool<Player>.Pool.Get(targetsToAffect ?? new HashSet<Player>());
+            TargetsToAffect = targetsToAffect is null ? new() : new(targetsToAffect);
             IsAllowed = isAllowed;
-        }
-
-        /// <summary>
-        /// Finalizes an instance of the <see cref="ExplodingGrenadeEventArgs"/> class.
-        /// </summary>
-        ~ExplodingGrenadeEventArgs()
-        {
-            HashSetPool<Player>.Pool.Return(TargetsToAffect);
         }
 
         /// <summary>

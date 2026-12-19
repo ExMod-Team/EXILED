@@ -25,7 +25,6 @@ namespace Exiled.Events.Handlers.Internal
     using Exiled.Events.EventArgs.Scp049;
     using Exiled.Events.Patches.Generic;
     using Exiled.Loader;
-    using Exiled.Loader.Features;
 
     using global::Scp914.Processors;
 
@@ -67,7 +66,6 @@ namespace Exiled.Events.Handlers.Internal
         {
             GenerateAttachments();
             AddMissingScp914Processors();
-            MultiAdminFeatures.CallEvent(MultiAdminFeatures.EventType.WAITING_FOR_PLAYERS);
 
             if (Events.Instance.Config.ShouldReloadConfigsAtRoundRestart)
                 ConfigManager.Reload();
@@ -89,17 +87,12 @@ namespace Exiled.Events.Handlers.Internal
             Scp096Role.TurnedPlayers.Clear();
             Scp079Role.TurnedPlayers.Clear();
 
-            MultiAdminFeatures.CallEvent(MultiAdminFeatures.EventType.ROUND_END);
-
             TeslaGate.IgnoredPlayers.Clear();
             TeslaGate.IgnoredRoles.Clear();
             TeslaGate.IgnoredTeams.Clear();
 
             API.Features.Round.IgnoredPlayers.Clear();
         }
-
-        /// <inheritdoc cref="Handlers.Server.OnRoundStarted" />
-        public static void OnRoundStarted() => MultiAdminFeatures.CallEvent(MultiAdminFeatures.EventType.ROUND_START);
 
         /// <inheritdoc cref="Handlers.Player.OnChangingRole(ChangingRoleEventArgs)" />
         public static void OnChangingRole(ChangingRoleEventArgs ev)
@@ -141,8 +134,10 @@ namespace Exiled.Events.Handlers.Internal
         {
             if (ev.Target is null)
                 return;
+
             if ((Events.Instance.Config.CanScp049SenseTutorial || ev.Target.Role.Type is not RoleTypeId.Tutorial) && !Scp049Role.TurnedPlayers.Contains(ev.Target))
                 return;
+
             ev.Target = ev.Scp049.SenseAbility.CanFindTarget(out ReferenceHub hub) ? Player.Get(hub) : null;
         }
 
@@ -155,7 +150,7 @@ namespace Exiled.Events.Handlers.Internal
                 SettingBase.SendToPlayer(ev.Player);
 
             // TODO: Remove if this has been fixed for https://git.scpslgame.com/northwood-qa/scpsl-bug-reporting/-/issues/52
-            foreach (Room room in Room.List.Where(current => current.AreLightsOff))
+            foreach (Room room in Room.Get(current => current.AreLightsOff))
             {
                 ev.Player.SendFakeSyncVar(room.RoomLightControllerNetIdentity, typeof(RoomLightController), nameof(RoomLightController.NetworkLightsEnabled), true);
                 ev.Player.SendFakeSyncVar(room.RoomLightControllerNetIdentity, typeof(RoomLightController), nameof(RoomLightController.NetworkLightsEnabled), false);
@@ -274,7 +269,7 @@ namespace Exiled.Events.Handlers.Internal
         /// </summary>
         public static void OnWarheadDetonated()
         {
-            // fix for black candy
+            // Fix for black candy
             CandyBlack.Outcomes.RemoveAll(outcome => outcome is TeleportOutcome);
         }
 
@@ -323,9 +318,7 @@ namespace Exiled.Events.Handlers.Internal
                 ItemBase item = entry.Value;
 
                 if (item is null || item.TryGetComponent<Scp914ItemProcessor>(out _))
-                {
                     continue;
-                }
 
                 ItemType[] outputs = new[] { itemType };
 

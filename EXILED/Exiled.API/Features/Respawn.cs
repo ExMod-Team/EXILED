@@ -117,7 +117,7 @@ namespace Exiled.API.Features
         /// <param name="spawnableWaveBase">The found <see cref="SpawnableWaveBase"/>.</param>
         /// <typeparam name="T">Type of <see cref="SpawnableWaveBase"/>.</typeparam>
         /// <returns><c>true</c> if <paramref name="spawnableWaveBase"/> was successfully found. Otherwise, <c>false</c>.</returns>
-        /// <seealso cref="TryGetWaveBases(Faction,out IEnumerable{SpawnableWaveBase})"/>
+        /// <seealso cref="TryGetWaveBases(Faction, out IEnumerable{SpawnableWaveBase})"/>
         public static bool TryGetWaveBase<T>(out T spawnableWaveBase)
             where T : SpawnableWaveBase => WaveManager.TryGet(out spawnableWaveBase);
 
@@ -127,7 +127,7 @@ namespace Exiled.API.Features
         /// <param name="spawnableFaction">A <see cref="SpawnableFaction"/> determining which wave to search for.</param>
         /// <param name="spawnableWaveBase">The found <see cref="SpawnableWaveBase"/>.</param>
         /// <returns><c>true</c> if <paramref name="spawnableWaveBase"/> was successfully found. Otherwise, <c>false</c>.</returns>
-        /// <seealso cref="TryGetWaveBases(Faction,out IEnumerable{SpawnableWaveBase})"/>
+        /// <seealso cref="TryGetWaveBases(Faction, out IEnumerable{SpawnableWaveBase})"/>
         public static bool TryGetWaveBase(SpawnableFaction spawnableFaction, out SpawnableWaveBase spawnableWaveBase)
         {
             spawnableWaveBase = WaveManager.Waves.Find(x => x.GetSpawnableFaction() == spawnableFaction);
@@ -143,8 +143,7 @@ namespace Exiled.API.Features
         /// <seealso cref="TryGetWaveBase{T}"/>
         public static bool TryGetWaveBases(Faction faction, out IEnumerable<SpawnableWaveBase> spawnableWaveBases)
         {
-            List<SpawnableWaveBase> spawnableWaves = new();
-            spawnableWaves.AddRange(WaveManager.Waves.Where(x => x.TargetFaction == faction));
+            List<SpawnableWaveBase> spawnableWaves = WaveManager.Waves.Where(x => x.TargetFaction == faction).ToList();
 
             if (spawnableWaves.IsEmpty())
             {
@@ -183,9 +182,7 @@ namespace Exiled.API.Features
             {
                 TimeBasedWave timeBasedWave = (TimeBasedWave)spawnableWaveBase;
                 if (timeBasedWave.GetSpawnableFaction() == spawnableFaction)
-                {
                     timeBasedWave.Timer.AddTime(Mathf.Abs(seconds));
-                }
             }
         }
 
@@ -200,10 +197,7 @@ namespace Exiled.API.Features
         /// Play the spawn effect of a <see cref="SpawnableWaveBase"/>.
         /// </summary>
         /// <param name="wave">The <see cref="SpawnableWaveBase"/> whose effect should be played.</param>
-        public static void PlayEffect(SpawnableWaveBase wave)
-        {
-            WaveUpdateMessage.ServerSendUpdate(wave, UpdateMessageFlags.Trigger);
-        }
+        public static void PlayEffect(SpawnableWaveBase wave) => WaveUpdateMessage.ServerSendUpdate(wave, UpdateMessageFlags.Trigger);
 
         /// <summary>
         /// Summons the NTF chopper.
@@ -236,9 +230,7 @@ namespace Exiled.API.Features
             if (TryGetWaveBases(faction, out IEnumerable<SpawnableWaveBase> waveBases))
             {
                 foreach (ILimitedWave limitedWave in waveBases.OfType<ILimitedWave>())
-                {
                     limitedWave.RespawnTokens += amount;
-                }
 
                 return true;
             }
@@ -257,9 +249,7 @@ namespace Exiled.API.Features
             if (TryGetWaveBases(faction, out IEnumerable<SpawnableWaveBase> waveBases))
             {
                 foreach (ILimitedWave limitedWave in waveBases.OfType<ILimitedWave>())
-                {
                     limitedWave.RespawnTokens = Math.Max(0, limitedWave.RespawnTokens - amount);
-                }
 
                 return true;
             }
@@ -278,9 +268,7 @@ namespace Exiled.API.Features
             if (TryGetWaveBases(faction, out IEnumerable<SpawnableWaveBase> waveBases))
             {
                 foreach (ILimitedWave limitedWave in waveBases.OfType<ILimitedWave>())
-                {
                     limitedWave.RespawnTokens = amount;
-                }
 
                 return true;
             }
@@ -328,14 +316,14 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="faction">The <see cref="Faction"/> to whose <see cref="ILimitedWave"/>s to grant influence.</param>
         /// <param name="amount">The amount of influence to grant.</param>
-        public static void GrantInfluence(Faction faction, int amount) => FactionInfluenceManager.Add(faction, amount);
+        public static void GrantInfluence(Faction faction, float amount) => FactionInfluenceManager.Add(faction, amount);
 
         /// <summary>
         /// Removes influence from a given <see cref="Faction"/>'s <see cref="ILimitedWave"/>s.
         /// </summary>
         /// <param name="faction">The <see cref="Faction"/> from whose <see cref="ILimitedWave"/>s to remove influence.</param>
         /// <param name="amount">The amount of influence to remove.</param>
-        public static void RemoveInfluence(Faction faction, int amount) => FactionInfluenceManager.Remove(faction, amount);
+        public static void RemoveInfluence(Faction faction, float amount) => FactionInfluenceManager.Remove(faction, amount);
 
         /// <summary>
         /// Get influence to a given <see cref="Faction"/>.
@@ -359,9 +347,7 @@ namespace Exiled.API.Features
         public static void ForceWave(Faction faction, bool isMini = false)
         {
             if (faction.TryGetSpawnableFaction(out SpawnableFaction spawnableFaction, isMini))
-            {
                 ForceWave(spawnableFaction);
-            }
         }
 
         /// <summary>
@@ -371,90 +357,52 @@ namespace Exiled.API.Features
         public static void ForceWave(SpawnableFaction spawnableFaction)
         {
             if (TryGetWaveBase(spawnableFaction, out SpawnableWaveBase spawnableWaveBase))
-            {
                 ForceWave(spawnableWaveBase);
-            }
         }
 
         /// <summary>
         /// Starts the spawn sequence of the given <see cref="SpawnableWaveBase"/>.
         /// </summary>
         /// <param name="spawnableWaveBase">The <see cref="SpawnableWaveBase"/> to spawn.</param>
-        public static void ForceWave(SpawnableWaveBase spawnableWaveBase)
-        {
-            WaveManager.Spawn(spawnableWaveBase);
-        }
-
-        /// <summary>
-        /// Pauses a specific respawn wave by removing it from the active wave list and adding it to the paused wave list.
-        /// </summary>
-        /// <param name="spawnableFaction">The <see cref="SpawnableFaction"/> representing the wave to pause.</param>
-        public static void PauseWave(SpawnableFaction spawnableFaction) => PauseWave(spawnableFaction, true);
+        public static void ForceWave(SpawnableWaveBase spawnableWaveBase) => WaveManager.Spawn(spawnableWaveBase);
 
         /// <summary>
         /// Pauses or resumes the timer of a time-based respawn wave for the specified faction.
         /// </summary>
         /// <param name="spawnableFaction">The faction associated with the respawn wave.</param>
         /// <param name="isForcePause">True to pause the wave timer, false to resume it.</param>
-        public static void PauseWave(SpawnableFaction spawnableFaction, bool isForcePause)
+        public static void PauseWave(SpawnableFaction spawnableFaction, bool isForcePause = true)
         {
             if (TryGetWaveBase(spawnableFaction, out SpawnableWaveBase spawnableWaveBase))
             {
                 if (spawnableWaveBase is TimeBasedWave timeBasedWave)
-                {
                     timeBasedWave.Timer.IsForcefullyPaused = isForcePause;
-                }
             }
         }
-
-        /// <summary>
-        /// Pauses all time-based respawn waves by controlling their timers.
-        /// </summary>
-        public static void PauseWaves() => PauseWaves(true);
 
         /// <summary>
         /// Pauses or resumes all time-based respawn waves by controlling their timers.
         /// </summary>
         /// <param name="isForcePause"> If true, all time-based waves will be paused. If false, their timers will resume.</param>
-        /// <remarks> Unlike ClearWaves, this does not remove waves from the system, it only controls their timer state. </remarks>
+        /// <remarks>Unlike ClearWaves, this does not remove waves from the system, it only controls their timer state.</remarks>
         public static void PauseWaves(bool isForcePause = true)
         {
             foreach (SpawnableWaveBase wave in WaveManager.Waves)
             {
                 if (wave is TimeBasedWave timeBasedWave)
-                {
                     timeBasedWave.Timer.IsForcefullyPaused = isForcePause;
-                }
             }
         }
 
         /// <summary>
-        /// Pauses the specified list of respawn waves by iterating through each wave
-        /// and pausing it using the <see cref="PauseWave(SpawnableFaction)"/> method.
+        /// Pauses the specified list of respawn waves by iterating through each wave and pausing it using the <see cref="PauseWave(SpawnableFaction, bool)"/> method.
         /// </summary>
-        /// <param name="spawnableFactions">
-        /// A list of <see cref="SpawnableFaction"/> instances representing the waves to pause.
-        /// </param>
-        public static void PauseWaves(List<SpawnableFaction> spawnableFactions)
-        {
-            foreach (SpawnableFaction spawnableFaction in spawnableFactions)
-            {
-                PauseWave(spawnableFaction);
-            }
-        }
-
-        /// <summary>
-        /// Pauses the specified list of respawn waves by iterating through each wave
-        /// and pausing it using the <see cref="PauseWave(SpawnableFaction)"/> method.
-        /// </summary>
-        /// <param name="spawnableFactions"> A list of <see cref="SpawnableFaction"/> instances representing the waves to pause. </param>
+        /// <param name="spawnableFactions"> A list of <see cref="SpawnableFaction"/> instances representing the waves to pause.</param>
         /// <param name="isForcePause">True to pause the wave timer, false to resume it.</param>
         public static void PauseWaves(List<SpawnableFaction> spawnableFactions, bool isForcePause = true)
         {
             foreach (SpawnableFaction spawnableFaction in spawnableFactions)
-            {
                 PauseWave(spawnableFaction, isForcePause);
-            }
         }
 
         /// <summary>
@@ -465,55 +413,47 @@ namespace Exiled.API.Features
             foreach (SpawnableWaveBase wave in WaveManager.Waves)
             {
                 if (wave is TimeBasedWave timeBasedWave)
-                {
                     timeBasedWave.Timer.IsForcefullyPaused = false;
-                }
             }
         }
 
         /// <summary>
-        /// Restarts a specific respawn wave by adding it back to the active wave list
-        /// and removing it from the paused wave list if necessary.
+        /// Restarts a specific respawn wave by adding it back to the active wave list and removing it from the paused wave list if necessary.
         /// </summary>
-        /// <param name="spawnableFaction"> The <see cref="SpawnableFaction"/> representing the wave to restart. </param>
-        public static void RestartWave(SpawnableFaction spawnableFaction)
+        /// <param name="spawnableFaction">The <see cref="SpawnableFaction"/> representing the wave to restart. </param>
+        /// <param name="resetSpawnInterval">True to reset the spawn interval.</param>
+        public static void RestartWave(SpawnableFaction spawnableFaction, bool resetSpawnInterval = true)
         {
-            PauseWave(spawnableFaction, false);
+            if (TryGetWaveBase(spawnableFaction, out SpawnableWaveBase spawnableWaveBase))
+            {
+                if (spawnableWaveBase is TimeBasedWave timeBasedWave)
+                    timeBasedWave.Timer.Reset(resetSpawnInterval);
+            }
         }
 
         /// <summary>
-        /// Restarts respawn waves by clearing <see cref="WaveManager.Waves">WaveManager.Waves</see> and filling it with new values..
-        /// </summary>
-        public static void RestartWaves() => RestartWaves(true);
-
-        /// <summary>
-        /// Restarts respawn waves by clearing <see cref="WaveManager.Waves">WaveManager.Waves</see> and filling it with new values..
+        /// Restarts respawn waves by clearing <see cref="WaveManager.Waves"/> and filling it with new values..
         /// </summary>
         /// <param name="resetSpawnInterval">True to reset the spawn interval.</param>
-        public static void RestartWaves(bool resetSpawnInterval)
+        public static void RestartWaves(bool resetSpawnInterval = true)
         {
             foreach (SpawnableWaveBase wave in WaveManager.Waves)
             {
                 if (wave is TimeBasedWave timeBasedWave)
-                {
                     timeBasedWave.Timer.Reset(resetSpawnInterval);
-                }
             }
         }
 
         /// <summary>
         /// Restarts the specified respawn waves by iterating through each wave
-        /// and restarting it using the <see cref="RestartWave(SpawnableFaction)"/> method.
+        /// and restarting it using the <see cref="RestartWave(SpawnableFaction, bool)"/> method.
         /// </summary>
-        /// <param name="spawnableFactions">
-        /// A list of <see cref="SpawnableFaction"/> instances representing the waves to restart.
-        /// </param>
-        public static void RestartWaves(List<SpawnableFaction> spawnableFactions)
+        /// <param name="spawnableFactions">A list of <see cref="SpawnableFaction"/> instances representing the waves to restart.</param>
+        /// <param name="resetSpawnInterval">True to reset the spawn interval.</param>
+        public static void RestartWaves(List<SpawnableFaction> spawnableFactions, bool resetSpawnInterval = true)
         {
             foreach (SpawnableFaction spawnableFaction in spawnableFactions)
-            {
-                RestartWave(spawnableFaction);
-            }
+                RestartWave(spawnableFaction, resetSpawnInterval);
         }
 
         /// <summary>

@@ -35,13 +35,7 @@ namespace Exiled.API.Features.Pools
         /// Rent a <see cref="Dictionary{TKey, TValue}"/> temporarily.
         /// </summary>
         /// <returns>The <see cref="Dictionary{TKey, TValue}"/>.</returns>
-        public Dictionary<TKey, TValue> Get()
-        {
-            /*if (pool.TryDequeue(out Dictionary<TKey, TValue> result))
-                return result;*/
-
-            return new();
-        }
+        public Dictionary<TKey, TValue> Get() => pool.TryDequeue(out Dictionary<TKey, TValue> result) ? result : new();
 
         /// <summary>
         /// Rent a <see cref="Dictionary{TKey, TValue}"/> temporarily. Fills it with the provided <see cref="IEnumerable{T}"/> of <see cref="KeyValuePair{TKey, TValue}"/>.
@@ -50,8 +44,7 @@ namespace Exiled.API.Features.Pools
         /// <returns>The <see cref="Dictionary{TKey, TValue}"/>.</returns>
         public Dictionary<TKey, TValue> Get(IEnumerable<KeyValuePair<TKey, TValue>> pairs)
         {
-            // if (!pool.TryDequeue(out Dictionary<TKey, TValue> dict))
-            Dictionary<TKey, TValue> dict = new();
+            Dictionary<TKey, TValue> dict = Get();
 
             foreach (KeyValuePair<TKey, TValue> pair in pairs)
                 dict.Add(pair.Key, pair.Value);
@@ -63,10 +56,11 @@ namespace Exiled.API.Features.Pools
         /// Returns a finished <see cref="Dictionary{TKey, TValue}"/> to the pool, clearing all of its contents.
         /// </summary>
         /// <param name="obj">The <see cref="Dictionary{TKey, TValue}"/> to return.</param>
+        /// <remarks>Return a dictionary only once, and only when nothing else uses it: the next <see cref="Get()"/> can hand it to someone else.</remarks>
         public void Return(Dictionary<TKey, TValue> obj)
         {
-            // obj.Clear();
-            // pool.Enqueue(obj);
+            obj.Clear();
+            pool.Enqueue(obj);
         }
 
         /// <summary>

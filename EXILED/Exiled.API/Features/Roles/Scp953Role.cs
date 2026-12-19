@@ -100,7 +100,7 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Gets SCP-953's <see cref="Scp953MovementModule"/>.
         /// </summary>
-        public Scp953MovementModule MovementModule => PounceAbility._movementModule;
+        public new Scp953MovementModule MovementModule => PounceAbility._movementModule;
 
         /// <summary>
         /// Gets SCP-953's <see cref="Scp953DisguiseController"/>.

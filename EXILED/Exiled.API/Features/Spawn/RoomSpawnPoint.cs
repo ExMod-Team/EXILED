@@ -51,7 +51,7 @@ namespace Exiled.API.Features.Spawn
                 if (roomInstance.Zone == ZoneType.Surface)
                     return Offset != Vector3.zero ? Offset : roomInstance.Position;
 
-                return Offset != Vector3.zero ? roomInstance.transform.TransformPoint(Offset) : roomInstance.Position;
+                return Offset != Vector3.zero ? roomInstance.Transform.TransformPoint(Offset) : roomInstance.Position;
             }
             set => throw new InvalidOperationException("The position of this type of SpawnPoint cannot be changed.");
         }

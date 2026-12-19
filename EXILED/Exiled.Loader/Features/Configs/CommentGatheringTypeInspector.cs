@@ -26,9 +26,7 @@ namespace Exiled.Loader.Features.Configs
         /// </summary>
         /// <param name="innerTypeDescriptor">The inner type description instance.</param>
         public CommentGatheringTypeInspector(ITypeInspector innerTypeDescriptor)
-        {
-            this.innerTypeDescriptor = innerTypeDescriptor ?? throw new ArgumentNullException(nameof(innerTypeDescriptor));
-        }
+            => this.innerTypeDescriptor = innerTypeDescriptor ?? throw new ArgumentNullException(nameof(innerTypeDescriptor));
 
         /// <inheritdoc/>
         public override IEnumerable<IPropertyDescriptor> GetProperties(Type type, object container)

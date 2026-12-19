@@ -33,6 +33,8 @@ namespace Exiled.API.Features
         /// </summary>
         internal static readonly Dictionary<BreakableGlass, Window> BreakableGlassToWindow = new(new ComponentsEqualityComparer());
 
+        private readonly float initialHealth;
+
         /// <summary>
         /// Initializes a new instance of the <see cref="Window"/> class.
         /// </summary>
@@ -44,6 +46,7 @@ namespace Exiled.API.Features
             Base = window;
             Room = room;
             Type = GetGlassType();
+            initialHealth = window.Health;
 
             if (Type is GlassType.Unknown)
                 Log.Warn($"[GLASSTYPE UNKNOWN] Room = ({Room}) BASE = [{Base}] HP = {{{Base?.Health}}}");
@@ -89,8 +92,8 @@ namespace Exiled.API.Features
         /// </summary>
         public Vector3 Position
         {
-            get => GameObject.transform.position;
-            set => GameObject.transform.position = value;
+            get => Transform.position;
+            set => Transform.position = value;
         }
 
         /// <summary>
@@ -108,12 +111,17 @@ namespace Exiled.API.Features
         }
 
         /// <summary>
-        /// Gets or sets if the window's remaining health. No effect if the window cannot be broken.
+        /// Gets or sets the window's remaining health.
         /// </summary>
+        /// <remarks>Setting this to a positive value repairs the window if it is broken.</remarks>
         public float Health
         {
             get => Base.Health;
-            set => Base.Health = value;
+            set
+            {
+                Base.Health = value;
+                Base.IsBroken = value <= 0;
+            }
         }
 
         /// <summary>
@@ -121,8 +129,8 @@ namespace Exiled.API.Features
         /// </summary>
         public Quaternion Rotation
         {
-            get => GameObject.transform.rotation;
-            set => GameObject.transform.rotation = value;
+            get => Transform.rotation;
+            set => Transform.rotation = value;
         }
 
         /// <summary>
@@ -156,7 +164,7 @@ namespace Exiled.API.Features
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Window"/> filtered based on a predicate.
         /// </summary>
         /// <param name="predicate">The condition to satisfy.</param>
-        /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Window"/> which contains elements that satify the condition.</returns>
+        /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Window"/> which contains elements that satisfy the condition.</returns>
         public static IEnumerable<Window> Get(Func<Window, bool> predicate) => List.Where(predicate);
 
         /// <summary>
@@ -175,7 +183,7 @@ namespace Exiled.API.Features
         /// Try-get a <see cref="IEnumerable{T}"/> of <see cref="Window"/> filtered based on a predicate.
         /// </summary>
         /// <param name="predicate">The condition to satisfy.</param>
-        /// <param name="windows">A <see cref="IEnumerable{T}"/> of <see cref="Window"/> which contains elements that satify the condition.</param>
+        /// <param name="windows">A <see cref="IEnumerable{T}"/> of <see cref="Window"/> which contains elements that satisfy the condition.</param>
         /// <returns>Whether at least one window was found.</returns>
         public static bool TryGet(Func<Window, bool> predicate, out IEnumerable<Window> windows)
         {
@@ -189,6 +197,11 @@ namespace Exiled.API.Features
         public void BreakWindow() => Base.ServerDamageWindow(Health);
 
         /// <summary>
+        /// Repairs the window and restores its original <see cref="Health"/>.
+        /// </summary>
+        public void RepairWindow() => Health = initialHealth;
+
+        /// <summary>
         /// Damages the window.
         /// </summary>
         /// <param name="amount">The amount of damage to deal.</param>
@@ -199,10 +212,8 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="amount">The amount of damage to deal.</param>
         /// <param name="handler">The handler of damage.</param>
-        public void DamageWindow(float amount, DamageHandlerBase handler)
-        {
-            Base.Damage(amount, handler, Vector3.zero);
-        }
+        /// <returns>Whether the Window get Damage.</returns>
+        public bool DamageWindow(float amount, DamageHandlerBase handler) => Base.Damage(amount, handler, Vector3.zero);
 
         /// <summary>
         /// Returns the Window in a human-readable format.

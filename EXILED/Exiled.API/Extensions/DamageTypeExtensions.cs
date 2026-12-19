@@ -120,6 +120,19 @@ namespace Exiled.API.Extensions
         };
 
         /// <summary>
+        /// Checks if a <see cref="DamageType">damage type</see> is caused by a special weapon (Micro H.I.D., Particle Disruptor, Jailbird or SCP-127).
+        /// </summary>
+        /// <param name="type">The damage type to be checked.</param>
+        /// <param name="checkScp127">Indicates whether the SCP-127 damage type should be taken into account.</param>
+        /// <returns>Returns whether the <see cref="DamageType"/> is caused by a special weapon.</returns>
+        public static bool IsSpecialWeapon(this DamageType type, bool checkScp127 = true) => type switch
+        {
+            DamageType d when d.IsMicroHid() || d.IsParticleDisruptor() || d.IsJailbird() => true,
+            DamageType.Scp127 when checkScp127 => true,
+            _ => false,
+        };
+
+        /// <summary>
         /// Check if a <see cref="DamageType">damage type</see> is caused by a SCP.
         /// </summary>
         /// <param name="type">The damage type to be checked.</param>
@@ -133,57 +146,74 @@ namespace Exiled.API.Extensions
         };
 
         /// <summary>
-        /// Check if a <see cref="DamageType">damage type</see> is caused by <see cref="RoleTypeId.Scp096"/>>.
+        /// Check if a <see cref="DamageType">damage type</see> is caused by <see cref="RoleTypeId.Scp096"/>.
         /// </summary>
         /// <param name="type">The damage type to be checked.</param>
         /// <returns>Returns whether the <see cref="DamageType"/> is caused by SCP.</returns>
         public static bool IsScp096(this DamageType type) => type is DamageType.Scp096SlapLeft or DamageType.Scp096SlapRight or DamageType.Scp096Charge or DamageType.Scp096GateKill or DamageType.Scp096Other;
 
         /// <summary>
-        /// Check if a <see cref="DamageType">damage type</see> is caused by <see cref="RoleTypeId.Scp939"/>>.
+        /// Check if a <see cref="DamageType">damage type</see> is caused by <see cref="RoleTypeId.Scp939"/>.
         /// </summary>
         /// <param name="type">The damage type to be checked.</param>
         /// <returns>Returns whether the <see cref="DamageType"/> is caused by SCP.</returns>
         public static bool IsScp939(this DamageType type) => type is DamageType.Scp939Other or DamageType.Scp939Claw or DamageType.Scp939LungeTarget or DamageType.Scp939LungeSecondary;
 
         /// <summary>
-        /// Check if a <see cref="DamageType">damage type</see> is caused by <see cref="RoleTypeId.Scp939"/>>.
+        /// Check if a <see cref="DamageType">damage type</see> is caused by <see cref="RoleTypeId.Scp939"/>.
         /// </summary>
         /// <param name="type">The damage type to be checked.</param>
         /// <returns>Returns whether the <see cref="DamageType"/> is caused by SCP.</returns>
         public static bool IsScp953(this DamageType type) => type is DamageType.Scp953None or DamageType.Scp953Slash or DamageType.Scp953Pounce or DamageType.Scp953Grappled;
 
         /// <summary>
-        /// Check if a <see cref="DamageType">damage type</see> is caused by <see cref="RoleTypeId.Scp049"/>>.
+        /// Check if a <see cref="DamageType">damage type</see> is caused by <see cref="RoleTypeId.Scp049"/>.
         /// </summary>
         /// <param name="type">The damage type to be checked.</param>
         /// <returns>Returns whether the <see cref="DamageType"/> is caused by SCP.</returns>
         public static bool IsScp049(this DamageType type) => type is DamageType.Scp049 or DamageType.CardiacArrest;
 
         /// <summary>
-        /// Check if a <see cref="DamageType">damage type</see> is caused by <see cref="RoleTypeId.Scp3114"/>>.
+        /// Check if a <see cref="DamageType">damage type</see> is caused by <see cref="RoleTypeId.Scp3114"/>.
         /// </summary>
         /// <param name="type">The damage type to be checked.</param>
         /// <returns>Returns whether the <see cref="DamageType"/> is caused by SCP.</returns>
         public static bool IsScp3114(this DamageType type) => type is DamageType.Scp3114 or DamageType.Scp3114SkinSteal or DamageType.Strangled;
 
         /// <summary>
-        /// Check if a <see cref="DamageType">damage type</see> is caused by <see cref="RoleTypeId.Scp3114"/>>.
+        /// Check if a <see cref="DamageType">damage type</see> is caused by <see cref="ItemType.MicroHID"/>.
         /// </summary>
         /// <param name="type">The damage type to be checked.</param>
-        /// <returns>Returns whether the <see cref="DamageType"/> is caused by SCP.</returns>
+        /// <returns>Returns whether the <see cref="DamageType"/> is caused by item.</returns>
         public static bool IsMicroHid(this DamageType type) => type is DamageType.MicroHidPrimaryFire or DamageType.MicroHidChargeFire or DamageType.MicroHidBrokenFire;
+
+        /// <summary>
+        /// Check if a <see cref="DamageType">damage type</see> is caused by <see cref="ItemType.ParticleDisruptor"/>.
+        /// </summary>
+        /// <param name="type">The damage type to be checked.</param>
+        /// <returns>Returns whether the <see cref="DamageType"/> is caused by item.</returns>
+        public static bool IsParticleDisruptor(this DamageType type) => type is DamageType.ParticleDisruptorOther or DamageType.ParticleDisruptorRapidShot or DamageType.ParticleDisruptorSingleShot;
+
+        /// <summary>
+        /// Check if a <see cref="DamageType">damage type</see> is caused by <see cref="ItemType.Jailbird"/>.
+        /// </summary>
+        /// <param name="type">The damage type to be checked.</param>
+        /// <returns>Returns whether the <see cref="DamageType"/> is caused by item.</returns>
+        public static bool IsJailbird(this DamageType type) => type is DamageType.JailbirdOther or DamageType.JailbirdCharged or DamageType.JailbirdSwing;
+
+        /// <summary>
+        /// Check if a <see cref="DamageType">damage type</see> is caused by explosion items.
+        /// </summary>
+        /// <param name="type">The damage type to be checked.</param>
+        /// <returns>Returns whether the <see cref="DamageType"/> is caused by item.</returns>
+        public static bool IsExplosion(this DamageType type) => type is DamageType.ExplosionGrenade or DamageType.ExplosionScp018 or DamageType.ExplosionCola or DamageType.ExplosionPinkCandy or DamageType.ExplosionDisruptor or DamageType.ExplosionJailbird or DamageType.ExplosionCustom;
 
         /// <summary>
         /// Check if a <see cref="DamageType">damage type</see> is caused by a status effect.
         /// </summary>
         /// <param name="type">The damage type to be checked.</param>
         /// <returns>Returns whether the <see cref="DamageType"/> is caused by status effect.</returns>
-        public static bool IsStatusEffect(this DamageType type) => type switch
-        {
-            DamageType.Asphyxiation or DamageType.Poison or DamageType.Bleeding or DamageType.Scp207 or DamageType.Hypothermia or DamageType.Strangled or DamageType.SeveredHands or DamageType.SeveredEyes or DamageType.PocketDimension => true,
-            _ => false,
-        };
+        public static bool IsStatusEffect(this DamageType type) => type is DamageType.Asphyxiation or DamageType.Poison or DamageType.Bleeding or DamageType.Scp207 or DamageType.Hypothermia or DamageType.Strangled or DamageType.SeveredHands or DamageType.SeveredEyes or DamageType.PocketDimension;
 
         /// <summary>
         /// Gets the <see cref="DamageType"/> of an <see cref="DamageHandlerBase"/>s.

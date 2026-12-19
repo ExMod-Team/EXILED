@@ -5,7 +5,6 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-#pragma warning disable SA1129 // Do not use default value type constructor
 namespace Exiled.API.Features.Audio.Extensions
 {
     using System;

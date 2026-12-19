@@ -9,6 +9,8 @@ namespace Exiled.API.Extensions
 {
     using Enums;
 
+    using Features.Doors;
+
     using Interactables.Interobjects.DoorUtils;
 
     using UnityEngine;
@@ -27,6 +29,7 @@ namespace Exiled.API.Extensions
             SpawnLocationType.Inside079First,
             SpawnLocationType.InsideHidLab,
             SpawnLocationType.Inside173Gate,
+            SpawnLocationType.Inside173Armory,
             SpawnLocationType.InsideGateA,
             SpawnLocationType.InsideGateB,
             SpawnLocationType.InsideLczWc,
@@ -44,6 +47,19 @@ namespace Exiled.API.Extensions
         /// <returns>The <see cref="Transform"/> used for that spawn location. Can be <see langword="null"/>.</returns>
         public static Transform GetDoor(this SpawnLocationType location)
         {
+            // These doors have no nametag of their own, or share it with another door, so they can only be found by their type.
+            DoorType doorType = location switch
+            {
+                SpawnLocationType.InsideGateA => DoorType.GateA,
+                SpawnLocationType.InsideGateB => DoorType.GateB,
+                SpawnLocationType.Inside914 => DoorType.Lcz914Down,
+                SpawnLocationType.InsideSurfaceCassie => DoorType.SurfaceExteriorDoubleDoor,
+                _ => DoorType.UnknownDoor,
+            };
+
+            if (doorType is not DoorType.UnknownDoor)
+                return Door.Get(doorType)?.Transform;
+
             string doorName = location.GetDoorName();
 
             if (string.IsNullOrEmpty(doorName))
@@ -72,19 +88,16 @@ namespace Exiled.API.Extensions
         }
 
         /// <summary>
-        /// The names of the doors attached to each spawn location.
+        /// The nametags of the doors attached to each spawn location.
         /// </summary>
         /// <param name="spawnLocation">The <see cref="SpawnLocationType"/>.</param>
-        /// <returns>Returns the door name.</returns>
+        /// <returns>Returns the door nametag, or <see langword="null"/> if the door cannot be identified by a nametag. Use <see cref="GetDoor"/> to get the door of any spawn location.</returns>
         public static string GetDoorName(this SpawnLocationType spawnLocation) => spawnLocation switch
         {
             SpawnLocationType.Inside330 => "330",
             SpawnLocationType.Inside096 => "096",
-            SpawnLocationType.Inside914 => "914",
             SpawnLocationType.InsideHidChamber => "HID_CHAMBER",
             SpawnLocationType.InsideGr18 => "GR18",
-            SpawnLocationType.InsideGateA => "GATE_A",
-            SpawnLocationType.InsideGateB => "GATE_B",
             SpawnLocationType.InsideLczWc => "LCZ_WC",
             SpawnLocationType.InsideLczCafe => "LCZ_CAFE",
             SpawnLocationType.Inside173Gate => "173_GATE",
@@ -97,11 +110,8 @@ namespace Exiled.API.Extensions
             SpawnLocationType.Inside173Bottom => "173_BOTTOM",
             SpawnLocationType.InsideLczArmory => "LCZ_ARMORY",
             SpawnLocationType.InsideHczArmory => "HCZ_ARMORY",
-            SpawnLocationType.InsideSurfaceNuke => "SURFACE_NUKE",
             SpawnLocationType.Inside079Secondary => "079_SECOND",
             SpawnLocationType.Inside173Connector => "173_CONNECTOR",
-            SpawnLocationType.InsideEscapePrimary => "ESCAPE_PRIMARY",
-            SpawnLocationType.InsideEscapeSecondary => "ESCAPE_SECONDARY",
             SpawnLocationType.InsideGr18Glass => "GR18_INNER",
             SpawnLocationType.Inside106Primary => "106_PRIMARY",
             SpawnLocationType.Inside106Secondary => "106_SECONDARY",

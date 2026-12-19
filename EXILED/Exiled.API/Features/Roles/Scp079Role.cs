@@ -232,9 +232,7 @@ namespace Exiled.API.Features.Roles
             get
             {
                 if (Base.CurrentCameraSync.TryGetCurrentCamera(out Scp079Camera cam))
-                {
                     return Camera.Get(cam);
-                }
 
                 return Camera.Get(CameraType.Hcz079ContChamber);
             }

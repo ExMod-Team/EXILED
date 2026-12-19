@@ -36,5 +36,28 @@ namespace Exiled.API.Extensions
         /// <returns>Returns whether the <see cref="DoorType"/> is an elevator.</returns>
         public static bool IsElevator(this DoorType door) => door is DoorType.ElevatorGateA or DoorType.ElevatorGateB
             or DoorType.ElevatorLczA or DoorType.ElevatorLczB or DoorType.ElevatorNuke or DoorType.ElevatorScp049 or DoorType.ElevatorServerRoom or DoorType.ElevatorScp914;
+
+        /// <summary>
+        /// Checks if a <see cref="DoorType">door type</see> is an HID door.
+        /// </summary>
+        /// <param name="door">The door to be checked.</param>
+        /// <returns>Returns whether the <see cref="DoorType"/> is an HID door.</returns>
+        public static bool IsHID(this DoorType door) => door is DoorType.HIDChamber or DoorType.HIDLab;
+
+        /// <summary>
+        /// Checks if a <see cref="DoorType">door type</see> is an SCP-related door.
+        /// </summary>
+        /// <param name="door">The door to be checked.</param>
+        /// <returns>Returns whether the <see cref="DoorType"/> is an SCP-related door.</returns>
+        public static bool IsScp(this DoorType door) => door is DoorType.Scp914Door or DoorType.Scp049Gate or DoorType.Scp049Armory or DoorType.Scp079First or DoorType.Scp079Second
+            or DoorType.Scp096 or DoorType.Scp079Armory or DoorType.Scp106Primary or DoorType.Scp106Secondary or DoorType.Scp173Gate or DoorType.Scp173Connector or DoorType.Scp173Armory
+            or DoorType.Scp173Bottom or DoorType.Scp939Cryo or DoorType.Scp330 or DoorType.Scp330Chamber or DoorType.Scp173NewGate;
+
+        /// <summary>
+        /// Checks if a <see cref="DoorType"/> is of an unknown type.
+        /// </summary>
+        /// <param name="door">The door to be checked.</param>
+        /// <returns>Returns <c>true</c> if the <see cref="DoorType"/> is unknown; otherwise, <c>false</c>.</returns>
+        public static bool IsUnknown(this DoorType door) => door is DoorType.UnknownGate or DoorType.UnknownDoor or DoorType.UnknownElevator;
     }
 }

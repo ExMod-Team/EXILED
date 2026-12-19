@@ -77,10 +77,10 @@ namespace Exiled.API.Features.Lockers
         /// </summary>
         public Vector3 Position
         {
-            get => Base.transform.position;
+            get => Transform.position;
             set
             {
-                Base.transform.position = value;
+                Transform.position = value;
                 if (Type is LockerType.MicroHid or LockerType.Scp127Pedestal)
                     return;
 
@@ -93,10 +93,10 @@ namespace Exiled.API.Features.Lockers
         /// </summary>
         public Quaternion Rotation
         {
-            get => Base.transform.rotation;
+            get => Transform.rotation;
             set
             {
-                Base.transform.rotation = value;
+                Transform.rotation = value;
                 if (Type is LockerType.MicroHid or LockerType.Scp127Pedestal)
                     return;
 
@@ -135,13 +135,13 @@ namespace Exiled.API.Features.Lockers
         {
             get
             {
-                Chamber randomChamber = Chambers.GetRandomValue();
+                Chamber randomChamber = Chambers.Random();
 
                 // Determine if the chamber uses multiple spawn points and has at least one available spawn point.
                 if (randomChamber.UseMultipleSpawnpoints && randomChamber.Spawnpoints.Any())
                 {
                     // Return the position of a random spawn point within the chamber.
-                    return randomChamber.Spawnpoints.GetRandomValue().position;
+                    return randomChamber.Spawnpoints.Random().position;
                 }
 
                 // Return the position of the main spawn point for the chamber.
@@ -182,7 +182,7 @@ namespace Exiled.API.Features.Lockers
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Locker"/> filtered based on a predicate.
         /// </summary>
-        /// <param name="predicate">The condition to satify.</param>
+        /// <param name="predicate">The condition to satisfy.</param>
         /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Locker"/> which contains elements that satisfy the condition.</returns>
         public static IEnumerable<Locker> Get(Func<Locker, bool> predicate) => List.Where(predicate);
 
@@ -202,14 +202,14 @@ namespace Exiled.API.Features.Lockers
             if (zone != ZoneType.Unspecified)
                 filteredLockers = filteredLockers.Where(l => l.Zone == zone);
 
-            return filteredLockers.GetRandomValue();
+            return filteredLockers.Random();
         }
 
         /// <summary>
         /// Adds an item to a randomly selected locker chamber.
         /// </summary>
         /// <param name="item">The <see cref="Pickup"/> to be added to the locker chamber.</param>
-        public void AddItem(Pickup item) => Chambers.GetRandomValue().AddItem(item);
+        public void AddItem(Pickup item) => Chambers.Random().AddItem(item);
 
         /// <summary>
         /// Spawns an item of the specified <see cref="ItemType"/> to the locker by creating a new <see cref="Pickup"/>.

@@ -124,16 +124,6 @@ namespace Exiled.API.Enums
         EntranceDoor,
 
         /// <summary>
-        /// Represents the ESCAPE_PRIMARY door.
-        /// </summary>
-        EscapePrimary,
-
-        /// <summary>
-        /// Represents the ESCAPE_SECONDARY door.
-        /// </summary>
-        EscapeSecondary,
-
-        /// <summary>
         /// Represents the GATE_A door.
         /// </summary>
         GateA,
@@ -307,11 +297,6 @@ namespace Exiled.API.Enums
         /// Represents the New Gate where Scp173 spawn in the <see cref="RoomType.Hcz049"/>.
         /// </summary>
         Scp173NewGate,
-
-        /// <summary>
-        /// Represents the ESCAPE_FINAL door.
-        /// </summary>
-        EscapeFinal,
 
         /// <summary>
         /// Represents the Elevator door for <see cref="ElevatorGroup.ServerRoom"/>.

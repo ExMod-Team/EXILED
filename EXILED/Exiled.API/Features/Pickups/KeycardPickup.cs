@@ -7,10 +7,11 @@
 
 namespace Exiled.API.Features.Pickups
 {
-    using Exiled.API.Enums;
     using Exiled.API.Features.Items;
     using Exiled.API.Features.Items.Keycards;
     using Exiled.API.Interfaces;
+
+    using Interactables.Interobjects.DoorUtils;
 
     using InventorySystem.Items;
     using InventorySystem.Items.Keycards;
@@ -31,9 +32,7 @@ namespace Exiled.API.Features.Pickups
         {
             Base = pickupBase;
             if (Base is null)
-            {
                 Log.Warn($"[KeycardPickup] Base is null: {GetType()}");
-            }
         }
 
         /// <summary>
@@ -47,9 +46,9 @@ namespace Exiled.API.Features.Pickups
         }
 
         /// <summary>
-        /// Gets or sets the <see cref="KeycardPermissions"/> of the keycard.
+        /// Gets or sets the <see cref="DoorPermissionFlags"/> of the keycard.
         /// </summary>
-        public virtual KeycardPermissions Permissions { get; set; }
+        public virtual DoorPermissionFlags Permissions { get; set; }
 
         /// <summary>
         /// Gets the <see cref="BaseKeycard"/> that this class is encapsulating.
@@ -60,7 +59,7 @@ namespace Exiled.API.Features.Pickups
         internal override void ReadItemInfo(Item item)
         {
             base.ReadItemInfo(item);
-            if (item is Keycard keycarditem and not CustomKeycardItem)
+            if (item.Is(out Keycard keycarditem) && item is not CustomKeycardItem)
             {
                 Permissions = keycarditem.Permissions;
             }
@@ -77,10 +76,10 @@ namespace Exiled.API.Features.Pickups
                     switch (detail)
                     {
                         case PredefinedPermsDetail predefinedPermsDetail:
-                            Permissions = (KeycardPermissions)predefinedPermsDetail.Levels.Permissions;
+                            Permissions = predefinedPermsDetail.Levels.Permissions;
                             return;
                         case CustomPermsDetail customPermsDetail:
-                            Permissions = (KeycardPermissions)customPermsDetail.GetPermissions(null);
+                            Permissions = customPermsDetail.GetPermissions(null);
                             return;
                     }
                 }

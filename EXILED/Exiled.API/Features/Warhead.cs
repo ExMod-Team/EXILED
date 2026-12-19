@@ -44,12 +44,60 @@ namespace Exiled.API.Features
         public static GameObject Lever => SitePanel.gameObject;
 
         /// <summary>
-        /// Gets or sets a value indicating whether DeadmanSwitch detonation is enabled.
+        /// Gets or sets a value indicating whether Deadman's Switch detonation is enabled.
         /// </summary>
-        public static bool DeadmanSwitchEnabled
+        public static bool IsDeadmanSwitchEnabled
         {
             get => DeadmanSwitch.IsDeadmanSwitchEnabled;
             set => DeadmanSwitch.IsDeadmanSwitchEnabled = value;
+        }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether Deadman's Switch detonation is active.
+        /// </summary>
+        public static bool IsDeadmanSwitchSequenceActive
+        {
+            get => DeadmanSwitch.IsSequenceActive;
+            set
+            {
+                if (!value)
+                    ResetDeadmanSwitch(false);
+
+                DeadmanSwitch.IsSequenceActive = value;
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets a value indicating a Deadman's Switch timer time left.
+        /// </summary>
+        public static float DeadmanSwitchCountdownTimeLeft
+        {
+            get => DeadmanSwitch.CountdownTimeLeft;
+            set
+            {
+                if (value > DeadmanSwitchCountdownMaxTime)
+                    DeadmanSwitchCountdownMaxTime = value;
+
+                DeadmanSwitch.CountdownTimeLeft = value;
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets a value indicating a Deadman's Switch maximum timer time.
+        /// </summary>
+        public static float DeadmanSwitchCountdownMaxTime
+        {
+            get => DeadmanSwitch.CountdownMaxTime;
+            set => DeadmanSwitch.CountdownMaxTime = value;
+        }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether Deadman's Switch detonation countdown is forced.
+        /// </summary>
+        public static bool DeadmanSwitchCountdownForced
+        {
+            get => DeadmanSwitch.ForceCountdownToggle;
+            set => DeadmanSwitch.ForceCountdownToggle = value;
         }
 
         /// <summary>
@@ -59,6 +107,15 @@ namespace Exiled.API.Features
         {
             get => Controller._autoDetonate;
             set => Controller._autoDetonate = value;
+        }
+
+        /// <summary>
+        /// Gets or sets the auto detonation time.
+        /// </summary>
+        public static float AutoDetonateTime
+        {
+            get => Controller._autoDetonateTime;
+            set => Controller._autoDetonateTime = value;
         }
 
         /// <summary>
@@ -221,6 +278,17 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="open">Whether to open or close all doors on the map.</param>
         public static void TriggerDoors(bool open) => DoorEventOpenerExtension.TriggerAction(open ? DoorEventOpenerExtension.OpenerEventType.WarheadStart : DoorEventOpenerExtension.OpenerEventType.WarheadCancel);
+
+        /// <summary>
+        /// Starts the Deadman's Switch Protocol.
+        /// </summary>
+        public static void StartDeadmanSwitch() => DeadmanSwitch.InitiateProtocol();
+
+        /// <summary>
+        /// Resets the Deadman's Switch Protocol.
+        /// </summary>
+        /// <param name="resetSequence">Indicates whether the sequence sholud be deactivated.</param>
+        public static void ResetDeadmanSwitch(bool resetSequence = true) => DeadmanSwitch.Reset(resetSequence);
 
         /// <summary>
         /// Starts the warhead countdown.

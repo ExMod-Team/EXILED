@@ -55,8 +55,9 @@ namespace Exiled.API.Features.Items
         /// <summary>
         /// Initializes a new instance of the <see cref="Scp127"/> class.
         /// </summary>
-        internal Scp127()
-            : this((InventorySystem.Items.Firearms.Firearm)Server.Host.Inventory.CreateItemInstance(new(ItemType.GunSCP127, 0), false))
+        /// <param name="player">The owner of the SCP-127 item. Leave <see langword="null"/> for no owner.</param>
+        internal Scp127(Player player = null)
+            : this((InventorySystem.Items.Firearms.Firearm)(player ?? Server.Host).Inventory.CreateItemInstance(new(ItemType.GunSCP127, 0), false))
         {
         }
 

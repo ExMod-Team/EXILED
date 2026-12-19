@@ -38,9 +38,9 @@ namespace Exiled.API.Features.Items
         /// Initializes a new instance of the <see cref="Marshmallow"/> class.
         /// </summary>
         /// <param name="type">The <see cref="ItemType"/> of the marshmallow item.</param>
-        /// <param name="owner">The owner of the marshmallow item. Leave <see langword="null"/> for no owner.</param>
-        internal Marshmallow(ItemType type, Player owner = null)
-            : base((MarshmallowItem)(owner ?? Server.Host).Inventory.CreateItemInstance(new(type, 0), false))
+        /// <param name="player">The owner of the Marshmallow item. Leave <see langword="null"/> for no owner.</param>
+        internal Marshmallow(ItemType type, Player player = null)
+            : base((MarshmallowItem)(player ?? Server.Host).Inventory.CreateItemInstance(new(type, 0), false))
         {
         }
 

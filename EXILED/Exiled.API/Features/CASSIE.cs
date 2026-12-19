@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------
-// <copyright file="Cassie.cs" company="ExMod Team">
+// <copyright file="CASSIE.cs" company="ExMod Team">
 // Copyright (c) ExMod Team. All rights reserved.
 // Licensed under the CC BY-SA 3.0 license.
 // </copyright>
@@ -12,12 +12,11 @@ namespace Exiled.API.Features
     using System.Linq;
     using System.Text;
 
+    using Exiled.API.Enums;
     using Exiled.API.Features.Pools;
 
     using global::Cassie;
     using global::Cassie.Interpreters;
-
-    using MEC;
 
     using PlayerRoles;
 
@@ -30,7 +29,7 @@ namespace Exiled.API.Features
     /// <summary>
     /// A set of tools to use in-game C.A.S.S.I.E.
     /// </summary>
-    public static class Cassie
+    public static class CASSIE
     {
         /// <summary>
         /// Gets a value indicating whether C.A.S.S.I.E is currently announcing. Does not include decontamination or Alpha Warhead Messages.
@@ -45,52 +44,37 @@ namespace Exiled.API.Features
         /// <summary>
         /// Reproduce a non-glitched C.A.S.S.I.E message.
         /// </summary>
-        /// <param name="message">The message to be reproduced.</param>
-        /// <param name="isHeld">Indicates whether C.A.S.S.I.E has to hold the message.</param>
-        /// <param name="isNoisy">Indicates whether C.A.S.S.I.E has to make noises during the message.</param>
+        /// <param name="words">The message to be reproduced.</param>
         /// <param name="isSubtitles">Indicates whether C.A.S.S.I.E has to make subtitles.</param>
-        public static void Message(string message, bool isHeld = false, bool isNoisy = true, bool isSubtitles = false) =>
-            new CassieAnnouncement(new CassieTtsPayload(message, isSubtitles, isHeld), 0f, isNoisy ? 1 : 0).AddToQueue();
+        /// <param name="playBackground">Indicates whether C.A.S.S.I.E has to play background sound.</param>
+        /// <param name="makeNoise">Indicates whether C.A.S.S.I.E has to make noises during the message.</param>
+        /// <returns><see langword="true"/> if C.A.S.S.I.E was successfully added to the playback queue, otherwise <see langword="false"/>.</returns>
+        public static bool Message(string words, bool isSubtitles = true, bool playBackground = true, bool makeNoise = true) =>
+            new CassieAnnouncement(new CassieTtsPayload(words, isSubtitles, playBackground), 0, makeNoise ? 1 : 0).AddToQueue();
 
         /// <summary>
         /// Reproduce a non-glitched C.A.S.S.I.E message with a possibility to custom the subtitles.
         /// </summary>
-        /// <param name="message">The message to be reproduced.</param>
-        /// <param name="translation">The translation should be show in the subtitles.</param>
-        /// <param name="isHeld">Indicates whether C.A.S.S.I.E has to hold the message.</param>
-        /// <param name="isNoisy">Indicates whether C.A.S.S.I.E has to make noises during the message.</param>
-        public static void MessageTranslated(string message, string translation, bool isHeld = false, bool isNoisy = true) =>
-            new CassieAnnouncement(new CassieTtsPayload(message, translation, isHeld), 0f, isNoisy ? 1 : 0).AddToQueue();
+        /// <param name="words">The message to be reproduced.</param>
+        /// <param name="customSubtitles">The custom subtitles should be show in the subtitles.</param>
+        /// <param name="playBackground">Indicates whether C.A.S.S.I.E has to play background sound.</param>
+        /// <param name="makeNoise">Indicates whether C.A.S.S.I.E has to make noises during the message.</param>
+        /// <returns><see langword="true"/> if C.A.S.S.I.E was successfully added to the playback queue, otherwise <see langword="false"/>.</returns>
+        public static bool Message(string words, string customSubtitles, bool playBackground = true, bool makeNoise = true) =>
+            new CassieAnnouncement(new CassieTtsPayload(words, customSubtitles, playBackground), 0, makeNoise ? 1 : 0).AddToQueue();
 
         /// <summary>
         /// Reproduce a glitchy C.A.S.S.I.E announcement.
         /// </summary>
-        /// <param name="message">The message to be reproduced.</param>
+        /// <param name="words">The message to be reproduced.</param>
         /// <param name="glitchChance">The chance of placing a glitch between each word.</param>
         /// <param name="jamChance">The chance of jamming each word.</param>
-        public static void GlitchyMessage(string message, float glitchChance, float jamChance) =>
-            new CassieAnnouncement(new CassieTtsPayload(CassieGlitchifier.Glitchify(message, glitchChance, jamChance), true, true), 0f, 0f).AddToQueue();
-
-        /// <summary>
-        /// Reproduce a non-glitched C.A.S.S.I.E message after a certain amount of seconds.
-        /// </summary>
-        /// <param name="message">The message to be reproduced.</param>
-        /// <param name="delay">The seconds that have to pass before reproducing the message.</param>
-        /// <param name="isHeld">Indicates whether C.A.S.S.I.E has to hold the message.</param>
-        /// <param name="isNoisy">Indicates whether C.A.S.S.I.E has to make noises during the message.</param>
         /// <param name="isSubtitles">Indicates whether C.A.S.S.I.E has to make subtitles.</param>
-        public static void DelayedMessage(string message, float delay, bool isHeld = false, bool isNoisy = true, bool isSubtitles = false) =>
-            Timing.CallDelayed(delay, () => new CassieAnnouncement(new CassieTtsPayload(message, isSubtitles, isHeld), 0f, isNoisy ? 1 : 0).AddToQueue());
-
-        /// <summary>
-        /// Reproduce a glitchy C.A.S.S.I.E announcement after a certain period of seconds.
-        /// </summary>
-        /// <param name="message">The message to be reproduced.</param>
-        /// <param name="delay">The seconds that have to pass before reproducing the message.</param>
-        /// <param name="glitchChance">The chance of placing a glitch between each word.</param>
-        /// <param name="jamChance">The chance of jamming each word.</param>
-        public static void DelayedGlitchyMessage(string message, float delay, float glitchChance, float jamChance) =>
-            Timing.CallDelayed(delay, () => new CassieAnnouncement(new CassieTtsPayload(CassieGlitchifier.Glitchify(message, glitchChance, jamChance), true, true), 0f, 0f).AddToQueue());
+        /// <param name="playBackground">Indicates whether C.A.S.S.I.E has to play background sound.</param>
+        /// <param name="makeNoise">Indicates whether C.A.S.S.I.E has to make noises during the message.</param>
+        /// <returns><see langword="true"/> if C.A.S.S.I.E was successfully added to the playback queue, otherwise <see langword="false"/>.</returns>
+        public static bool GlitchyMessage(string words, float glitchChance, float jamChance, bool isSubtitles = true, bool playBackground = true, bool makeNoise = true) =>
+            new CassieAnnouncement(new CassieTtsPayload(CassieGlitchifier.Glitchify(words, glitchChance, jamChance), isSubtitles, playBackground), 0, makeNoise ? 1 : 0).AddToQueue();
 
         /// <summary>
         /// Calculates the duration of a C.A.S.S.I.E message.
@@ -153,15 +137,11 @@ namespace Exiled.API.Features
         public static string ConvertNumber(int num)
         {
             if (!CassieTtsAnnouncer.TryGetDatabase(out CassieLineDatabase cassieLineDatabase))
-            {
                 return string.Empty;
-            }
 
             NumberInterpreter numberInterpreter = (NumberInterpreter)CassieTtsAnnouncer.Interpreters.FirstOrDefault(x => x is NumberInterpreter);
             if (numberInterpreter == null)
-            {
                 return string.Empty;
-            }
 
             CassiePlaybackModifiers cassiePlaybackModifiers = default;
             StringBuilder stringBuilder = new();
@@ -178,23 +158,24 @@ namespace Exiled.API.Features
             => CassieScpTerminationAnnouncement.AnnounceScpTermination(scp.ReferenceHub, info);
 
         /// <summary>
-        /// Announces the termination of a custom SCP Number.
+        /// Announces the termination of a custom SCP number.
         /// </summary>
-        /// <param name="scpNumber">SCP Number. Note that for larger numbers, C.A.S.S.I.E will pronounce the place (eg. "457" -> "four hundred fifty seven"). Spaces can be used to prevent this behavior.</param>
+        /// <param name="scpNumber">SCP number.</param>
         /// <param name="info">Hit Information.</param>
         public static void CustomScpTermination(string scpNumber, CustomHandler info)
         {
             if (info is null)
                 throw new ArgumentNullException(nameof(info));
 
-            string result = "SCP " + scpNumber;
+            string result = "SCP " + string.Join(" ", scpNumber.ToCharArray());
+
             if (info.Attacker is null)
             {
                 result += info.Type switch
                 {
-                    Enums.DamageType.Warhead => " SUCCESSFULLY TERMINATED BY ALPHA WARHEAD",
-                    Enums.DamageType.Decontamination => " LOST IN DECONTAMINATION SEQUENCE",
-                    Enums.DamageType.Tesla => " SUCCESSFULLY TERMINATED BY AUTOMATIC SECURITY SYSTEM",
+                    DamageType.Warhead => " SUCCESSFULLY TERMINATED BY ALPHA WARHEAD",
+                    DamageType.Decontamination => " LOST IN DECONTAMINATION SEQUENCE",
+                    DamageType.Tesla => " SUCCESSFULLY TERMINATED BY AUTOMATIC SECURITY SYSTEM",
                     _ => " SUCCESSFULLY TERMINATED . TERMINATION CAUSE UNSPECIFIED",
                 };
             }
@@ -209,8 +190,19 @@ namespace Exiled.API.Features
                 };
             }
 
-            float num = AlphaWarheadController.TimeUntilDetonation <= 0f ? 3.5f : 1f;
+            float num = AlphaWarheadController.Detonated ? 3.5f : 1f;
             GlitchyMessage(result, UnityEngine.Random.Range(0.1f, 0.14f) * num, UnityEngine.Random.Range(0.07f, 0.08f) * num);
+        }
+
+        /// <summary>
+        /// Announces the termination of a custom SCP number.
+        /// </summary>
+        /// <param name="scpNumber">SCP number.</param>
+        /// <param name="terminationCause">Termination cause.</param>
+        public static void CustomScpTermination(string scpNumber, string terminationCause)
+        {
+            float num = AlphaWarheadController.Detonated ? 3.5f : 1f;
+            GlitchyMessage($"SCP {string.Join(" ", scpNumber.ToCharArray())} {terminationCause}", UnityEngine.Random.Range(0.1f, 0.14f) * num, UnityEngine.Random.Range(0.07f, 0.08f) * num);
         }
 
         /// <summary>
