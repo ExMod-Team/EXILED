@@ -7,8 +7,7 @@
 
 namespace Exiled.Events.EventArgs.Player
 {
-    using API.Features;
-    using Exiled.API.Enums;
+    using Exiled.API.Features;
     using Exiled.API.Features.Roles;
 
     using Interfaces;
@@ -29,7 +28,7 @@ namespace Exiled.Events.EventArgs.Player
         {
             Player = player;
             OldRole = Role.Create(oldRole);
-            Reason = (SpawnReason)Player.Role.SpawnReason;
+            Reason = Player.Role.SpawnReason;
             SpawnFlags = Player.Role.SpawnFlags;
         }
 
@@ -46,7 +45,7 @@ namespace Exiled.Events.EventArgs.Player
         /// <summary>
         /// Gets the reason for their class change.
         /// </summary>
-        public SpawnReason Reason { get; }
+        public RoleChangeReason Reason { get; }
 
         /// <summary>
         /// Gets the spawn flags for their class change.

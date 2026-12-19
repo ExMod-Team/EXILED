@@ -10,7 +10,6 @@ namespace Exiled.API.Features.Roles
     using System.Collections.Generic;
 
     using Exiled.API.Enums;
-    using Exiled.API.Features.Pools;
 
     using PlayerRoles;
     using PlayerRoles.PlayableScps;
@@ -84,11 +83,6 @@ namespace Exiled.API.Features.Roles
 
             MimicPointController = EnvironmentalMimicry._mimicPoint;
         }
-
-        /// <summary>
-        /// Finalizes an instance of the <see cref="Scp939Role"/> class.
-        /// </summary>
-        ~Scp939Role() => ListPool<Player>.Pool.Return(VisiblePlayers);
 
         /// <inheritdoc/>
         public override RoleTypeId Type { get; } = RoleTypeId.Scp939;
@@ -237,11 +231,6 @@ namespace Exiled.API.Features.Roles
         public Vector3? MimicryPointPosition => MimicPointController.Active ? MimicPointController.MimicPointTransform.position : null;
 
         /// <summary>
-        /// Gets a list of players this SCP-939 instance can see regardless of their movement.
-        /// </summary>
-        public List<Player> VisiblePlayers { get; } = ListPool<Player>.Pool.Get();
-
-        /// <summary>
         /// Gets the <see cref="Scp939GameRole"/> instance.
         /// </summary>
         public new Scp939GameRole Base { get; }
@@ -279,12 +268,12 @@ namespace Exiled.API.Features.Roles
             switch (ripple)
             {
                 case UsableRippleType.Footstep:
-                    FootstepRippleTrigger._syncPos = new RelativePosition(position);
+                    FootstepRippleTrigger._syncPos = new(position);
                     FootstepRippleTrigger.ServerSendRpc(playerToSend.ReferenceHub);
                     break;
                 case UsableRippleType.FireArm:
                     FirearmRippleTrigger._syncRoleColor = RoleTypeId.ClassD;
-                    FirearmRippleTrigger._syncRipplePos = new RelativePosition(position);
+                    FirearmRippleTrigger._syncRipplePos = new(position);
                     FirearmRippleTrigger.ServerSendRpc(playerToSend.ReferenceHub);
                     break;
             }

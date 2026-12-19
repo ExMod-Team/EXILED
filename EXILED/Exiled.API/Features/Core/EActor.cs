@@ -13,8 +13,8 @@ namespace Exiled.API.Features.Core
 
     using Exiled.API.Features.Core.Interfaces;
     using Exiled.API.Features.DynamicEvents;
-    using Exiled.API.Features.Pools;
     using Exiled.API.Interfaces;
+
     using MEC;
 
     using UnityEngine;
@@ -29,10 +29,8 @@ namespace Exiled.API.Features.Core
         /// </summary>
         public const float DefaultFixedTickRate = TickComponent.DefaultFixedTickRate;
 
-        private readonly HashSet<EActor> componentsInChildren = HashSetPool<EActor>.Pool.Get();
+        private readonly HashSet<EActor> componentsInChildren = new();
         private CoroutineHandle serverTick;
-        private bool canEverTick;
-        private float fixedTickRate;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="EActor"/> class.
@@ -42,10 +40,10 @@ namespace Exiled.API.Features.Core
         {
             IsEditable = true;
             CanEverTick = true;
-            fixedTickRate = DefaultFixedTickRate;
+            FixedTickRate = DefaultFixedTickRate;
             PostInitialize();
-            Timing.CallDelayed(fixedTickRate, () => OnBeginPlay());
-            Timing.CallDelayed(fixedTickRate * 2, () => serverTick = Timing.RunCoroutine(ServerTick()));
+            Timing.CallDelayed(FixedTickRate, OnBeginPlay);
+            Timing.CallDelayed(FixedTickRate * 2, () => serverTick = Timing.RunCoroutine(ServerTick()));
         }
 
         /// <summary>
@@ -99,15 +97,15 @@ namespace Exiled.API.Features.Core
         /// </summary>
         public virtual bool CanEverTick
         {
-            get => canEverTick;
+            get;
             set
             {
                 if (!IsEditable)
                     return;
 
-                canEverTick = value;
+                field = value;
 
-                if (canEverTick)
+                if (field)
                 {
                     Timing.ResumeCoroutines(serverTick);
                     return;
@@ -122,13 +120,13 @@ namespace Exiled.API.Features.Core
         /// </summary>
         public virtual float FixedTickRate
         {
-            get => fixedTickRate;
+            get;
             set
             {
                 if (!IsEditable)
                     return;
 
-                fixedTickRate = value;
+                field = value;
             }
         }
 
@@ -285,7 +283,6 @@ namespace Exiled.API.Features.Core
         {
             base.OnBeginDestroy();
 
-            HashSetPool<EActor>.Pool.Return(componentsInChildren);
             Timing.KillCoroutines(serverTick);
 
             OnEndPlay();

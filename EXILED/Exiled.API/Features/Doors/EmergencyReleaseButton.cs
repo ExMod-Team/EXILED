@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // <copyright file="EmergencyReleaseButton.cs" company="ExMod Team">
 // Copyright (c) ExMod Team. All rights reserved.
 // Licensed under the CC BY-SA 3.0 license.
@@ -12,6 +12,7 @@ namespace Exiled.API.Features.Doors
     using System.Linq;
 
     using Exiled.API.Interfaces;
+
     using Interactables.Interobjects;
 
     /// <summary>
@@ -22,24 +23,24 @@ namespace Exiled.API.Features.Doors
         /// <summary>
         /// Dictionary containing base object with linked wrapper.
         /// </summary>
-        internal static readonly Dictionary<EmergencyDoorRelease, EmergencyReleaseButton> ObjectToWrapper = new();
+        internal static readonly Dictionary<EmergencyDoorRelease, EmergencyReleaseButton> BaseToExiledControllers = new();
 
         /// <summary>
         /// Initializes a new instance of the <see cref="EmergencyReleaseButton"/> class.
         /// </summary>
-        /// <param name="base"><inheritdoc cref="Base"/></param>
-        internal EmergencyReleaseButton(EmergencyDoorRelease @base)
+        /// <param name="button"><inheritdoc cref="Base"/></param>
+        internal EmergencyReleaseButton(EmergencyDoorRelease button)
         {
-            Base = @base;
+            Base = button;
             Door = Door.Get(Base._controlledDoor);
 
-            ObjectToWrapper[@base] = this;
+            BaseToExiledControllers[button] = this;
         }
 
         /// <summary>
         /// Gets all instaces of <see cref="EmergencyReleaseButton"/>.
         /// </summary>
-        public static IReadOnlyCollection<EmergencyReleaseButton> List => ObjectToWrapper.Values;
+        public static IReadOnlyCollection<EmergencyReleaseButton> List => BaseToExiledControllers.Values;
 
         /// <inheritdoc />
         public EmergencyDoorRelease Base { get; }
@@ -83,7 +84,7 @@ namespace Exiled.API.Features.Doors
         /// <returns>An <see cref="EmergencyReleaseButton"/> instance if found. Otherwise, <c>null</c>.</returns>
         public static EmergencyReleaseButton Get(EmergencyDoorRelease emergencyDoorRelease)
         {
-            if (ObjectToWrapper.TryGetValue(emergencyDoorRelease, out EmergencyReleaseButton wrapper))
+            if (BaseToExiledControllers.TryGetValue(emergencyDoorRelease, out EmergencyReleaseButton wrapper))
                 return wrapper;
 
             return new(emergencyDoorRelease);

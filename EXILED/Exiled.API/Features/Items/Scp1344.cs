@@ -9,8 +9,10 @@ namespace Exiled.API.Features.Items
 {
     using Exiled.API.Interfaces;
 
+    using InventorySystem.Items;
     using InventorySystem.Items.Usables;
     using InventorySystem.Items.Usables.Scp1344;
+
     using PlayerRoles.FirstPersonControl.Thirdperson.Subcontrollers.Wearables;
 
     /// <summary>
@@ -31,8 +33,9 @@ namespace Exiled.API.Features.Items
         /// <summary>
         /// Initializes a new instance of the <see cref="Scp1344"/> class.
         /// </summary>
-        internal Scp1344()
-            : this((Scp1344Item)Server.Host.Inventory.CreateItemInstance(new(ItemType.SCP1344, 0), false))
+        /// <param name="player">The owner of the SCP-1344 item. Leave <see langword="null"/> for no owner.</param>
+        internal Scp1344(Player player = null)
+            : this((Scp1344Item)(player ?? Server.Host).Inventory.CreateItemInstance(new(ItemType.SCP1344, 0), false))
         {
         }
 
@@ -63,13 +66,11 @@ namespace Exiled.API.Features.Items
         /// <summary>
         /// Forcefully deactivate SCP-1344.
         /// </summary>
-        /// <param name="dropItem">Whether or not 1344 should be dropped.</param>
+        /// <param name="dropItem">Whether 1344 should be dropped.</param>
         public void Deactivate(bool dropItem = false)
         {
-            if (Status is not(Scp1344Status.Active or Scp1344Status.Stabbing or Scp1344Status.Dropping))
-            {
+            if (Status is not (Scp1344Status.Active or Scp1344Status.Stabbing or Scp1344Status.Dropping))
                 return;
-            }
 
             Base.Owner.DisableWearables(WearableElements.Scp1344Goggles);
             Base.ActivateFinalEffects();

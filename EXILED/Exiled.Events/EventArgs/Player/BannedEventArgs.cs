@@ -7,7 +7,7 @@
 
 namespace Exiled.Events.EventArgs.Player
 {
-    using API.Features;
+    using Exiled.API.Features;
 
     using Interfaces;
 
@@ -57,5 +57,10 @@ namespace Exiled.Events.EventArgs.Player
         /// Gets a value indicating whether the ban is forced.
         /// </summary>
         public bool IsForced { get; }
+
+        /// <summary>
+        /// Gets a value indicating whether the ban is an offline ban.
+        /// </summary>
+        public bool IsOffline => Details.OriginalName == "Unknown - offline ban";
     }
 }

@@ -12,12 +12,11 @@ namespace Exiled.Loader
     using System.IO;
     using System.Linq;
 
-    using API.Enums;
-    using API.Extensions;
-    using API.Interfaces;
-
+    using Exiled.API.Enums;
+    using Exiled.API.Extensions;
     using Exiled.API.Features;
     using Exiled.API.Features.Pools;
+    using Exiled.API.Interfaces;
 
     using YamlDotNet.Core;
 
@@ -83,7 +82,7 @@ namespace Exiled.Loader
         /// <summary>
         /// Reads, loads, and saves plugin translations.
         /// </summary>
-        /// <returns>Returns a value indicating if the reloading process has been completed successfully or not.</returns>
+        /// <returns>Returns a value indicating if the reloading process has been completed successfully.</returns>
         public static bool Reload() => Save(Load(Read()));
 
         /// <summary>
@@ -212,10 +211,7 @@ namespace Exiled.Loader
         /// <returns>The <see cref="ITranslation"/> of the desired plugin.</returns>
         private static ITranslation LoadDefaultTranslation(this IPlugin<IConfig> plugin, Dictionary<string, object> rawTranslations)
         {
-            if (rawTranslations is null)
-            {
-                rawTranslations = Loader.Deserializer.Deserialize<Dictionary<string, object>>(Read()) ?? DictionaryPool<string, object>.Pool.Get();
-            }
+            rawTranslations ??= Loader.Deserializer.Deserialize<Dictionary<string, object>>(Read()) ?? new();
 
             if (!rawTranslations.TryGetValue(plugin.Prefix, out object rawDeserializedTranslation))
             {
@@ -236,7 +232,6 @@ namespace Exiled.Loader
                 translation = plugin.InternalTranslation;
             }
 
-            DictionaryPool<string, object>.Pool.Return(rawTranslations);
             return translation;
         }
 

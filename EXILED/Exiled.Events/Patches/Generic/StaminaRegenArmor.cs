@@ -12,18 +12,19 @@ namespace Exiled.Events.Patches.Generic
 #pragma warning disable SA1313
 
     using HarmonyLib;
-    using InventorySystem.Items.Armor;
+
+    using PlayerRoles.FirstPersonControl;
 
     /// <summary>
-    /// Patches <see cref="BodyArmor.StaminaRegenMultiplier"/>.
-    /// Implements <see cref="API.Features.Items.Armor.StaminaRegenMultiplier"/>.
+    /// Patches <see cref="FpcStateProcessor.ServerRegenRate"/>.
+    /// Implements <see cref="Armor.StaminaRegenMultiplier"/>.
     /// </summary>
-    [HarmonyPatch(typeof(BodyArmor), nameof(BodyArmor.StaminaRegenMultiplier), MethodType.Getter)]
+    [HarmonyPatch(typeof(FpcStateProcessor), nameof(FpcStateProcessor.ServerRegenRate), MethodType.Getter)]
     internal class StaminaRegenArmor
     {
-        private static void Postfix(BodyArmor __instance, ref float __result)
+        private static void Postfix(FpcStateProcessor __instance, ref float __result)
         {
-            if(Item.Get(__instance) is Armor armor)
+            if (Player.TryGet(__instance.Hub, out Player player) && player.CurrentArmor is Armor armor)
                 __result *= armor.StaminaRegenMultiplier;
         }
     }

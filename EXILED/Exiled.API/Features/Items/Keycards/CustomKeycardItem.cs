@@ -10,14 +10,16 @@ namespace Exiled.API.Features.Items.Keycards
     using System;
     using System.Collections.Generic;
 
-    using Exiled.API.Enums;
     using Exiled.API.Extensions;
     using Exiled.API.Features.Pools;
     using Exiled.API.Interfaces.Keycards;
+
     using Interactables.Interobjects.DoorUtils;
+
     using InventorySystem;
     using InventorySystem.Items;
     using InventorySystem.Items.Keycards;
+
     using UnityEngine;
 
     /// <summary>
@@ -42,8 +44,9 @@ namespace Exiled.API.Features.Items.Keycards
         /// Initializes a new instance of the <see cref="CustomKeycardItem"/> class.
         /// </summary>
         /// <param name="type">The <see cref="ItemType"/> of the item to create.</param>
-        internal CustomKeycardItem(ItemType type)
-            : this((KeycardItem)Server.Host.Inventory.CreateItemInstance(new(type, 0), false))
+        /// <param name="player">The owner of the Keycard item. Leave <see langword="null"/> for no owner.</param>
+        internal CustomKeycardItem(ItemType type, Player player = null)
+            : this((KeycardItem)(player ?? Server.Host).Inventory.CreateItemInstance(new(type, 0), false))
         {
         }
 
@@ -55,12 +58,12 @@ namespace Exiled.API.Features.Items.Keycards
         /// <summary>
         /// Gets or sets the permissions this keycard has.
         /// </summary>
-        public override KeycardPermissions Permissions
+        public override DoorPermissionFlags Permissions
         {
-            get => CustomPermsDetail.CustomPermissions.TryGetValue(Serial, out DoorPermissionFlags flags) ? (KeycardPermissions)flags : KeycardPermissions.None;
+            get => CustomPermsDetail.CustomPermissions.TryGetValue(Serial, out DoorPermissionFlags flags) ? flags : DoorPermissionFlags.None;
             set
             {
-                CustomPermsDetail.CustomPermissions[Serial] = (DoorPermissionFlags)value;
+                CustomPermsDetail.CustomPermissions[Serial] = value;
 
                 Resync();
             }
@@ -71,7 +74,7 @@ namespace Exiled.API.Features.Items.Keycards
         /// </summary>
         public KeycardLevels KeycardLevels
         {
-            get => new((DoorPermissionFlags)Permissions);
+            get => new(Permissions);
             set
             {
                 CustomPermsDetail.CustomPermissions[Serial] = value.Permissions;
@@ -199,10 +202,10 @@ namespace Exiled.API.Features.Items.Keycards
 
                 goto add;
 
-                cont:
+            cont:
                 continue;
 
-                add:
+            add:
                 matches.Add(type);
             }
 
@@ -219,7 +222,6 @@ namespace Exiled.API.Features.Items.Keycards
         /// </summary>
         public void Resync()
         {
-            // we loveeeeeeeeeeeee NW static fields trusttttttttttttttt I'm not mad at allllllllllll
             CustomPermsDetail._customLevels = KeycardLevels;
             CustomPermsDetail._customColor = PermissionsColor;
 

@@ -13,6 +13,7 @@ namespace Exiled.API.Features
 
     using Exiled.API.Extensions;
     using Exiled.API.Interfaces;
+
     using UnityEngine;
 
     using BaseCoffee = global::Coffee;
@@ -35,7 +36,6 @@ namespace Exiled.API.Features
         public Coffee(BaseCoffee coffee)
         {
             Base = coffee;
-
             BaseToWrapper.Add(coffee, this);
         }
 
@@ -55,18 +55,12 @@ namespace Exiled.API.Features
         }
 
         /// <summary>
-        /// Gets the list with all available <see cref="Coffee"/> instanses.
-        /// </summary>
-        [Obsolete("This list will be empty")]
-        public static IReadOnlyCollection<Coffee> List => BaseToWrapper.Values;
-
-        /// <summary>
         /// Gets the base coffee instance.
         /// </summary>
         public BaseCoffee Base { get; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether or not coffee has been drunk.
+        /// Gets or sets a value indicating whether coffee has been drunk.
         /// </summary>
         public bool IsConsumed
         {
@@ -114,17 +108,9 @@ namespace Exiled.API.Features
         }
 
         /// <summary>
-        /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Coffee"/> matching the condition.
-        /// </summary>
-        /// <param name="predicate">The condition to satisfy.</param>
-        /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Coffee"/> matching the condition.</returns>
-        [Obsolete("The respond list will be empty")]
-        public static IEnumerable<Coffee> Get(Func<Coffee, bool> predicate) => List.Where(predicate);
-
-        /// <summary>
         /// Interacts with <see cref="Coffee"/>.
         /// </summary>
         /// <param name="player">The player who interacts. If <see langword="null"/>, it will be chosen randomly.</param>
-        public void Interact(Player player = null) => Base.ServerInteract((player ?? Player.Get(x => x.IsHuman).GetRandomValue()).ReferenceHub, byte.MaxValue);
+        public void Interact(Player player = null) => Base.ServerInteract((player ?? Player.Get(x => x.IsHuman).Random()).ReferenceHub, byte.MaxValue);
     }
 }

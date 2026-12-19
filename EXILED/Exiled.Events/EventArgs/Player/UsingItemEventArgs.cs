@@ -7,8 +7,9 @@
 
 namespace Exiled.Events.EventArgs.Player
 {
-    using API.Features;
+    using Exiled.API.Features;
     using Exiled.API.Features.Items;
+
     using Interfaces;
 
     using InventorySystem.Items.Usables;
@@ -24,17 +25,13 @@ namespace Exiled.Events.EventArgs.Player
         /// <param name="hub">
         /// <inheritdoc cref="Player" />
         /// </param>
-        /// <param name="cooldown">
-        /// <inheritdoc cref="Cooldown" />
-        /// </param>
         /// <param name="item">
         /// <inheritdoc cref="UsedItemEventArgs.Item" />
         /// </param>
-        public UsingItemEventArgs(ReferenceHub hub, UsableItem item, float cooldown)
+        public UsingItemEventArgs(ReferenceHub hub, UsableItem item)
         {
             Player = Player.Get(hub);
             Usable = Item.Get(item) is Usable usable ? usable : null;
-            Cooldown = cooldown;
         }
 
         /// <summary>
@@ -49,11 +46,6 @@ namespace Exiled.Events.EventArgs.Player
         /// Gets the player who using the item.
         /// </summary>
         public Player Player { get; }
-
-        /// <summary>
-        /// Gets or sets the item cooldown.
-        /// </summary>
-        public float Cooldown { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether the player can use the item.

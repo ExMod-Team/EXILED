@@ -7,14 +7,18 @@
 
 namespace Exiled.Events.EventArgs.Player
 {
-    using API.Features;
+    using Exiled.API.Features;
+    using Exiled.API.Features.Ragdoll;
 
     using Interfaces;
 
     using PlayerRoles;
     using PlayerRoles.Ragdolls;
+
     using PlayerStatsSystem;
+
     using RelativePositioning;
+
     using UnityEngine;
 
     /// <summary>

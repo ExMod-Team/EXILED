@@ -11,6 +11,7 @@ namespace Exiled.Events.Patches.Events.Scp3114
     using System.Reflection.Emit;
 
     using Exiled.API.Features.Pools;
+    using Exiled.API.Features.Ragdoll;
     using Exiled.Events.Attributes;
     using Exiled.Events.EventArgs.Scp3114;
     using Exiled.Events.Handlers;
@@ -38,7 +39,7 @@ namespace Exiled.Events.Patches.Events.Scp3114
             Label retLabel = generator.DefineLabel();
 
             LocalBuilder player = generator.DeclareLocal(typeof(API.Features.Player));
-            LocalBuilder ragdoll = generator.DeclareLocal(typeof(API.Features.Ragdoll));
+            LocalBuilder ragdoll = generator.DeclareLocal(typeof(Ragdoll));
 
             newInstructions.InsertRange(0, new CodeInstruction[]
             {
@@ -52,7 +53,7 @@ namespace Exiled.Events.Patches.Events.Scp3114
                 // Ragdoll.Get(this.CurRagdoll);
                 new(OpCodes.Ldarg_0),
                 new(OpCodes.Callvirt, PropertyGetter(typeof(Scp3114Disguise), nameof(Scp3114Disguise.CurRagdoll))),
-                new(OpCodes.Call, Method(typeof(API.Features.Ragdoll), nameof(API.Features.Ragdoll.Get), new[] { typeof(BasicRagdoll) })),
+                new(OpCodes.Call, Method(typeof(Ragdoll), nameof(Ragdoll.Get), new[] { typeof(BasicRagdoll) })),
                 new(OpCodes.Dup),
                 new(OpCodes.Stloc_S, ragdoll.LocalIndex),
 
@@ -64,7 +65,7 @@ namespace Exiled.Events.Patches.Events.Scp3114
                 new(OpCodes.Dup),
 
                 // Handlers.Scp3114.OnDisguising(ev);
-                new(OpCodes.Call, Method(typeof(Handlers.Scp3114), nameof(Handlers.Scp3114.OnDisguising))),
+                new(OpCodes.Call, Method(typeof(Scp3114), nameof(Handlers.Scp3114.OnDisguising))),
 
                 // if (!ev.IsAllowed)
                 //      return;
@@ -87,7 +88,7 @@ namespace Exiled.Events.Patches.Events.Scp3114
                 new(OpCodes.Newobj, GetDeclaredConstructors(typeof(DisguisedEventArgs))[0]),
 
                 // Handlers.Scp3114.OnDisguised(ev);
-                new(OpCodes.Call, Method(typeof(Handlers.Scp3114), nameof(Handlers.Scp3114.OnDisguised))),
+                new(OpCodes.Call, Method(typeof(Scp3114), nameof(Handlers.Scp3114.OnDisguised))),
             });
 
             newInstructions[newInstructions.Count - 1].WithLabels(retLabel);

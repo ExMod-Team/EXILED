@@ -11,13 +11,19 @@ namespace Exiled.Events.Patches.Events.Map
     using System.Linq;
     using System.Reflection.Emit;
 
-    using API.Features.Pools;
     using Attributes;
+
     using Decals;
+
+    using Exiled.API.Features.Pools;
     using Exiled.Events.EventArgs.Map;
+
     using Handlers;
+
     using HarmonyLib;
+
     using InventorySystem.Items.Firearms.Modules;
+
     using UnityEngine;
 
     using static HarmonyLib.AccessTools;
@@ -46,7 +52,7 @@ namespace Exiled.Events.Patches.Events.Map
                     // this.Firearm
                     new(OpCodes.Ldarg_0),
                     new(OpCodes.Callvirt, PropertyGetter(typeof(ImpactEffectsModule), nameof(ImpactEffectsModule.Firearm))),
-                    new(OpCodes.Call, typeof(Exiled.API.Features.Items.Item).GetMethods().Where(x => x.Name == "Get").First()),
+                    new(OpCodes.Call, typeof(API.Features.Items.Item).GetMethods().Where(x => x.Name == "Get").First()),
 
                     // hit
                     new(OpCodes.Ldarg_1),

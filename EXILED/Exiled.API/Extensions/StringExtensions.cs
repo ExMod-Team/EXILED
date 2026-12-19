@@ -67,7 +67,7 @@ namespace Exiled.API.Extensions
         /// </summary>
         /// <param name="commandLine">The <see cref="string"/> to extract from.</param>
         /// <returns>Returns a <see cref="ValueTuple"/> containing the exctracted command name and arguments.</returns>
-        public static (string commandName, string[] arguments) ExtractCommand(this string commandLine)
+        public static (string CommandName, string[] Arguments) ExtractCommand(this string commandLine)
         {
             string[] extractedArguments = commandLine.Split(' ');
 
@@ -138,6 +138,21 @@ namespace Exiled.API.Extensions
             int start = input.IndexOf(symbol);
             if (start > 0)
                 input = input.Substring(0, start);
+
+            return input;
+        }
+
+        /// <summary>
+        /// Retrieves a string after a symbol from an input.
+        /// </summary>
+        /// <param name="input">The input.</param>
+        /// <param name="symbol">The symbol.</param>
+        /// <returns>Substring after the symbol.</returns>
+        public static string GetAfter(this string input, char symbol)
+        {
+            int start = input.IndexOf(symbol);
+            if (start > 0)
+                input = input.Substring(start);
 
             return input;
         }

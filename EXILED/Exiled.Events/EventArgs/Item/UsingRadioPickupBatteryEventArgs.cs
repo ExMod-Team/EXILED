@@ -23,7 +23,7 @@ namespace Exiled.Events.EventArgs.Item
         /// <param name="isAllowed"><inheritdoc cref="IsAllowed"/></param>
         public UsingRadioPickupBatteryEventArgs(InventorySystem.Items.Radio.RadioPickup pickup, float drain, bool isAllowed = true)
         {
-            RadioPickup = Pickup.Get(pickup).As<RadioPickup>();
+            RadioPickup = Pickup.Get<RadioPickup>(pickup);
             Drain = drain;
             IsAllowed = isAllowed;
         }

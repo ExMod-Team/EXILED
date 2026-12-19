@@ -7,11 +7,11 @@
 
 namespace Exiled.Events.EventArgs.Scp3114
 {
-    using API.Features;
-    using Interfaces;
-    using PlayerRoles.PlayableScps.Scp3114;
+    using Exiled.API.Features;
 
-    using Scp3114Role = Exiled.API.Features.Roles.Scp3114Role;
+    using Interfaces;
+
+    using Scp3114Role = API.Features.Roles.Scp3114Role;
 
     /// <summary>
     ///     Contains all information before SCP-3114 strangles a player.
@@ -19,13 +19,13 @@ namespace Exiled.Events.EventArgs.Scp3114
     public class StranglingEventArgs : IScp3114Event, IDeniableEvent
     {
         /// <summary>
-        ///     Initializes a new instance of the <see cref="StranglingEventArgs" /> class.
+        /// Initializes a new instance of the <see cref="StranglingEventArgs" /> class.
         /// </summary>
         /// <param name="hub">
-        ///     The <see cref="Player"/> instance which this is being instantiated from.
+        /// The <see cref="Player"/> instance which this is being instantiated from.
         /// </param>
         /// <param name="target">
-        ///     The <see cref="API.Features.Player"/> being targeted.
+        /// The <see cref="API.Features.Player"/> being targeted.
         /// </param>
         public StranglingEventArgs(ReferenceHub hub, ReferenceHub target)
         {
@@ -36,7 +36,7 @@ namespace Exiled.Events.EventArgs.Scp3114
 
         /// <inheritdoc/>
         /// <summary>
-        ///     The <see cref="Player"/> who is Scp-3114.
+        /// The <see cref="Player"/> who is Scp-3114.
         /// </summary>
         public Player Player { get; }
 
@@ -44,7 +44,7 @@ namespace Exiled.Events.EventArgs.Scp3114
         public Scp3114Role Scp3114 { get; }
 
         /// <summary>
-        ///     Gets the <see cref="Player"/> being strangled.
+        /// Gets the <see cref="Player"/> being strangled.
         /// </summary>
         public Player Target { get; }
 

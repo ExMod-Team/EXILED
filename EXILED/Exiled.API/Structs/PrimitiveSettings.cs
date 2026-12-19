@@ -8,6 +8,7 @@
 namespace Exiled.API.Structs
 {
     using AdminToys;
+
     using UnityEngine;
 
     /// <summary>
@@ -25,7 +26,7 @@ namespace Exiled.API.Structs
         /// <param name="scale">The scale of the primitive.</param>
         /// <param name="spawn">Whether the primitive should be spawned.</param>
         /// <param name="isStatic">Whether the primitive should be static.</param>
-        public PrimitiveSettings(PrimitiveType primitiveType, Color color, Vector3 position, Vector3 rotation, Vector3 scale, bool spawn, bool isStatic)
+        public PrimitiveSettings(PrimitiveToyType primitiveType, Color color, Vector3 position, Vector3 rotation, Vector3 scale, bool spawn, bool isStatic)
         {
             PrimitiveType = primitiveType;
             Flags = PrimitiveFlags.Collidable | PrimitiveFlags.Visible;
@@ -46,7 +47,7 @@ namespace Exiled.API.Structs
         /// <param name="rotation">The rotation of the primitive.</param>
         /// <param name="scale">The scale of the primitive.</param>
         /// <param name="spawn">Whether the primitive should be spawned.</param>
-        public PrimitiveSettings(PrimitiveType primitiveType, Color color, Vector3 position, Vector3 rotation, Vector3 scale, bool spawn)
+        public PrimitiveSettings(PrimitiveToyType primitiveType, Color color, Vector3 position, Vector3 rotation, Vector3 scale, bool spawn)
         {
             PrimitiveType = primitiveType;
             Flags = PrimitiveFlags.Collidable | PrimitiveFlags.Visible;
@@ -68,7 +69,7 @@ namespace Exiled.API.Structs
         /// <param name="rotation">The rotation of the primitive.</param>
         /// <param name="scale">The scale of the primitive.</param>
         /// <param name="spawn">Whether the primitive should be spawned.</param>
-        public PrimitiveSettings(PrimitiveType primitiveType, PrimitiveFlags primitiveFlags, Color color, Vector3 position, Vector3 rotation, Vector3 scale, bool spawn)
+        public PrimitiveSettings(PrimitiveToyType primitiveType, PrimitiveFlags primitiveFlags, Color color, Vector3 position, Vector3 rotation, Vector3 scale, bool spawn)
         {
             PrimitiveType = primitiveType;
             Flags = primitiveFlags;
@@ -83,7 +84,7 @@ namespace Exiled.API.Structs
         /// <summary>
         /// Gets the primitive type.
         /// </summary>
-        public PrimitiveType PrimitiveType { get; }
+        public PrimitiveToyType PrimitiveType { get; }
 
         /// <summary>
         /// Gets the primitive flags.

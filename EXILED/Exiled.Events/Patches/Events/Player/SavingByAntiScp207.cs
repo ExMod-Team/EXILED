@@ -11,6 +11,7 @@ namespace Exiled.Events.Patches.Events.Player
     using System.Reflection.Emit;
 
     using CustomPlayerEffects;
+
     using Exiled.API.Features.Pools;
     using Exiled.Events.Attributes;
     using Exiled.Events.EventArgs.Player;
@@ -85,9 +86,7 @@ namespace Exiled.Events.Patches.Events.Player
             });
 
             for (int i = 0; i < newInstructions.Count; i++)
-            {
                 yield return newInstructions[i];
-            }
 
             ListPool<CodeInstruction>.Pool.Return(newInstructions);
         }

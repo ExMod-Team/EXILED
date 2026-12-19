@@ -11,8 +11,6 @@ namespace Exiled.API.Features.Core
     using System.Collections.Generic;
     using System.Linq;
 
-    using Exiled.API.Features.Pools;
-
     using MEC;
 
     /// <summary>
@@ -73,7 +71,7 @@ namespace Exiled.API.Features.Core
         /// <summary>
         /// Gets a <see cref="List{T}"/> of <see cref="Action"/> containing all the delegates to be invoked.
         /// </summary>
-        public List<Action> Instructions { get; } = ListPool<Action>.Pool.Get();
+        public List<Action> Instructions { get; } = new();
 
         /// <summary>
         /// Gets all the currently bound handles.
@@ -117,7 +115,6 @@ namespace Exiled.API.Features.Core
         {
             base.OnBeginDestroy();
 
-            ListPool<Action>.Pool.Return(Instructions);
             UnbindAllHandles();
             Timing.KillCoroutines(executeAllHandle);
         }

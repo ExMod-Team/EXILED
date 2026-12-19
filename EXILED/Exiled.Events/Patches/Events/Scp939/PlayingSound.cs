@@ -10,21 +10,22 @@ namespace Exiled.Events.Patches.Events.Scp939
     using System.Collections.Generic;
     using System.Reflection.Emit;
 
+    using Exiled.API.Features.Pools;
     using Exiled.Events.Attributes;
     using Exiled.Events.EventArgs.Scp939;
     using Exiled.Events.Handlers;
 
     using HarmonyLib;
+
     using Mirror;
 
-    using PlayerRoles.PlayableScps.Scp939;
     using PlayerRoles.PlayableScps.Scp939.Mimicry;
     using PlayerRoles.Subroutines;
 
     using static HarmonyLib.AccessTools;
 
     /// <summary>
-    /// Patches <see cref="Scp939AmnesticCloudAbility.ServerProcessCmd(NetworkReader)" />
+    /// Patches <see cref="EnvironmentalMimicry.ServerProcessCmd(NetworkReader)" />
     /// to add the <see cref="Scp939.PlayingSound" /> event.
     /// </summary>
     [EventPatch(typeof(Scp939), nameof(Scp939.PlayingSound))]
@@ -33,7 +34,7 @@ namespace Exiled.Events.Patches.Events.Scp939
     {
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator)
         {
-            List<CodeInstruction> newInstructions = new();
+            List<CodeInstruction> newInstructions = ListPool<CodeInstruction>.Pool.Get(instructions);
 
             LocalBuilder option = generator.DeclareLocal(typeof(byte));
             LocalBuilder isReady = generator.DeclareLocal(typeof(bool));
@@ -41,12 +42,38 @@ namespace Exiled.Events.Patches.Events.Scp939
 
             Label ret = generator.DefineLabel();
 
-            newInstructions.AddRange(new CodeInstruction[]
+            // Replace both "this._activationCooldown" (the cooldown local and LabAPI's MimickingEnvironment argument) with "ev.Cooldown".
+            // Done before the event block is inserted, as that block reads the field too.
+            for (int i = newInstructions.Count - 1; i > 0; i--)
+            {
+                if (!newInstructions[i].LoadsField(Field(typeof(EnvironmentalMimicry), nameof(EnvironmentalMimicry._activationCooldown))))
+                    continue;
+
+                newInstructions[i - 1] = new CodeInstruction(OpCodes.Ldloc_S, ev.LocalIndex).MoveLabelsFrom(newInstructions[i - 1]);
+                newInstructions[i] = new CodeInstruction(OpCodes.Callvirt, PropertyGetter(typeof(PlayingSoundEventArgs), nameof(PlayingSoundEventArgs.Cooldown)));
+            }
+
+            // Remove "if (!this.Cooldown.IsReady) return;" and "this._syncOption = reader.ReadByte();" (9 instructions):
+            // the event decides whether the cooldown blocks the sound, and the option is read before it.
+            int index = newInstructions.FindIndex(i => i.LoadsField(Field(typeof(EnvironmentalMimicry), nameof(EnvironmentalMimicry.Cooldown))));
+            index--;
+            List<Label> labels = newInstructions[index].ExtractLabels();
+            newInstructions.RemoveRange(index, 9);
+
+            newInstructions.InsertRange(index, new CodeInstruction[]
             {
                 // byte option = reader.ReadByte();
-                new(OpCodes.Ldarg_1),
+                new CodeInstruction(OpCodes.Ldarg_1).WithLabels(labels),
                 new(OpCodes.Callvirt, Method(typeof(NetworkReader), nameof(NetworkReader.ReadByte))),
                 new(OpCodes.Stloc_S, option.LocalIndex),
+
+                // if (option >= this.Sequences.Length) return;
+                new(OpCodes.Ldloc_S, option.LocalIndex),
+                new(OpCodes.Ldarg_0),
+                new(OpCodes.Callvirt, PropertyGetter(typeof(EnvironmentalMimicry), nameof(EnvironmentalMimicry.Sequences))),
+                new(OpCodes.Ldlen),
+                new(OpCodes.Conv_I4),
+                new(OpCodes.Bge, ret),
 
                 // Player::Get(Owner)
                 new(OpCodes.Ldarg_0),
@@ -81,40 +108,29 @@ namespace Exiled.Events.Patches.Events.Scp939
                 // Scp939.OnPlayingSound(ev);
                 new(OpCodes.Call, Method(typeof(Scp939), nameof(Scp939.OnPlayingSound))),
 
-                // if (!ev.IsReady) goto: ret
+                // if (!ev.IsReady) return;
                 new(OpCodes.Ldloc_S, ev.LocalIndex),
                 new(OpCodes.Callvirt, PropertyGetter(typeof(PlayingSoundEventArgs), nameof(PlayingSoundEventArgs.IsReady))),
-                new(OpCodes.Brfalse_S, ret),
+                new(OpCodes.Brfalse, ret),
 
-                // if (!ev.IsAllowed) goto: ret
+                // if (!ev.IsAllowed) return;
                 new(OpCodes.Ldloc_S, ev.LocalIndex),
                 new(OpCodes.Callvirt, PropertyGetter(typeof(PlayingSoundEventArgs), nameof(PlayingSoundEventArgs.IsAllowed))),
-                new(OpCodes.Brfalse_S, ret),
+                new(OpCodes.Brfalse, ret),
 
-                // _syncOption = option;
+                // this._syncOption = option;
+                // The game then raises LabAPI MimickingEnvironment, triggers the cooldown with ev.Cooldown, sends the RPC and raises MimickedEnvironment.
                 new(OpCodes.Ldarg_0),
                 new(OpCodes.Ldloc_S, option.LocalIndex),
                 new(OpCodes.Stfld, Field(typeof(EnvironmentalMimicry), nameof(EnvironmentalMimicry._syncOption))),
-
-                // Cooldown.Trigger(ev.Cooldown);
-                new(OpCodes.Ldarg_0),
-                new(OpCodes.Ldfld, Field(typeof(EnvironmentalMimicry), nameof(EnvironmentalMimicry.Cooldown))),
-                new(OpCodes.Ldloc_S, ev.LocalIndex),
-                new(OpCodes.Callvirt, PropertyGetter(typeof(PlayingSoundEventArgs), nameof(PlayingSoundEventArgs.Cooldown))),
-                new(OpCodes.Callvirt, Method(typeof(AbilityCooldown), nameof(AbilityCooldown.Trigger))),
-
-                // ServerSendRpc(EnvironmentalMimicry);
-                new(OpCodes.Ldarg_0),
-                new(OpCodes.Call, Method(typeof(PlayingSound), nameof(PlayingSound.ServerSendRpc))),
-
-                // ret [IL_ret]
-                new CodeInstruction(OpCodes.Ret).WithLabels(ret),
             });
+
+            newInstructions[newInstructions.Count - 1].WithLabels(ret);
 
             for (int z = 0; z < newInstructions.Count; z++)
                 yield return newInstructions[z];
-        }
 
-        private static void ServerSendRpc(EnvironmentalMimicry instance) => instance.ServerSendRpc(true);
+            ListPool<CodeInstruction>.Pool.Return(newInstructions);
+        }
     }
 }

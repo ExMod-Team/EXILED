@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // <copyright file="RemovingTarget.cs" company="ExMod Team">
 // Copyright (c) ExMod Team. All rights reserved.
 // Licensed under the CC BY-SA 3.0 license.
@@ -7,16 +7,16 @@
 
 namespace Exiled.Events.Patches.Events.Scp096
 {
-    using System;
     using System.Collections.Generic;
-    using System.Diagnostics;
     using System.Reflection.Emit;
 
-    using API.Features;
-    using API.Features.Pools;
+    using Exiled.API.Features;
+    using Exiled.API.Features.Pools;
     using Exiled.Events.Attributes;
     using Exiled.Events.EventArgs.Scp096;
+
     using HarmonyLib;
+
     using PlayerRoles.PlayableScps.Scp096;
     using PlayerRoles.Subroutines;
 
@@ -24,7 +24,7 @@ namespace Exiled.Events.Patches.Events.Scp096
 
     /// <summary>
     /// Patches <see cref="Scp096TargetsTracker.RemoveTarget(ReferenceHub)" /> and <see cref="Scp096TargetsTracker.ClearAllTargets()" />.
-    /// Adds the <see cref="Scp096.RemovingTarget" /> event.
+    /// Adds the <see cref="RemovingTarget" /> event.
     /// </summary>
     [EventPatch(typeof(Handlers.Scp096), nameof(Handlers.Scp096.RemovingTarget))]
     [HarmonyPatch(typeof(Scp096TargetsTracker))]

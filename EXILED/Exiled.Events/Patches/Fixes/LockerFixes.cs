@@ -26,7 +26,7 @@ namespace Exiled.Events.Patches.Fixes
     [HarmonyPatch(typeof(LockerChamber), nameof(LockerChamber.OnFirstTimeOpen))]
     internal class LockerFixes
     {
-        private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator)
+        private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {
             List<CodeInstruction> newInstructions = ListPool<CodeInstruction>.Pool.Get(instructions);
 
@@ -36,7 +36,7 @@ namespace Exiled.Events.Patches.Fixes
             newInstructions.InsertRange(index, new[]
             {
                 new CodeInstruction(OpCodes.Ldarg_0).MoveLabelsFrom(newInstructions[index]),
-                new(OpCodes.Call, Method(typeof(LockerFixes), nameof(LockerFixes.Hepler))),
+                new(OpCodes.Call, Method(typeof(LockerFixes), nameof(Hepler))),
                 new(OpCodes.Ret),
             });
 

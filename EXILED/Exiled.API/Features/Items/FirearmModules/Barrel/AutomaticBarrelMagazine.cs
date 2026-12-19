@@ -7,12 +7,6 @@
 
 namespace Exiled.API.Features.Items.FirearmModules.Barrel
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Text;
-    using System.Threading.Tasks;
-
     using InventorySystem.Items.Firearms.Modules;
 
     using UnityEngine;
@@ -44,7 +38,6 @@ namespace Exiled.API.Features.Items.FirearmModules.Barrel
         public override int Ammo
         {
             get => AutomaticBarrel.AmmoStored;
-
             set
             {
                 AutomaticBarrel.AmmoStored = Mathf.Max(value, 0);
@@ -59,7 +52,6 @@ namespace Exiled.API.Features.Items.FirearmModules.Barrel
         public override int MaxAmmo
         {
             get => AutomaticBarrel.ChamberSize;
-
             set => AutomaticBarrel.ChamberSize = Mathf.Clamp(value, 0, 16);
         }
 
@@ -67,7 +59,6 @@ namespace Exiled.API.Features.Items.FirearmModules.Barrel
         public override bool IsCocked
         {
             get => AutomaticBarrel.Cocked;
-
             set
             {
                 AutomaticBarrel.Cocked = value;
@@ -76,7 +67,7 @@ namespace Exiled.API.Features.Items.FirearmModules.Barrel
         }
 
         /// <summary>
-        /// Gets a value indicating whether barrel magazine has open bolt or not.
+        /// Gets a value indicating whether barrel magazine has open bolt.
         /// </summary>
         public bool IsOpenBolted => AutomaticBarrel.OpenBolt;
 
@@ -86,7 +77,6 @@ namespace Exiled.API.Features.Items.FirearmModules.Barrel
         public bool BoltLocked
         {
             get => AutomaticBarrel.BoltLocked;
-
             set
             {
                 AutomaticBarrel.BoltLocked = value;

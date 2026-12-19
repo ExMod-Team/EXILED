@@ -15,6 +15,7 @@ namespace Exiled.CustomItems.API.Features
     using Exiled.Events.EventArgs.Player;
     using Exiled.Events.EventArgs.Scp1344;
 
+    using InventorySystem.Items;
     using InventorySystem.Items.Usables.Scp1344;
 
     using PlayerRoles.FirstPersonControl.Thirdperson.Subcontrollers.Wearables;
@@ -187,7 +188,7 @@ namespace Exiled.CustomItems.API.Features
                 if (!Remove1344Effect)
                     player.DisableEffect(EffectType.Scp1344);
 
-                player.DisableEffect(EffectType.Blinded);
+                player.DisableEffect(EffectType.Blindness);
                 player.ReferenceHub?.DisableWearables(WearableElements.Scp1344Goggles);
             }
 

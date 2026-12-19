@@ -7,7 +7,6 @@
 
 namespace Exiled.API.Features.Pickups
 {
-    using System;
     using System.Collections.Generic;
     using System.Linq;
 
@@ -19,12 +18,15 @@ namespace Exiled.API.Features.Pickups
 
     using InventorySystem;
     using InventorySystem.Items;
+    using InventorySystem.Items.Identifiers;
     using InventorySystem.Items.Pickups;
     using InventorySystem.Items.ThrowableProjectiles;
     using InventorySystem.Items.Usables.Scp244;
 
     using Mirror;
+
     using RelativePositioning;
+
     using UnityEngine;
 
     using BaseAmmoPickup = InventorySystem.Items.Firearms.Ammo.AmmoPickup;
@@ -85,8 +87,7 @@ namespace Exiled.API.Features.Pickups
         /// <param name="type">The <see cref="ItemType"/> of the pickup.</param>
         internal Pickup(ItemType type)
         {
-            if (!InventoryItemLoader.AvailableItems.TryGetValue(type, out ItemBase itemBase))
-                return;
+            ItemBase itemBase = type.GetItemBase();
 
             Base = Object.Instantiate(itemBase.PickupDropModel);
 
@@ -108,6 +109,12 @@ namespace Exiled.API.Features.Pickups
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Pickup"/> which contains all the <see cref="Pickup"/> instances.
         /// </summary>
         public static IEnumerable<Pickup> List => BaseToPickup.Values;
+
+        /// <summary>
+        /// Gets a randomly selected <see cref="Pickup"/>.
+        /// </summary>
+        /// <returns>A randomly selected <see cref="Pickup"/> object.</returns>
+        public static Pickup Random => BaseToPickup.Random().Value;
 
         /// <summary>
         /// Gets the <see cref="UnityEngine.GameObject"/> of the Pickup.
@@ -274,7 +281,7 @@ namespace Exiled.API.Features.Pickups
         /// </summary>
         public RelativePosition RelativePosition
         {
-            get => new(Room.transform.TransformPoint(Position));
+            get => new(Room.Transform.TransformPoint(Position));
             set => Position = value.Position;
         }
 
@@ -292,6 +299,11 @@ namespace Exiled.API.Features.Pickups
         /// Gets a value indicating whether this pickup is spawned.
         /// </summary>
         public bool IsSpawned => NetworkServer.spawned.ContainsValue(Base.netIdentity);
+
+        /// <summary>
+        /// Gets a <see cref="Features.Lift"/> in which pickup is now. Can be <see langword="null"/>.
+        /// </summary>
+        public Lift Lift => Lift.Get(Position);
 
         /// <summary>
         /// Gets an existing <see cref="Pickup"/> or creates a new instance of one.
@@ -376,7 +388,7 @@ namespace Exiled.API.Features.Pickups
         /// </summary>
         /// <param name="pickups">An <see cref="IEnumerable{T}"/> of <see cref="ItemPickupBase"/> to convert into an <see cref="IEnumerable{T}"/> of <see cref="Pickup"/>.</param>
         /// <returns>An <see cref="IEnumerable{T}"/> of <see cref="Pickup"/> containing all existing <see cref="ItemPickupBase"/> instances.</returns>
-        public static IEnumerable<Pickup> Get(IEnumerable<ItemPickupBase> pickups) => pickups.Select(ipb => Get(ipb));
+        public static IEnumerable<Pickup> Get(IEnumerable<ItemPickupBase> pickups) => pickups.Select(Get);
 
         /// <summary>
         /// Gets an <see cref="IEnumerable{T}"/> of <see cref="Pickup"/> containing all existing <see cref="ItemPickupBase"/> instances given an <see cref="ItemType"/>.
@@ -476,8 +488,8 @@ namespace Exiled.API.Features.Pickups
         /// <br />- The Micro HID can be cast to <see cref="MicroHIDPickup"/>.
         /// <br />- SCP-244 A and B variants can be cast to <see cref="Scp244Pickup"/>.
         /// <br />- SCP-330 can be cast to <see cref="Scp330Pickup"/>.
-        /// <br />- SCP-018 can be cast to <see cref="Projectiles.Scp018Projectile"/>.
-        /// <br />- SCP-2176 can be cast to <see cref="Projectiles.Scp2176Projectile"/>.
+        /// <br />- SCP-018 can be cast to <see cref="Scp018Projectile"/>.
+        /// <br />- SCP-2176 can be cast to <see cref="Scp2176Projectile"/>.
         /// </para>
         /// <para>
         /// Items that are not listed above do not have a subclass, and can only use the base <see cref="Pickup"/> class.
@@ -543,8 +555,8 @@ namespace Exiled.API.Features.Pickups
         /// <br />- The Micro HID can be cast to <see cref="MicroHIDPickup"/>.
         /// <br />- SCP-244 A and B variants can be cast to <see cref="Scp244Pickup"/>.
         /// <br />- SCP-330 can be cast to <see cref="Scp330Pickup"/>.
-        /// <br />- SCP-018 can be cast to <see cref="Projectiles.Scp018Projectile"/>.
-        /// <br />- SCP-2176 can be cast to <see cref="Projectiles.Scp2176Projectile"/>.
+        /// <br />- SCP-018 can be cast to <see cref="Scp018Projectile"/>.
+        /// <br />- SCP-2176 can be cast to <see cref="Scp2176Projectile"/>.
         /// </para>
         /// <para>
         /// Items that are not listed above do not have a subclass, and can only use the base <see cref="Pickup"/> class.

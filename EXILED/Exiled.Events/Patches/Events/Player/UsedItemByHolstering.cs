@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // <copyright file="UsedItemByHolstering.cs" company="ExMod Team">
 // Copyright (c) ExMod Team. All rights reserved.
 // Licensed under the CC BY-SA 3.0 license.
@@ -11,12 +11,15 @@ namespace Exiled.Events.Patches.Events.Player
     using System.Reflection.Emit;
 
     using CustomPlayerEffects;
-    using Exiled.API.Features;
+
     using Exiled.API.Features.Pools;
     using Exiled.Events.Attributes;
     using Exiled.Events.EventArgs.Player;
+
     using HarmonyLib;
+
     using InventorySystem.Items.Usables;
+
     using UnityEngine;
 
     using static HarmonyLib.AccessTools;
@@ -91,7 +94,7 @@ namespace Exiled.Events.Patches.Events.Player
 
                 // OnUsedItem(new UsedItemEventArgs(ReferenceHub, UsableItem, bool));
                 new(OpCodes.Newobj, Constructor(typeof(UsedItemEventArgs), new[] { typeof(ReferenceHub), typeof(UsableItem), typeof(bool) })),
-                new(OpCodes.Call, Method(typeof(Handlers.Player), nameof(Handlers.Player.OnUsedItem))),
+                new(OpCodes.Call, Method(typeof(Handlers.Player), nameof(Handlers.Player.OnUsedItem), new[] { typeof(UsedItemEventArgs) })),
             });
 
             for (int z = 0; z < newInstructions.Count; z++)

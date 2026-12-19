@@ -10,6 +10,7 @@ namespace Exiled.Events.EventArgs.Item
     using Exiled.API.Features;
     using Exiled.API.Features.Items;
     using Exiled.Events.EventArgs.Interfaces;
+
     using InventorySystem.Items.MarshmallowMan;
 
     /// <summary>
@@ -35,7 +36,7 @@ namespace Exiled.Events.EventArgs.Item
         public Player Player { get; }
 
         /// <inheritdoc />
-        public API.Features.Items.Item Item => Marshmallow;
+        public Item Item => Marshmallow;
 
         /// <summary>
         /// Gets the marshmallow item of the player cackling.

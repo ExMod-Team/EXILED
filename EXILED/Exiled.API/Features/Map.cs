@@ -15,27 +15,41 @@ namespace Exiled.API.Features
     using System.Linq;
 
     using CommandSystem.Commands.RemoteAdmin.Cleanup;
+
     using Decals;
+
     using Enums;
+
     using Exiled.API.Extensions;
+    using Exiled.API.Features.Hazards;
     using Exiled.API.Features.Items.Keycards;
     using Exiled.API.Features.Pickups;
 
     using Interactables.Interobjects;
+
     using InventorySystem;
     using InventorySystem.Items;
     using InventorySystem.Items.Autosync;
     using InventorySystem.Items.Firearms.Modules;
     using InventorySystem.Items.Pickups;
     using InventorySystem.Items.ThrowableProjectiles;
+
     using Items;
+
     using LightContainmentZoneDecontamination;
+
     using MapGeneration;
+
     using Mirror;
+
     using PlayerRoles.Ragdolls;
+
     using RelativePositioning;
+
     using RemoteAdmin;
+
     using UnityEngine;
+
     using Utils;
     using Utils.Networking;
 
@@ -51,10 +65,6 @@ namespace Exiled.API.Features
         /// </summary>
         internal static List<PocketDimensionTeleport> TeleportsValue = new();
 
-        private static AmbientSoundPlayer ambientSoundPlayer;
-
-        private static SqueakSpawner squeakSpawner;
-
         /// <summary>
         /// Gets a value indicating whether decontamination has begun in the light containment zone.
         /// </summary>
@@ -63,9 +73,27 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets a value indicating whether decontamination phase is in the light containment zone.
         /// </summary>
-        public static DecontaminationState DecontaminationState =>
-            DecontaminationController.Singleton.DecontaminationOverride is DecontaminationController.DecontaminationStatus.Disabled ?
-            DecontaminationState.Disabled : (DecontaminationState)DecontaminationController.Singleton._nextPhase;
+        public static DecontaminationState DecontaminationState
+        {
+            get
+            {
+                if (DecontaminationController.Singleton.DecontaminationOverride is DecontaminationStatus.Disabled)
+                    return DecontaminationState.Disabled;
+
+                if (DecontaminationController.Singleton._currentPhase.Function == PhaseFunction.Final)
+                    return DecontaminationState.Finish;
+
+                return DecontaminationController.Singleton._currentPhase.SubtitleType switch
+                {
+                    Subtitles.SubtitleType.DecontaminationStart => DecontaminationState.Start,
+                    Subtitles.SubtitleType.DecontaminationMinutes => (DecontaminationState)DecontaminationController.Singleton.DecontaminationPhases.IndexOf(DecontaminationController.Singleton._currentPhase),
+                    Subtitles.SubtitleType.Decontamination1Minute => DecontaminationState.Remain1Minute,
+                    Subtitles.SubtitleType.DecontaminationCountdown => DecontaminationState.Countdown,
+                    Subtitles.SubtitleType.DecontaminationLockdown => DecontaminationState.Lockdown,
+                    _ => DecontaminationState.Disabled,
+                };
+            }
+        }
 
         /// <summary>
         /// Gets the remaining time for the decontamination process.
@@ -73,7 +101,7 @@ namespace Exiled.API.Features
         /// <returns>
         /// The remaining time in seconds for the decontamination process.
         /// </returns>
-        public static float RemainingDecontaminationTime => Mathf.Max(0, (float)(DecontaminationController.Singleton.DecontaminationPhases[DecontaminationController.Singleton.DecontaminationPhases.Length - 1].TimeTrigger - DecontaminationController.GetServerTime));
+        public static float RemainingDecontaminationTime => Mathf.Max(0, DecontaminationController.Singleton.DecontaminationPhases[DecontaminationController.Singleton.DecontaminationPhases.Length - 1].TimeTrigger - DecontaminationController.ElapsedTime);
 
         /// <summary>
         /// Gets all <see cref="PocketDimensionTeleport"/> objects.
@@ -113,12 +141,17 @@ namespace Exiled.API.Features
         /// </summary>
         public static bool IsDecontaminationEnabled
         {
-            get => DecontaminationController.Singleton.DecontaminationOverride == DecontaminationController.DecontaminationStatus.None;
+            get => DecontaminationController.Singleton.DecontaminationOverride == DecontaminationStatus.Countdown;
             set =>
                 DecontaminationController.Singleton.DecontaminationOverride = value
-                    ? DecontaminationController.DecontaminationStatus.None
-                    : DecontaminationController.DecontaminationStatus.Disabled;
+                    ? DecontaminationStatus.Countdown
+                    : DecontaminationStatus.Disabled;
         }
+
+        /// <summary>
+        /// Gets the bounds for the default escape zone on surface.
+        /// </summary>
+        public static Bounds DefaultEscapeZone => Escape.DefaultEscapeZone;
 
         /// <summary>
         /// Gets the <see cref="Escape.EscapeZones"/> that will trigger Escape for player.
@@ -128,12 +161,12 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets the <see cref="global::AmbientSoundPlayer"/>.
         /// </summary>
-        public static AmbientSoundPlayer AmbientSoundPlayer => ambientSoundPlayer ??= ReferenceHub._hostHub.GetComponent<AmbientSoundPlayer>();
+        public static AmbientSoundPlayer AmbientSoundPlayer => field ??= ReferenceHub._hostHub.GetComponent<AmbientSoundPlayer>();
 
         /// <summary>
         /// Gets the <see cref="global::SqueakSpawner"/>.
         /// </summary>
-        public static SqueakSpawner SqueakSpawner => squeakSpawner ??= Object.FindFirstObjectByType<SqueakSpawner>();
+        public static SqueakSpawner SqueakSpawner => field ??= Object.FindAnyObjectByType<SqueakSpawner>();
 
         /// <summary>
         /// Sends a staff message to all players online with <see cref="PlayerPermissions.AdminChat"/> permission.
@@ -270,7 +303,7 @@ namespace Exiled.API.Features
             if (!AlphaWarheadController.SingletonSet)
                 return false;
 
-            AlphaWarheadController.Singleton.RpcShake(achieve);
+            AlphaWarheadController.Singleton.RpcDetonate(achieve);
             return true;
         }
 
@@ -281,7 +314,7 @@ namespace Exiled.API.Features
         /// <returns><c>true</c> if an ElevatorSquish instance was found; otherwise, <c>false</c>.</returns>
         public static bool PlaySquishSound(Vector3 position)
         {
-            ElevatorSquish squishInstance = Object.FindFirstObjectByType<ElevatorSquish>();
+            ElevatorSquish squishInstance = Object.FindAnyObjectByType<ElevatorSquish>();
 
             if (squishInstance == null)
                 return false;
@@ -298,7 +331,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Forces the light containment zone decontamination process.
         /// </summary>
-        public static void StartDecontamination() => DecontaminationController.Singleton.FinishDecontamination();
+        public static void StartDecontamination() => DecontaminationController.Singleton.DecontaminationOverride = DecontaminationStatus.Decontaminating;
 
         /// <summary>
         /// Turns on all lights in the facility.
@@ -360,10 +393,7 @@ namespace Exiled.API.Features
         /// <param name="type">Filters by <see cref="ItemType"/>.</param>
         /// <returns><see cref="Pickup"/> object.</returns>
         public static Pickup GetRandomPickup(ItemType type = ItemType.None)
-        {
-            List<Pickup> pickups = (type != ItemType.None ? Pickup.List.Where(p => p.Type == type) : Pickup.List).ToList();
-            return pickups.GetRandomValue();
-        }
+            => (type is ItemType.None ? Pickup.List : Pickup.Get(type)).Random();
 
         /// <summary>
         /// Plays a random ambient sound.
@@ -406,7 +436,7 @@ namespace Exiled.API.Features
         /// </summary>
         public static void CleanAllRagdolls()
         {
-            foreach (Ragdoll ragDoll in Ragdoll.List.ToList())
+            foreach (Ragdoll.Ragdoll ragDoll in Ragdoll.Ragdoll.List.ToList())
                 ragDoll.Destroy();
         }
 
@@ -414,9 +444,9 @@ namespace Exiled.API.Features
         /// Destroy all <see cref="Ragdoll"/> objects from the specified list.
         /// </summary>
         /// <param name="ragDolls">The List of RagDolls to destroy.</param>
-        public static void CleanAllRagdolls(IEnumerable<Ragdoll> ragDolls)
+        public static void CleanAllRagdolls(IEnumerable<Ragdoll.Ragdoll> ragDolls)
         {
-            foreach (Ragdoll ragDoll in ragDolls)
+            foreach (Ragdoll.Ragdoll ragDoll in ragDolls)
                 ragDoll.Destroy();
         }
 
@@ -457,8 +487,8 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="position">The position of the decal.</param>
         /// <param name="sourcePosition">The raycast origin used to determine the decal's orientation.</param>
-        /// <param name="decalType">The <see cref="Decals.DecalPoolType"/>.</param>
-        /// <param name="firearmType">The <see cref="Enums.FirearmType"/> to use.</param>
+        /// <param name="decalType">The <see cref="DecalPoolType"/>.</param>
+        /// <param name="firearmType">The <see cref="FirearmType"/> to use.</param>
         /// <returns><see langword="true"/> if the decal was successfully spawned; otherwise, <see langword="false"/>.</returns>
         public static bool SpawnDecal(Vector3 position, Vector3 sourcePosition, DecalPoolType decalType, FirearmType firearmType = FirearmType.Com15)
         {
@@ -500,7 +530,7 @@ namespace Exiled.API.Features
         /// <param name="toleration">The maximum toleration to define the radius from which get the cameras.</param>
         /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Camera"/> which contains all the found cameras.</returns>
         public static IEnumerable<Camera> GetNearCameras(Vector3 position, float toleration = 15f)
-            => Camera.Get(cam => (position - cam.Position).sqrMagnitude <= toleration * toleration);
+            => Camera.Get(cam => MathExtensions.DistanceSquared(position, cam.Position) <= toleration * toleration);
 
         /// <summary>
         /// Explode.
@@ -544,18 +574,6 @@ namespace Exiled.API.Features
         }
 
         /// <summary>
-        /// Plays a gun sound at the specified position.
-        /// </summary>
-        /// <param name="position">Position to play the sound at.</param>
-        /// <param name="firearmType">The type of firearm to play the sound of.</param>
-        /// <param name="maxDistance">The maximum distance the sound can be heard from.</param>
-        /// <param name="audioClipId">The audio clip ID to play.</param>
-        [Obsolete("This method is not working. Use PlayGunSound(Player, Vector3, FirearmType, float, int, bool) overload instead.")]
-        public static void PlayGunSound(Vector3 position, ItemType firearmType, byte maxDistance = 45, byte audioClipId = 0)
-        {
-        }
-
-        /// <summary>
         /// Spawns mice inside the <see cref="RoomType.EzShelter"/>.
         /// </summary>
         /// <param name="mice">The type of mice you want to spawn..</param>
@@ -569,13 +587,27 @@ namespace Exiled.API.Features
         }
 
         /// <summary>
+        /// Respawns a base game structure.
+        /// </summary>
+        /// <param name="structure">The base game structure to respawn.</param>
+        /// <remarks>Called after every position or rotation change.</remarks>
+        internal static void Respawn(NetworkBehaviour structure)
+        {
+            if (!NetworkServer.spawned.ContainsKey(structure.netId))
+                return;
+
+            NetworkServer.UnSpawn(structure.gameObject);
+            NetworkServer.Spawn(structure.gameObject);
+        }
+
+        /// <summary>
         /// Clears the lazy loading game object cache.
         /// </summary>
         internal static void ClearCache()
         {
             Item.BaseToItem.Clear();
 
-            Ragdoll.BasicRagdollToRagdoll.Clear();
+            Ragdoll.Ragdoll.BasicRagdollToRagdoll.Clear();
 
             Firearm.ItemTypeToFirearmInstance.Clear();
             Firearm.BaseCodesValue.Clear();
@@ -584,6 +616,9 @@ namespace Exiled.API.Features
             CustomKeycardItem.DataDict.Clear();
 
             SingleUseKeycard.RemainingUses.Clear();
+
+            BarbedWire.BarbedWireHazardToBarbedWire.Clear();
+            MetalGate.MetalGateHazardToMetalGate.Clear();
 
 #pragma warning disable CS0618
             Scp559.CakeToWrapper.Clear();

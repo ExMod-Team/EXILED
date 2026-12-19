@@ -11,8 +11,12 @@ namespace Exiled.Events.Patches.Generic
 
     using Exiled.API.Extensions;
     using Exiled.API.Features;
+
     using HarmonyLib;
+
     using InventorySystem.Configs;
+    using InventorySystem.Items;
+
     using UnityEngine;
 
     /// <summary>

@@ -7,12 +7,6 @@
 
 namespace Exiled.API.Features.Items.FirearmModules.Barrel
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Text;
-    using System.Threading.Tasks;
-
     using InventorySystem.Items.Firearms.Modules;
 
     using UnityEngine;
@@ -44,7 +38,6 @@ namespace Exiled.API.Features.Items.FirearmModules.Barrel
         public override int Ammo
         {
             get => PumpBarrel.SyncChambered;
-
             set
             {
                 PumpBarrel.SyncChambered = Mathf.Max(value, 0);
@@ -58,7 +51,6 @@ namespace Exiled.API.Features.Items.FirearmModules.Barrel
         public int CockedAmmo
         {
             get => PumpBarrel.SyncCocked;
-
             set
             {
                 PumpBarrel.SyncCocked = Mathf.Max(value, 0);
@@ -77,7 +69,6 @@ namespace Exiled.API.Features.Items.FirearmModules.Barrel
         public override bool IsCocked
         {
             get => PumpBarrel.SyncCocked > 0;
-
             set
             {
                 PumpBarrel.SyncCocked = value ? MaxAmmo : 0;

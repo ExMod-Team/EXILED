@@ -7,13 +7,18 @@
 
 namespace Exiled.API.Features.Toys
 {
+    using System;
     using System.Collections.Generic;
+    using System.Linq;
 
     using AdminToys;
 
     using Enums;
+
     using Exiled.API.Interfaces;
+
     using Footprinting;
+
     using Mirror;
 
     using UnityEngine;
@@ -79,11 +84,11 @@ namespace Exiled.API.Features.Toys
         /// </summary>
         public Vector3 Position
         {
-            get => AdminToyBase.transform.position;
+            get => Transform.position;
             set
             {
-                AdminToyBase.transform.position = value;
-                AdminToyBase.NetworkPosition = value;
+                Transform.position = value;
+                AdminToyBase.NetworkPosition = Transform.localPosition;
             }
         }
 
@@ -92,23 +97,49 @@ namespace Exiled.API.Features.Toys
         /// </summary>
         public Quaternion Rotation
         {
-            get => AdminToyBase.transform.rotation;
+            get => Transform.rotation;
             set
             {
-                AdminToyBase.transform.rotation = value;
+                Transform.rotation = value;
+                AdminToyBase.NetworkRotation = Transform.localRotation;
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets the local position of the toy relative to its parent.
+        /// </summary>
+        public Vector3 LocalPosition
+        {
+            get => Transform.localPosition;
+            set
+            {
+                Transform.localPosition = value;
+                AdminToyBase.NetworkPosition = value;
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets the local rotation of the toy relative to its parent.
+        /// </summary>
+        public Quaternion LocalRotation
+        {
+            get => Transform.localRotation;
+            set
+            {
+                Transform.localRotation = value;
                 AdminToyBase.NetworkRotation = value;
             }
         }
 
         /// <summary>
-        /// Gets or sets the scale of the toy.
+        /// Gets or sets the local scale of the toy.
         /// </summary>
         public Vector3 Scale
         {
-            get => AdminToyBase.transform.localScale;
+            get => Transform.localScale;
             set
             {
-                AdminToyBase.transform.localScale = value;
+                Transform.localScale = value;
                 AdminToyBase.NetworkScale = value;
             }
         }
@@ -132,16 +163,16 @@ namespace Exiled.API.Features.Toys
         /// </summary>
         public byte MovementSmoothing
         {
-            get => AdminToyBase.MovementSmoothing;
+            get => AdminToyBase.NetworkMovementSmoothing;
             set => AdminToyBase.NetworkMovementSmoothing = value;
         }
 
         /// <summary>
-        /// Gets or sets a value indicating whether IsStatic.
+        /// Gets or sets a value indicating whether the <see cref="AdminToy"/> should be network updated.
         /// </summary>
         public bool IsStatic
         {
-            get => AdminToyBase.IsStatic;
+            get => AdminToyBase.NetworkIsStatic;
             set => AdminToyBase.NetworkIsStatic = value;
         }
 
@@ -169,7 +200,7 @@ namespace Exiled.API.Features.Toys
                 InvisibleInteractableToy invisibleInteractableToy => new InteractableToy(invisibleInteractableToy),
                 TextToy textToy => new Text(textToy),
                 WaypointToy waypointToy => new Waypoint(waypointToy),
-                _ => throw new System.NotImplementedException(),
+                _ => throw new NotImplementedException(),
             };
         }
 
@@ -191,6 +222,13 @@ namespace Exiled.API.Features.Toys
         public static T Get<T>(GameObject gameObject)
             where T : AdminToy
             => Get(gameObject.GetComponent<AdminToyBase>()) as T;
+
+        /// <summary>
+        /// Gets a <see cref="IEnumerable{T}"/> of <see cref="AdminToy"/> filtered given a predicate.
+        /// </summary>
+        /// <param name="predicate">The condition to satisfy.</param>
+        /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="AdminToy"/> which contains elements that satisfy the condition.</returns>
+        public static IEnumerable<AdminToy> Get(Func<AdminToy, bool> predicate) => List.Where(predicate);
 
         /// <summary>
         /// Spawns the toy into the game. Use <see cref="UnSpawn"/> to remove it.

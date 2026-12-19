@@ -20,6 +20,8 @@ namespace Exiled.API.Extensions
     using InventorySystem.Items.Firearms.Attachments;
     using InventorySystem.Items.Firearms.Modules;
     using InventorySystem.Items.Pickups;
+    using InventorySystem.Items.ThrowableProjectiles;
+
     using Structs;
 
     /// <summary>
@@ -30,9 +32,9 @@ namespace Exiled.API.Extensions
         /// <summary>
         /// Check if an <see cref="ItemType">item</see> is an ammo.
         /// </summary>
-        /// <param name="item">The item to be checked.</param>
+        /// <param name="type">The item to be checked.</param>
         /// <returns>Returns whether the <see cref="ItemType"/> is an ammo.</returns>
-        public static bool IsAmmo(this ItemType item) => item.GetAmmoType() is not(AmmoType.None or AmmoType.Custom);
+        public static bool IsAmmo(this ItemType type) => type.GetAmmoType() is not (AmmoType.None or AmmoType.Custom);
 
         /// <summary>
         /// Check if an <see cref="ItemType">item</see> is a weapon.
@@ -54,21 +56,42 @@ namespace Exiled.API.Extensions
         /// </summary>
         /// <param name="type">The item to be checked.</param>
         /// <returns>Returns whether the <see cref="ItemType"/> is a throwable item.</returns>
-        public static bool IsThrowable(this ItemType type) => type is ItemType.SCP018 or ItemType.GrenadeHE or ItemType.GrenadeFlash or ItemType.SCP2176 or ItemType.Coal or ItemType.SpecialCoal or ItemType.Snowball;
+        public static bool IsThrowable(this ItemType type) => GetItemBase<ThrowableItem>(type) != null;
+
+        /// <summary>
+        /// Check if an <see cref="ItemType">item</see> is a grenade item.
+        /// </summary>
+        /// <param name="type">The item to be checked.</param>
+        /// <returns>Returns whether the <see cref="ItemType"/> is a grenade item.</returns>
+        public static bool IsGrenade(this ItemType type) => GetCategory(type) == ItemCategory.Grenade;
 
         /// <summary>
         /// Check if an <see cref="ItemType">item</see> is a medical item.
         /// </summary>
         /// <param name="type">The item to be checked.</param>
         /// <returns>Returns whether the <see cref="ItemType"/> is a medical item.</returns>
-        public static bool IsMedical(this ItemType type) => GetCategory(type) == ItemCategory.Medical;
+        public static bool IsMedical(this ItemType type) => GetCategory(type) == ItemCategory.Medical || type is ItemType.SCP500 or ItemType.AntiSCP207;
+
+        /// <summary>
+        /// Check if an <see cref="ItemType">item</see> is a uniq weapon item.
+        /// </summary>
+        /// <param name="type">The item to be checked.</param>
+        /// <returns>Returns whether the <see cref="ItemType"/> is an uniq weapon item.</returns>
+        public static bool IsUniqWeapon(this ItemType type) => type is ItemType.MicroHID or ItemType.ParticleDisruptor or ItemType.Jailbird;
+
+        /// <summary>
+        /// Check if an <see cref="ItemType">item</see> is a SCP weapon item.
+        /// </summary>
+        /// <param name="type">The item to be checked.</param>
+        /// <returns>Returns whether the <see cref="ItemType"/> is an SCP weapon item.</returns>
+        public static bool IsScpWeapon(this ItemType type) => type is ItemType.GunSCP127 or ItemType.SCP1509;
 
         /// <summary>
         /// Check if an <see cref="ItemType">item</see> is a utility item.
         /// </summary>
         /// <param name="type">The item to be checked.</param>
         /// <returns>Returns whether the <see cref="ItemType"/> is an utilty item.</returns>
-        public static bool IsUtility(this ItemType type) => type is ItemType.Flashlight or ItemType.Radio;
+        public static bool IsUtility(this ItemType type) => type is ItemType.Flashlight or ItemType.Lantern or ItemType.Radio;
 
         /// <summary>
         /// Check if a <see cref="ItemType"/> is an armor item.

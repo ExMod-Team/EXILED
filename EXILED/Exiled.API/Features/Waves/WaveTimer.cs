@@ -15,8 +15,6 @@ namespace Exiled.API.Features.Waves
 
     using PlayerRoles;
 
-    using Respawning;
-
     using Respawning.Waves;
 
     /// <summary>
@@ -130,10 +128,7 @@ namespace Exiled.API.Features.Waves
         /// Gets all wave timers.
         /// </summary>
         /// <returns>A list of all wave timers.</returns>
-        public static List<WaveTimer> GetWaveTimers()
-        {
-            return TimedWave.GetTimedWaves().Select(l => l.Timer).ToList();
-        }
+        public static List<WaveTimer> GetWaveTimers() => TimedWave.GetTimedWaves().Select(l => l.Timer).ToList();
 
         /// <summary>
         /// Destroys this wave timer.

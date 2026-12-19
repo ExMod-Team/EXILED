@@ -11,9 +11,9 @@ namespace Exiled.Events.Patches.Fixes
     using System.Linq;
     using System.Reflection.Emit;
 
-    using API.Features.Items;
-    using API.Features.Pickups.Projectiles;
-    using API.Features.Pools;
+    using Exiled.API.Features.Items;
+    using Exiled.API.Features.Pickups.Projectiles;
+    using Exiled.API.Features.Pools;
 
     using HarmonyLib;
 
@@ -48,7 +48,7 @@ namespace Exiled.Events.Patches.Fixes
             // if (Item.Get(this) is not Throwable throwable)
             // {
             //     Log.Error("Item is not Throwable, should never happen");
-            //     return;
+            //     return null;
             // }
             // Projectile projectile = throwable.Projectile;
             // ThrownProjectile baseProjectile = projectile.Base;
@@ -66,9 +66,10 @@ namespace Exiled.Events.Patches.Fixes
                 new(OpCodes.Brtrue_S, cnt),
 
                 // Log.Error("Item is not Throwable, should never happen");
-                // return;
+                // return null; (ServerThrow returns the projectile since 15.0)
                 new(OpCodes.Ldstr, "Item is not Throwable, should never happen"),
                 new(OpCodes.Call, Method(typeof(API.Features.Log), nameof(API.Features.Log.Error), new[] { typeof(string) })),
+                new(OpCodes.Ldnull),
                 new(OpCodes.Ret),
 
                 // Projectile projectile = throwable.Projectile;

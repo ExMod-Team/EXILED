@@ -12,18 +12,30 @@ namespace Exiled.API.Features
     using System.Linq;
 
     using Enums;
+
     using Exiled.API.Extensions;
     using Exiled.API.Features.Doors;
+    using Exiled.API.Features.Hazards;
     using Exiled.API.Features.Pickups;
     using Exiled.API.Interfaces;
+
+    using Interactables.Interobjects.DoorUtils;
+
     using MapGeneration;
     using MapGeneration.Holidays;
     using MapGeneration.Rooms;
+    using MapGeneration.Spawnables;
+
     using MEC;
+
     using Mirror;
+
     using PlayerRoles.PlayableScps.Scp079;
+
     using RelativePositioning;
+
     using UnityEngine;
+
     using Utils.NonAllocLINQ;
 
     /// <summary>
@@ -59,12 +71,12 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets the <see cref="Room"/> position.
         /// </summary>
-        public Vector3 Position => transform.position;
+        public Vector3 Position => Transform.position;
 
         /// <summary>
         /// Gets the <see cref="Room"/> rotation.
         /// </summary>
-        public Quaternion Rotation => transform.rotation;
+        public Quaternion Rotation => Transform.rotation;
 
         /// <summary>
         /// Gets the <see cref="ZoneType"/> in which the room is located.
@@ -105,9 +117,14 @@ namespace Exiled.API.Features
         public TeslaGate TeslaGate { get; internal set; }
 
         /// <summary>
+        /// Gets the metal gates in this room.
+        /// </summary>
+        public IEnumerable<MetalGate> MetalGates => MetalGate.Get(gate => gate.Room == this);
+
+        /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Player"/> in the <see cref="Room"/>.
         /// </summary>
-        public IEnumerable<Player> Players => Player.List.Where(player => player.IsAlive && player.CurrentRoom is not null && (player.CurrentRoom.Transform == Transform));
+        public IEnumerable<Player> Players => Player.Enumerable.Where(player => player.IsAlive && player.CurrentRoom is not null && (player.CurrentRoom.Transform == Transform));
 
         /// <summary>
         /// Gets a <see cref="IReadOnlyCollection{T}"/> of <see cref="Window"/> in the <see cref="Room"/>.
@@ -239,8 +256,11 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="roomIdentifier">The <see cref="Identifier"/> to search with.</param>
         /// <returns>The <see cref="Room"/> of the given identified, if any. Can be <see langword="null"/>.</returns>
-        public static Room Get(RoomIdentifier roomIdentifier) => roomIdentifier == null ? null :
-            RoomIdentifierToRoom.TryGetValue(roomIdentifier, out Room room) ? room : null;
+        public static Room Get(RoomIdentifier roomIdentifier) => roomIdentifier == null
+            ? null
+            : RoomIdentifierToRoom.TryGetValue(roomIdentifier, out Room room)
+                ? room
+                : null;
 
         /// <summary>
         /// Gets a <see cref="Room"/> from a given <see cref="RoomIdentifier"/>.
@@ -273,8 +293,8 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Room"/> filtered based on a predicate.
         /// </summary>
-        /// <param name="predicate">The condition to satify.</param>
-        /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Room"/> which contains elements that satify the condition.</returns>
+        /// <param name="predicate">The condition to satisfy.</param>
+        /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Room"/> which contains elements that satisfy the condition.</returns>
         public static IEnumerable<Room> Get(Func<Room, bool> predicate) => List.Where(predicate);
 
         /// <summary>
@@ -290,10 +310,8 @@ namespace Exiled.API.Features
 
             Room room = null;
 
-            const string playerTag = "Player";
-
             // First try to find the room owner quickly.
-            if (!objectInRoom.CompareTag(playerTag))
+            if (!objectInRoom.CompareTag("Player"))
             {
                 room = objectInRoom.GetComponentInParent<Room>();
             }
@@ -318,7 +336,7 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="zoneType">Filters by <see cref="ZoneType"/>.</param>
         /// <returns><see cref="Room"/> object.</returns>
-        public static Room Random(ZoneType zoneType = ZoneType.Unspecified) => (zoneType is not ZoneType.Unspecified ? Get(r => r.Zone.HasFlag(zoneType)) : List).GetRandomValue();
+        public static Room Random(ZoneType zoneType = ZoneType.Unspecified) => (zoneType is not ZoneType.Unspecified ? Get(r => r.Zone.HasFlag(zoneType)) : List).Random();
 
         /// <summary>
         /// Returns the local space position, based on a world space position.
@@ -360,10 +378,10 @@ namespace Exiled.API.Features
         /// Locks all the doors in the room.
         /// </summary>
         /// <param name="duration">Duration in seconds, or <c>-1</c> for permanent lockdown.</param>
-        /// <param name="lockType">DoorLockType of the lockdown.</param>
-        /// <seealso cref="Door.LockAll(float, ZoneType, DoorLockType)"/>
-        /// <seealso cref="Door.LockAll(float, IEnumerable{ZoneType}, DoorLockType)"/>
-        public void LockDown(float duration, DoorLockType lockType = DoorLockType.Regular079)
+        /// <param name="lockType">DoorLockReason of the lockdown.</param>
+        /// <seealso cref="Door.LockAll(float, ZoneType, DoorLockReason)"/>
+        /// <seealso cref="Door.LockAll(float, IEnumerable{ZoneType}, DoorLockReason)"/>
+        public void LockDown(float duration, DoorLockReason lockType = DoorLockReason.Regular079)
         {
             foreach (Door door in Doors)
             {
@@ -381,10 +399,10 @@ namespace Exiled.API.Features
         /// Locks all the doors and turns off all lights in the room.
         /// </summary>
         /// <param name="duration">Duration in seconds, or <c>-1</c> for permanent blackout.</param>
-        /// <param name="lockType">DoorLockType of the blackout.</param>
+        /// <param name="lockType">DoorLockReason of the blackout.</param>
         /// <seealso cref="Map.TurnOffAllLights(float, ZoneType)"/>
         /// <seealso cref="Map.TurnOffAllLights(float, IEnumerable{ZoneType})"/>
-        public void Blackout(float duration, DoorLockType lockType = DoorLockType.Regular079)
+        public void Blackout(float duration, DoorLockReason lockType = DoorLockReason.Regular079)
         {
             LockDown(duration, lockType);
             TurnOffLights(duration);
@@ -418,15 +436,37 @@ namespace Exiled.API.Features
         /// Factory method to create and add a <see cref="Room"/> component to a Transform.
         /// We can add parameters to be set privately here.
         /// </summary>
-        /// <param name="baseRoom">The Game Object to attach the Room component to.</param>
-        internal static void CreateComponent(GameObject baseRoom) => baseRoom.AddComponent<Room>().InternalCreate();
+        /// <param name="roomIdentifier">The <see cref="RoomIdentifier"/> to attach the Room component to.</param>
+        internal static void CreateComponent(RoomIdentifier roomIdentifier)
+        {
+            if (roomIdentifier.Zone is FacilityZone.Surface)
+            {
+                if (roomIdentifier.Name is RoomName.SzExterior)
+                {
+                    foreach (RoomIdentifier roomId2 in roomIdentifier.gameObject.GetComponentsInChildren<RoomIdentifier>())
+                    {
+                        if (roomIdentifier == roomId2)
+                            continue;
+
+                        roomId2.gameObject.AddComponent<Room>().InternalCreate(roomId2);
+                    }
+
+                    roomIdentifier.gameObject.AddComponent<Room>().InternalCreate(roomIdentifier);
+                }
+
+                return;
+            }
+
+            roomIdentifier.gameObject.AddComponent<Room>().InternalCreate(roomIdentifier);
+        }
 
         /// <summary>
         /// Factory method to complete all element inside a Room.
         /// </summary>
-        internal void InternalCreate()
+        /// <param name="roomIdentifier">The <see cref="RoomIdentifier"/> of the Room.</param>
+        internal void InternalCreate(RoomIdentifier roomIdentifier)
         {
-            Identifier = gameObject.GetComponent<RoomIdentifier>();
+            Identifier = roomIdentifier;
             RoomIdentifierToRoom.Add(Identifier, this);
 
             Type = FindType(gameObject);
@@ -441,13 +481,12 @@ namespace Exiled.API.Features
 
             RoomLightControllers = RoomLightControllersValue.AsReadOnly();
 
-            GetComponentsInChildren<BreakableWindow>().ForEach(component =>
+            GetComponentsInChildren<BreakableGlass>().ForEach(component =>
             {
-                Window window = new(component, this);
-                window.Room.WindowsValue.Add(window);
+                WindowsValue.Add(Window.Get(component));
             });
 
-            if (GetComponentInChildren<global::TeslaGate>() is global::TeslaGate tesla)
+            if (roomIdentifier.Name is RoomName.HczTesla && GetComponentInChildren<global::TeslaGate>() is global::TeslaGate tesla)
             {
                 TeslaGate = new TeslaGate(tesla, this);
             }
@@ -464,18 +503,26 @@ namespace Exiled.API.Features
             return TryRemovePostfixes(gameObject.name.RemoveBracketsOnEndOfName()) switch
             {
                 "PocketWorld" => RoomType.Pocket,
-                "Outside" => RoomType.Surface,
+                "SZ_CASSIE_ROOM" => RoomType.SurfaceCassie,
+                "SZ_GATE_A" => RoomType.SurfaceGateA,
+                "SZ_GATE_B" => RoomType.SurfaceGateB,
+                "SZ_GARAGE" => RoomType.SurfaceGarage,
+                "SurfaceZone_ArtPass" => RoomType.SurfaceExterior,
                 "LCZ_Cafe" => RoomType.LczCafe,
                 "LCZ_Toilets" => RoomType.LczToilets,
                 "LCZ_TCross" => RoomType.LczTCross,
+                "LCZ_TCross_Closet" => RoomType.LczTCrossCloset,
                 "LCZ_Airlock" => RoomType.LczAirlock,
                 "LCZ_ChkpA" => RoomType.LczCheckpointA,
                 "LCZ_ChkpB" => RoomType.LczCheckpointB,
+                "LCZ_ChkpC" => RoomType.LczCheckpointC,
                 "LCZ_Plants" => RoomType.LczPlants,
+                "LCZ_Plants_2" => RoomType.LczPlants2,
                 "LCZ_Straight" => RoomType.LczStraight,
                 "LCZ_Armory" => RoomType.LczArmory,
                 "LCZ_Crossing" => RoomType.LczCrossing,
                 "LCZ_Curve" => RoomType.LczCurve,
+                "LCZ_Curve_Closet" => RoomType.LczCurveCloset,
                 "LCZ_173" => RoomType.Lcz173,
                 "LCZ_330" => RoomType.Lcz330,
                 "LCZ_372" => RoomType.LczGlassBox,
@@ -498,12 +545,19 @@ namespace Exiled.API.Features
                 "HCZ_Intersection" => RoomType.HczIntersection,
                 "HCZ_Intersection_Junk" => RoomType.HczIntersectionJunk,
                 "HCZ_Corner_Deep" => RoomType.HczCornerDeep,
+                "HCZ_Corner_Deep Variant" => RoomType.HczCornerDeepConcrete,
+                "HCZ_Corner_Deep Variant 1" => RoomType.HczCornerDeepShutter,
+                "HCZ_Corner_Deep Variant 2" => RoomType.HczCornerDeepShelf,
+                "HCZ_Corner_Deep Variant 3" => RoomType.HczCornerDeepPipes,
+                "HCZ_Corner_Deep Variant 4" => RoomType.HczCornerDeepStorage,
+                "HCZ_Corner_Deep Variant 5" => RoomType.HczCornerDeepHalfConcrete,
                 "HCZ_Straight" => RoomType.HczStraight,
                 "HCZ_Straight_C" => RoomType.HczStraightC,
                 "HCZ_Straight_PipeRoom" => RoomType.HczStraightPipeRoom,
                 "HCZ_Straight Variant" => RoomType.HczStraightVariant,
                 "HCZ_ChkpA" => RoomType.HczElevatorA,
                 "HCZ_ChkpB" => RoomType.HczElevatorB,
+                "HCZ_ChkpC" => RoomType.HczElevatorC,
                 "HCZ_127" => RoomType.Hcz127,
                 "HCZ_ServerRoom" => RoomType.HczServerRoom,
                 "HCZ_Intersection_Ramp" => RoomType.HczLoadingBay,
@@ -533,17 +587,12 @@ namespace Exiled.API.Features
                 "HCZ_EZ_Checkpoint Part" => gameObject.transform.position.z switch
                 {
                     > 95 => RoomType.HczEzCheckpointA,
-                    _ => RoomType.HczEzCheckpointB
+                    _ => RoomType.HczEzCheckpointB,
                 },
                 _ => RoomType.Unknown,
             };
         }
 
-        private static string TryRemovePostfixes(string str)
-        {
-            if (HolidayUtils.IsAnyHolidayActive())
-                return str.Replace(HolidayUtils.GetActiveHoliday().ToString(), string.Empty).TrimEnd();
-            return str;
-        }
+        private static string TryRemovePostfixes(string str) => HolidayUtils.IsAnyHolidayActive() ? str.Replace(HolidayUtils.GetActiveHoliday().ToString(), string.Empty).TrimEnd() : str;
     }
 }

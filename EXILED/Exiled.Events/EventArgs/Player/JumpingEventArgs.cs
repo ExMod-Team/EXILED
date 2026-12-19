@@ -7,7 +7,7 @@
 
 namespace Exiled.Events.EventArgs.Player
 {
-    using API.Features;
+    using Exiled.API.Features;
 
     using Interfaces;
 
@@ -57,7 +57,7 @@ namespace Exiled.Events.EventArgs.Player
         }
 
         /// <summary>
-        /// Gets or sets a value indicating whether or not the player can jump.
+        /// Gets or sets a value indicating whether the player can jump.
         /// </summary>
         public bool IsAllowed { get; set; }
     }

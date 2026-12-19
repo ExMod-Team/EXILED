@@ -37,16 +37,7 @@ namespace Exiled.API.Features.Toys
         public WaypointToy Base { get; }
 
         /// <summary>
-        /// Gets or sets the Waypoint shown.
-        /// </summary>
-        public float Priority
-        {
-            get => Base.NetworkPriority;
-            set => Base.NetworkPriority = value;
-        }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether the Bounds are shown for Debug.
+        /// Gets or sets a value indicating whether to visualize the waypoint's maximum bounds.
         /// </summary>
         public bool VisualizeBounds
         {
@@ -55,12 +46,29 @@ namespace Exiled.API.Features.Toys
         }
 
         /// <summary>
+        /// Gets or sets how many meters to bias towards this waypoint.
+        /// </summary>
+        /// <remarks>
+        /// The closest waypoint is determined by its square distance.
+        /// When set this takes away <c>(Priority * Priority)</c> from the sqr distance.
+        /// </remarks>
+        public float Priority
+        {
+            get => Base.NetworkPriority;
+            set => Base.NetworkPriority = value;
+        }
+
+        /// <summary>
         /// Gets or sets the bounds this waypoint encapsulates.
         /// </summary>
         public Bounds Bounds
         {
             get => new(Position, Base.NetworkBoundsSize);
-            set => Base.NetworkBoundsSize = value.size;
+            set
+            {
+                Position = value.center;
+                Base.NetworkBoundsSize = value.size;
+            }
         }
 
         /// <summary>
@@ -78,7 +86,7 @@ namespace Exiled.API.Features.Toys
         public byte WaypointId => Base._waypointId;
 
         /// <summary>
-        /// Creates a new <see cref="Waypoint"/> with a specific position and size (bounds).
+        /// Creates a new <see cref="Waypoint"/>.
         /// </summary>
         /// <param name="position">The position of the <see cref="Waypoint"/>.</param>
         /// <param name="size">The size of the bounds (Applied to NetworkBoundsSize).</param>
@@ -86,7 +94,7 @@ namespace Exiled.API.Features.Toys
         public static Waypoint Create(Vector3 position, Vector3 size) => Create(position: position, scale: size, spawn: true);
 
         /// <summary>
-        /// Creates a new <see cref="Waypoint"/> based on a Transform.
+        /// Creates a new <see cref="Waypoint"/>.
         /// </summary>
         /// <param name="transform">The transform to spawn at (LocalScale is applied to Bounds).</param>
         /// <param name="size">The size of the bounds (Applied to NetworkBoundsSize).</param>
@@ -109,12 +117,11 @@ namespace Exiled.API.Features.Toys
             Waypoint toy = new(Object.Instantiate(Prefab, parent))
             {
                 Priority = priority,
-                BoundsSize = scale ?? Vector3.one * 255.9961f,
                 VisualizeBounds = visualizeBounds,
+                BoundsSize = scale ?? (Vector3.one * WaypointToy.MaxBounds),
+                LocalPosition = position ?? Vector3.zero,
+                LocalRotation = rotation ?? Quaternion.identity,
             };
-
-            toy.Transform.localPosition = position ?? Vector3.zero;
-            toy.Transform.localRotation = rotation ?? Quaternion.identity;
 
             if (spawn)
                 toy.Spawn();

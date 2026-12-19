@@ -12,6 +12,7 @@ namespace Exiled.API.Features
 
     using Exiled.API.Enums;
     using Exiled.API.Extensions;
+
     using UnityEngine;
 
     /// <summary>
@@ -25,7 +26,7 @@ namespace Exiled.API.Features
         public static Scp956Pinata Singleton => Scp956Pinata._instance;
 
         /// <summary>
-        /// Gets or sets a value indicating whether or not SCP-956 is spawned.
+        /// Gets or sets a value indicating whether SCP-956 is spawned.
         /// </summary>
         public static bool IsSpawned
         {
@@ -70,7 +71,7 @@ namespace Exiled.API.Features
         }
 
         /// <summary>
-        /// Gets or sets a value indicating whether or not SCP-956 is flying.
+        /// Gets or sets a value indicating whether SCP-956 is flying.
         /// </summary>
         public static bool IsFlying
         {
@@ -88,7 +89,7 @@ namespace Exiled.API.Features
         }
 
         /// <summary>
-        /// Gets or sets a value indicating whether or not SCP-956 should look like a capybara.
+        /// Gets or sets a value indicating whether SCP-956 should look like a capybara.
         /// </summary>
         public static bool IsCapybara { get; set; } = false;
 
@@ -105,6 +106,6 @@ namespace Exiled.API.Features
         /// Spawns behind the specified target.
         /// </summary>
         /// <param name="target">Player to spawn. If <paramref name="target"/> is <see langword="null"/>, will be chosen random.</param>
-        public static void SpawnBehindTarget(Player target = null) => Singleton.SpawnBehindTarget((target ?? Player.List.GetRandomValue()).ReferenceHub);
+        public static void SpawnBehindTarget(Player target = null) => Singleton.SpawnBehindTarget((target ?? Player.List.Random()).ReferenceHub);
     }
 }

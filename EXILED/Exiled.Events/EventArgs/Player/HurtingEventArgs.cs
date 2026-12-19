@@ -7,9 +7,11 @@
 
 namespace Exiled.Events.EventArgs.Player
 {
-    using API.Features;
-    using API.Features.DamageHandlers;
+    using Exiled.API.Features;
+    using Exiled.API.Features.DamageHandlers;
+
     using Interfaces;
+
     using PlayerStatsSystem;
 
     using CustomAttackerHandler = API.Features.DamageHandlers.AttackerDamageHandler;
@@ -32,15 +34,11 @@ namespace Exiled.Events.EventArgs.Player
         public HurtingEventArgs(Player target, DamageHandlerBase damageHandler)
         {
             DamageHandler = new CustomDamageHandler(target, damageHandler);
-
             Player = target;
 
-            if (DamageHandler.BaseIs(out CustomAttackerHandler attackerDamageHandler))
-                Attacker = attackerDamageHandler.Attacker;
-            else if (damageHandler is GenericDamageHandler genericDamageHandler)
-                Attacker = Player.Get(genericDamageHandler.Attacker);
-            else
-                Attacker = null;
+            Attacker = DamageHandler.BaseIs(out CustomAttackerHandler attackerDamageHandler)
+                ? attackerDamageHandler.Attacker
+                : damageHandler switch { GenericDamageHandler genericDamageHandler => Player.Get(genericDamageHandler.Attacker), _ => null };
         }
 
         /// <inheritdoc/>

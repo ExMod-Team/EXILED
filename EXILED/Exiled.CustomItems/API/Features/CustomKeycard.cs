@@ -10,7 +10,6 @@ namespace Exiled.CustomItems.API.Features
     using System;
     using System.Linq;
 
-    using Exiled.API.Enums;
     using Exiled.API.Extensions;
     using Exiled.API.Features;
     using Exiled.API.Features.Doors;
@@ -21,7 +20,12 @@ namespace Exiled.CustomItems.API.Features
     using Exiled.API.Interfaces.Keycards;
     using Exiled.Events.EventArgs.Item;
     using Exiled.Events.EventArgs.Player;
+
+    using Interactables.Interobjects.DoorUtils;
+
+    using InventorySystem.Items;
     using InventorySystem.Items.Keycards;
+
     using UnityEngine;
 
     /// <summary>
@@ -66,7 +70,7 @@ namespace Exiled.CustomItems.API.Features
         /// <summary>
         /// Gets or sets the permissions for custom keycard.
         /// </summary>
-        public virtual KeycardPermissions Permissions { get; set; } = KeycardPermissions.None;
+        public virtual DoorPermissionFlags Permissions { get; set; } = DoorPermissionFlags.None;
 
         /// <summary>
         /// Gets or sets a color of keycard permissions.

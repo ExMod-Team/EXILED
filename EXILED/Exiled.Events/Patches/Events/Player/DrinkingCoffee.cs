@@ -7,7 +7,7 @@
 
 namespace Exiled.Events.Patches.Events.Player
 {
-#pragma warning disable CS0618 // Le type ou le membre est obsolète
+#pragma warning disable CS0618
     using System.Collections.Generic;
     using System.Reflection.Emit;
 
@@ -15,6 +15,7 @@ namespace Exiled.Events.Patches.Events.Player
     using Exiled.API.Features.Pools;
     using Exiled.Events.Attributes;
     using Exiled.Events.EventArgs.Player;
+
     using HarmonyLib;
 
     using static HarmonyLib.AccessTools;

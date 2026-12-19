@@ -9,10 +9,11 @@ namespace Exiled.API.Features.Items.Keycards
 {
     using System.Collections.Generic;
 
-    using Exiled.API.Enums;
     using Exiled.API.Features.Pickups;
     using Exiled.API.Features.Pickups.Keycards;
+
     using Interactables.Interobjects.DoorUtils;
+
     using InventorySystem.Items;
     using InventorySystem.Items.Keycards;
 
@@ -35,8 +36,9 @@ namespace Exiled.API.Features.Items.Keycards
         /// Initializes a new instance of the <see cref="SingleUseKeycard"/> class.
         /// </summary>
         /// <param name="type">The <see cref="ItemType"/> of the item to create.</param>
-        internal SingleUseKeycard(ItemType type)
-            : this((SingleUseKeycardItem)Server.Host.Inventory.CreateItemInstance(new(type, 0), false))
+        /// <param name="player">The owner of the Keycard item. Leave <see langword="null"/> for no owner.</param>
+        internal SingleUseKeycard(ItemType type, Player player = null)
+            : this((SingleUseKeycardItem)(player ?? Server.Host).Inventory.CreateItemInstance(new(type, 0), false))
         {
         }
 
@@ -48,7 +50,8 @@ namespace Exiled.API.Features.Items.Keycards
         /// <summary>
         /// Gets or sets the amount of uses remaining on the keycard.
         /// </summary>
-        /// <remarks>Multiple uses can look strange for clients (they'll run the discard animation, but can reselect the keycard)
+        /// <remarks>
+        /// Multiple uses can look strange for clients (they'll run the discard animation, but can reselect the keycard)
         /// <br/><br/>
         /// Setting this to 0 or lower will destroy the keycard.
         /// </remarks>
@@ -58,9 +61,7 @@ namespace Exiled.API.Features.Items.Keycards
             set
             {
                 if (value <= 0)
-                {
                     IsDestroyed = true;
-                }
 
                 RemainingUses[Serial] = value;
             }
@@ -76,10 +77,10 @@ namespace Exiled.API.Features.Items.Keycards
         }
 
         /// <inheritdoc/>
-        public override KeycardPermissions Permissions
+        public override DoorPermissionFlags Permissions
         {
-            get => (KeycardPermissions)Base._singleUsePermissions;
-            set => Base._singleUsePermissions = (DoorPermissionFlags)value;
+            get => Base._singleUsePermissions;
+            set => Base._singleUsePermissions = value;
         }
 
         /// <summary>
@@ -114,7 +115,7 @@ namespace Exiled.API.Features.Items.Keycards
         /// <inheritdoc/>
         internal override void ReadPickupInfoBefore(Pickup pickup)
         {
-            if (pickup is SingleUseKeycardPickup singleUseKeycard)
+            if (pickup.Is(out SingleUseKeycardPickup singleUseKeycard))
             {
                 Uses = singleUseKeycard.Uses;
                 TimeToDestroy = singleUseKeycard.TimeToDestroy;

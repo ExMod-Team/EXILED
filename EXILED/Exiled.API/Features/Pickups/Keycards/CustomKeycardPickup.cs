@@ -11,16 +11,18 @@ namespace Exiled.API.Features.Pickups.Keycards
     using System.Collections.Generic;
     using System.Diagnostics;
 
-    using Exiled.API.Enums;
     using Exiled.API.Extensions;
     using Exiled.API.Features.Items.Keycards;
     using Exiled.API.Features.Pools;
     using Exiled.API.Interfaces.Keycards;
+
     using Interactables.Interobjects.DoorUtils;
+
     using InventorySystem;
     using InventorySystem.Items;
     using InventorySystem.Items.Keycards;
     using InventorySystem.Items.Pickups;
+
     using UnityEngine;
 
     /// <summary>
@@ -53,12 +55,12 @@ namespace Exiled.API.Features.Pickups.Keycards
         /// <summary>
         /// Gets or sets the permissions this keycard has.
         /// </summary>
-        public override KeycardPermissions Permissions
+        public override DoorPermissionFlags Permissions
         {
-            get => CustomPermsDetail.CustomPermissions.TryGetValue(Serial, out DoorPermissionFlags flags) ? (KeycardPermissions)flags : KeycardPermissions.None;
+            get => CustomPermsDetail.CustomPermissions.TryGetValue(Serial, out DoorPermissionFlags flags) ? flags : DoorPermissionFlags.None;
             set
             {
-                CustomPermsDetail.CustomPermissions[Serial] = (DoorPermissionFlags)value;
+                CustomPermsDetail.CustomPermissions[Serial] = value;
 
                 Resync();
             }
@@ -69,7 +71,7 @@ namespace Exiled.API.Features.Pickups.Keycards
         /// </summary>
         public KeycardLevels KeycardLevels
         {
-            get => new((DoorPermissionFlags)Permissions);
+            get => new(Permissions);
             set
             {
                 CustomPermsDetail.CustomPermissions[Serial] = value.Permissions;
@@ -164,10 +166,10 @@ namespace Exiled.API.Features.Pickups.Keycards
 
                 goto add;
 
-                cont:
+            cont:
                 continue;
 
-                add:
+            add:
                 matches.Add(type);
             }
 
@@ -184,7 +186,6 @@ namespace Exiled.API.Features.Pickups.Keycards
         /// </summary>
         public void Resync()
         {
-            // we loveeeeeeeeeeeee NW static fields trusttttttttttttttt I'm not mad at allllllllllll
             CustomPermsDetail._customLevels = KeycardLevels;
             CustomPermsDetail._customColor = PermissionsColor;
 
@@ -209,11 +210,8 @@ namespace Exiled.API.Features.Pickups.Keycards
             if (this is IRankKeycard rank)
                 CustomRankDetail._index = rank.Rank;
 
-            // can happen if a dev does the big dumb
             if (Base is null)
-            {
                 Log.Error($"Base of CustomKeycardPickup was null! See StackTrace to fix problem.\n{GetType()}\n{new StackTrace()}");
-            }
 
             MirrorExtensions.ResyncKeycardPickup(this);
         }

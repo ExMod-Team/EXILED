@@ -11,11 +11,16 @@ namespace Exiled.Events.Patches.Events.Player
     using System.Reflection;
     using System.Reflection.Emit;
 
-    using API.Features.Pools;
     using Attributes;
+
     using EventArgs.Player;
+
+    using Exiled.API.Features.Pools;
+
     using HarmonyLib;
+
     using Interactables.Interobjects.DoorUtils;
+
     using LabApi.Events.Arguments.PlayerEvents;
     using LabApi.Events.Handlers;
 
@@ -33,10 +38,9 @@ namespace Exiled.Events.Patches.Events.Player
         {
             List<CodeInstruction> newInstructions = ListPool<CodeInstruction>.Pool.Get(instructions);
 
-            LocalBuilder labEvent = generator.DeclareLocal(typeof(PlayerInteractedDoorEventArgs));
+            LocalBuilder labEvent = generator.DeclareLocal(typeof(PlayerInteractingDoorEventArgs));
 
             Label exiledEvContinue = generator.DefineLabel();
-            Label labEvContinue = generator.DefineLabel();
 
             int offset = -3;
             int index = newInstructions.FindIndex(i => i.Calls(Method(typeof(DoorVariant), nameof(DoorVariant.AllowInteracting)))) + offset;
@@ -105,19 +109,23 @@ namespace Exiled.Events.Patches.Events.Player
                     // PlayerEvents.OnInteractingDoor(labEvent)
                     new(OpCodes.Call, Method(typeof(PlayerEvents), nameof(PlayerEvents.OnInteractingDoor))),
 
-                    // if (!labEvent.IsAllowed) goto bypassLock
+                    // if (!labEvent.IsAllowed || !labEvent.CanOpen) goto bypassLock (the game's LockBypassDenied, as when TryResolveLock refuses)
                     new(OpCodes.Callvirt, PropertyGetter(typeof(PlayerInteractingDoorEventArgs), nameof(PlayerInteractingDoorEventArgs.IsAllowed))),
                     new(OpCodes.Brfalse_S, bypassLock),
-
-                    // canOpen = ev.CanOpen
                     new(OpCodes.Ldloc_S, labEvent.LocalIndex),
-                    new CodeInstruction(OpCodes.Callvirt, PropertyGetter(typeof(PlayerInteractingDoorEventArgs), nameof(PlayerInteractingDoorEventArgs.CanOpen))).WithLabels(labEvContinue),
-                    new(OpCodes.Stloc_0),
+                    new(OpCodes.Callvirt, PropertyGetter(typeof(PlayerInteractingDoorEventArgs), nameof(PlayerInteractingDoorEventArgs.CanOpen))),
+                    new(OpCodes.Brfalse_S, bypassLock),
+
+                    // eventRaised = true;
+                    // ChangeNWLogic stops TryResolveLock from raising the event, so mark it raised here: the game then skips its own
+                    // InteractingDoor event after AllowInteracting and opens the door (canOpen = true), as it does for a lock bypass.
+                    new(OpCodes.Ldc_I4_1),
+                    new(OpCodes.Stloc_2),
                     new(OpCodes.Br_S, elseStatement),
                 });
 
             offset = -3;
-            index = newInstructions.FindLastIndex(i => i.opcode == OpCodes.Newobj && (ConstructorInfo)i.operand == GetDeclaredConstructors(typeof(LabApi.Events.Arguments.PlayerEvents.PlayerInteractingDoorEventArgs))[0]) + offset;
+            index = newInstructions.FindLastIndex(i => i.opcode == OpCodes.Newobj && (ConstructorInfo)i.operand == GetDeclaredConstructors(typeof(PlayerInteractingDoorEventArgs))[0]) + offset;
 
             newInstructions.InsertRange(
                 index,
@@ -171,12 +179,12 @@ namespace Exiled.Events.Patches.Events.Player
 #pragma warning disable SA1402
     internal static class ChangeNWLogic
     {
-        private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator)
+        private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {
             List<CodeInstruction> newInstructions = ListPool<CodeInstruction>.Pool.Get(instructions);
 
             int offset = -3;
-            int index = newInstructions.FindIndex(i => i.opcode == OpCodes.Newobj && (ConstructorInfo)i.operand == GetDeclaredConstructors(typeof(LabApi.Events.Arguments.PlayerEvents.PlayerInteractingDoorEventArgs))[0]) + offset;
+            int index = newInstructions.FindIndex(i => i.opcode == OpCodes.Newobj && (ConstructorInfo)i.operand == GetDeclaredConstructors(typeof(PlayerInteractingDoorEventArgs))[0]) + offset;
 
             newInstructions.InsertRange(
                 index,

@@ -10,16 +10,14 @@ namespace Exiled.Events.Patches.Events.Player
     using System.Collections.Generic;
     using System.Reflection.Emit;
 
-    using API.Features.Pools;
-
-    using Exiled.Events.Attributes;
+    using Exiled.API.Features.Pools;
     using Exiled.Events.EventArgs.Player;
 
     using Handlers;
 
     using HarmonyLib;
+
     using Interactables.Interobjects;
-    using Interactables.Interobjects.DoorUtils;
 
     using static HarmonyLib.AccessTools;
 
@@ -42,8 +40,9 @@ namespace Exiled.Events.Patches.Events.Player
 
             newInstructions[index].labels.Add(ret);
 
-            offset = -3;
-            index = newInstructions.FindLastIndex(instruction => instruction.opcode == OpCodes.Ldarg_1) + offset;
+            // this.RemainingHealth -= hp; (right after LabAPI's DoorDamaging write-back)
+            offset = -2;
+            index = newInstructions.FindIndex(instruction => instruction.Calls(PropertyGetter(typeof(BreakableDoor), nameof(BreakableDoor.RemainingHealth)))) + offset;
 
             newInstructions.InsertRange(
                 index,

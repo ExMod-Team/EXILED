@@ -9,6 +9,7 @@ namespace Exiled.Events.EventArgs.Scp1344
 {
     using Exiled.API.Features.Items;
     using Exiled.Events.EventArgs.Interfaces;
+
     using InventorySystem.Items;
     using InventorySystem.Items.Usables.Scp1344;
 
@@ -51,7 +52,7 @@ namespace Exiled.Events.EventArgs.Scp1344
         /// <summary>
         /// Gets the player in owner of the item.
         /// </summary>
-        public Exiled.API.Features.Player Player { get; }
+        public API.Features.Player Player { get; }
 
         /// <summary>
         /// Gets Scp1344 item.

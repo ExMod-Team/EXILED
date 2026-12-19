@@ -34,8 +34,9 @@ namespace Exiled.API.Features.Items.Keycards
         /// Initializes a new instance of the <see cref="MetalKeycard"/> class.
         /// </summary>
         /// <param name="type">The <see cref="ItemType"/> of the item to create.</param>
-        internal MetalKeycard(ItemType type)
-            : base(type)
+        /// <param name="player">The owner of the Keycard item. Leave <see langword="null"/> for no owner.</param>
+        internal MetalKeycard(ItemType type, Player player = null)
+            : base(type, player)
         {
         }
 

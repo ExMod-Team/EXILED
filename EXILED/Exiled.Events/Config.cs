@@ -9,7 +9,7 @@ namespace Exiled.Events
 {
     using System.ComponentModel;
 
-    using API.Interfaces;
+    using Exiled.API.Interfaces;
 
     /// <inheritdoc cref="IConfig"/>
     public sealed class Config : IConfig
@@ -57,9 +57,9 @@ namespace Exiled.Events
         public bool CanFlashbangsAffectThrower { get; set; } = false;
 
         /// <summary>
-        /// Gets or sets a value indicating whether the name tracking (invisible EXILED version string added to the end of the server name) is enabled or not.
+        /// Gets or sets a value indicating whether the name tracking (invisible EXILED version string added to the end of the server name) is enabled.
         /// </summary>
-        [Description("Indicates whether the name tracking (invisible EXILED version string added to the end of the server name) is enabled or not")]
+        [Description("Indicates whether the name tracking (invisible EXILED version string added to the end of the server name) is enabled")]
         public bool IsNameTrackingEnabled { get; set; } = true;
 
         /// <summary>
@@ -73,13 +73,6 @@ namespace Exiled.Events
         /// </summary>
         [Description("Indicates whether the blood can be spawned")]
         public bool CanSpawnBlood { get; set; } = true;
-
-        /// <summary>
-        /// Gets or sets a value indicating whether keycard throw can affect basic doors.
-        /// </summary>
-        /// TODO: Make a poll about removing this config. (unimplemented since 9.6.0-beta7)
-        [Description("Indicates whether thrown keycards can affect doors that don't require any permissions")]
-        public bool CanKeycardThrowAffectDoors { get; set; } = false;
 
         /// <summary>
         /// Gets or sets a value indicating whether the SCP079 will recontained if there are no SCPs left.

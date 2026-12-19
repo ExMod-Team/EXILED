@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // <copyright file="LessThanAttribute.cs" company="ExMod Team">
 // Copyright (c) ExMod Team. All rights reserved.
 // Licensed under the CC BY-SA 3.0 license.
@@ -22,10 +22,7 @@ namespace Exiled.API.Features.Attributes.Validators
         /// </summary>
         /// <param name="value"><inheritdoc cref="Value"/></param>
         /// <remarks>value must be able to convert to your target type via <see cref="Convert.ChangeType(object, Type)"/>.</remarks>
-        public LessThanAttribute(object value)
-        {
-            Value = value;
-        }
+        public LessThanAttribute(object value) => Value = value;
 
         /// <summary>
         /// Gets the maximum value.

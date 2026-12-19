@@ -7,8 +7,8 @@
 
 namespace Exiled.Events.EventArgs.Player
 {
-    using API.Features;
-    using API.Features.Items;
+    using Exiled.API.Features;
+    using Exiled.API.Features.Items;
 
     using Exiled.Events.EventArgs.Interfaces;
 
@@ -25,7 +25,7 @@ namespace Exiled.Events.EventArgs.Player
         public ConsumingItemEventArgs(ReferenceHub hub, InventorySystem.Items.Usables.Consumable item)
         {
             Player = Player.Get(hub);
-            Consumable = Item.Get(item) as Consumable;
+            Consumable = Item.Get<Consumable>(item);
         }
 
         /// <summary>
@@ -42,7 +42,7 @@ namespace Exiled.Events.EventArgs.Player
         public Player Player { get; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether the item's being consumed should be allowed or not.
+        /// Gets or sets a value indicating whether the item's being consumed should be allowed.
         /// </summary>
         public bool IsAllowed { get; set; } = true;
     }

@@ -25,8 +25,12 @@ namespace Exiled.CustomRoles.API.Features
     using Exiled.CustomItems.API.Features;
     using Exiled.Events.EventArgs.Player;
     using Exiled.Loader;
+
     using InventorySystem.Configs;
+    using InventorySystem.Items;
+
     using MEC;
+
     using PlayerRoles;
 
     using UnityEngine;
@@ -288,13 +292,10 @@ namespace Exiled.CustomRoles.API.Features
             if (player is null)
                 throw new ArgumentNullException(nameof(player));
 
-            List<CustomRole> tempList = ListPool<CustomRole>.Pool.Get();
-            tempList.AddRange(Registered?.Where(customRole => customRole.Check(player)) ?? Array.Empty<CustomRole>());
+            List<CustomRole> roles = Registered?.Where(customRole => customRole.Check(player)).ToList() ?? new();
+            customRoles = roles.AsReadOnly();
 
-            customRoles = tempList.AsReadOnly();
-            ListPool<CustomRole>.Pool.Return(tempList);
-
-            return customRoles?.Count > 0;
+            return customRoles.Count > 0;
         }
 
         /// <summary>
@@ -636,16 +637,16 @@ namespace Exiled.CustomRoles.API.Features
                     if (KeepPositionOnSpawn)
                     {
                         if (KeepInventoryOnSpawn)
-                            player.Role.Set(Role, SpawnReason.ForceClass, RoleSpawnFlags.None);
+                            player.Role.Set(Role, RoleChangeReason.RemoteAdmin, RoleSpawnFlags.None);
                         else
-                            player.Role.Set(Role, SpawnReason.ForceClass, RoleSpawnFlags.AssignInventory);
+                            player.Role.Set(Role, RoleChangeReason.RemoteAdmin, RoleSpawnFlags.AssignInventory);
                     }
                     else
                     {
                         if (KeepInventoryOnSpawn && player.IsAlive)
-                            player.Role.Set(Role, SpawnReason.ForceClass, RoleSpawnFlags.UseSpawnpoint);
+                            player.Role.Set(Role, RoleChangeReason.RemoteAdmin, RoleSpawnFlags.UseSpawnpoint);
                         else
-                            player.Role.Set(Role, SpawnReason.ForceClass, RoleSpawnFlags.All);
+                            player.Role.Set(Role, RoleChangeReason.RemoteAdmin, RoleSpawnFlags.All);
                     }
                 }
                 finally
@@ -718,7 +719,7 @@ namespace Exiled.CustomRoles.API.Features
                     ability.AddAbility(player);
             }
 
-            if (CustomRoles.Instance!.Config.GotRoleHint.Show)
+            if (CustomRoles.Instance.Config.GotRoleHint.Show)
                 ShowMessage(player);
 
             ShowBroadcast(player);
@@ -772,7 +773,7 @@ namespace Exiled.CustomRoles.API.Features
 
             RoleRemoved(player);
             player.UniqueRole = string.Empty;
-            player.TryRemoveCustomeRoleFriendlyFire(Name);
+            player.TryRemoveCustomRoleFriendlyFire(Name);
 
             if (RemovalKillsPlayer && player.Role.Type != RoleTypeId.Destroyed)
                 player.Role.Set(RoleTypeId.Spectator);
@@ -882,7 +883,7 @@ namespace Exiled.CustomRoles.API.Features
         /// <returns>True if the role registered properly.</returns>
         internal bool TryRegister()
         {
-            if (!CustomRoles.Instance!.Config.IsEnabled)
+            if (!CustomRoles.Instance.Config.IsEnabled)
                 return false;
 
             if (!IsEnabled)
@@ -973,7 +974,7 @@ namespace Exiled.CustomRoles.API.Features
             }
 
             float totalchance = 0f;
-            List<(float chance, Vector3 pos)> spawnPointPool = new(4);
+            List<(float Chance, Vector3 Pos)> spawnPointPool = new(4);
 
             void Add(Vector3 pos, float chance)
             {
@@ -1066,7 +1067,7 @@ namespace Exiled.CustomRoles.API.Features
         /// Shows the spawn message to the player.
         /// </summary>
         /// <param name="player">The <see cref="Player"/> to show the message to.</param>
-        protected virtual void ShowMessage(Player player) => player.ShowHint(string.Format(CustomRoles.Instance!.Config.GotRoleHint.Content, Name, Description), CustomRoles.Instance.Config.GotRoleHint.Duration);
+        protected virtual void ShowMessage(Player player) => player.ShowHint(string.Format(CustomRoles.Instance.Config.GotRoleHint.Content, Name, Description), CustomRoles.Instance.Config.GotRoleHint.Duration);
 
         /// <summary>
         /// Shows the spawn broadcast to the player.
@@ -1098,7 +1099,7 @@ namespace Exiled.CustomRoles.API.Features
 
         private void OnInternalChangingRole(ChangingRoleEventArgs ev)
         {
-            if (!skipChangingCheck && ev.IsAllowed && ev.Reason != SpawnReason.Destroyed && Check(ev.Player) && ((ev.NewRole == RoleTypeId.Spectator && !KeepRoleOnDeath) || (ev.NewRole != RoleTypeId.Spectator && !KeepRoleOnChangingRole)))
+            if (!skipChangingCheck && ev.IsAllowed && ev.Reason != RoleChangeReason.Destroyed && Check(ev.Player) && ((ev.NewRole == RoleTypeId.Spectator && !KeepRoleOnDeath) || (ev.NewRole != RoleTypeId.Spectator && !KeepRoleOnChangingRole)))
                 RemoveRole(ev.Player);
             else
                 skipChangingCheck = false;

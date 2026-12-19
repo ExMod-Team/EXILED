@@ -8,7 +8,7 @@
 namespace Exiled.Events.Patches.Generic
 {
 #pragma warning disable SA1313
-    using API.Features;
+    using Exiled.API.Features;
 
     using HarmonyLib;
 
@@ -20,9 +20,6 @@ namespace Exiled.Events.Patches.Generic
     [HarmonyPatch(typeof(Scp079Speaker), nameof(Scp079Speaker.OnRegistered))]
     internal class SpeakerInRoom
     {
-        private static void Postfix(Scp079Speaker __instance)
-        {
-            Room.RoomIdentifierToRoom[__instance.Room].SpeakersValue.Add(__instance);
-        }
+        private static void Postfix(Scp079Speaker __instance) => Room.RoomIdentifierToRoom[__instance.Room].SpeakersValue.Add(__instance);
     }
 }

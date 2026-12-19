@@ -12,8 +12,11 @@ namespace Exiled.API.Features
     using System.Linq;
 
     using Enums;
+
     using Exiled.API.Features.Doors;
+
     using PlayerRoles.PlayableScps.Scp079;
+
     using UnityEngine;
 
     /// <summary>
@@ -30,12 +33,6 @@ namespace Exiled.API.Features
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Door"/> which contains all the <see cref="Door"/> instances used for the containment zone.
         /// </summary>
         public static IEnumerable<Door> ContainmentGates => Door.Get(door => Base._containmentGates.Contains(door.Base));
-
-        /// <summary>
-        /// Gets a value indicating whether the C.A.S.S.I.E is currently busy.
-        /// </summary>
-        [Obsolete("Use Cassie.IsSpeaking instead")]
-        public static bool IsCassieBusy => Cassie.IsSpeaking;
 
         /// <summary>
         /// Gets a value about how many generator have been activated.
@@ -59,12 +56,6 @@ namespace Exiled.API.Features
             get => ContainmentGates.All(door => door.IsLocked);
             set => Base.SetContainmentDoors(IsContainmentZoneOpen, value);
         }
-
-        /// <summary>
-        /// Gets or sets the delay to wait before overcharging.
-        /// </summary>
-        [Obsolete("Will be removed in Exiled 10, patch the Cassie079RecontainAnnouncement ctor if you need this functionality")]
-        public static float OverchargeDelay { get; set; }
 
         /// <summary>
         /// Gets or sets the lockdown duration.
@@ -186,8 +177,7 @@ namespace Exiled.API.Features
         /// Playes an announcement.
         /// </summary>
         /// <param name="announcement">The announcement to play.</param>
-        /// <param name="glitchyMultiplier">The glitchy multiplier.</param>
-        public static void PlayAnnouncement(string announcement, float glitchyMultiplier) => Base.PlayAnnouncement(announcement, false, false, null);
+        public static void PlayAnnouncement(string announcement) => Base.PlayAnnouncement(announcement, false, false, null);
 
         /// <summary>
         /// Begins the overcharge procedure.
@@ -197,9 +187,7 @@ namespace Exiled.API.Features
         {
             Base.BeginOvercharge();
             if (endOvercharge)
-            {
                 Base._unlockStopwatch.Start();
-            }
         }
 
         /// <summary>

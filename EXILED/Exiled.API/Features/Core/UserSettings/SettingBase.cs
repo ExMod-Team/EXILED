@@ -14,6 +14,7 @@ namespace Exiled.API.Features.Core.UserSettings
 
     using Exiled.API.Features.Pools;
     using Exiled.API.Interfaces;
+
     using global::UserSettings.ServerSpecific;
 
     /// <summary>
@@ -205,7 +206,7 @@ namespace Exiled.API.Features.Core.UserSettings
             SSTwoButtonsSetting twoButtonsSetting => new TwoButtonsSetting(twoButtonsSetting),
             SSPlaintextSetting plainTextSetting => new UserTextInputSetting(plainTextSetting),
             SSSliderSetting sliderSetting => new SliderSetting(sliderSetting),
-            _ => new SettingBase(settingBase)
+            _ => new SettingBase(settingBase),
         };
 
         /// <summary>
@@ -378,10 +379,7 @@ namespace Exiled.API.Features.Core.UserSettings
         /// Returns a string representation of this <see cref="SettingBase"/>.
         /// </summary>
         /// <returns>A string in human-readable format.</returns>
-        public override string ToString()
-        {
-            return $"{Id} ({Label}) [{HintDescription}] {{{ResponseMode}}} ^{Header}^";
-        }
+        public override string ToString() => $"{Id} ({Label}) [{HintDescription}] {{{ResponseMode}}} ^{Header}^";
 
         /// <summary>
         /// Internal method that fires when a setting is updated.
@@ -419,7 +417,7 @@ namespace Exiled.API.Features.Core.UserSettings
 
             setting = list.Find(x => x.Id == settingBase.SettingId);
 
-            invoke:
+        invoke:
 
             if (setting.OriginalDefinition == null)
             {

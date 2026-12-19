@@ -12,15 +12,13 @@ namespace Exiled.Events.Patches.Generic
     using System.Collections.Generic;
     using System.Reflection.Emit;
 
-    using API.Features;
+    using Exiled.API.Features;
 
     using Exiled.API.Features.Pools;
 
     using HarmonyLib;
 
     using MapGeneration;
-
-    using UnityEngine;
 
     using static HarmonyLib.AccessTools;
 
@@ -34,13 +32,12 @@ namespace Exiled.Events.Patches.Generic
         {
             List<CodeInstruction> newInstructions = ListPool<CodeInstruction>.Pool.Get(codeInstructions);
 
-            // Room.Get(gameObject).InternalCreate();
+            // Room.Get(this).InternalCreate();
             newInstructions.InsertRange(
                 0,
                 new CodeInstruction[]
                 {
                     new(OpCodes.Ldarg_0),
-                    new(OpCodes.Callvirt, PropertyGetter(typeof(Component), nameof(Component.gameObject))),
                     new(OpCodes.Callvirt, Method(typeof(Room), nameof(Room.CreateComponent))),
                 });
 
@@ -64,7 +61,7 @@ namespace Exiled.Events.Patches.Generic
                 return;
             }
 
-            room.WindowsValue.ForEach(window => Window.BreakableWindowToWindow.Remove(window.Base));
+            room.WindowsValue.ForEach(window => Window.BreakableGlassToWindow.Remove(window.Base));
 
             room.WindowsValue.Clear();
             room.DoorsValue.Clear();

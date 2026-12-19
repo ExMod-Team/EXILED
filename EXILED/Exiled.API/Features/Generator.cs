@@ -12,8 +12,12 @@ namespace Exiled.API.Features
     using System.Linq;
 
     using Enums;
+
+    using Exiled.API.Extensions;
     using Exiled.API.Interfaces;
+
     using Interactables.Interobjects.DoorUtils;
+
     using MapGeneration.Distributors;
 
     using UnityEngine;
@@ -21,24 +25,32 @@ namespace Exiled.API.Features
     /// <summary>
     /// Wrapper class for <see cref="Scp079Generator"/>.
     /// </summary>
-    public class Generator : IWrapper<Scp079Generator>, IWorldSpace, IStructureSync
+    public class Generator : IWrapper<Scp079Generator>, IWorldSpace
     {
         /// <summary>
         /// A <see cref="List{T}"/> of <see cref="Generator"/> on the map.
         /// </summary>
         internal static readonly Dictionary<Scp079Generator, Generator> Scp079GeneratorToGenerator = new(new ComponentsEqualityComparer());
-        private Room room;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Generator"/> class.
         /// </summary>
-        /// <param name="scp079Generator">The <see cref="Scp079Generator"/>.</param>
-        internal Generator(Scp079Generator scp079Generator)
+        /// <param name="generator">The <see cref="Scp079Generator"/>.</param>
+        internal Generator(Scp079Generator generator)
         {
-            Base = scp079Generator;
-            PositionSync = scp079Generator.GetComponent<StructurePositionSync>();
-            Scp079GeneratorToGenerator.Add(scp079Generator, this);
+            Base = generator;
+            Scp079GeneratorToGenerator.Add(generator, this);
         }
+
+        /// <summary>
+        /// Gets the prefab's type.
+        /// </summary>
+        public static PrefabType PrefabType => PrefabType.GeneratorStructure;
+
+        /// <summary>
+        /// Gets the prefab's object.
+        /// </summary>
+        public static GameObject PrefabObject => PrefabHelper.PrefabToGameObject[PrefabType];
 
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Generator"/> which contains all the <see cref="Generator"/> instances.
@@ -63,10 +75,10 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets the generator's <see cref="Room"/>.
         /// </summary>
-        public Room Room => room ??= Room.FindParentRoom(GameObject);
+        public Room Room => field ??= Room.FindParentRoom(GameObject);
 
         /// <summary>
-        /// Gets or sets the generator' state.
+        /// Gets or sets the generator's state.
         /// </summary>
         public GeneratorState State
         {
@@ -116,8 +128,8 @@ namespace Exiled.API.Features
         /// </summary>
         public bool IsOpen
         {
-            get => Base.HasFlag(Base.Network_flags, Scp079Generator.GeneratorFlags.Open);
-            set => Base.ServerSetFlag(Scp079Generator.GeneratorFlags.Open, value);
+            get => GeneratorBase.HasFlag(Base.Network_flags, GeneratorBase.GeneratorFlags.Open);
+            set => Base.ServerSetFlag(GeneratorBase.GeneratorFlags.Open, value);
         }
 
         /// <summary>
@@ -125,8 +137,8 @@ namespace Exiled.API.Features
         /// </summary>
         public bool IsUnlocked
         {
-            get => Base.HasFlag(Base.Network_flags, Scp079Generator.GeneratorFlags.Unlocked);
-            set => Base.ServerSetFlag(Scp079Generator.GeneratorFlags.Unlocked, value);
+            get => GeneratorBase.HasFlag(Base.Network_flags, GeneratorBase.GeneratorFlags.Unlocked);
+            set => Base.ServerSetFlag(GeneratorBase.GeneratorFlags.Unlocked, value);
         }
 
         /// <summary>
@@ -197,8 +209,8 @@ namespace Exiled.API.Features
         /// </summary>
         public Player LastActivator
         {
-            get => Player.Get(Base._lastActivator.Hub);
-            set => Base._lastActivator = value.Footprint;
+            get => Player.Get(Base.LastActivator.Hub);
+            set => Base.LastActivator = value.Footprint;
         }
 
         /// <summary>
@@ -206,41 +218,43 @@ namespace Exiled.API.Features
         /// </summary>
         public Vector3 Position
         {
-            get => Base.transform.position;
+            get => Transform.position;
             set
             {
-                Base.transform.position = value;
-                PositionSync.Network_position = value;
-                ((IStructureSync)this).Respawn();
+                Transform.position = value;
+                Map.Respawn(Base);
             }
         }
 
         /// <summary>
         /// Gets or sets the rotation of the generator.
         /// </summary>
-        /// <remarks>The setter only works in the y-axis (left to right) due to base game limitations.</remarks>
         public Quaternion Rotation
         {
-            get => Base.transform.rotation;
+            get => Transform.rotation;
             set
             {
-                Base.transform.rotation = Quaternion.Euler(0, value.eulerAngles.y, 0);
-                PositionSync.Network_rotationY = (sbyte)Mathf.RoundToInt(value.eulerAngles.y / 5.625F);
-                ((IStructureSync)this).Respawn();
+                Transform.rotation = value;
+                Map.Respawn(Base);
             }
         }
-
-        /// <inheritdoc cref="IStructureSync.PositionSync"/>
-        public StructurePositionSync PositionSync { get; }
 
         /// <summary>
         /// Gets or sets the required permissions to interact with the generator.
         /// </summary>
-        public KeycardPermissions KeycardPermissions
+        public DoorPermissionFlags KeycardPermissions
         {
-            get => (KeycardPermissions)Base._requiredPermission;
-            set => Base._requiredPermission = (DoorPermissionFlags)value;
+            get => Base._requiredPermission;
+            set => Base._requiredPermission = value;
         }
+
+        /// <summary>
+        /// Spawns a <see cref="Generator"/>.
+        /// </summary>
+        /// <param name="position">The position to spawn it at.</param>
+        /// <param name="rotation">The rotation to spawn it as.</param>
+        /// <returns>The <see cref="Generator"/> that was spawned.</returns>
+        public static Scp079Generator Spawn(Vector3 position, Quaternion? rotation = null) => PrefabHelper.Spawn<Scp079Generator>(PrefabType, position, rotation ?? Quaternion.identity);
 
         /// <summary>
         /// Gets the <see cref="Generator"/> belonging to the <see cref="Scp079Generator"/>, if any.
@@ -264,13 +278,13 @@ namespace Exiled.API.Features
         /// <param name="state">The <see cref="GeneratorState"/> to search for.</param>
         /// <returns>The <see cref="Generator"/> with the given <see cref="GeneratorState"/> or <see langword="null"/> if not found.</returns>
         public static IEnumerable<Generator> Get(GeneratorState state)
-            => List.Where(generator => generator.Base.HasFlag(generator.Base.Network_flags, (Scp079Generator.GeneratorFlags)state));
+            => List.Where(generator => GeneratorBase.HasFlag(generator.Base.Network_flags, (GeneratorBase.GeneratorFlags)state));
 
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Generator"/> filtered based on a predicate.
         /// </summary>
-        /// <param name="predicate">The condition to satify.</param>
-        /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Generator"/> which contains elements that satify the condition.</returns>
+        /// <param name="predicate">The condition to satisfy.</param>
+        /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Generator"/> which contains elements that satisfy the condition.</returns>
         public static IEnumerable<Generator> Get(Func<Generator, bool> predicate) => List.Where(predicate);
 
         /// <summary>
@@ -300,8 +314,8 @@ namespace Exiled.API.Features
         /// <summary>
         /// Try-get a <see cref="IEnumerable{T}"/> of <see cref="Generator"/> filtered based on a predicate.
         /// </summary>
-        /// <param name="predicate">The condition to satify.</param>
-        /// <param name="generators">A <see cref="IEnumerable{T}"/> of <see cref="Generator"/> which contains elements that satify the condition.</param>
+        /// <param name="predicate">The condition to satisfy.</param>
+        /// <param name="generators">A <see cref="IEnumerable{T}"/> of <see cref="Generator"/> which contains elements that satisfy the condition.</param>
         /// <returns>Whether at least one generator was found.</returns>
         public static bool TryGet(Func<Generator, bool> predicate, out IEnumerable<Generator> generators)
         {
@@ -318,7 +332,7 @@ namespace Exiled.API.Features
         /// Denies the unlock.
         /// </summary>
         /// <param name="doorPermission">.</param>
-        public void DenyUnlock(KeycardPermissions doorPermission) => Base.RpcDenied((Interactables.Interobjects.DoorUtils.DoorPermissionFlags)doorPermission);
+        public void DenyUnlock(DoorPermissionFlags doorPermission) => Base.RpcDenied(doorPermission);
 
         /// <summary>
         /// Denies the unlock and resets the interaction cooldown.
@@ -330,18 +344,15 @@ namespace Exiled.API.Features
         }
 
         /// <summary>
-        /// Sets the specified <see cref="KeycardPermissions"/> flag.
+        /// Sets the specified <see cref="DoorPermissionFlags"/> flag.
         /// </summary>
         /// <param name="flag">The flag to set.</param>
         /// <param name="isEnabled">A value indicating whether the flag is enabled.</param>
-        public void SetPermissionFlag(KeycardPermissions flag, bool isEnabled)
+        public void SetPermissionFlag(DoorPermissionFlags flag, bool isEnabled)
         {
-            DoorPermissionFlags permission = (DoorPermissionFlags)flag;
+            DoorPermissionFlags permission = flag;
 
-            if (isEnabled)
-                Base._requiredPermission |= permission;
-            else
-                Base._requiredPermission &= ~permission;
+            Base._requiredPermission = Base._requiredPermission.ModifyFlags(isEnabled, permission);
         }
 
         /// <summary>

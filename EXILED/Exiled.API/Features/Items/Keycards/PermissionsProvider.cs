@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // <copyright file="PermissionsProvider.cs" company="ExMod Team">
 // Copyright (c) ExMod Team. All rights reserved.
 // Licensed under the CC BY-SA 3.0 license.
@@ -8,9 +8,12 @@
 namespace Exiled.API.Features.Items.Keycards
 {
     using Interactables.Interobjects.DoorUtils;
+
     using InventorySystem.Items;
     using InventorySystem.Items.Autosync;
+    using InventorySystem.Items.Identifiers;
     using InventorySystem.Items.Keycards;
+
     using Mirror;
 
     /// <summary>
@@ -65,9 +68,6 @@ namespace Exiled.API.Features.Items.Keycards
         /// </summary>
         /// <param name="requester">Not used.</param>
         /// <returns>The <see cref="DoorPermissionFlags"/> of this <see cref="PermissionsProvider"/>.</returns>
-        public DoorPermissionFlags GetPermissions(IDoorPermissionRequester requester)
-        {
-            return Flags;
-        }
+        public DoorPermissionFlags GetPermissions(IDoorPermissionRequester requester) => Flags;
     }
 }
