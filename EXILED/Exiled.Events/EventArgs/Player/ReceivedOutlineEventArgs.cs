@@ -12,6 +12,8 @@ namespace Exiled.Events.EventArgs.Player
     using Exiled.API.Features;
     using Exiled.Events.EventArgs.Interfaces;
 
+    using UnityEngine;
+
     /// <summary>
     /// Contains information after a player receives an outline.
     /// </summary>
@@ -36,5 +38,23 @@ namespace Exiled.Events.EventArgs.Player
 
         /// <inheritdoc/>
         public int OutlineId => Effect.OutlineId;
+
+        /// <inheritdoc/>
+        public Color Color => Effect.OutlineColor;
+
+        /// <inheritdoc/>
+        public float Thickness => Effect.OutlineThickness;
+
+        /// <inheritdoc/>
+        public int Priority => Effect.Priority;
+
+        /// <inheritdoc/>
+        public bool SeeThroughWalls => Effect.SeeThroughWalls;
+
+        /// <inheritdoc/>
+        public bool Fill => Effect.Fill;
+
+        /// <inheritdoc/>
+        public float StencilShrink => Effect.StencilShrink;
     }
 }

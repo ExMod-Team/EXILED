@@ -12,6 +12,8 @@ namespace Exiled.Events.EventArgs.Item
     using Exiled.API.Features.Pickups;
     using Exiled.Events.EventArgs.Interfaces;
 
+    using UnityEngine;
+
     /// <summary>
     /// Contains information after an outline is added to a pickup.
     /// </summary>
@@ -36,5 +38,23 @@ namespace Exiled.Events.EventArgs.Item
 
         /// <inheritdoc/>
         public int OutlineId => Effect.OutlineId;
+
+        /// <inheritdoc/>
+        public Color Color => Effect.OutlineColor;
+
+        /// <inheritdoc/>
+        public float Thickness => Effect.OutlineThickness;
+
+        /// <inheritdoc/>
+        public int Priority => Effect.Priority;
+
+        /// <inheritdoc/>
+        public bool SeeThroughWalls => Effect.SeeThroughWalls;
+
+        /// <inheritdoc/>
+        public bool Fill => Effect.Fill;
+
+        /// <inheritdoc/>
+        public float StencilShrink => Effect.StencilShrink;
     }
 }
