@@ -166,19 +166,32 @@ namespace Exiled.API.Extensions
                         .SelectMany(x => x.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance))
                         .Where(m => m.GetCustomAttributes(typeof(ClientRpcAttribute), false).Length > 0 || m.GetCustomAttributes(typeof(TargetRpcAttribute), false).Length > 0))
                     {
-                        MethodBody methodBody = method.GetMethodBody();
-
-                        if (methodBody is null)
-                            continue;
-
-                        byte[] bytecodes = methodBody.GetILAsByteArray();
+                        string rpcFullName = GetFullName(method);
 
                         if (!RpcFullNamesValue.ContainsKey($"{method.ReflectedType.Name}.{method.Name}"))
-                            RpcFullNamesValue.Add($"{method.ReflectedType.Name}.{method.Name}", method.Module.ResolveString(BitConverter.ToInt32(bytecodes, bytecodes.IndexOf((byte)OpCodes.Ldstr.Value) + 1)));
+                            RpcFullNamesValue.Add($"{method.ReflectedType.Name}.{method.Name}", rpcFullName);
                     }
                 }
 
                 return ReadOnlyRpcFullNamesValue;
+
+                static string GetFullName(MethodInfo rpc)
+                {
+                    List<CodeInstruction> instructions = PatchProcessor.GetOriginalInstructions(rpc);
+
+                    object operand = null;
+                    try
+                    {
+                        operand = instructions.Single(c => c.opcode == OpCodes.Ldstr).operand;
+
+                        return (string)operand;
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Error($"Error finding RPC full name for method {rpc.ReflectedType.Name}.{rpc.Name}! Found operand type: {operand?.GetType().Name ?? "Null"}. Exception: {ex}");
+                        return string.Empty;
+                    }
+                }
             }
         }
 
