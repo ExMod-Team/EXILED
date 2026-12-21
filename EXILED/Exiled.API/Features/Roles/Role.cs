@@ -19,7 +19,6 @@ namespace Exiled.API.Features.Roles
 
     using PlayerRoles;
     using PlayerRoles.PlayableScps.Scp049.Zombies;
-    using PlayerRoles.RoleAssign;
 
     using UnityEngine;
 
@@ -56,16 +55,6 @@ namespace Exiled.API.Features.Roles
 
             Base = baseRole;
         }
-
-        /// <summary>
-        /// Gets the next Scp to spawn according to NW logic.
-        /// </summary>
-        public static RoleTypeId NextScpSpawn => ScpSpawner.NextScp;
-
-        /// <summary>
-        /// Gets the next Human to spawn according to NW logic.
-        /// </summary>
-        public static RoleTypeId NextHumanSpawn => HumanSpawner.NextHumanRoleToSpawn;
 
         /// <summary>
         /// Gets the <see cref="Player"/> this role is referring to.

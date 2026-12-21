@@ -47,11 +47,13 @@ namespace Exiled.API.Features.Items
         internal override void ChangeOwner(Player oldOwner, Player newOwner)
         {
             // OnRemoved cancels whatever the old owner is using, so it must only run when the item really leaves a player's inventory.
-            bool leavesInventory = oldOwner != newOwner
-                && oldOwner != Server.Host
-                && oldOwner.Inventory.UserInventory.Items.ContainsKey(Serial);
+            if (oldOwner == newOwner)
+                return;
 
-            if (leavesInventory)
+            if (!oldOwner.Inventory.UserInventory.Items.ContainsKey(Serial))
+                return;
+
+            if (oldOwner != Server.Host)
                 Base.OnRemoved(null);
 
             Base.Owner = newOwner.ReferenceHub;

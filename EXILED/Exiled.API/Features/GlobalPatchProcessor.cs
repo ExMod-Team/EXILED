@@ -152,7 +152,9 @@ namespace Exiled.API.Features
                 if (string.IsNullOrEmpty(groupId) || patchGroup.GroupId != groupId)
                     continue;
 
+#pragma warning disable IDE0055
             Unpatch:
+#pragma warning restore IDE0055
                 bool hasMethodBody = methodBase.HasMethodBody();
                 if (hasMethodBody)
                 {
