@@ -98,11 +98,6 @@ namespace Exiled.API.Features.Items
         public static IEnumerable<Item> List => BaseToItem.Values;
 
         /// <summary>
-        /// Gets an array of all <see cref="ItemType"/>.
-        /// </summary>
-        public static IEnumerable<ItemType> AllItemTypes { get; } = EnumUtils<ItemType>.Values;
-
-        /// <summary>
         /// Gets or sets the unique serial number for the item.
         /// </summary>
         public ushort Serial
