@@ -693,21 +693,7 @@ namespace Exiled.API.Features.Doors
                         _ => DoorType.UnknownGate,
                     },
                     "Nuke Elevator Door" => DoorType.ElevatorNuke,
-                    not null when Base is Interactables.Interobjects.ElevatorDoor elevatorGroup => elevatorGroup?.Group switch
-                    {
-                        // "Cargo Elevator Door" is used by both the server room and the Gate B elevators, so only the group can tell them apart.
-                        ElevatorGroup.ServerRoom => DoorType.ElevatorServerRoom,
-                        ElevatorGroup.Scp914 => DoorType.ElevatorScp914,
-                        ElevatorGroup.Scp049 => DoorType.ElevatorScp049,
-                        ElevatorGroup.GateB => DoorType.ElevatorGateB,
-                        ElevatorGroup.GateA01 or ElevatorGroup.GateA02 => DoorType.ElevatorGateA,
-                        ElevatorGroup.LczA01 or ElevatorGroup.LczA02 => DoorType.ElevatorLczA,
-                        ElevatorGroup.LczB01 or ElevatorGroup.LczB02 => DoorType.ElevatorLczB,
-                        ElevatorGroup.LczC01 or ElevatorGroup.LczC02 => DoorType.ElevatorLczC,
-                        ElevatorGroup.SzMiniwaveSpawn01 or ElevatorGroup.SzMiniwaveSpawn02 or ElevatorGroup.SzMiniwaveSpawn03 or
-                        ElevatorGroup.SzMiniwaveSpawn04 or ElevatorGroup.SzMiniwaveSpawn05 => DoorType.ElevatorSurfaceMiniwaveSpawn,
-                        _ => DoorType.UnknownElevator,
-                    },
+                    not null when Base is Interactables.Interobjects.ElevatorDoor elevatorGroup => elevatorGroup?.Group.GetElevatorType().GetDoorType() ?? DoorType.UnknownDoor,
                     "Spawnable Unsecured Pryable GateDoor" => DoorType.SpawnableUnsecuredGate,
                     _ => DoorType.UnknownDoor,
                 };

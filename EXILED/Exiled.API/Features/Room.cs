@@ -559,6 +559,7 @@ namespace Exiled.API.Features
                 "HCZ_ChkpB" => RoomType.HczElevatorB,
                 "HCZ_ChkpC" => RoomType.HczElevatorC,
                 "HCZ_127" => RoomType.Hcz127,
+                "HCZ_953" => RoomType.Hcz953,
                 "HCZ_ServerRoom" => RoomType.HczServerRoom,
                 "HCZ_Intersection_Ramp" => RoomType.HczLoadingBay,
                 "EZ_GateA" => RoomType.EzGateA,

@@ -557,5 +557,8 @@ namespace Exiled.API.Enums
 
         [Prefab(2277050383, "Work Station")]
         WorkStation,
+
+        [Prefab(2126168180, "ElevatorChamber953")]
+        ElevatorChamber953,
     }
 }

@@ -259,6 +259,11 @@ namespace Exiled.API.Enums
         ElevatorScp049,
 
         /// <summary>
+        /// Represents the Elevator door for <see cref="ElevatorGroup.Scp953"/>.
+        /// </summary>
+        ElevatorScp953,
+
+        /// <summary>
         /// Represents the Elevator door for <see cref="ElevatorGroup.Scp914"/>.
         /// </summary>
         ElevatorScp914,

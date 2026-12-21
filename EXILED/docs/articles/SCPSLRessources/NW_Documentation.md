@@ -2000,6 +2000,7 @@ Last Update (15.0.0.0)
  [16] = SzMiniwaveSpawn03
  [17] = SzMiniwaveSpawn04
  [18] = SzMiniwaveSpawn05
+ [19] = Scp953
 ```
 
 </details>
@@ -4570,10 +4571,11 @@ Last Update (15.0.0.0)
  [42] = LczCheckpointC
  [43] = HczCheckpointC
  [44] = LczGreenhouse2
- [45] = SzGateA
- [46] = SzGateB
- [47] = SzCassie
- [48] = SzGarage
+ [45] = Hcz953
+ [46] = SzGateA
+ [47] = SzGateB
+ [48] = SzCassie
+ [49] = SzGarage
 ```
 
 </details>
