@@ -43,16 +43,6 @@ namespace Exiled.API.Features
         }
 
         /// <summary>
-        /// Gets the prefab's type.
-        /// </summary>
-        public static PrefabType PrefabType => PrefabType.GeneratorStructure;
-
-        /// <summary>
-        /// Gets the prefab's object.
-        /// </summary>
-        public static GameObject PrefabObject => PrefabHelper.PrefabToGameObject[PrefabType];
-
-        /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Generator"/> which contains all the <see cref="Generator"/> instances.
         /// </summary>
         public static IReadOnlyCollection<Generator> List => Scp079GeneratorToGenerator.Values;
@@ -247,14 +237,6 @@ namespace Exiled.API.Features
             get => Base._requiredPermission;
             set => Base._requiredPermission = value;
         }
-
-        /// <summary>
-        /// Spawns a <see cref="Generator"/>.
-        /// </summary>
-        /// <param name="position">The position to spawn it at.</param>
-        /// <param name="rotation">The rotation to spawn it as.</param>
-        /// <returns>The <see cref="Generator"/> that was spawned.</returns>
-        public static Scp079Generator Spawn(Vector3 position, Quaternion? rotation = null) => PrefabHelper.Spawn<Scp079Generator>(PrefabType, position, rotation ?? Quaternion.identity);
 
         /// <summary>
         /// Gets the <see cref="Generator"/> belonging to the <see cref="Scp079Generator"/>, if any.

@@ -407,10 +407,10 @@ namespace Exiled.API.Features.Doors
         /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Door"/> containing all doors present in the specified rooms.</returns>
         public static IEnumerable<Door> Get(IEnumerable<Room> rooms)
         {
-            HashSet<Door> result = new();
+            IEnumerable<Door> result = [];
 
             foreach (Room room in rooms)
-                result.AddRange(room.Doors);
+                result.Concat(room.Doors);
 
             return result;
         }
