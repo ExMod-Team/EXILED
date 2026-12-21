@@ -16,6 +16,8 @@ namespace Exiled.API.Features
     using Exiled.API.Features.Pools;
     using Exiled.API.Interfaces;
 
+    using Extensions;
+
     using Interactables.Interobjects;
     using Interactables.Interobjects.DoorUtils;
 
