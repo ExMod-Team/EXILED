@@ -2110,9 +2110,9 @@ namespace Exiled.API.Features
         /// Tries to get an items from a player's inventory.
         /// </summary>
         /// <param name="predicate">The predicate to satisfy.</param>
-        /// <param name="items">The <see cref="IEnumerable{T}"/> found.</param>
+        /// <param name="items">The <see cref="List{T}"/> found.</param>
         /// <returns><see langword="true"/> if the item is found, <see langword="false"/> otherwise.</returns>
-        public bool TryGetItems(Func<Item, bool> predicate, out IEnumerable<Item> items)
+        public bool TryGetItems(Func<Item, bool> predicate, out List<Item> items)
         {
             items = Items.Where(predicate).ToList();
 
