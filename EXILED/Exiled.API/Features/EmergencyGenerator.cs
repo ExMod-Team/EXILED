@@ -115,6 +115,16 @@ namespace Exiled.API.Features
         }
 
         /// <summary>
+        /// Gets a value indicating whether the generator is waiting for forced activation after the warhead detonated.
+        /// </summary>
+        public bool IsWarheadCountdown => Base._warheadCountdown;
+
+        /// <summary>
+        /// Gets a value indicating whether the generator has entered its forced countdown, disabling the lever.
+        /// </summary>
+        public bool IsForcedCountdown => Base._forcedCountdown;
+
+        /// <summary>
         /// Gets or sets a value indicating whether the emergencyGenerator is open.
         /// </summary>
         public bool IsOpen
@@ -166,6 +176,34 @@ namespace Exiled.API.Features
         {
             get => Base._totalDeactivationTime;
             set => Base._totalDeactivationTime = value;
+        }
+
+        /// <summary>
+        /// Gets or sets the delay in seconds before forced activation if SCP-079 was present when the warhead detonated.
+        /// </summary>
+        public float PostWarheadActivationTime
+        {
+            get => Base._postWarheadActivationTimeSeconds;
+            set => Base._postWarheadActivationTimeSeconds = value;
+        }
+
+        /// <summary>
+        /// Gets or sets the elapsed time in seconds on the timer for forced activation.
+        /// </summary>
+        public float PostWarheadTime
+        {
+            get => Base._postWarheadTime;
+            set => Base._postWarheadTime = value;
+        }
+
+        /// <summary>
+        /// Gets or sets the delay in seconds before reinforcements arrive when the generator engages.
+        /// The opposing wave is paused for the same duration.
+        /// </summary>
+        public float WaveRespawnTime
+        {
+            get => Base._waveRespawnTime;
+            set => Base._waveRespawnTime = value;
         }
 
         /// <summary>
@@ -306,6 +344,14 @@ namespace Exiled.API.Features
             emergencyGenerators = Get(predicate);
             return emergencyGenerators.Any();
         }
+
+        /// <summary>
+        /// Checks whether the player's team and the generator's state allow the player to flip the lever.
+        /// </summary>
+        /// <remarks>The game checks the panel and interaction cooldown separately.</remarks>
+        /// <param name="player">The player attempting to flip the lever.</param>
+        /// <returns><see langword="true"/> if the player can start or stop the countdown.</returns>
+        public bool CanSwitch(Player player) => Base.CanSwitch(player.ReferenceHub);
 
         /// <summary>
         /// Denies the unlock.
