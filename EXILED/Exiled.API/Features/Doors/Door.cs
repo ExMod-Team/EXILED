@@ -58,7 +58,7 @@ namespace Exiled.API.Features.Doors
             }
 
             Type = GetDoorType();
-            if (Base != null && Type is DoorType.UnknownDoor or DoorType.UnknownGate or DoorType.UnknownElevator)
+            if (Base != null && Type.IsUnknown())
                 Log.Warn($"[DoorType] Type: {Type} Room: {Room?.Type ?? RoomType.Unknown} Name: {Name} GameObjectName: {GameObject.name}");
         }
 
@@ -675,7 +675,12 @@ namespace Exiled.API.Features.Doors
                     "Prison BreakableDoor" => DoorType.PrisonDoor,
                     "914 Door" => DoorType.Scp914Door,
                     "EZ PortallessBreakableDoor" => DoorType.ServerRoomCloset,
-                    "Keycard BreakableDoor" => DoorType.Lcz914Up,
+                    "Keycard BreakableDoor" => Room?.Type switch
+                    {
+                        RoomType.Lcz914 => DoorType.Lcz914Up,
+                        RoomType.Hcz953 => DoorType.Hcz953,
+                        _ => DoorType.UnknownDoor,
+                    },
                     "EZ Keycard BreakableDoor" => Room?.Type switch
                     {
                         RoomType.Lcz914 => DoorType.Lcz914Down,
@@ -729,7 +734,12 @@ namespace Exiled.API.Features.Doors
                 "LCZ_ARMORY" => DoorType.LczArmory,
                 "SURFACE_NUKE" => DoorType.NukeSurface,
                 "HCZ_ARMORY" => DoorType.HczArmory,
-                "096" => DoorType.Scp096,
+                "096" => Room?.Type switch
+                {
+                    RoomType.HczEzCheckpointA => DoorType.Scp096,
+                    RoomType.Hcz953 => DoorType.Scp953,
+                    _ => DoorType.UnknownDoor,
+                },
                 "049_ARMORY" => DoorType.Scp049Armory,
                 "079_ARMORY" => DoorType.Scp079Armory,
                 "GATE_A" => DoorType.GateA,

@@ -442,5 +442,15 @@ namespace Exiled.API.Enums
         /// Represents Door.
         /// </summary>
         EzGateBHallway,
+
+        /// <summary>
+        /// Represents the 953 Containement door.
+        /// </summary>
+        Scp953,
+
+        /// <summary>
+        /// Represents the 953 Room door.
+        /// </summary>
+        Hcz953,
     }
 }
