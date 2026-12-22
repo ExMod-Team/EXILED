@@ -44,7 +44,7 @@ namespace Exiled.API.Features.Core.UserSettings
         {
             Base = settingBase;
 
-            if (OriginalDefinition != null && OriginalDefinition.Is(out ButtonSetting setting))
+            if (OriginalDefinition is ButtonSetting setting)
             {
                 Text = setting.Text;
                 HoldTime = setting.HoldTime;

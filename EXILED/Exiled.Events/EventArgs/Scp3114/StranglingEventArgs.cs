@@ -30,7 +30,7 @@ namespace Exiled.Events.EventArgs.Scp3114
         public StranglingEventArgs(ReferenceHub hub, ReferenceHub target)
         {
             Player = Player.Get(hub);
-            Scp3114 = Player.Role.As<Scp3114Role>();
+            Scp3114 = Player.Role as Scp3114Role;
             Target = Player.Get(target);
         }
 

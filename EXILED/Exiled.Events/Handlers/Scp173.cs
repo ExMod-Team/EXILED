@@ -78,7 +78,7 @@ namespace Exiled.Events.Handlers
 
             API.Features.Player player = API.Features.Player.Get(ev.Player.ReferenceHub);
 
-            PlacingTantrumEventArgs exiledEv = new(player, player.Role.As<Scp173Role>().TantrumAbility.Cooldown, ev.IsAllowed);
+            PlacingTantrumEventArgs exiledEv = new(player, (player.Role as Scp173Role)!.TantrumAbility.Cooldown, ev.IsAllowed);
             PlacingTantrum.InvokeSafely(exiledEv);
 
             ev.IsAllowed = exiledEv.IsAllowed;

@@ -27,7 +27,7 @@ namespace Exiled.Events.EventArgs.Scp1507
         public ScreamingEventArgs(Player player, bool isAllowed = true)
         {
             Player = player;
-            Scp1507 = player.Role.As<Scp1507Role>();
+            Scp1507 = player.Role as Scp1507Role;
             IsAllowed = isAllowed;
         }
 

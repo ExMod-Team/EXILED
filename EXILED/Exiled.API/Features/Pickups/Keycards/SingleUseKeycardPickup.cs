@@ -65,7 +65,7 @@ namespace Exiled.API.Features.Pickups.Keycards
         internal override void ReadItemInfo(Item item)
         {
             base.ReadItemInfo(item);
-            if (item.Is(out SingleUseKeycard singleUseKeycardItem))
+            if (item is SingleUseKeycard singleUseKeycardItem)
             {
                 Uses = singleUseKeycardItem.Uses;
                 TimeToDestroy = singleUseKeycardItem.TimeToDestroy;

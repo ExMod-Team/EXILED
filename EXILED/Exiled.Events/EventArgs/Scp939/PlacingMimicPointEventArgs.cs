@@ -27,7 +27,7 @@ namespace Exiled.Events.EventArgs.Scp939
         public PlacingMimicPointEventArgs(Player player, RelativePosition position, bool isAllowed = true)
         {
             Player = player;
-            Scp939 = player.Role.As<Scp939Role>();
+            Scp939 = player.Role as Scp939Role;
             Position = position;
             IsAllowed = isAllowed;
         }

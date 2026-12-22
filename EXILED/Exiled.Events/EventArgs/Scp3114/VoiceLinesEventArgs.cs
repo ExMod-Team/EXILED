@@ -30,7 +30,7 @@ namespace Exiled.Events.EventArgs.Scp3114
         {
             Scp3114VoiceLines = scp3114VoiceLines;
             Player = Player.Get(scp3114VoiceLines.Owner);
-            Scp3114 = Player.Role.As<Scp3114Role>();
+            Scp3114 = Player.Role as Scp3114Role;
             VoiceLine = voiceLineDefinition;
             ClipId = clipId;
             IsAllowed = isAllowed;

@@ -25,7 +25,7 @@ namespace Exiled.Events.EventArgs.Scp096
         public CalmingDownEventArgs(Player player, bool shouldClearEnragedTimeLeft, bool isAllowed = true)
         {
             Player = player;
-            Scp096 = player.Role.As<Scp096Role>();
+            Scp096 = player.Role as Scp096Role;
             ShouldClearEnragedTimeLeft = shouldClearEnragedTimeLeft;
             IsAllowed = isAllowed;
         }

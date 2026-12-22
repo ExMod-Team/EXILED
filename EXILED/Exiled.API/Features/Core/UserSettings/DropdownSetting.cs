@@ -58,7 +58,7 @@ namespace Exiled.API.Features.Core.UserSettings
         {
             Base = settingBase;
 
-            if (OriginalDefinition != null && OriginalDefinition.Is(out DropdownSetting dropdown))
+            if (OriginalDefinition is DropdownSetting dropdown)
             {
                 Options = dropdown.Options;
             }

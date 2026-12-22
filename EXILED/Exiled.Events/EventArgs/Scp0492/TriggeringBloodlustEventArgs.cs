@@ -25,7 +25,7 @@ namespace Exiled.Events.EventArgs.Scp0492
         {
             Target = player;
             Player = scp0492;
-            Scp0492 = Player.Role.As<Scp0492Role>();
+            Scp0492 = Player.Role as Scp0492Role;
         }
 
         /// <summary>

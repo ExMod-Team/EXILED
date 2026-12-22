@@ -9,8 +9,6 @@ namespace Exiled.API.Features.DamageHandlers
 {
     using Items;
 
-    using PlayerStatsSystem;
-
     using BaseFirearmHandler = PlayerStatsSystem.FirearmDamageHandler;
     using BaseHandler = PlayerStatsSystem.DamageHandlerBase;
 
@@ -41,28 +39,22 @@ namespace Exiled.API.Features.DamageHandlers
         /// </summary>
         public HitboxType Hitbox
         {
-            get => As<BaseFirearmHandler>().Hitbox;
-            set => As<BaseFirearmHandler>().Hitbox = value;
+            get => (Base as BaseFirearmHandler)!.Hitbox;
+            set => (Base as BaseFirearmHandler)!.Hitbox = value;
         }
 
         /// <summary>
         /// Gets the penetration.
         /// </summary>
-        public float Penetration => As<BaseFirearmHandler>()._penetration;
+        public float Penetration => (Base as BaseFirearmHandler)!._penetration;
 
         /// <summary>
         /// Gets a value indicating whether the human hitboxes should be used.
         /// </summary>
-        public bool UseHumanHitboxes => As<BaseFirearmHandler>()._useHumanHitboxes;
+        public bool UseHumanHitboxes => (Base as BaseFirearmHandler)!._useHumanHitboxes;
 
         /// <inheritdoc/>
-        public override void ProcessDamage(Player player)
-        {
-            if (Is(out BaseFirearmHandler firearmHandler))
-                firearmHandler.ProcessDamage(player.ReferenceHub);
-            else if (Is(out MicroHidDamageHandler microHidHandler))
-                microHidHandler.ProcessDamage(player.ReferenceHub);
-        }
+        public override void ProcessDamage(Player player) => (Base as BaseFirearmHandler)!.ProcessDamage(player.ReferenceHub);
 
         /// <inheritdoc/>
         public override string ToString() => $"{Target} {Damage} ({Type}) {(Attacker is not null ? Attacker.Nickname : "No one")} {(Item is not null ? Item.ToString() : "No item")}";

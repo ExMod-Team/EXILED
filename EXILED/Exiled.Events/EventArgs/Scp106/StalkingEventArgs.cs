@@ -27,7 +27,7 @@ namespace Exiled.Events.EventArgs.Scp106
         public StalkingEventArgs(Player player)
         {
             Player = player;
-            Scp106 = player.Role.As<Scp106Role>();
+            Scp106 = player.Role as Scp106Role;
             IsAllowed = true;
             MinimumVigor = Scp106StalkAbility.MinVigorToSubmerge;
         }

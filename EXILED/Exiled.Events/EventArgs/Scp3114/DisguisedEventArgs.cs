@@ -30,7 +30,7 @@ namespace Exiled.Events.EventArgs.Scp3114
         public DisguisedEventArgs(Player player, Ragdoll ragdoll)
         {
             Player = player;
-            Scp3114 = Player.Role.As<Scp3114Role>();
+            Scp3114 = Player.Role as Scp3114Role;
             Ragdoll = ragdoll;
         }
 

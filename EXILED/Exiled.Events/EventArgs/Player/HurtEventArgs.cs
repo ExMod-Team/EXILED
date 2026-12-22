@@ -38,7 +38,7 @@ namespace Exiled.Events.EventArgs.Player
             DamageHandler = new CustomDamageHandler(Player, damageHandler);
             HandlerOutput = handlerOutput;
 
-            Attacker = DamageHandler.BaseIs(out CustomAttackerHandler attackerDamageHandler)
+            Attacker = DamageHandler is CustomAttackerHandler attackerDamageHandler
                 ? attackerDamageHandler.Attacker
                 : damageHandler switch { GenericDamageHandler genericDamageHandler => Player.Get(genericDamageHandler.Attacker), _ => null };
         }
