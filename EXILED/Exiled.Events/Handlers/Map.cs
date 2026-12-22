@@ -59,6 +59,11 @@ namespace Exiled.Events.Handlers
         public static Event<GeneratorActivatingEventArgs> GeneratorActivating { get; set; } = new();
 
         /// <summary>
+        /// Invoked before an emergency generator enters its forced countdown after the warhead detonates.
+        /// </summary>
+        public static Event<EmergencyGeneratorForceActivatingEventArgs> EmergencyGeneratorForceActivating { get; set; } = new();
+
+        /// <summary>
         /// Invoked before an emergency generator engages at the end of its countdown.
         /// </summary>
         public static Event<EmergencyGeneratorActivatingEventArgs> EmergencyGeneratorActivating { get; set; } = new();
@@ -219,6 +224,12 @@ namespace Exiled.Events.Handlers
             // On an EXILED deny, restart the lever delay as the removed EXILED patch did; otherwise the game would raise this every frame.
             generator._leverStopwatch.Restart();
         }
+
+        /// <summary>
+        /// Called before an emergency generator enters its forced countdown.
+        /// </summary>
+        /// <param name="ev">The <see cref="EmergencyGeneratorForceActivatingEventArgs"/> instance.</param>
+        public static void OnEmergencyGeneratorForceActivating(EmergencyGeneratorForceActivatingEventArgs ev) => EmergencyGeneratorForceActivating.InvokeSafely(ev);
 
         /// <summary>
         /// Called before an emergency generator engages at the end of its countdown.
