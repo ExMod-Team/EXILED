@@ -1725,26 +1725,6 @@ namespace Exiled.API.Features
         public bool GrantWhitelist(bool isPermanent) => AddToWhitelist(UserId, isPermanent);
 
         /// <summary>
-        /// Adds a component to the player.
-        /// </summary>
-        /// <typeparam name="T">The component type to add.</typeparam>
-        public void AddComponent<T>()
-            where T : Component
-            => GameObject.AddComponent<T>();
-
-        /// <summary>
-        /// Removes a component from a player.
-        /// </summary>
-        /// <typeparam name="T">The component type to remove.</typeparam>
-        public void RemoveComponent<T>()
-            where T : Component
-        {
-            Component component = GameObject.GetComponent<T>();
-            if (component != null)
-                UnityEngine.Object.Destroy(component);
-        }
-
-        /// <summary>
         /// Tries to add <see cref="RoleTypeId"/> to FriendlyFire rules.
         /// </summary>
         /// <param name="roleToAdd"> Role to add. </param>
@@ -2116,7 +2096,7 @@ namespace Exiled.API.Features
         {
             items = Items.Where(predicate).ToList();
 
-            return items.Count() != 0;
+            return items.Count != 0;
         }
 
         /// <summary>

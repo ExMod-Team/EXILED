@@ -404,13 +404,13 @@ namespace Exiled.API.Features.Doors
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Door"/> containing all doors present in the specified rooms.
         /// </summary>
         /// <param name="rooms">The rooms to retrieve the doors from.</param>
-        /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Door"/> containing all doors present in the specified rooms.</returns>
-        public static IEnumerable<Door> Get(IEnumerable<Room> rooms)
+        /// <returns>A <see cref="List{T}"/> of <see cref="Door"/> containing all doors present in the specified rooms.</returns>
+        public static List<Door> Get(IEnumerable<Room> rooms)
         {
-            IEnumerable<Door> result = [];
+            List<Door> result = [];
 
             foreach (Room room in rooms)
-                result.Concat(room.Doors);
+                result.AddRange(room.Doors);
 
             return result;
         }
