@@ -59,6 +59,16 @@ namespace Exiled.Events.Handlers
         public static Event<GeneratorActivatingEventArgs> GeneratorActivating { get; set; } = new();
 
         /// <summary>
+        /// Invoked before an emergency generator engages at the end of its countdown.
+        /// </summary>
+        public static Event<EmergencyGeneratorActivatingEventArgs> EmergencyGeneratorActivating { get; set; } = new();
+
+        /// <summary>
+        /// Invoked after an emergency generator has engaged.
+        /// </summary>
+        public static Event<EmergencyGeneratorActivatedEventArgs> EmergencyGeneratorActivated { get; set; } = new();
+
+        /// <summary>
         /// Invoked before decontaminating the light containment zone.
         /// </summary>
         public static Event<DecontaminatingEventArgs> Decontaminating { get; set; } = new();
@@ -193,7 +203,6 @@ namespace Exiled.Events.Handlers
         /// <param name="ev">The <see cref="LabApi.Events.Arguments.ServerEvents.GeneratorActivatingEventArgs"/> instance.</param>
         public static void OnGeneratorActivating(LabApi.Events.Arguments.ServerEvents.GeneratorActivatingEventArgs ev)
         {
-            // EXILED only wraps SCP-079 generators; emergency generators do not raise this event.
             // The old patch sat in the Engaged setter, which the game only reaches after LabAPI allowed. A LabAPI deny does not
             // restart the lever delay, so the game raises this again every frame; skipping it keeps EXILED handlers from seeing that.
             if (!GeneratorActivating.Patched || !ev.IsAllowed || ev.Generator.Base is not Scp079Generator generator)
@@ -209,6 +218,37 @@ namespace Exiled.Events.Handlers
 
             // On an EXILED deny, restart the lever delay as the removed EXILED patch did; otherwise the game would raise this every frame.
             generator._leverStopwatch.Restart();
+        }
+
+        /// <summary>
+        /// Called before an emergency generator engages at the end of its countdown.
+        /// </summary>
+        /// <param name="ev">The <see cref="LabApi.Events.Arguments.ServerEvents.GeneratorActivatingEventArgs"/> instance.</param>
+        public static void OnEmergencyGeneratorActivating(LabApi.Events.Arguments.ServerEvents.GeneratorActivatingEventArgs ev)
+        {
+            if (!EmergencyGeneratorActivating.Patched || !ev.IsAllowed || ev.Generator.Base is not EmergencyGenerator generator)
+                return;
+
+            EmergencyGeneratorActivatingEventArgs exiledEv = new(API.Features.EmergencyGenerator.Get(generator));
+            EmergencyGeneratorActivating.InvokeSafely(exiledEv);
+
+            if (exiledEv.IsAllowed)
+                return;
+
+            ev.IsAllowed = false;
+            generator._leverStopwatch.Restart();
+        }
+
+        /// <summary>
+        /// Called after an emergency generator has engaged.
+        /// </summary>
+        /// <param name="ev">The <see cref="GeneratorActivatedEventArgs"/> instance.</param>
+        public static void OnEmergencyGeneratorActivated(GeneratorActivatedEventArgs ev)
+        {
+            if (!EmergencyGeneratorActivated.Patched || ev.Generator.Base is not EmergencyGenerator generator)
+                return;
+
+            EmergencyGeneratorActivated.InvokeSafely(new EmergencyGeneratorActivatedEventArgs(API.Features.EmergencyGenerator.Get(generator)));
         }
 
         /// <summary>

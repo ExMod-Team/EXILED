@@ -435,6 +435,26 @@ namespace Exiled.Events.Handlers
         public static Event<StoppingGeneratorEventArgs> StoppingGenerator { get; set; } = new();
 
         /// <summary>
+        /// Invoked before a player opens an emergency generator panel.
+        /// </summary>
+        public static Event<OpeningEmergencyGeneratorEventArgs> OpeningEmergencyGenerator { get; set; } = new();
+
+        /// <summary>
+        /// Invoked before a player closes an emergency generator panel.
+        /// </summary>
+        public static Event<ClosingEmergencyGeneratorEventArgs> ClosingEmergencyGenerator { get; set; } = new();
+
+        /// <summary>
+        /// Invoked before a player starts an emergency generator with the lever.
+        /// </summary>
+        public static Event<ActivatingEmergencyGeneratorEventArgs> ActivatingEmergencyGenerator { get; set; } = new();
+
+        /// <summary>
+        /// Invoked before a player stops an emergency generator with the lever.
+        /// </summary>
+        public static Event<StoppingEmergencyGeneratorEventArgs> StoppingEmergencyGenerator { get; set; } = new();
+
+        /// <summary>
         /// Invoked before a <see cref="API.Features.Player"/> receives a status effect.
         /// </summary>
         public static Event<ReceivingEffectEventArgs> ReceivingEffect { get; set; } = new();
@@ -1754,7 +1774,6 @@ namespace Exiled.Events.Handlers
         /// <param name="ev">The <see cref="PlayerUnlockingGeneratorEventArgs"/> instance.</param>
         public static void OnUnlockingGenerator(PlayerUnlockingGeneratorEventArgs ev)
         {
-            // LabAPI also fires for the emergency generator, which EXILED's generator wrapper does not cover.
             if (!UnlockingGenerator.Patched || ev.Generator?.Base is not Scp079Generator generator)
                 return;
 
@@ -1770,7 +1789,6 @@ namespace Exiled.Events.Handlers
         /// <param name="ev">The <see cref="PlayerOpeningGeneratorEventArgs"/> instance.</param>
         public static void OnOpeningGenerator(PlayerOpeningGeneratorEventArgs ev)
         {
-            // LabAPI also fires for the emergency generator, which EXILED's generator wrapper does not cover.
             if (!OpeningGenerator.Patched || ev.Generator?.Base is not Scp079Generator generator)
                 return;
 
@@ -1786,7 +1804,6 @@ namespace Exiled.Events.Handlers
         /// <param name="ev">The <see cref="PlayerClosingGeneratorEventArgs"/> instance.</param>
         public static void OnClosingGenerator(PlayerClosingGeneratorEventArgs ev)
         {
-            // LabAPI also fires for the emergency generator, which EXILED's generator wrapper does not cover.
             if (!ClosingGenerator.Patched || ev.Generator?.Base is not Scp079Generator generator)
                 return;
 
@@ -1802,7 +1819,6 @@ namespace Exiled.Events.Handlers
         /// <param name="ev">The <see cref="PlayerActivatingGeneratorEventArgs"/> instance.</param>
         public static void OnActivatingGenerator(PlayerActivatingGeneratorEventArgs ev)
         {
-            // LabAPI also fires for the emergency generator, which EXILED's generator wrapper does not cover.
             if (!ActivatingGenerator.Patched || ev.Generator?.Base is not Scp079Generator generator)
                 return;
 
@@ -1818,12 +1834,71 @@ namespace Exiled.Events.Handlers
         /// <param name="ev">The <see cref="PlayerDeactivatingGeneratorEventArgs"/> instance.</param>
         public static void OnStoppingGenerator(PlayerDeactivatingGeneratorEventArgs ev)
         {
-            // LabAPI also fires for the emergency generator, which EXILED's generator wrapper does not cover.
             if (!StoppingGenerator.Patched || ev.Generator?.Base is not Scp079Generator generator)
                 return;
 
             StoppingGeneratorEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), generator) { IsAllowed = ev.IsAllowed };
             StoppingGenerator.InvokeSafely(exiledEv);
+
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
+
+        /// <summary>
+        /// Called before a player opens an emergency generator panel.
+        /// </summary>
+        /// <param name="ev">The <see cref="PlayerOpeningGeneratorEventArgs"/> instance.</param>
+        public static void OnOpeningEmergencyGenerator(PlayerOpeningGeneratorEventArgs ev)
+        {
+            if (!OpeningEmergencyGenerator.Patched || ev.Generator?.Base is not EmergencyGenerator generator)
+                return;
+
+            OpeningEmergencyGeneratorEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), API.Features.EmergencyGenerator.Get(generator), ev.IsAllowed);
+            OpeningEmergencyGenerator.InvokeSafely(exiledEv);
+
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
+
+        /// <summary>
+        /// Called before a player closes an emergency generator panel.
+        /// </summary>
+        /// <param name="ev">The <see cref="PlayerClosingGeneratorEventArgs"/> instance.</param>
+        public static void OnClosingEmergencyGenerator(PlayerClosingGeneratorEventArgs ev)
+        {
+            if (!ClosingEmergencyGenerator.Patched || ev.Generator?.Base is not EmergencyGenerator generator)
+                return;
+
+            ClosingEmergencyGeneratorEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), API.Features.EmergencyGenerator.Get(generator), ev.IsAllowed);
+            ClosingEmergencyGenerator.InvokeSafely(exiledEv);
+
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
+
+        /// <summary>
+        /// Called before a player starts an emergency generator with the lever.
+        /// </summary>
+        /// <param name="ev">The <see cref="PlayerActivatingGeneratorEventArgs"/> instance.</param>
+        public static void OnActivatingEmergencyGenerator(PlayerActivatingGeneratorEventArgs ev)
+        {
+            if (!ActivatingEmergencyGenerator.Patched || ev.Generator?.Base is not EmergencyGenerator generator)
+                return;
+
+            ActivatingEmergencyGeneratorEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), API.Features.EmergencyGenerator.Get(generator), ev.IsAllowed);
+            ActivatingEmergencyGenerator.InvokeSafely(exiledEv);
+
+            ev.IsAllowed = exiledEv.IsAllowed;
+        }
+
+        /// <summary>
+        /// Called before a player stops an emergency generator with the lever.
+        /// </summary>
+        /// <param name="ev">The <see cref="PlayerDeactivatingGeneratorEventArgs"/> instance.</param>
+        public static void OnStoppingEmergencyGenerator(PlayerDeactivatingGeneratorEventArgs ev)
+        {
+            if (!StoppingEmergencyGenerator.Patched || ev.Generator?.Base is not EmergencyGenerator generator)
+                return;
+
+            StoppingEmergencyGeneratorEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), API.Features.EmergencyGenerator.Get(generator), ev.IsAllowed);
+            StoppingEmergencyGenerator.InvokeSafely(exiledEv);
 
             ev.IsAllowed = exiledEv.IsAllowed;
         }

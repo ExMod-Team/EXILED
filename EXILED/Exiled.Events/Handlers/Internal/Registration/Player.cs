@@ -59,6 +59,10 @@ namespace Exiled.Events.Handlers.Internal.Registration
             PlayerEvents.OpeningGenerator += Handlers.Player.OnOpeningGenerator;
             PlayerEvents.DeactivatingGenerator += Handlers.Player.OnStoppingGenerator;
             PlayerEvents.UnlockingGenerator += Handlers.Player.OnUnlockingGenerator;
+            PlayerEvents.OpeningGenerator += Handlers.Player.OnOpeningEmergencyGenerator;
+            PlayerEvents.ClosingGenerator += Handlers.Player.OnClosingEmergencyGenerator;
+            PlayerEvents.ActivatingGenerator += Handlers.Player.OnActivatingEmergencyGenerator;
+            PlayerEvents.DeactivatingGenerator += Handlers.Player.OnStoppingEmergencyGenerator;
             PlayerEvents.UsingItem += Handlers.Player.OnUsingItem;
             PlayerEvents.CancellingUsingItem += Handlers.Player.OnCancellingItemUse;
             PlayerEvents.CancelledUsingItem += Handlers.Player.OnCancelledItemUse;
@@ -125,6 +129,10 @@ namespace Exiled.Events.Handlers.Internal.Registration
             PlayerEvents.OpeningGenerator -= Handlers.Player.OnOpeningGenerator;
             PlayerEvents.DeactivatingGenerator -= Handlers.Player.OnStoppingGenerator;
             PlayerEvents.UnlockingGenerator -= Handlers.Player.OnUnlockingGenerator;
+            PlayerEvents.OpeningGenerator -= Handlers.Player.OnOpeningEmergencyGenerator;
+            PlayerEvents.ClosingGenerator -= Handlers.Player.OnClosingEmergencyGenerator;
+            PlayerEvents.ActivatingGenerator -= Handlers.Player.OnActivatingEmergencyGenerator;
+            PlayerEvents.DeactivatingGenerator -= Handlers.Player.OnStoppingEmergencyGenerator;
             PlayerEvents.UsingItem -= Handlers.Player.OnUsingItem;
             PlayerEvents.CancellingUsingItem -= Handlers.Player.OnCancellingItemUse;
             PlayerEvents.CancelledUsingItem -= Handlers.Player.OnCancelledItemUse;
