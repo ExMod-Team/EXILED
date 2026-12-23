@@ -18,12 +18,12 @@ namespace Exiled.Events.Handlers.Internal
         /// Called after a RoomLightController is spawned. Hooked to <see cref="RoomLightController.OnAdded"/>.
         /// </summary>
         /// <param name="roomlightController">The spawned RoomLightController.</param>
-        public static void OnSpawnedRagdoll(RoomLightController roomlightController) => LightController.Get(roomlightController);
+        public static void OnSpawnedLightController(RoomLightController roomlightController) => LightController.Get(roomlightController);
 
         /// <summary>
         /// Called before a RoomLightController is destroyed. Hooked to <see cref="RoomLightController.OnRemoved"/>.
         /// </summary>
         /// <param name="roomLightController">The destroyed RoomLightController.</param>
-        public static void OnRemovedRagdoll(RoomLightController roomLightController) => LightController.RoomLightControllerToLightController.Remove(roomLightController);
+        public static void OnRemovedLightController(RoomLightController roomLightController) => LightController.RoomLightControllerToLightController.Remove(roomLightController);
     }
 }

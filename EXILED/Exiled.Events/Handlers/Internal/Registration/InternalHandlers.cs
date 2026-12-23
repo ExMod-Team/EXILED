@@ -55,6 +55,8 @@ namespace Exiled.Events.Handlers.Internal.Registration
             // API caches
             RagdollManager.OnRagdollSpawned += RagdollList.OnSpawnedRagdoll;
             RagdollManager.OnRagdollRemoved += RagdollList.OnRemovedRagdoll;
+            RoomLightController.OnAdded += LightControllersList.OnSpawnedLightController;
+            RoomLightController.OnRemoved += LightControllersList.OnRemovedLightController;
             ItemPickupBase.OnPickupAdded += PickupEvent.OnSpawnedPickup;
             ItemPickupBase.OnPickupDestroyed += PickupEvent.OnRemovedPickup;
             AdminToyBase.OnAdded += AdminToyList.OnAddedAdminToys;
