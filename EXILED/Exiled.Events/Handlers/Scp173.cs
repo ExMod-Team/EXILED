@@ -9,6 +9,8 @@ namespace Exiled.Events.Handlers
 {
 #pragma warning disable SA1623 // Property summary documentation should match accessors
 
+    using System;
+
     using Exiled.API.Features.Roles;
     using Exiled.Events.EventArgs.Scp173;
     using Exiled.Events.Features;
@@ -78,7 +80,7 @@ namespace Exiled.Events.Handlers
 
             API.Features.Player player = API.Features.Player.Get(ev.Player.ReferenceHub);
 
-            PlacingTantrumEventArgs exiledEv = new(player, (player.Role as Scp173Role)!.TantrumAbility.Cooldown, ev.IsAllowed);
+            PlacingTantrumEventArgs exiledEv = new(player, player.Role is not Scp173Role role ? throw new InvalidOperationException() : role.TantrumAbility.Cooldown, ev.IsAllowed);
             PlacingTantrum.InvokeSafely(exiledEv);
 
             ev.IsAllowed = exiledEv.IsAllowed;

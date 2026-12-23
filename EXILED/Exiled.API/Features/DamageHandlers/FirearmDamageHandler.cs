@@ -7,6 +7,8 @@
 
 namespace Exiled.API.Features.DamageHandlers
 {
+    using System;
+
     using Items;
 
     using BaseFirearmHandler = PlayerStatsSystem.FirearmDamageHandler;
@@ -39,22 +41,34 @@ namespace Exiled.API.Features.DamageHandlers
         /// </summary>
         public HitboxType Hitbox
         {
-            get => (Base as BaseFirearmHandler)!.Hitbox;
-            set => (Base as BaseFirearmHandler)!.Hitbox = value;
+            get => Base is not BaseFirearmHandler firearmDamageHandler ? throw new InvalidOperationException() : firearmDamageHandler.Hitbox;
+            set
+            {
+                if (Base is not BaseFirearmHandler firearmDamageHandler)
+                    throw new InvalidOperationException();
+
+                firearmDamageHandler.Hitbox = value;
+            }
         }
 
         /// <summary>
         /// Gets the penetration.
         /// </summary>
-        public float Penetration => (Base as BaseFirearmHandler)!._penetration;
+        public float Penetration => Base is not BaseFirearmHandler firearmDamageHandler ? throw new InvalidOperationException() : firearmDamageHandler._penetration;
 
         /// <summary>
         /// Gets a value indicating whether the human hitboxes should be used.
         /// </summary>
-        public bool UseHumanHitboxes => (Base as BaseFirearmHandler)!._useHumanHitboxes;
+        public bool UseHumanHitboxes => Base is not BaseFirearmHandler firearmDamageHandler ? throw new InvalidOperationException() : firearmDamageHandler._useHumanHitboxes;
 
         /// <inheritdoc/>
-        public override void ProcessDamage(Player player) => (Base as BaseFirearmHandler)!.ProcessDamage(player.ReferenceHub);
+        public override void ProcessDamage(Player player)
+        {
+            if (Base is not BaseFirearmHandler firearmDamageHandler)
+                throw new InvalidOperationException();
+
+            firearmDamageHandler.ProcessDamage(player.ReferenceHub);
+        }
 
         /// <inheritdoc/>
         public override string ToString() => $"{Target} {Damage} ({Type}) {(Attacker is not null ? Attacker.Nickname : "No one")} {(Item is not null ? Item.ToString() : "No item")}";
