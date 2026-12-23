@@ -1789,13 +1789,29 @@ namespace Exiled.Events.Handlers
         /// <param name="ev">The <see cref="PlayerOpeningGeneratorEventArgs"/> instance.</param>
         public static void OnOpeningGenerator(PlayerOpeningGeneratorEventArgs ev)
         {
-            if (!OpeningGenerator.Patched || ev.Generator?.Base is not Scp079Generator generator)
-                return;
+            switch (ev.Generator?.Base)
+            {
+                case Scp079Generator generator when OpeningGenerator.Patched:
+                    OpeningGeneratorEventArgs generatorEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), generator)
+                    {
+                        IsAllowed = ev.IsAllowed,
+                    };
 
-            OpeningGeneratorEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), generator) { IsAllowed = ev.IsAllowed };
-            OpeningGenerator.InvokeSafely(exiledEv);
+                    OpeningGenerator.InvokeSafely(generatorEv);
 
-            ev.IsAllowed = exiledEv.IsAllowed;
+                    ev.IsAllowed = generatorEv.IsAllowed;
+                    break;
+
+                case EmergencyGenerator emergencyGenerator when OpeningEmergencyGenerator.Patched:
+                    OpeningEmergencyGeneratorEventArgs emergencyEv = new(
+                        API.Features.Player.Get(ev.Player.ReferenceHub),
+                        API.Features.EmergencyGenerator.Get(emergencyGenerator),
+                        ev.IsAllowed);
+                    OpeningEmergencyGenerator.InvokeSafely(emergencyEv);
+
+                    ev.IsAllowed = emergencyEv.IsAllowed;
+                    break;
+            }
         }
 
         /// <summary>
@@ -1804,13 +1820,29 @@ namespace Exiled.Events.Handlers
         /// <param name="ev">The <see cref="PlayerClosingGeneratorEventArgs"/> instance.</param>
         public static void OnClosingGenerator(PlayerClosingGeneratorEventArgs ev)
         {
-            if (!ClosingGenerator.Patched || ev.Generator?.Base is not Scp079Generator generator)
-                return;
+            switch (ev.Generator?.Base)
+            {
+                case Scp079Generator generator when ClosingGenerator.Patched:
+                    ClosingGeneratorEventArgs generatorEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), generator)
+                    {
+                        IsAllowed = ev.IsAllowed,
+                    };
 
-            ClosingGeneratorEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), generator) { IsAllowed = ev.IsAllowed };
-            ClosingGenerator.InvokeSafely(exiledEv);
+                    ClosingGenerator.InvokeSafely(generatorEv);
 
-            ev.IsAllowed = exiledEv.IsAllowed;
+                    ev.IsAllowed = generatorEv.IsAllowed;
+                    break;
+
+                case EmergencyGenerator emergencyGenerator when ClosingEmergencyGenerator.Patched:
+                    ClosingEmergencyGeneratorEventArgs emergencyEv = new(
+                        API.Features.Player.Get(ev.Player.ReferenceHub),
+                        API.Features.EmergencyGenerator.Get(emergencyGenerator),
+                        ev.IsAllowed);
+                    ClosingEmergencyGenerator.InvokeSafely(emergencyEv);
+
+                    ev.IsAllowed = emergencyEv.IsAllowed;
+                    break;
+            }
         }
 
         /// <summary>
@@ -1819,13 +1851,29 @@ namespace Exiled.Events.Handlers
         /// <param name="ev">The <see cref="PlayerActivatingGeneratorEventArgs"/> instance.</param>
         public static void OnActivatingGenerator(PlayerActivatingGeneratorEventArgs ev)
         {
-            if (!ActivatingGenerator.Patched || ev.Generator?.Base is not Scp079Generator generator)
-                return;
+            switch (ev.Generator?.Base)
+            {
+                case Scp079Generator generator when ActivatingGenerator.Patched:
+                    ActivatingGeneratorEventArgs generatorEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), generator)
+                    {
+                        IsAllowed = ev.IsAllowed,
+                    };
 
-            ActivatingGeneratorEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), generator) { IsAllowed = ev.IsAllowed };
-            ActivatingGenerator.InvokeSafely(exiledEv);
+                    ActivatingGenerator.InvokeSafely(generatorEv);
 
-            ev.IsAllowed = exiledEv.IsAllowed;
+                    ev.IsAllowed = generatorEv.IsAllowed;
+                    break;
+
+                case EmergencyGenerator emergencyGenerator when ActivatingEmergencyGenerator.Patched:
+                    ActivatingEmergencyGeneratorEventArgs emergencyEv = new(
+                        API.Features.Player.Get(ev.Player.ReferenceHub),
+                        API.Features.EmergencyGenerator.Get(emergencyGenerator),
+                        ev.IsAllowed);
+                    ActivatingEmergencyGenerator.InvokeSafely(emergencyEv);
+
+                    ev.IsAllowed = emergencyEv.IsAllowed;
+                    break;
+            }
         }
 
         /// <summary>
@@ -1834,73 +1882,29 @@ namespace Exiled.Events.Handlers
         /// <param name="ev">The <see cref="PlayerDeactivatingGeneratorEventArgs"/> instance.</param>
         public static void OnStoppingGenerator(PlayerDeactivatingGeneratorEventArgs ev)
         {
-            if (!StoppingGenerator.Patched || ev.Generator?.Base is not Scp079Generator generator)
-                return;
+            switch (ev.Generator?.Base)
+            {
+                case Scp079Generator generator when StoppingGenerator.Patched:
+                    StoppingGeneratorEventArgs generatorEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), generator)
+                    {
+                        IsAllowed = ev.IsAllowed,
+                    };
 
-            StoppingGeneratorEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), generator) { IsAllowed = ev.IsAllowed };
-            StoppingGenerator.InvokeSafely(exiledEv);
+                    StoppingGenerator.InvokeSafely(generatorEv);
 
-            ev.IsAllowed = exiledEv.IsAllowed;
-        }
+                    ev.IsAllowed = generatorEv.IsAllowed;
+                    break;
 
-        /// <summary>
-        /// Called before a player opens an emergency generator panel.
-        /// </summary>
-        /// <param name="ev">The <see cref="PlayerOpeningGeneratorEventArgs"/> instance.</param>
-        public static void OnOpeningEmergencyGenerator(PlayerOpeningGeneratorEventArgs ev)
-        {
-            if (!OpeningEmergencyGenerator.Patched || ev.Generator?.Base is not EmergencyGenerator generator)
-                return;
+                case EmergencyGenerator emergencyGenerator when StoppingEmergencyGenerator.Patched:
+                    StoppingEmergencyGeneratorEventArgs emergencyEv = new(
+                        API.Features.Player.Get(ev.Player.ReferenceHub),
+                        API.Features.EmergencyGenerator.Get(emergencyGenerator),
+                        ev.IsAllowed);
+                    StoppingEmergencyGenerator.InvokeSafely(emergencyEv);
 
-            OpeningEmergencyGeneratorEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), API.Features.EmergencyGenerator.Get(generator), ev.IsAllowed);
-            OpeningEmergencyGenerator.InvokeSafely(exiledEv);
-
-            ev.IsAllowed = exiledEv.IsAllowed;
-        }
-
-        /// <summary>
-        /// Called before a player closes an emergency generator panel.
-        /// </summary>
-        /// <param name="ev">The <see cref="PlayerClosingGeneratorEventArgs"/> instance.</param>
-        public static void OnClosingEmergencyGenerator(PlayerClosingGeneratorEventArgs ev)
-        {
-            if (!ClosingEmergencyGenerator.Patched || ev.Generator?.Base is not EmergencyGenerator generator)
-                return;
-
-            ClosingEmergencyGeneratorEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), API.Features.EmergencyGenerator.Get(generator), ev.IsAllowed);
-            ClosingEmergencyGenerator.InvokeSafely(exiledEv);
-
-            ev.IsAllowed = exiledEv.IsAllowed;
-        }
-
-        /// <summary>
-        /// Called before a player starts an emergency generator with the lever.
-        /// </summary>
-        /// <param name="ev">The <see cref="PlayerActivatingGeneratorEventArgs"/> instance.</param>
-        public static void OnActivatingEmergencyGenerator(PlayerActivatingGeneratorEventArgs ev)
-        {
-            if (!ActivatingEmergencyGenerator.Patched || ev.Generator?.Base is not EmergencyGenerator generator)
-                return;
-
-            ActivatingEmergencyGeneratorEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), API.Features.EmergencyGenerator.Get(generator), ev.IsAllowed);
-            ActivatingEmergencyGenerator.InvokeSafely(exiledEv);
-
-            ev.IsAllowed = exiledEv.IsAllowed;
-        }
-
-        /// <summary>
-        /// Called before a player stops an emergency generator with the lever.
-        /// </summary>
-        /// <param name="ev">The <see cref="PlayerDeactivatingGeneratorEventArgs"/> instance.</param>
-        public static void OnStoppingEmergencyGenerator(PlayerDeactivatingGeneratorEventArgs ev)
-        {
-            if (!StoppingEmergencyGenerator.Patched || ev.Generator?.Base is not EmergencyGenerator generator)
-                return;
-
-            StoppingEmergencyGeneratorEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), API.Features.EmergencyGenerator.Get(generator), ev.IsAllowed);
-            StoppingEmergencyGenerator.InvokeSafely(exiledEv);
-
-            ev.IsAllowed = exiledEv.IsAllowed;
+                    ev.IsAllowed = emergencyEv.IsAllowed;
+                    break;
+            }
         }
 
         /// <summary>

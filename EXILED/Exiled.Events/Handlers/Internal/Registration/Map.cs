@@ -21,7 +21,6 @@ namespace Exiled.Events.Handlers.Internal.Registration
         {
             ServerEvents.ProjectileExploding += Handlers.Map.OnSpawningGrenadeEffect;
             ServerEvents.GeneratorActivating += Handlers.Map.OnGeneratorActivating;
-            ServerEvents.GeneratorActivating += Handlers.Map.OnEmergencyGeneratorActivating;
             ServerEvents.GeneratorActivated += Handlers.Map.OnEmergencyGeneratorActivated;
             ServerEvents.LczDecontaminationAnnounced += Handlers.Map.OnAnnouncingDecontamination;
             ServerEvents.LczDecontaminationStarting += Handlers.Map.OnDecontaminating;
@@ -35,7 +34,6 @@ namespace Exiled.Events.Handlers.Internal.Registration
         {
             ServerEvents.ProjectileExploding -= Handlers.Map.OnSpawningGrenadeEffect;
             ServerEvents.GeneratorActivating -= Handlers.Map.OnGeneratorActivating;
-            ServerEvents.GeneratorActivating -= Handlers.Map.OnEmergencyGeneratorActivating;
             ServerEvents.GeneratorActivated -= Handlers.Map.OnEmergencyGeneratorActivated;
             ServerEvents.LczDecontaminationAnnounced -= Handlers.Map.OnAnnouncingDecontamination;
             ServerEvents.LczDecontaminationStarting -= Handlers.Map.OnDecontaminating;
