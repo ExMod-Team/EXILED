@@ -28,8 +28,6 @@ namespace Exiled.API.Features
 
     using MEC;
 
-    using Mirror;
-
     using PlayerRoles.PlayableScps.Scp079;
 
     using RelativePositioning;
@@ -174,47 +172,6 @@ namespace Exiled.API.Features
         public IEnumerable<Pickup> Pickups => Pickup.List.Where(pickup => FindParentRoom(pickup.GameObject) == this);
 
         /// <summary>
-        /// Gets or sets the color of the room's lights by changing the warhead color.
-        /// </summary>
-        /// <remarks>Will return <see cref="Color.clear"/> when <see cref="RoomLightController"/> is <see langword="null"/>.</remarks>
-        public Color Color
-        {
-            get => RoomLightController == null ? Color.clear : RoomLightController.NetworkOverrideColor;
-            set
-            {
-                foreach (RoomLightController light in RoomLightControllers)
-                {
-                    light.NetworkOverrideColor = value;
-                }
-            }
-        }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether the lights in this room are currently off.
-        /// </summary>
-        public bool AreLightsOff
-        {
-            get => RoomLightController != null && !RoomLightController.NetworkLightsEnabled;
-            set
-            {
-                foreach (RoomLightController light in RoomLightControllers)
-                {
-                    light.NetworkLightsEnabled = !value;
-                }
-            }
-        }
-
-        /// <summary>
-        /// Gets the FlickerableLightController's NetworkIdentity.
-        /// </summary>
-        public NetworkIdentity RoomLightControllerNetIdentity => RoomLightController?.netIdentity;
-
-        /// <summary>
-        /// Gets the room's FlickerableLightController.
-        /// </summary>
-        public RoomLightController RoomLightController => RoomLightControllers.FirstOrDefault();
-
-        /// <summary>
         /// Gets a <see cref="List{T}"/> containing all known <see cref="Window"/>s in that <see cref="Room"/>.
         /// </summary>
         internal List<Window> WindowsValue { get; } = new();
@@ -267,7 +224,7 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="flickerableLightController">The <see cref="RoomLightController"/> to search with.</param>
         /// <returns>The <see cref="Room"/> of the given identified, if any. Can be <see langword="null"/>.</returns>
-        public static Room Get(RoomLightController flickerableLightController) => flickerableLightController.GetComponentInParent<Room>();
+        public static Room Get(RoomLightController flickerableLightController) => Get(flickerableLightController.Room);
 
         /// <summary>
         /// Gets a <see cref="Room"/> given the specified <see cref="Vector3"/>.
@@ -420,11 +377,6 @@ namespace Exiled.API.Features
             foreach (Door door in Doors)
                 door.Unlock();
         }
-
-        /// <summary>
-        /// Resets the room color to default.
-        /// </summary>
-        public void ResetColor() => Color = Color.clear;
 
         /// <summary>
         /// Returns the Room in a human-readable format.
