@@ -150,7 +150,7 @@ namespace Exiled.API.Features
         /// <remarks>
         /// Using that will make sense only for rooms with more than one light controller, in other cases better to use <see cref="RoomLightController"/>.
         /// </remarks>
-        public IReadOnlyCollection<RoomLightController> RoomLightControllers { get; private set; }
+        public IReadOnlyCollection<LightController> LightControllers { get; private set; }
 
         /// <summary>
         /// Gets a <see cref="IReadOnlyList{T}"/> of <see cref="Room"/> around the <see cref="Room"/>.
@@ -192,9 +192,9 @@ namespace Exiled.API.Features
         internal List<Camera> CamerasValue { get; } = new();
 
         /// <summary>
-        /// Gets a <see cref="List{T}"/> containing all known <see cref="RoomLightController"/>s in that <see cref="Room"/>.
+        /// Gets a <see cref="List{T}"/> containing all known <see cref="LightController"/>s in that <see cref="Room"/>.
         /// </summary>
-        internal List<RoomLightController> RoomLightControllersValue { get; } = new();
+        internal List<LightController> LightControllersValue { get; } = new();
 
         /// <summary>
         /// Gets a <see cref="List{T}"/> containing all known <see cref="Room"/>s around that <see cref="Room"/>.
@@ -310,28 +310,6 @@ namespace Exiled.API.Features
         public Vector3 WorldPosition(Vector3 offset) => Transform.TransformPoint(offset);
 
         /// <summary>
-        /// Flickers the room's lights off for a duration.
-        /// </summary>
-        /// <param name="duration">Duration in seconds, or -1 for an indefinite duration.</param>
-        public void TurnOffLights(float duration = -1)
-        {
-            if (duration == -1)
-            {
-                foreach (RoomLightController light in RoomLightControllers)
-                {
-                    light.SetLights(false);
-                }
-
-                return;
-            }
-
-            foreach (RoomLightController light in RoomLightControllers)
-            {
-                light.ServerFlickerLights(duration);
-            }
-        }
-
-        /// <summary>
         /// Locks all the doors in the room.
         /// </summary>
         /// <param name="duration">Duration in seconds, or <c>-1</c> for permanent lockdown.</param>
@@ -362,7 +340,9 @@ namespace Exiled.API.Features
         public void Blackout(float duration, DoorLockReason lockType = DoorLockReason.Regular079)
         {
             LockDown(duration, lockType);
-            TurnOffLights(duration);
+
+            foreach (LightController lightController in LightControllers)
+                lightController.TurnOffLights(duration);
         }
 
         /// <summary>
@@ -431,7 +411,7 @@ namespace Exiled.API.Features
             if (Zone is ZoneType.Unspecified)
                 Log.Warn($"[ZONETYPE UNKNOWN] {Identifier} Zone : {Identifier?.Zone}");
 
-            RoomLightControllers = RoomLightControllersValue.AsReadOnly();
+            LightControllers = LightControllersValue.AsReadOnly();
 
             GetComponentsInChildren<BreakableGlass>().ForEach(component =>
             {

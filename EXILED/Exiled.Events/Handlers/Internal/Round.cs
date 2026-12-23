@@ -150,10 +150,10 @@ namespace Exiled.Events.Handlers.Internal
                 SettingBase.SendToPlayer(ev.Player);
 
             // TODO: Remove if this has been fixed for https://git.scpslgame.com/northwood-qa/scpsl-bug-reporting/-/issues/52
-            foreach (Room room in Room.Get(current => current.AreLightsOff))
+            foreach (LightController room in LightController.Get(current => current.AreLightsOff))
             {
-                ev.Player.SendFakeSyncVar(room.RoomLightControllerNetIdentity, typeof(RoomLightController), nameof(RoomLightController.NetworkLightsEnabled), true);
-                ev.Player.SendFakeSyncVar(room.RoomLightControllerNetIdentity, typeof(RoomLightController), nameof(RoomLightController.NetworkLightsEnabled), false);
+                ev.Player.SendFakeSyncVar(room.Base.netIdentity, typeof(RoomLightController), nameof(RoomLightController.NetworkLightsEnabled), true);
+                ev.Player.SendFakeSyncVar(room.Base.netIdentity, typeof(RoomLightController), nameof(RoomLightController.NetworkLightsEnabled), false);
             }
 
             // Fix bug that player that Join do not receive information about other players Scale

@@ -15,8 +15,6 @@ namespace Exiled.API.Features
 
     using UnityEngine;
 
-    using RoomLightController = MapGeneration.Distributors.EmergencyGenerator;
-
     /// <summary>
     /// Wrapper class for <see cref="RoomLightController"/>.
     /// </summary>
@@ -35,6 +33,7 @@ namespace Exiled.API.Features
         {
             Base = baseRoomLightController;
             RoomLightControllerToLightController.Add(baseRoomLightController, this);
+            Room.LightControllersValue.Add(this);
         }
 
         /// <summary>
@@ -58,9 +57,36 @@ namespace Exiled.API.Features
         public Transform Transform => Base.transform;
 
         /// <summary>
-        /// Gets the <see cref="Color"/> of the lightController.
+        /// Gets the <see cref="Room"/> of the lightController.
         /// </summary>
-        public Color Color => Base.NetworkOverrideColor;
+        public Room Room => field ??= Room.Get(Base.Room);
+
+        /// <summary>
+        /// Gets or sets the <see cref="UnityEngine.Color"/> of the lightController.
+        /// </summary>
+        public Color Color
+        {
+            get => Base.NetworkOverrideColor;
+            set => Base.NetworkOverrideColor = value;
+        }
+
+        /// <summary>
+        /// Gets or sets the intensity of the lights in the room.
+        /// </summary>
+        public float LightIntensity
+        {
+            get => Base.NetworkEnabledIntensityMultiplier;
+            set => Base.NetworkEnabledIntensityMultiplier = value;
+        }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the lights in this room are currently off.
+        /// </summary>
+        public bool AreLightsOff
+        {
+            get => Base.NetworkLightsEnabled;
+            set => Base.NetworkLightsEnabled = value;
+        }
 
         /// <summary>
         /// Gets the position of the lightController.
@@ -118,6 +144,21 @@ namespace Exiled.API.Features
         {
             emergencyGenerators = Get(predicate);
             return emergencyGenerators.Any();
+        }
+
+        /// <summary>
+        /// Flickers the room's lights off for a duration.
+        /// </summary>
+        /// <param name="duration">Duration in seconds, or -1 for an indefinite duration.</param>
+        public void TurnOffLights(float duration = -1)
+        {
+            if (duration is -1)
+            {
+                Base.SetLights(false);
+                return;
+            }
+
+            Base.ServerFlickerLights(duration);
         }
     }
 }
