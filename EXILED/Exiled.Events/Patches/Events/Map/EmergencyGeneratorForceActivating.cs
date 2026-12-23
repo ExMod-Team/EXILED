@@ -7,8 +7,6 @@
 
 namespace Exiled.Events.Patches.Events.Map
 {
-#pragma warning disable SA1313
-
     using Exiled.Events.Attributes;
     using Exiled.Events.EventArgs.Map;
 
@@ -26,9 +24,9 @@ namespace Exiled.Events.Patches.Events.Map
     [HarmonyPatch(typeof(GeneratorBase), nameof(GeneratorBase.ServerUpdate))]
     internal static class EmergencyGeneratorForceActivating
     {
-        private static void Postfix(GeneratorBase __instance)
+        private static void Postfix([HarmonyArgument("__instance")] GeneratorBase instance)
         {
-            if (__instance is not EmergencyGenerator generator || !generator._warheadCountdown || generator.Engaged)
+            if (instance is not EmergencyGenerator generator || !generator._warheadCountdown || generator.Engaged)
                 return;
 
             if (generator._postWarheadTime + Time.deltaTime < generator._postWarheadActivationTimeSeconds)

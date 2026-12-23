@@ -7,8 +7,6 @@
 
 namespace Exiled.Events.Patches.Generic
 {
-#pragma warning disable SA1313
-
     using Exiled.API.Features;
 
     using HarmonyLib;
@@ -23,10 +21,10 @@ namespace Exiled.Events.Patches.Generic
     {
         [HarmonyPatch(nameof(BaseEmergencyGenerator.Start))]
         [HarmonyPostfix]
-        private static void Adding(BaseEmergencyGenerator __instance) => EmergencyGenerator.Get(__instance);
+        private static void Adding([HarmonyArgument("__instance")] BaseEmergencyGenerator generator) => EmergencyGenerator.Get(generator);
 
         [HarmonyPatch(nameof(BaseEmergencyGenerator.OnDestroy))]
         [HarmonyPostfix]
-        private static void Removing(BaseEmergencyGenerator __instance) => EmergencyGenerator.BaseEmergencyGeneratorToEmergencyGenerator.Remove(__instance);
+        private static void Removing([HarmonyArgument("__instance")] BaseEmergencyGenerator generator) => EmergencyGenerator.BaseEmergencyGeneratorToEmergencyGenerator.Remove(generator);
     }
 }
