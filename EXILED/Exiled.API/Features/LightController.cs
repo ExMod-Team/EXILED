@@ -116,6 +116,35 @@ namespace Exiled.API.Features
         }
 
         /// <summary>
+        /// Gets the <see cref="LightController"/> belonging to the <see cref="Vector3"/>, if any.
+        /// </summary>
+        /// <param name="position">The <see cref="Vector3"/> position.</param>
+        /// <returns>A <see cref="LightController"/> or <see langword="null"/> if not found.</returns>
+        public static LightController Get(Vector3 position)
+        {
+            Room room = Room.Get(position);
+            if (room.LightControllers.Count == 0)
+                return null;
+            if (room.LightControllers.Count == 1)
+                return room.LightControllers.ElementAt(0);
+
+            float num = float.MaxValue;
+            LightController roomLightController = null;
+
+            foreach (LightController roomLightController2 in room.LightControllers)
+            {
+                float sqrMagnitude = (roomLightController2.Position - position).sqrMagnitude;
+                if (sqrMagnitude < num)
+                {
+                    num = sqrMagnitude;
+                    roomLightController = roomLightController2;
+                }
+            }
+
+            return roomLightController;
+        }
+
+        /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="LightController"/> filtered based on a predicate.
         /// </summary>
         /// <param name="predicate">The condition to satisfy.</param>
