@@ -14,29 +14,47 @@ namespace Exiled.Events.Patches.Events.Map
 
     using MapGeneration.Distributors;
 
+    using Mirror;
+
     using UnityEngine;
 
     /// <summary>
-    /// Patches <see cref="GeneratorBase.ServerUpdate"/>.
+    /// Patches <see cref="EmergencyGenerator.Update"/>.
     /// Adds the <see cref="Handlers.Map.EmergencyGeneratorForceActivating"/> event.
     /// </summary>
     [EventPatch(typeof(Handlers.Map), nameof(Handlers.Map.EmergencyGeneratorForceActivating))]
-    [HarmonyPatch(typeof(GeneratorBase), nameof(GeneratorBase.ServerUpdate))]
+    [HarmonyPatch(typeof(EmergencyGenerator), nameof(EmergencyGenerator.Update))]
     internal static class EmergencyGeneratorForceActivating
     {
-        private static void Postfix([HarmonyArgument("__instance")] GeneratorBase instance)
+        private static bool Prefix([HarmonyArgument("__instance")] EmergencyGenerator generator)
         {
-            if (instance is not EmergencyGenerator generator || !generator._warheadCountdown || generator.Engaged)
-                return;
+            // base.Update();
+            if (NetworkServer.active)
+                generator.ServerUpdate();
 
-            if (generator._postWarheadTime + Time.deltaTime < generator._postWarheadActivationTimeSeconds)
-                return;
+            if (!NetworkServer.active || !generator._warheadCountdown)
+                return false;
 
-            EmergencyGeneratorForceActivatingEventArgs ev = new(API.Features.EmergencyGenerator.Get(generator));
-            Handlers.Map.OnEmergencyGeneratorForceActivating(ev);
+            generator._postWarheadTime += Time.deltaTime;
 
-            if (!ev.IsAllowed)
-                generator._warheadCountdown = false;
+            if (generator._postWarheadTime < generator._postWarheadActivationTimeSeconds)
+                return false;
+
+            generator._warheadCountdown = false;
+
+            if (!generator.Engaged)
+            {
+                EmergencyGeneratorForceActivatingEventArgs ev = new(API.Features.EmergencyGenerator.Get(generator));
+                Handlers.Map.OnEmergencyGeneratorForceActivating(ev);
+
+                if (!ev.IsAllowed)
+                    return false;
+            }
+
+            generator._forcedCountdown = true;
+            generator.Activating = true;
+
+            return false;
         }
     }
 }
