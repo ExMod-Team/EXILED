@@ -7,54 +7,75 @@
 
 namespace Exiled.Events.Patches.Events.Map
 {
+    using System.Collections.Generic;
+    using System.Reflection.Emit;
+
+    using Exiled.API.Features;
+    using Exiled.API.Features.Pools;
     using Exiled.Events.Attributes;
     using Exiled.Events.EventArgs.Map;
 
     using HarmonyLib;
 
-    using MapGeneration.Distributors;
+    using static HarmonyLib.AccessTools;
 
-    using Mirror;
-
-    using UnityEngine;
+    using BaseEmergencyGenerator = MapGeneration.Distributors.EmergencyGenerator;
 
     /// <summary>
-    /// Patches <see cref="EmergencyGenerator.Update"/>.
+    /// Patches <see cref="BaseEmergencyGenerator.Update"/>.
     /// Adds the <see cref="Handlers.Map.EmergencyGeneratorForceActivating"/> event.
     /// </summary>
     [EventPatch(typeof(Handlers.Map), nameof(Handlers.Map.EmergencyGeneratorForceActivating))]
-    [HarmonyPatch(typeof(EmergencyGenerator), nameof(EmergencyGenerator.Update))]
+    [HarmonyPatch(typeof(BaseEmergencyGenerator), nameof(BaseEmergencyGenerator.Update))]
     internal static class EmergencyGeneratorForceActivating
     {
-        private static bool Prefix([HarmonyArgument("__instance")] EmergencyGenerator generator)
+        private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator)
         {
-            // base.Update();
-            if (NetworkServer.active)
-                generator.ServerUpdate();
+            List<CodeInstruction> newInstructions = ListPool<CodeInstruction>.Pool.Get(instructions);
 
-            if (!NetworkServer.active || !generator._warheadCountdown)
-                return false;
+            int offset = -2;
+            int index = newInstructions.FindIndex(x => x.StoresField(Field(typeof(BaseEmergencyGenerator), nameof(BaseEmergencyGenerator._forcedCountdown)))) + offset;
 
-            generator._postWarheadTime += Time.deltaTime;
+            Label continueLabel = generator.DefineLabel();
+            Label returnLabel = generator.DefineLabel();
 
-            if (generator._postWarheadTime < generator._postWarheadActivationTimeSeconds)
-                return false;
+            newInstructions[index].labels.Add(continueLabel);
+            newInstructions[newInstructions.Count - 1].labels.Add(returnLabel);
 
-            generator._warheadCountdown = false;
+            newInstructions.InsertRange(
+                index,
+                new[]
+                {
+                    // if (this.Engaged)
+                    //     goto continueLabel;
+                    new CodeInstruction(OpCodes.Ldarg_0),
+                    new(OpCodes.Callvirt, PropertyGetter(typeof(BaseEmergencyGenerator), nameof(BaseEmergencyGenerator.Engaged))),
+                    new(OpCodes.Brtrue_S, continueLabel),
 
-            if (!generator.Engaged)
-            {
-                EmergencyGeneratorForceActivatingEventArgs ev = new(API.Features.EmergencyGenerator.Get(generator));
-                Handlers.Map.OnEmergencyGeneratorForceActivating(ev);
+                    // EmergencyGenerator.Get(this)
+                    new(OpCodes.Ldarg_0),
+                    new(OpCodes.Call, Method(typeof(EmergencyGenerator), nameof(EmergencyGenerator.Get), new[] { typeof(BaseEmergencyGenerator) })),
 
-                if (!ev.IsAllowed)
-                    return false;
-            }
+                    // true
+                    new(OpCodes.Ldc_I4_1),
 
-            generator._forcedCountdown = true;
-            generator.Activating = true;
+                    // EmergencyGeneratorForceActivatingEventArgs ev = new(EmergencyGenerator, true);
+                    new(OpCodes.Newobj, GetDeclaredConstructors(typeof(EmergencyGeneratorForceActivatingEventArgs))[0]),
+                    new(OpCodes.Dup),
 
-            return false;
+                    // Handlers.Map.OnEmergencyGeneratorForceActivating(ev);
+                    new(OpCodes.Call, Method(typeof(Handlers.Map), nameof(Handlers.Map.OnEmergencyGeneratorForceActivating))),
+
+                    // if (!ev.IsAllowed)
+                    //     return;
+                    new(OpCodes.Callvirt, PropertyGetter(typeof(EmergencyGeneratorForceActivatingEventArgs), nameof(EmergencyGeneratorForceActivatingEventArgs.IsAllowed))),
+                    new(OpCodes.Brfalse_S, returnLabel),
+                });
+
+            for (int z = 0; z < newInstructions.Count; z++)
+                yield return newInstructions[z];
+
+            ListPool<CodeInstruction>.Pool.Return(newInstructions);
         }
     }
 }
