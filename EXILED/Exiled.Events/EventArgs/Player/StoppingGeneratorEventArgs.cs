@@ -22,18 +22,8 @@ namespace Exiled.Events.EventArgs.Player
         /// </summary>
         /// <param name="player">The player who's flipping the switch.</param>
         /// <param name="generator">The <see cref="Scp079Generator" /> instance.</param>
-        public StoppingGeneratorEventArgs(Player player, Scp079Generator generator)
-            : this(player, generator, true)
-        {
-        }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="StoppingGeneratorEventArgs"/> class.
-        /// </summary>
-        /// <param name="player"><inheritdoc cref="Player"/></param>
-        /// <param name="generator"><inheritdoc cref="Generator"/></param>
         /// <param name="isAllowed"><inheritdoc cref="IsAllowed"/></param>
-        public StoppingGeneratorEventArgs(Player player, Scp079Generator generator, bool isAllowed)
+        public StoppingGeneratorEventArgs(Player player, Scp079Generator generator, bool isAllowed = true)
         {
             Player = player;
             Generator = Generator.Get(generator);
