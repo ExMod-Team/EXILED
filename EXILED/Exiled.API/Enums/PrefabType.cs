@@ -35,28 +35,28 @@ namespace Exiled.API.Enums
         HCZOpenHallway,
 
         [Prefab(3999209566, "Broken Electrical Box Open Connector")]
-        HCZOpenHallway_Construct_A,
+        HCZOpenConnectorBrokenElectricalBox,
 
         [Prefab(38976586, "Pipes Long Open Connector")]
-        HCZOpenHallway_Clutter_A,
+        HCZOpenConnectorPipesLong,
 
         [Prefab(1687661105, "Simple Boxes Open Connector")]
-        HCZOpenHallway_Clutter_B,
+        HCZOpenConnectorSimpleBoxes,
 
         [Prefab(147203050, "Pipes Short Open Connector")]
-        HCZOpenHallway_Clutter_C,
+        HCZOpenConnectorPipesShort,
 
         [Prefab(1102032353, "Boxes Ladder Open Connector")]
-        HCZOpenHallway_Clutter_D,
+        HCZOpenConnectorBoxesLadder,
 
         [Prefab(2490430134, "Tank-Supported Shelf Open Connector")]
-        HCZOpenHallway_Clutter_E,
+        HCZOpenConnectorTankSupportedShelf,
 
         [Prefab(2673083832, "Angled Fences Open Connector")]
-        HCZOpenHallway_Clutter_F,
+        HCZOpenConnectorAngledFences,
 
         [Prefab(2536312960, "Huge Orange Pipes Open Connector")]
-        HCZOpenHallway_Clutter_G,
+        HCZOpenConnectorHugeOrangePipesOpen,
 
         [Prefab(2176035362, "HCZ BulkDoor")]
         HCZBulkDoor,
