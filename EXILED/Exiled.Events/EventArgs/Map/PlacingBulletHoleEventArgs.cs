@@ -7,6 +7,8 @@
 
 namespace Exiled.Events.EventArgs.Map
 {
+    using System;
+
     using Exiled.API.Features;
     using Exiled.API.Features.Items;
 
@@ -30,7 +32,7 @@ namespace Exiled.Events.EventArgs.Map
         /// </param>
         public PlacingBulletHoleEventArgs(Item firearm, RaycastHit hit)
         {
-            Firearm = firearm.As<Firearm>();
+            Firearm = firearm as Firearm ?? throw new InvalidOperationException();
             Player = Firearm.Owner;
             Position = hit.point;
             Rotation = Quaternion.LookRotation(hit.normal);

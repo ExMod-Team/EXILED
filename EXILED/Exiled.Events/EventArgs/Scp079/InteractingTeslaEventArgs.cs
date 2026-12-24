@@ -7,6 +7,8 @@
 
 namespace Exiled.Events.EventArgs.Scp079
 {
+    using System;
+
     using Exiled.API.Features;
     using Exiled.API.Features.Roles;
     using Exiled.Events.EventArgs.Interfaces;
@@ -33,7 +35,7 @@ namespace Exiled.Events.EventArgs.Scp079
         public InteractingTeslaEventArgs(Player player, TeslaGate teslaGate, float auxiliaryPowerCost)
         {
             Player = player;
-            Scp079 = player.Role.As<Scp079Role>();
+            Scp079 = player.Role as Scp079Role ?? throw new InvalidOperationException();
             Tesla = API.Features.TeslaGate.Get(teslaGate);
             AuxiliaryPowerCost = auxiliaryPowerCost;
             IsAllowed = auxiliaryPowerCost <= Scp079.Energy;

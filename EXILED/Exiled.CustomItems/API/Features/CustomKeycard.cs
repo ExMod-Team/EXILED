@@ -104,7 +104,7 @@ namespace Exiled.CustomItems.API.Features
         /// <inheritdoc/>
         public override void Give(Player player, Item item, bool displayMessage = true)
         {
-            if (item.Is(out Keycard card))
+            if (item is Keycard card)
                 SetupKeycard(card);
             base.Give(player, item, displayMessage);
         }
@@ -112,7 +112,7 @@ namespace Exiled.CustomItems.API.Features
         /// <inheritdoc/>
         public override Pickup? Spawn(Vector3 position, Item item, Player? previousOwner = null)
         {
-            if (item.Is(out Keycard card))
+            if (item is Keycard card)
                 SetupKeycard(card);
 
             return base.Spawn(position, item, previousOwner);

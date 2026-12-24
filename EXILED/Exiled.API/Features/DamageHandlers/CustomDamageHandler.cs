@@ -7,6 +7,8 @@
 
 namespace Exiled.API.Features.DamageHandlers
 {
+    using System;
+
     using CustomPlayerEffects;
 
     using Enums;
@@ -121,9 +123,12 @@ namespace Exiled.API.Features.DamageHandlers
             if (Damage <= 0f)
                 return Action.None;
 
+            if (Base is not BaseFirearmHandler baseHandler)
+                throw new InvalidOperationException();
+
             StartVelocity = player.Velocity;
 
-            As<BaseFirearmHandler>().StartVelocity.y = Mathf.Max(As<BaseFirearmHandler>().StartVelocity.y, 0f);
+            baseHandler.StartVelocity.y = Mathf.Max(baseHandler.StartVelocity.y, 0f);
             AhpStat ahpModule = player.GetModule<AhpStat>();
             HealthStat healthModule = player.GetModule<HealthStat>();
 
@@ -135,7 +140,7 @@ namespace Exiled.API.Features.DamageHandlers
             foreach (StatusEffectBase statusEffect in player.ActiveEffects)
             {
                 if (statusEffect is IDamageModifierEffect damageModifierEffect)
-                    Damage *= damageModifierEffect.GetDamageModifier(Damage, CustomBase, As<BaseFirearmHandler>().Hitbox);
+                    Damage *= damageModifierEffect.GetDamageModifier(Damage, CustomBase, baseHandler.Hitbox);
             }
 
             DealtHealthDamage = ahpModule.ServerProcessDamage(Damage);

@@ -33,7 +33,7 @@ namespace Exiled.Events.EventArgs.Scp173
         public BlinkingRequestEventArgs(Player player, HashSet<ReferenceHub> targets)
         {
             Player = player;
-            Scp173 = player.Role.As<Scp173Role>();
+            Scp173 = player.Role as Scp173Role;
             Targets = targets.Select(Player.Get).ToList();
         }
 

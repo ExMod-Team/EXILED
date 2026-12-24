@@ -34,7 +34,7 @@ namespace Exiled.Events.EventArgs.Scp173
         public PlacingTantrumEventArgs(Player player, AbilityCooldown cooldown, bool isAllowed = true)
         {
             Player = player;
-            Scp173 = Player.Role.As<Scp173Role>();
+            Scp173 = Player.Role as Scp173Role;
             Cooldown = cooldown;
             IsAllowed = isAllowed;
         }
