@@ -608,7 +608,14 @@ namespace Exiled.API.Features
         /// <seealso cref="Role.Set(RoleTypeId, RoleChangeReason, RoleSpawnFlags)"/>
         public Role Role
         {
-            get => field ??= Role.Create(RoleManager.CurrentRole);
+            get
+            {
+                if (!RoleManager._anySet)
+                    throw new InvalidOperationException("Role cannot be accessed until the player is initialized!");
+
+                return field ??= Role.Create(RoleManager.CurrentRole);
+            }
+
             internal set
             {
                 PreviousRole = field?.Type ?? RoleTypeId.None;
@@ -1710,26 +1717,6 @@ namespace Exiled.API.Features
         public bool GrantWhitelist(bool isPermanent) => AddToWhitelist(UserId, isPermanent);
 
         /// <summary>
-        /// Adds a component to the player.
-        /// </summary>
-        /// <typeparam name="T">The component type to add.</typeparam>
-        public void AddComponent<T>()
-            where T : Component
-            => GameObject.AddComponent<T>();
-
-        /// <summary>
-        /// Removes a component from a player.
-        /// </summary>
-        /// <typeparam name="T">The component type to remove.</typeparam>
-        public void RemoveComponent<T>()
-            where T : Component
-        {
-            Component component = GameObject.GetComponent<T>();
-            if (component != null)
-                UnityEngine.Object.Destroy(component);
-        }
-
-        /// <summary>
         /// Tries to add <see cref="RoleTypeId"/> to FriendlyFire rules.
         /// </summary>
         /// <param name="roleToAdd"> Role to add. </param>
@@ -1938,22 +1925,33 @@ namespace Exiled.API.Features
         /// <summary>
         /// Tries to remove <see cref="RoleTypeId"/> from FriendlyFire rules.
         /// </summary>
-        /// <param name="role"> Role to add. </param>
-        /// <returns> Whether the item was able to be added. </returns>
+        /// <param name="role"> Role to remove. </param>
+        /// <returns> Whether the role was found and removed. </returns>
         public bool TryRemoveFriendlyFire(RoleTypeId role) => FriendlyFireMultiplier.Remove(role);
 
         /// <summary>
         /// Tries to remove a <see cref="IEnumerable{T}"/> of <see cref="RoleTypeId"/> from FriendlyFire rules.
         /// </summary>
         /// <param name="roles"> The <see cref="IEnumerable{T}"/> of <see cref="RoleTypeId"/> to remove. </param>
-        /// <returns> Whether all roles were removed from FriendlyFire rules successfully.</returns>
-        public bool TryRemoveFriendlyFire(List<RoleTypeId> roles) => roles.All(TryRemoveFriendlyFire);
+        /// <returns> Whether all roles were removed from FriendlyFire rules successfully. Every role is attempted even if an earlier one fails. </returns>
+        public bool TryRemoveFriendlyFire(IEnumerable<RoleTypeId> roles)
+        {
+            bool allRemoved = true;
+
+            foreach (RoleTypeId role in roles)
+            {
+                if (!TryRemoveFriendlyFire(role))
+                    allRemoved = false;
+            }
+
+            return allRemoved;
+        }
 
         /// <summary>
-        /// Tries to remove <see cref="RoleTypeId"/> from FriendlyFire rules.
+        /// Tries to remove all FriendlyFire rules of a custom role.
         /// </summary>
-        /// <param name="role"> Role to add. </param>
-        /// <returns> Whether the item was able to be added. </returns>
+        /// <param name="role"> Name of the custom role whose rules to remove. </param>
+        /// <returns> Whether the custom role had rules and they were removed. </returns>
         public bool TryRemoveCustomRoleFriendlyFire(string role) => CustomRoleFriendlyFireMultiplier.Remove(role);
 
         /// <summary>
@@ -2084,13 +2082,13 @@ namespace Exiled.API.Features
         /// Tries to get an items from a player's inventory.
         /// </summary>
         /// <param name="predicate">The predicate to satisfy.</param>
-        /// <param name="items">The <see cref="IEnumerable{T}"/> found.</param>
+        /// <param name="items">The <see cref="List{T}"/> found.</param>
         /// <returns><see langword="true"/> if the item is found, <see langword="false"/> otherwise.</returns>
-        public bool TryGetItems(Func<Item, bool> predicate, out IEnumerable<Item> items)
+        public bool TryGetItems(Func<Item, bool> predicate, out List<Item> items)
         {
-            items = Items.Where(predicate);
+            items = Items.Where(predicate).ToList();
 
-            return items.Count() != 0;
+            return items.Count != 0;
         }
 
         /// <summary>
