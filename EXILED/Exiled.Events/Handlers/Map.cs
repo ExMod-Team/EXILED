@@ -212,7 +212,7 @@ namespace Exiled.Events.Handlers
             if (!ev.IsAllowed)
                 return;
 
-            GeneratorBase generator = ev.Generator?.Base;
+            GeneratorBase generator = ev.Generator.Base;
 
             switch (generator)
             {

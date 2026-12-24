@@ -346,14 +346,6 @@ namespace Exiled.API.Features
         }
 
         /// <summary>
-        /// Checks whether the player's team and the generator's state allow the player to flip the lever.
-        /// </summary>
-        /// <remarks>The game checks the panel and interaction cooldown separately.</remarks>
-        /// <param name="player">The player attempting to flip the lever.</param>
-        /// <returns><see langword="true"/> if the player can start or stop the countdown.</returns>
-        public bool CanSwitch(Player player) => Base.CanSwitch(player.ReferenceHub);
-
-        /// <summary>
         /// Denies the unlock.
         /// </summary>
         public void DenyUnlock() => Base.RpcDenied(DoorPermissionFlags.None);

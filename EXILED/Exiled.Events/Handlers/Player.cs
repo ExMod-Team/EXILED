@@ -1774,10 +1774,13 @@ namespace Exiled.Events.Handlers
         /// <param name="ev">The <see cref="PlayerUnlockingGeneratorEventArgs"/> instance.</param>
         public static void OnUnlockingGenerator(PlayerUnlockingGeneratorEventArgs ev)
         {
-            if (!UnlockingGenerator.Patched || ev.Generator?.Base is not Scp079Generator generator)
+            if (!UnlockingGenerator.Patched)
                 return;
 
-            UnlockingGeneratorEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), generator, ev.CanOpen);
+            UnlockingGeneratorEventArgs exiledEv = new(
+                API.Features.Player.Get(ev.Player.ReferenceHub),
+                (Scp079Generator)ev.Generator.Base,
+                ev.CanOpen);
             UnlockingGenerator.InvokeSafely(exiledEv);
 
             ev.CanOpen = exiledEv.IsAllowed;
@@ -1789,7 +1792,7 @@ namespace Exiled.Events.Handlers
         /// <param name="ev">The <see cref="PlayerOpeningGeneratorEventArgs"/> instance.</param>
         public static void OnOpeningGenerator(PlayerOpeningGeneratorEventArgs ev)
         {
-            switch (ev.Generator?.Base)
+            switch (ev.Generator.Base)
             {
                 case Scp079Generator generator when OpeningGenerator.Patched:
                     OpeningGeneratorEventArgs generatorEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), generator)
@@ -1820,7 +1823,7 @@ namespace Exiled.Events.Handlers
         /// <param name="ev">The <see cref="PlayerClosingGeneratorEventArgs"/> instance.</param>
         public static void OnClosingGenerator(PlayerClosingGeneratorEventArgs ev)
         {
-            switch (ev.Generator?.Base)
+            switch (ev.Generator.Base)
             {
                 case Scp079Generator generator when ClosingGenerator.Patched:
                     ClosingGeneratorEventArgs generatorEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), generator)
@@ -1851,7 +1854,7 @@ namespace Exiled.Events.Handlers
         /// <param name="ev">The <see cref="PlayerActivatingGeneratorEventArgs"/> instance.</param>
         public static void OnActivatingGenerator(PlayerActivatingGeneratorEventArgs ev)
         {
-            switch (ev.Generator?.Base)
+            switch (ev.Generator.Base)
             {
                 case Scp079Generator generator when ActivatingGenerator.Patched:
                     ActivatingGeneratorEventArgs generatorEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), generator)
@@ -1882,7 +1885,7 @@ namespace Exiled.Events.Handlers
         /// <param name="ev">The <see cref="PlayerDeactivatingGeneratorEventArgs"/> instance.</param>
         public static void OnStoppingGenerator(PlayerDeactivatingGeneratorEventArgs ev)
         {
-            switch (ev.Generator?.Base)
+            switch (ev.Generator.Base)
             {
                 case Scp079Generator generator when StoppingGenerator.Patched:
                     StoppingGeneratorEventArgs generatorEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), generator)
