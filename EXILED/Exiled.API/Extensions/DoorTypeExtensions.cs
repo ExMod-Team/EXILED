@@ -17,7 +17,7 @@ namespace Exiled.API.Extensions
     public static class DoorTypeExtensions
     {
         /// <summary>
-        /// Checks if a <see cref="DoorType"></see> is a gate.
+        /// Checks if a <see cref="DoorType"/> is a gate.
         /// </summary>
         /// <param name="door">The door to be checked.</param>
         /// <returns>Returns whether the <see cref="DoorType"/> is a gate.</returns>
@@ -25,28 +25,28 @@ namespace Exiled.API.Extensions
             DoorType.Scp049Gate or DoorType.GR18Gate or DoorType.SurfaceGate or DoorType.Scp173Gate or DoorType.Scp173NewGate or DoorType.CheckpointGateA or DoorType.CheckpointGateB or DoorType.SpawnableUnsecuredGate or DoorType.UnknownGate;
 
         /// <summary>
-        /// Checks if a <see cref="DoorType"></see> is a checkpoint.
+        /// Checks if a <see cref="DoorType"/> is a checkpoint.
         /// </summary>
         /// <param name="door">The door to be checked.</param>
         /// <returns>Returns whether the <see cref="DoorType"/> is a checkpoint.</returns>
         public static bool IsCheckpoint(this DoorType door) => door is DoorType.CheckpointLczA or DoorType.CheckpointLczB or DoorType.CheckpointLczC or DoorType.CheckpointEzHczA or DoorType.CheckpointEzHczB;
 
         /// <summary>
-        /// Checks if a <see cref="DoorType"></see> is an elevator.
+        /// Checks if a <see cref="DoorType"/> is an elevator.
         /// </summary>
         /// <param name="door">The door to be checked.</param>
         /// <returns>Returns whether the <see cref="DoorType"/> is an elevator.</returns>
         public static bool IsElevator(this DoorType door) => door.GetElevatorType() is not ElevatorType.Unknown;
 
         /// <summary>
-        /// Checks if a <see cref="DoorType">door type</see> is an HID door.
+        /// Checks if a <see cref="DoorType"/> is an HID door.
         /// </summary>
         /// <param name="door">The door to be checked.</param>
         /// <returns>Returns whether the <see cref="DoorType"/> is an HID door.</returns>
         public static bool IsHID(this DoorType door) => door is DoorType.HIDChamber or DoorType.HIDLab;
 
         /// <summary>
-        /// Checks if a <see cref="DoorType">door type</see> is an SCP-related door.
+        /// Checks if a <see cref="DoorType"/> is an SCP-related door.
         /// </summary>
         /// <param name="door">The door to be checked.</param>
         /// <returns>Returns whether the <see cref="DoorType"/> is an SCP-related door.</returns>
@@ -83,7 +83,7 @@ namespace Exiled.API.Extensions
         };
 
         /// <summary>
-        /// Give the <see cref="DoorType"></see> of the <see cref="ElevatorType"/>.
+        /// Give the <see cref="DoorType"/> of the <see cref="ElevatorType"/>.
         /// </summary>
         /// <param name="elevatorType">The <see cref="ElevatorType"/> to be checked.</param>
         /// <returns>Returns the <see cref="DoorType"/>.</returns>
@@ -104,7 +104,7 @@ namespace Exiled.API.Extensions
         };
 
         /// <summary>
-        /// Give the <see cref="ElevatorType"></see> of the <see cref="ElevatorGroup"/>.
+        /// Give the <see cref="ElevatorType"/> of the <see cref="ElevatorGroup"/>.
         /// </summary>
         /// <param name="elevatorGroup">The <see cref="ElevatorGroup"/> to be checked.</param>
         /// <returns>Returns the <see cref="ElevatorType"/>.</returns>
