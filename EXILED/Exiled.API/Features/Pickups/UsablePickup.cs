@@ -50,7 +50,7 @@ namespace Exiled.API.Features.Pickups
         internal override void ReadItemInfo(Item item)
         {
             base.ReadItemInfo(item);
-            if (item.Is(out Usable usableitem))
+            if (item is Usable usableitem)
             {
                 UseTime = usableitem.UseTime;
                 MaxCancellableTime = usableitem.MaxCancellableTime;

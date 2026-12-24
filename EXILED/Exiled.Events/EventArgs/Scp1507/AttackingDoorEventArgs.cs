@@ -31,7 +31,7 @@ namespace Exiled.Events.EventArgs.Scp1507
         public AttackingDoorEventArgs(Player player, DoorVariant doorVariant, bool isAllowed = true)
         {
             Player = player;
-            Scp1507 = player.Role.As<Scp1507Role>();
+            Scp1507 = player.Role as Scp1507Role;
             Door = Door.Get(doorVariant);
             IsAllowed = isAllowed;
         }

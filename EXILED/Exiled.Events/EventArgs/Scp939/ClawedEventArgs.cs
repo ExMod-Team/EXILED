@@ -23,7 +23,7 @@ namespace Exiled.Events.EventArgs.Scp939
         public ClawedEventArgs(Player player)
         {
             Player = player;
-            Scp939 = Player.Role.As<Scp939Role>();
+            Scp939 = Player.Role as Scp939Role;
         }
 
         /// <summary>

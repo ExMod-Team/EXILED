@@ -11,7 +11,6 @@ namespace Exiled.API.Features.Objectives
     using System.Linq;
 
     using Exiled.API.Enums;
-    using Exiled.API.Features.Core;
     using Exiled.API.Interfaces;
 
     using PlayerRoles;
@@ -28,7 +27,7 @@ namespace Exiled.API.Features.Objectives
     /// <summary>
     /// A wrapper for Faction objective.
     /// </summary>
-    public class Objective : TypeCastObject<FactionObjectiveBase>, IWrapper<FactionObjectiveBase>
+    public class Objective : IWrapper<FactionObjectiveBase>
     {
         /// <summary>
         /// A dictionary of all objectives.

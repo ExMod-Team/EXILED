@@ -37,7 +37,7 @@ namespace Exiled.Events.EventArgs.Scp106
         public TeleportingEventArgs(Player player, Vector3 rawPosition, Vector3 position, bool isAllowed = true)
         {
             Player = player;
-            Scp106 = player.Role.As<Scp106Role>();
+            Scp106 = player.Role as Scp106Role;
             RawPosition = rawPosition;
             Position = position;
             IsAllowed = isAllowed;

@@ -32,7 +32,7 @@ namespace Exiled.Events.EventArgs.Scp173
         {
             Target = target;
             Player = scp173;
-            Scp173 = scp173.Role.As<Scp173Role>();
+            Scp173 = scp173.Role as Scp173Role;
             IsAllowed = isAllowed;
         }
 

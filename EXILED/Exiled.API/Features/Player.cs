@@ -14,8 +14,6 @@ namespace Exiled.API.Features
     using System.Reflection;
     using System.Runtime.CompilerServices;
 
-    using Core;
-
     using CustomPlayerEffects;
     using CustomPlayerEffects.Danger;
 
@@ -23,7 +21,6 @@ namespace Exiled.API.Features
 
     using Enums;
 
-    using Exiled.API.Features.Core.Interfaces;
     using Exiled.API.Features.CustomStats;
     using Exiled.API.Features.Doors;
     using Exiled.API.Features.Hazards;
@@ -102,7 +99,7 @@ namespace Exiled.API.Features
     /// <summary>
     /// Represents the in-game player, by encapsulating a <see cref="global::ReferenceHub"/>.
     /// </summary>
-    public class Player : TypeCastObject<Player>, IEntity, IWorldSpace
+    public class Player : IWorldSpace
     {
 #pragma warning disable SA1401
         /// <summary>
@@ -120,8 +117,6 @@ namespace Exiled.API.Features
         /// </summary>
         internal Dictionary<AmmoType, ushort> CustomAmmoLimits = new();
 #pragma warning restore SA1401
-
-        private readonly HashSet<EActor> componentsInChildren = new();
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Player"/> class.
@@ -181,9 +176,6 @@ namespace Exiled.API.Features
         /// Gets or sets a <see cref="CustomHumeShieldStat"/>.
         /// </summary>
         public CustomHumeShieldStat CustomHumeShieldStat { get; protected set; }
-
-        /// <inheritdoc/>
-        public IReadOnlyCollection<EActor> ComponentsInChildren => componentsInChildren;
 
         /// <summary>
         /// Gets or sets a <see cref="Dictionary{TKey, TValue}"/> containing cached <see cref="RoleTypeId"/> and their FF multiplier. This is for non-unique roles.
@@ -754,7 +746,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets a value indicating whether the player's <see cref="RoleTypeId"/> is any human rank.
         /// </summary>
-        public bool IsHuman => Role is not null && Role.Is(out HumanRole _);
+        public bool IsHuman => Role is HumanRole;
 
         /// <summary>
         /// Gets a value indicating whether the player's <see cref="RoleTypeId"/> is equal to <see cref="RoleTypeId.Tutorial"/>.
@@ -2024,7 +2016,7 @@ namespace Exiled.API.Features
         /// </remarks>
         public bool ReloadWeapon()
         {
-            if (!CurrentItem.Is(out Firearm firearm) || firearm.AnimatorReloaderModule == null)
+            if (CurrentItem is not Firearm firearm || firearm.AnimatorReloaderModule == null)
                 return false;
 
             firearm.AnimatorReloaderModule.IsReloading = true;
@@ -2038,7 +2030,7 @@ namespace Exiled.API.Features
         /// <returns><see langword="true"/> if the firearm was successfully reloaded. Otherwise, <see langword="false"/>.</returns>
         public bool TryReloadWeapon()
         {
-            if (!CurrentItem.Is(out Firearm firearm) || firearm.AnimatorReloaderModule == null)
+            if (CurrentItem is not Firearm firearm || firearm.AnimatorReloaderModule == null)
                 return false;
 
             return firearm.AnimatorReloaderModule.ServerTryReload();
@@ -2053,7 +2045,7 @@ namespace Exiled.API.Features
         /// </remarks>
         public bool UnloadWeapon()
         {
-            if (!CurrentItem.Is(out Firearm firearm) || firearm.AnimatorReloaderModule == null)
+            if (CurrentItem is not Firearm firearm || firearm.AnimatorReloaderModule == null)
                 return false;
 
             firearm.AnimatorReloaderModule.IsUnloading = true;
@@ -2067,7 +2059,7 @@ namespace Exiled.API.Features
         /// <returns><see langword="true"/> if the firearm was successfully unloaded. Otherwise, <see langword="false"/>.</returns>
         public bool TryUnloadWeapon()
         {
-            if (!CurrentItem.Is(out Firearm firearm) || firearm.AnimatorReloaderModule == null)
+            if (CurrentItem is not Firearm firearm || firearm.AnimatorReloaderModule == null)
                 return false;
 
             return firearm.AnimatorReloaderModule.ServerTryUnload();
@@ -4211,80 +4203,6 @@ namespace Exiled.API.Features
         /// <typeparam name="T">Object for teleport.</typeparam>
         public void RandomTeleport<T>() => RandomTeleport(typeof(T));
 
-        /// <inheritdoc/>
-        public T AddComponent<T>(string name = "")
-            where T : EActor
-        {
-            T component = EObject.CreateDefaultSubobject<T>(GameObject);
-
-            if (component is null)
-                return null;
-
-            componentsInChildren.Add(component);
-            return component;
-        }
-
-        /// <inheritdoc/>
-        public EActor AddComponent(Type type, string name = "")
-        {
-            EActor component = EObject.CreateDefaultSubobject(type, GameObject).Cast<EActor>();
-
-            if (component is null)
-                return null;
-
-            componentsInChildren.Add(component);
-            return component;
-        }
-
-        /// <inheritdoc/>
-        public T AddComponent<T>(Type type, string name = "")
-            where T : EActor
-        {
-            T component = EObject.CreateDefaultSubobject<T>(type, GameObject);
-            if (component is null)
-                return null;
-
-            componentsInChildren.Add(component);
-            return component;
-        }
-
-        /// <inheritdoc/>
-        public T GetComponent<T>()
-            where T : EActor => componentsInChildren.FirstOrDefault(comp => typeof(T) == comp.GetType()).Cast<T>();
-
-        /// <inheritdoc/>
-        public T GetComponent<T>(Type type)
-            where T : EActor => componentsInChildren.FirstOrDefault(comp => type == comp.GetType()).Cast<T>();
-
-        /// <inheritdoc/>
-        public EActor GetComponent(Type type) => componentsInChildren.FirstOrDefault(comp => type == comp.GetType());
-
-        /// <inheritdoc/>
-        public bool TryGetComponent<T>(out T component)
-            where T : EActor
-        {
-            component = GetComponent<T>();
-
-            return component is not null;
-        }
-
-        /// <inheritdoc/>
-        public bool TryGetComponent(Type type, out EActor component)
-        {
-            component = GetComponent(type);
-
-            return component is not null;
-        }
-
-        /// <inheritdoc/>
-        public bool TryGetComponent<T>(Type type, out T component)
-            where T : EActor
-        {
-            component = GetComponent<T>(type);
-
-            return component is not null;
-        }
-
         /// <summary>
         /// Tries to raycast.
         /// </summary>
@@ -4342,16 +4260,6 @@ namespace Exiled.API.Features
             target = Get(hitboxIdentity.TargetHub);
             return target != null;
         }
-
-        /// <inheritdoc/>
-        public bool HasComponent<T>(bool depthInheritance = false) => depthInheritance
-            ? componentsInChildren.Any(comp => typeof(T).IsSubclassOf(comp.GetType()))
-            : componentsInChildren.Any(comp => typeof(T) == comp.GetType());
-
-        /// <inheritdoc/>
-        public bool HasComponent(Type type, bool depthInheritance = false) => depthInheritance
-            ? componentsInChildren.Any(comp => type.IsSubclassOf(comp.GetType()))
-            : componentsInChildren.Any(comp => type == comp.GetType());
 
         /// <summary>
         /// Get the time cooldown on this ItemType.

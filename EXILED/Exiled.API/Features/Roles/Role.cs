@@ -11,7 +11,6 @@ namespace Exiled.API.Features.Roles
 
     using Enums;
 
-    using Exiled.API.Features.Core;
     using Exiled.API.Features.Spawn;
     using Exiled.API.Interfaces;
 
@@ -42,7 +41,7 @@ namespace Exiled.API.Features.Roles
     /// <summary>
     /// Defines the class for role-related classes.
     /// </summary>
-    public abstract class Role : TypeCastObject<Role>, IWrapper<PlayerRoleBase>
+    public abstract class Role : IWrapper<PlayerRoleBase>
     {
         /// <summary>
         /// Initializes a new instance of the <see cref="Role"/> class.

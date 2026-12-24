@@ -33,7 +33,7 @@ namespace Exiled.Events.EventArgs.Scp096
         public TryingNotToCryEventArgs(Player player, bool isAllowed = true)
         {
             Player = player;
-            Scp096 = player.Role.As<Scp096Role>();
+            Scp096 = player.Role as Scp096Role;
             GameObject = Physics.Raycast(player.CameraTransform.position, player.CameraTransform.forward, out RaycastHit hit, 1f)
                 ? hit.collider.gameObject
                 : null;

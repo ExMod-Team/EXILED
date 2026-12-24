@@ -46,7 +46,7 @@ namespace Exiled.API.Features.Core.UserSettings
         {
             Base = settingBase;
 
-            if (OriginalDefinition != null && OriginalDefinition.Is(out TwoButtonsSetting setting))
+            if (OriginalDefinition is TwoButtonsSetting setting)
             {
                 FirstOption = setting.FirstOption;
                 SecondOption = setting.SecondOption;

@@ -131,58 +131,6 @@ namespace Exiled.API.Features.DamageHandlers
         }
 
         /// <summary>
-        /// Unsafely casts the damage handler to the specified <see cref="BaseHandler"/> type.
-        /// </summary>
-        /// <typeparam name="T">The specified <see cref="BaseHandler"/> type.</typeparam>
-        /// <returns>A <see cref="BaseHandler"/> object.</returns>
-        public T As<T>()
-            where T : BaseHandler => Base as T;
-
-        /// <summary>
-        /// Unsafely casts the damage handler to the specified <see cref="DamageHandlerBase"/> type.
-        /// </summary>
-        /// <typeparam name="T">The specified <see cref="DamageHandlerBase"/> type.</typeparam>
-        /// <returns>A <see cref="DamageHandlerBase"/> object.</returns>
-        public T BaseAs<T>()
-            where T : DamageHandlerBase => this as T;
-
-        /// <summary>
-        /// Safely casts the damage handler to the specified <see cref="BaseHandler"/> type.
-        /// </summary>
-        /// <typeparam name="T">The specified <see cref="BaseHandler"/> type.</typeparam>
-        /// <param name="param">The casted <see cref="BaseHandler"/>.</param>
-        /// <returns>A <see cref="BaseHandler"/> object.</returns>
-        public bool Is<T>(out T param)
-            where T : BaseHandler
-        {
-            param = default;
-
-            if (Base is not T cast)
-                return false;
-
-            param = cast;
-            return true;
-        }
-
-        /// <summary>
-        /// Safely casts the damage handler to the specified <see cref="DamageHandlerBase"/> type.
-        /// </summary>
-        /// <typeparam name="T">The specified <see cref="DamageHandlerBase"/> type.</typeparam>
-        /// <param name="param">The casted <see cref="DamageHandlerBase"/>.</param>
-        /// <returns>A <see cref="DamageHandlerBase"/> object.</returns>
-        public bool BaseIs<T>(out T param)
-            where T : DamageHandlerBase
-        {
-            param = default;
-
-            if (this is not T cast)
-                return false;
-
-            param = cast;
-            return true;
-        }
-
-        /// <summary>
         /// A wrapper to easily manipulate the behavior of <see cref="BaseHandler.CassieAnnouncement"/>.
         /// </summary>
         public class CassieAnnouncement

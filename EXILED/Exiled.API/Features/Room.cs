@@ -28,8 +28,6 @@ namespace Exiled.API.Features
 
     using MEC;
 
-    using Mirror;
-
     using PlayerRoles.PlayableScps.Scp079;
 
     using RelativePositioning;
@@ -152,7 +150,7 @@ namespace Exiled.API.Features
         /// <remarks>
         /// Using that will make sense only for rooms with more than one light controller, in other cases better to use <see cref="RoomLightController"/>.
         /// </remarks>
-        public IReadOnlyCollection<RoomLightController> RoomLightControllers { get; private set; }
+        public IReadOnlyCollection<LightController> LightControllers { get; private set; }
 
         /// <summary>
         /// Gets a <see cref="IReadOnlyList{T}"/> of <see cref="Room"/> around the <see cref="Room"/>.
@@ -172,47 +170,6 @@ namespace Exiled.API.Features
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Pickup"/> in the <see cref="Room"/>.
         /// </summary>
         public IEnumerable<Pickup> Pickups => Pickup.List.Where(pickup => FindParentRoom(pickup.GameObject) == this);
-
-        /// <summary>
-        /// Gets or sets the color of the room's lights by changing the warhead color.
-        /// </summary>
-        /// <remarks>Will return <see cref="Color.clear"/> when <see cref="RoomLightController"/> is <see langword="null"/>.</remarks>
-        public Color Color
-        {
-            get => RoomLightController == null ? Color.clear : RoomLightController.NetworkOverrideColor;
-            set
-            {
-                foreach (RoomLightController light in RoomLightControllers)
-                {
-                    light.NetworkOverrideColor = value;
-                }
-            }
-        }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether the lights in this room are currently off.
-        /// </summary>
-        public bool AreLightsOff
-        {
-            get => RoomLightController != null && !RoomLightController.NetworkLightsEnabled;
-            set
-            {
-                foreach (RoomLightController light in RoomLightControllers)
-                {
-                    light.NetworkLightsEnabled = !value;
-                }
-            }
-        }
-
-        /// <summary>
-        /// Gets the FlickerableLightController's NetworkIdentity.
-        /// </summary>
-        public NetworkIdentity RoomLightControllerNetIdentity => RoomLightController?.netIdentity;
-
-        /// <summary>
-        /// Gets the room's FlickerableLightController.
-        /// </summary>
-        public RoomLightController RoomLightController => RoomLightControllers.FirstOrDefault();
 
         /// <summary>
         /// Gets a <see cref="List{T}"/> containing all known <see cref="Window"/>s in that <see cref="Room"/>.
@@ -235,9 +192,9 @@ namespace Exiled.API.Features
         internal List<Camera> CamerasValue { get; } = new();
 
         /// <summary>
-        /// Gets a <see cref="List{T}"/> containing all known <see cref="RoomLightController"/>s in that <see cref="Room"/>.
+        /// Gets a <see cref="List{T}"/> containing all known <see cref="LightController"/>s in that <see cref="Room"/>.
         /// </summary>
-        internal List<RoomLightController> RoomLightControllersValue { get; } = new();
+        internal List<LightController> LightControllersValue { get; } = new();
 
         /// <summary>
         /// Gets a <see cref="List{T}"/> containing all known <see cref="Room"/>s around that <see cref="Room"/>.
@@ -267,7 +224,7 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="flickerableLightController">The <see cref="RoomLightController"/> to search with.</param>
         /// <returns>The <see cref="Room"/> of the given identified, if any. Can be <see langword="null"/>.</returns>
-        public static Room Get(RoomLightController flickerableLightController) => flickerableLightController.GetComponentInParent<Room>();
+        public static Room Get(RoomLightController flickerableLightController) => Get(flickerableLightController.Room);
 
         /// <summary>
         /// Gets a <see cref="Room"/> given the specified <see cref="Vector3"/>.
@@ -323,7 +280,7 @@ namespace Exiled.API.Features
                 // Raycasting doesn't make sense,
                 // SCP-079 position is constant,
                 // let it be 'Outside' instead
-                if (ply.Role.Is(out Roles.Scp079Role role))
+                if (ply.Role is Roles.Scp079Role role)
                     room = FindParentRoom(role.Camera.GameObject);
             }
 
@@ -351,28 +308,6 @@ namespace Exiled.API.Features
         /// <param name="offset">Local position.</param>
         /// <returns>World position, based on the room.</returns>
         public Vector3 WorldPosition(Vector3 offset) => Transform.TransformPoint(offset);
-
-        /// <summary>
-        /// Flickers the room's lights off for a duration.
-        /// </summary>
-        /// <param name="duration">Duration in seconds, or -1 for an indefinite duration.</param>
-        public void TurnOffLights(float duration = -1)
-        {
-            if (duration == -1)
-            {
-                foreach (RoomLightController light in RoomLightControllers)
-                {
-                    light.SetLights(false);
-                }
-
-                return;
-            }
-
-            foreach (RoomLightController light in RoomLightControllers)
-            {
-                light.ServerFlickerLights(duration);
-            }
-        }
 
         /// <summary>
         /// Locks all the doors in the room.
@@ -405,7 +340,9 @@ namespace Exiled.API.Features
         public void Blackout(float duration, DoorLockReason lockType = DoorLockReason.Regular079)
         {
             LockDown(duration, lockType);
-            TurnOffLights(duration);
+
+            foreach (LightController lightController in LightControllers)
+                lightController.TurnOffLights(duration);
         }
 
         /// <summary>
@@ -420,11 +357,6 @@ namespace Exiled.API.Features
             foreach (Door door in Doors)
                 door.Unlock();
         }
-
-        /// <summary>
-        /// Resets the room color to default.
-        /// </summary>
-        public void ResetColor() => Color = Color.clear;
 
         /// <summary>
         /// Returns the Room in a human-readable format.
@@ -479,7 +411,7 @@ namespace Exiled.API.Features
             if (Zone is ZoneType.Unspecified)
                 Log.Warn($"[ZONETYPE UNKNOWN] {Identifier} Zone : {Identifier?.Zone}");
 
-            RoomLightControllers = RoomLightControllersValue.AsReadOnly();
+            LightControllers = LightControllersValue.AsReadOnly();
 
             GetComponentsInChildren<BreakableGlass>().ForEach(component =>
             {

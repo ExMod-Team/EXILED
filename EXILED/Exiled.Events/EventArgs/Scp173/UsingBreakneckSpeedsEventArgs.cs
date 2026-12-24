@@ -32,7 +32,7 @@ namespace Exiled.Events.EventArgs.Scp173
         public UsingBreakneckSpeedsEventArgs(Player player, bool isActivationRequested, bool isAllowed = true)
         {
             Player = player;
-            Scp173 = player.Role.As<Scp173Role>();
+            Scp173 = player.Role as Scp173Role;
             IsActivationRequested = isActivationRequested;
             IsAllowed = isAllowed;
         }
