@@ -133,7 +133,7 @@ namespace Exiled.API.Features.Pickups
         /// <summary>
         /// Gets the current <see cref="Room"/> the Pickup is in.
         /// </summary>
-        public Room Room => Room.FindParentRoom(GameObject);
+        public Room Room => Room.Get(Position);
 
         /// <summary>
         /// Gets the pickup's PhysicsModule.

@@ -104,7 +104,7 @@ namespace Exiled.API.Features.Hazards
         /// <summary>
         /// Gets the room where this hazard is located.
         /// </summary>
-        public Room Room => Room.FindParentRoom(Base.gameObject);
+        public Room Room => Room.Get(Position);
 
         /// <summary>
         /// Gets or sets the position.

@@ -46,7 +46,7 @@ namespace Exiled.API.Features
 
         private Room(RoomIdentifier identifier)
         {
-            RoomIdentifierToRoom[identifier] = this;
+            RoomIdentifierToRoom.Add(identifier, this);
             GameObject = identifier.gameObject;
 
             Identifier = identifier;
@@ -201,7 +201,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Pickup"/> in the <see cref="Room"/>.
         /// </summary>
-        public IEnumerable<Pickup> Pickups => Pickup.List.Where(pickup => FindParentRoom(pickup.GameObject) == this);
+        public IEnumerable<Pickup> Pickups => Pickup.List.Where(pickup => Get(pickup.Position) == this);
 
         /// <summary>
         /// Gets a <see cref="List{T}"/> containing all known <see cref="Window"/>s in that <see cref="Room"/>.
@@ -292,7 +292,7 @@ namespace Exiled.API.Features
         /// <param name="objectInRoom">The <see cref="GameObject"/> inside the room.</param>
         /// <returns>The <see cref="Room"/> that the <see cref="GameObject"/> is located inside. Can be <see langword="null"/>.</returns>
         /// <seealso cref="Get(Vector3)"/>
-        public static Room FindParentRoom(GameObject objectInRoom)
+        public static Room Get(GameObject objectInRoom)
         {
             if (objectInRoom == null)
                 return default;
@@ -313,7 +313,7 @@ namespace Exiled.API.Features
                 // SCP-079 position is constant,
                 // let it be 'Outside' instead
                 if (ply.Role is Roles.Scp079Role role)
-                    room = FindParentRoom(role.Camera.GameObject);
+                    room = Get(role.Camera.Position);
             }
 
             // Finally, try for objects that aren't children, like players and pickups.
