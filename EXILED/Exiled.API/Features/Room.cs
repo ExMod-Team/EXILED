@@ -46,6 +46,7 @@ namespace Exiled.API.Features
 
         private Room(RoomIdentifier identifier)
         {
+            RoomIdentifierToRoom[identifier] = this;
             GameObject = identifier.gameObject;
 
             Identifier = identifier;
@@ -65,7 +66,8 @@ namespace Exiled.API.Features
 
             GameObject.GetComponentsInChildren<BreakableGlass>().ForEach(component =>
             {
-                WindowsValue.Add(Window.Get(component));
+                if (!Window.BreakableGlassToWindow.ContainsKey(component))
+                    WindowsValue.Add(new Window(component, this));
             });
 
             if (identifier.Name is RoomName.HczTesla && GameObject.GetComponentInChildren<global::TeslaGate>() is global::TeslaGate tesla)
@@ -77,8 +79,6 @@ namespace Exiled.API.Features
             Doors = DoorsValue.AsReadOnly();
             Speakers = SpeakersValue.AsReadOnly();
             Cameras = CamerasValue.AsReadOnly();
-
-            RoomIdentifierToRoom[identifier] = this;
         }
 
         /// <summary>
@@ -305,7 +305,7 @@ namespace Exiled.API.Features
             // First try to find the room owner quickly.
             if (!objectInRoom.CompareTag("Player"))
             {
-                room = objectInRoom.GetComponentInParent<Room>();
+                room = Get(objectInRoom.GetComponentInParent<RoomIdentifier>());
             }
             else
             {

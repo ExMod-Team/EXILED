@@ -156,9 +156,14 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="breakableWindow">The base-game <see cref="Window"/>.</param>
         /// <returns>A <see cref="Door"/> wrapper object.</returns>
-        public static Window Get(BreakableGlass breakableWindow) => BreakableGlassToWindow.TryGetValue(breakableWindow, out Window window)
-            ? window
-            : new(breakableWindow, breakableWindow.GetComponentInParent<Room>());
+        public static Window Get(BreakableGlass breakableWindow)
+        {
+            if (BreakableGlassToWindow.TryGetValue(breakableWindow, out Window window))
+                return window;
+
+            Room room = Room.Get(breakableWindow.transform.position);
+            return room is null ? null : new Window(breakableWindow, room);
+        }
 
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Window"/> filtered based on a predicate.
