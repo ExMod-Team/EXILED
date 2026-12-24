@@ -20,6 +20,7 @@ namespace Exiled.Events.Handlers
 
     using MapGeneration.Distributors;
 
+    using GeneratorActivatedEventArgs = EventArgs.Map.GeneratorActivatedEventArgs;
     using GeneratorActivatingEventArgs = EventArgs.Map.GeneratorActivatingEventArgs;
     using PickupDestroyedEventArgs = EventArgs.Map.PickupDestroyedEventArgs;
 
@@ -54,9 +55,14 @@ namespace Exiled.Events.Handlers
         public static Event<AnnouncingChaosEntranceEventArgs> AnnouncingChaosEntrance { get; set; } = new();
 
         /// <summary>
-        /// Invoked before a <see cref="Scp079Generator"/> has been activated.
+        /// Invoked before an SCP-079 generator engages at the end of its countdown.
         /// </summary>
         public static Event<GeneratorActivatingEventArgs> GeneratorActivating { get; set; } = new();
+
+        /// <summary>
+        /// Invoked after an SCP-079 generator has engaged.
+        /// </summary>
+        public static Event<GeneratorActivatedEventArgs> GeneratorActivated { get; set; } = new();
 
         /// <summary>
         /// Invoked before an emergency generator enters its forced countdown after the warhead detonates.
@@ -243,15 +249,23 @@ namespace Exiled.Events.Handlers
         public static void OnEmergencyGeneratorForceActivating(EmergencyGeneratorForceActivatingEventArgs ev) => EmergencyGeneratorForceActivating.InvokeSafely(ev);
 
         /// <summary>
-        /// Called after an emergency generator has engaged.
+        /// Called after a generator has engaged.
         /// </summary>
-        /// <param name="ev">The <see cref="GeneratorActivatedEventArgs"/> instance.</param>
-        public static void OnEmergencyGeneratorActivated(GeneratorActivatedEventArgs ev)
+        /// <param name="ev">The <see cref="LabApi.Events.Arguments.ServerEvents.GeneratorActivatedEventArgs"/> instance.</param>
+        public static void OnGeneratorActivated(LabApi.Events.Arguments.ServerEvents.GeneratorActivatedEventArgs ev)
         {
-            if (!EmergencyGeneratorActivated.Patched || ev.Generator.Base is not EmergencyGenerator generator)
-                return;
+            switch (ev.Generator.Base)
+            {
+                case Scp079Generator generator when GeneratorActivated.Patched:
+                    GeneratorActivated.InvokeSafely(new GeneratorActivatedEventArgs(
+                        API.Features.Generator.Get(generator)));
+                    break;
 
-            EmergencyGeneratorActivated.InvokeSafely(new EmergencyGeneratorActivatedEventArgs(API.Features.EmergencyGenerator.Get(generator)));
+                case EmergencyGenerator emergencyGenerator when EmergencyGeneratorActivated.Patched:
+                    EmergencyGeneratorActivated.InvokeSafely(new EmergencyGeneratorActivatedEventArgs(
+                        API.Features.EmergencyGenerator.Get(emergencyGenerator)));
+                    break;
+            }
         }
 
         /// <summary>
