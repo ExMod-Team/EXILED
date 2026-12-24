@@ -53,12 +53,12 @@ namespace Exiled.Events.Patches.Generic
             {
                 if (roomIdentifier.Name is RoomName.SzExterior)
                 {
-                    foreach (RoomIdentifier roomId2 in roomIdentifier.gameObject.GetComponentsInChildren<RoomIdentifier>())
+                    foreach (RoomIdentifier subIdentifier in roomIdentifier.gameObject.GetComponentsInChildren<RoomIdentifier>())
                     {
-                        if (roomIdentifier == roomId2)
+                        if (roomIdentifier == subIdentifier)
                             continue;
 
-                        Room.Get(roomId2);
+                        Room.Get(subIdentifier);
                     }
 
                     Room.Get(roomIdentifier);
