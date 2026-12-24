@@ -28,10 +28,21 @@ namespace Exiled.Events.EventArgs.Player
         /// <inheritdoc cref="Generator" />
         /// </param>
         public OpeningGeneratorEventArgs(Player player, Scp079Generator generator)
+            : this(player, generator, true)
+        {
+        }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="OpeningGeneratorEventArgs"/> class.
+        /// </summary>
+        /// <param name="player"><inheritdoc cref="Player"/></param>
+        /// <param name="generator"><inheritdoc cref="Generator"/></param>
+        /// <param name="isAllowed"><inheritdoc cref="IsAllowed"/></param>
+        public OpeningGeneratorEventArgs(Player player, Scp079Generator generator, bool isAllowed)
         {
             Player = player;
             Generator = Generator.Get(generator);
-            IsAllowed = true;
+            IsAllowed = isAllowed;
         }
 
         /// <summary>
