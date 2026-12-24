@@ -11,7 +11,6 @@ namespace Exiled.API.Features.Pickups
     using System.Linq;
 
     using Exiled.API.Extensions;
-    using Exiled.API.Features.Core;
     using Exiled.API.Features.Pickups.Keycards;
     using Exiled.API.Features.Pickups.Projectiles;
     using Exiled.API.Interfaces;
@@ -47,7 +46,7 @@ namespace Exiled.API.Features.Pickups
     /// <summary>
     /// A wrapper class for <see cref="ItemPickupBase"/>.
     /// </summary>
-    public class Pickup : TypeCastObject<Pickup>, IWrapper<ItemPickupBase>, IWorldSpace
+    public class Pickup : IWrapper<ItemPickupBase>, IWorldSpace
     {
         /// <summary>
         /// A dictionary of all <see cref="ItemBase"/>'s that have been converted into <see cref="Items.Item"/>.
@@ -301,11 +300,6 @@ namespace Exiled.API.Features.Pickups
         public bool IsSpawned => NetworkServer.spawned.ContainsValue(Base.netIdentity);
 
         /// <summary>
-        /// Gets a <see cref="Features.Lift"/> in which pickup is now. Can be <see langword="null"/>.
-        /// </summary>
-        public Lift Lift => Lift.Get(Position);
-
-        /// <summary>
         /// Gets an existing <see cref="Pickup"/> or creates a new instance of one.
         /// </summary>
         /// <param name="pickupBase">The <see cref="ItemPickupBase"/> to convert into a <see cref="Pickup"/>.</param>
@@ -427,7 +421,7 @@ namespace Exiled.API.Features.Pickups
             foreach (ItemPickupBase ipb in pickups)
             {
                 Pickup pickup = Get(ipb);
-                if (pickup is null || !pickup.Cast(out T param))
+                if (pickup is not T param)
                     continue;
 
                 yield return param;
@@ -446,7 +440,7 @@ namespace Exiled.API.Features.Pickups
         {
             foreach (Pickup pickup in List)
             {
-                if (pickup.Type != type || !pickup.Cast(out T param))
+                if (pickup.Type != type || pickup is not T param)
                     continue;
 
                 yield return param;
@@ -465,7 +459,7 @@ namespace Exiled.API.Features.Pickups
             foreach (GameObject gameObject in gameObjects)
             {
                 Pickup pickup = Get(gameObject);
-                if (pickup is null || !pickup.Cast(out T param))
+                if (pickup is not T param)
                     continue;
 
                 yield return param;

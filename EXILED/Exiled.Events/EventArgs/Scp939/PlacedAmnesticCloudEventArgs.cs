@@ -34,7 +34,7 @@ namespace Exiled.Events.EventArgs.Scp939
         {
             Player = Player.Get(hub);
             AmnesticCloud = Hazard.Get<AmnesticCloudHazard>(cloud);
-            Scp939 = Player.Role.As<Scp939Role>();
+            Scp939 = Player.Role as Scp939Role;
         }
 
         /// <summary>

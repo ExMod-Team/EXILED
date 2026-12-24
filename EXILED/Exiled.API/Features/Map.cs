@@ -591,7 +591,7 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="structure">The base game structure to respawn.</param>
         /// <remarks>Called after every position or rotation change.</remarks>
-        internal static void Respawn(NetworkBehaviour structure)
+        public static void Respawn(NetworkBehaviour structure)
         {
             if (!NetworkServer.spawned.ContainsKey(structure.netId))
                 return;

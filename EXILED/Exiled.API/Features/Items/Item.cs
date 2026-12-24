@@ -11,7 +11,6 @@ namespace Exiled.API.Features.Items
     using System.Linq;
 
     using Exiled.API.Extensions;
-    using Exiled.API.Features.Core;
     using Exiled.API.Features.Items.Keycards;
     using Exiled.API.Features.Pickups;
     using Exiled.API.Interfaces;
@@ -46,7 +45,7 @@ namespace Exiled.API.Features.Items
     /// <summary>
     /// A wrapper class for <see cref="ItemBase"/>.
     /// </summary>
-    public class Item : TypeCastObject<Item>, IWrapper<ItemBase>
+    public class Item : IWrapper<ItemBase>
     {
         /// <summary>
         /// A dictionary of all <see cref="ItemBase"/>'s that have been converted into <see cref="Item"/>.
@@ -96,11 +95,6 @@ namespace Exiled.API.Features.Items
         /// Gets a list of all <see cref="Item"/>'s on the server.
         /// </summary>
         public static IEnumerable<Item> List => BaseToItem.Values;
-
-        /// <summary>
-        /// Gets an array of all <see cref="ItemType"/>.
-        /// </summary>
-        public static IEnumerable<ItemType> AllItemTypes { get; } = EnumUtils<ItemType>.Values;
 
         /// <summary>
         /// Gets or sets the unique serial number for the item.

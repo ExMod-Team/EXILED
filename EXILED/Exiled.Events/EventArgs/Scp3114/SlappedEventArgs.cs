@@ -35,7 +35,7 @@ namespace Exiled.Events.EventArgs.Scp3114
         {
             Player = player;
             Target = target;
-            Scp3114 = Player.Role.As<Scp3114Role>();
+            Scp3114 = Player.Role as Scp3114Role;
             AttackResult = attackResult;
         }
 

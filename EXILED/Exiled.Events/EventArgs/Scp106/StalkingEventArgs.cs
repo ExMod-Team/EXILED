@@ -27,7 +27,7 @@ namespace Exiled.Events.EventArgs.Scp106
         public StalkingEventArgs(Player player)
         {
             Player = player;
-            Scp106 = player.Role.As<Scp106Role>();
+            Scp106 = player.Role as Scp106Role;
             IsAllowed = true;
             MinimumVigor = Scp106StalkAbility.MinVigorToSubmerge;
         }
@@ -48,7 +48,7 @@ namespace Exiled.Events.EventArgs.Scp106
         /// <summary>
         /// Gets or sets a value indicating whether SCP-106 can stalk.
         /// </summary>
-        /// <remarks>IsAllowed doesn't indicate whether vigor is sufficient for Stalking. <see cref="MinimumVigor"></see> needs to be changed to override the base game check.</remarks>
+        /// <remarks>IsAllowed doesn't indicate whether vigor is sufficient for Stalking. <see cref="MinimumVigor"/> needs to be changed to override the base game check.</remarks>
         public bool IsAllowed { get; set; }
     }
 }

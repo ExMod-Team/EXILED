@@ -115,7 +115,7 @@ namespace Exiled.API.Features.Items.Keycards
         /// <inheritdoc/>
         internal override void ReadPickupInfoBefore(Pickup pickup)
         {
-            if (pickup.Is(out SingleUseKeycardPickup singleUseKeycard))
+            if (pickup is SingleUseKeycardPickup singleUseKeycard)
             {
                 Uses = singleUseKeycard.Uses;
                 TimeToDestroy = singleUseKeycard.TimeToDestroy;

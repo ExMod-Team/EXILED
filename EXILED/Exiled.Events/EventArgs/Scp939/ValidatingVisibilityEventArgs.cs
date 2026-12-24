@@ -35,7 +35,7 @@ namespace Exiled.Events.EventArgs.Scp939
         public ValidatingVisibilityEventArgs(Scp939VisibilityState state, ReferenceHub player, ReferenceHub target)
         {
             Player = Player.Get(player);
-            Scp939 = Player.Role.As<Scp939Role>();
+            Scp939 = Player.Role as Scp939Role;
             Target = Player.Get(target);
             TargetVisibilityState = state switch
             {

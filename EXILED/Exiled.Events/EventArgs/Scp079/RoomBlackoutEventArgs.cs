@@ -41,7 +41,7 @@ namespace Exiled.Events.EventArgs.Scp079
         public RoomBlackoutEventArgs(ReferenceHub player, RoomIdentifier roomIdentifier, float auxiliaryPowerCost, float blackoutduration, float cooldown, bool isAllowed)
         {
             Player = Player.Get(player);
-            Scp079 = Player.Role.As<API.Features.Roles.Scp079Role>();
+            Scp079 = Player.Role as API.Features.Roles.Scp079Role;
             Room = Room.Get(roomIdentifier);
             AuxiliaryPowerCost = auxiliaryPowerCost;
             BlackoutDuration = blackoutduration;

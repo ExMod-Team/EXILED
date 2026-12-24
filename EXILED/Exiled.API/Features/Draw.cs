@@ -348,7 +348,7 @@ namespace Exiled.API.Features
 
         private static void Send(IEnumerable<Player> players, float duration, Color color, Vector3[] points, int count, int offset = 0)
         {
-            if (points == null || points.Length - offset < 2 || count - offset < 2)
+            if (points == null || offset < 0 || count < 2 || points.Length - offset < count)
                 return;
 
             using NetworkWriterPooled writer = NetworkWriterPool.Get();

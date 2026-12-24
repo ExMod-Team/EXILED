@@ -79,9 +79,9 @@ namespace Exiled.API.Features.Toys
         /// </summary>
         /// <param name="position">The local position of the <see cref="InteractableToy"/>.</param>
         /// <param name="shape">The shape of the collider.</param>
-        /// <param name="duration">How long the interaction takes.</param>
+        /// <param name="interactionDuration">How long the interaction takes.</param>
         /// <returns>The new <see cref="InteractableToy"/>.</returns>
-        public static InteractableToy Create(Vector3 position, ColliderShape shape, float duration) => Create(position: position, shape: shape, interactionDuration: duration, spawn: true);
+        public static InteractableToy Create(Vector3 position, ColliderShape shape, float interactionDuration) => Create(null, position: position, shape: shape, interactionDuration: interactionDuration, spawn: true);
 
         /// <summary>
         /// Creates a new <see cref="InteractableToy"/>.
@@ -93,7 +93,7 @@ namespace Exiled.API.Features.Toys
         /// <param name="spawn">Whether the <see cref="InteractableToy"/> should be initially spawned.</param>
         /// <returns>The new <see cref="InteractableToy"/>.</returns>
         public static InteractableToy Create(Vector3 position, ColliderShape shape = ColliderShape.Sphere, float interactionDuration = 1f, bool isLocked = false, bool spawn = true)
-            => Create(position: position, shape: shape, interactionDuration: interactionDuration, isLocked: isLocked, spawn: spawn);
+            => Create(null, position: position, shape: shape, interactionDuration: interactionDuration, isLocked: isLocked, spawn: spawn);
 
         /// <summary>
         /// Creates a new <see cref="InteractableToy"/>.

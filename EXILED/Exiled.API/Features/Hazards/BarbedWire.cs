@@ -9,7 +9,6 @@ namespace Exiled.API.Features.Hazards
 {
     using System.Collections.Generic;
 
-    using Exiled.API.Features.Core;
     using Exiled.API.Interfaces;
 
     using global::Hazards;
@@ -17,7 +16,7 @@ namespace Exiled.API.Features.Hazards
     /// <summary>
     /// A wrapper for <see cref="BarbedWireHazard"/>.
     /// </summary>
-    public class BarbedWire : TypeCastObject<BarbedWire>, IWrapper<BarbedWireHazard>
+    public class BarbedWire : IWrapper<BarbedWireHazard>
     {
         /// <summary>
         /// A dictionary mapping each <see cref="BarbedWireHazard"/> to its

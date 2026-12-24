@@ -345,7 +345,7 @@ namespace Exiled.CustomItems.API.Features
                 return;
             }
 
-            if (!ev.DamageHandler.CustomBase.BaseIs(out FirearmDamageHandler firearmDamageHandler))
+            if (ev.DamageHandler.CustomBase is not FirearmDamageHandler firearmDamageHandler)
             {
                 Log.Debug($"{Name}: {nameof(OnInternalHurting)}: Handler not firearm");
                 return;
