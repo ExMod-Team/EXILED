@@ -70,9 +70,7 @@ namespace Exiled.API.Features
             });
 
             if (identifier.Name is RoomName.HczTesla && GameObject.GetComponentInChildren<global::TeslaGate>() is global::TeslaGate tesla)
-            {
-                TeslaGate = new TeslaGate(tesla, this);
-            }
+                TeslaGate = TeslaGate.Get(tesla);
 
             Windows = WindowsValue.AsReadOnly();
             Doors = DoorsValue.AsReadOnly();
