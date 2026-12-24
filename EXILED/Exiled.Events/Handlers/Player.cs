@@ -1777,10 +1777,7 @@ namespace Exiled.Events.Handlers
             if (!UnlockingGenerator.Patched)
                 return;
 
-            UnlockingGeneratorEventArgs exiledEv = new(
-                API.Features.Player.Get(ev.Player.ReferenceHub),
-                (Scp079Generator)ev.Generator.Base,
-                ev.CanOpen);
+            UnlockingGeneratorEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), (Scp079Generator)ev.Generator.Base, ev.CanOpen);
             UnlockingGenerator.InvokeSafely(exiledEv);
 
             ev.CanOpen = exiledEv.IsAllowed;

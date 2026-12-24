@@ -230,8 +230,7 @@ namespace Exiled.Events.Handlers
                     break;
 
                 case EmergencyGenerator emergencyGenerator when EmergencyGeneratorActivating.Patched:
-                    EmergencyGeneratorActivatingEventArgs emergencyEv = new(
-                        API.Features.EmergencyGenerator.Get(emergencyGenerator));
+                    EmergencyGeneratorActivatingEventArgs emergencyEv = new(API.Features.EmergencyGenerator.Get(emergencyGenerator));
                     EmergencyGeneratorActivating.InvokeSafely(emergencyEv);
 
                     ev.IsAllowed = emergencyEv.IsAllowed;
@@ -257,13 +256,11 @@ namespace Exiled.Events.Handlers
             switch (ev.Generator.Base)
             {
                 case Scp079Generator generator when GeneratorActivated.Patched:
-                    GeneratorActivated.InvokeSafely(new GeneratorActivatedEventArgs(
-                        API.Features.Generator.Get(generator)));
+                    GeneratorActivated.InvokeSafely(new GeneratorActivatedEventArgs(API.Features.Generator.Get(generator)));
                     break;
 
                 case EmergencyGenerator emergencyGenerator when EmergencyGeneratorActivated.Patched:
-                    EmergencyGeneratorActivated.InvokeSafely(new EmergencyGeneratorActivatedEventArgs(
-                        API.Features.EmergencyGenerator.Get(emergencyGenerator)));
+                    EmergencyGeneratorActivated.InvokeSafely(new EmergencyGeneratorActivatedEventArgs(API.Features.EmergencyGenerator.Get(emergencyGenerator)));
                     break;
             }
         }
