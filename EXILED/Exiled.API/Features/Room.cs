@@ -287,7 +287,7 @@ namespace Exiled.API.Features
         public static IEnumerable<Room> Get(Func<Room, bool> predicate) => List.Where(predicate);
 
         /// <summary>
-        /// Tries to find the room that a <see cref="GameObject"/> is inside, first using the <see cref="Transform"/>'s parents, then using a Raycast if no room was found.
+        /// Tries to find the room that a <see cref="GameObject"/> is inside, first using the <see cref="Transform"/>'s parents, then using its position if no room was found.
         /// </summary>
         /// <param name="objectInRoom">The <see cref="GameObject"/> inside the room.</param>
         /// <returns>The <see cref="Room"/> that the <see cref="GameObject"/> is located inside. Can be <see langword="null"/>.</returns>
@@ -301,23 +301,10 @@ namespace Exiled.API.Features
 
             // First try to find the room owner quickly.
             if (!objectInRoom.CompareTag("Player"))
-            {
                 room = Get(objectInRoom.GetComponentInParent<RoomIdentifier>());
-            }
-            else
-            {
-                // Check for SCP-079 if it's a player
-                Player ply = Player.Get(objectInRoom);
-
-                // Raycasting doesn't make sense,
-                // SCP-079 position is constant,
-                // let it be 'Outside' instead
-                if (ply.Role is Roles.Scp079Role role)
-                    room = Get(role.Camera.Position);
-            }
 
             // Finally, try for objects that aren't children, like players and pickups.
-            return room ?? Get(objectInRoom.transform.position) ?? default;
+            return room ?? Get(objectInRoom.transform.position);
         }
 
         /// <summary>
