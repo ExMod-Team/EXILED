@@ -51,20 +51,16 @@ namespace Exiled.Events.Patches.Generic
         {
             if (roomIdentifier.Zone is FacilityZone.Surface)
             {
-                if (roomIdentifier.Name is RoomName.SzExterior)
+                if (roomIdentifier.Name is not RoomName.SzExterior)
+                    return;
+
+                foreach (RoomIdentifier subIdentifier in roomIdentifier.gameObject.GetComponentsInChildren<RoomIdentifier>())
                 {
-                    foreach (RoomIdentifier subIdentifier in roomIdentifier.gameObject.GetComponentsInChildren<RoomIdentifier>())
-                    {
-                        if (roomIdentifier == subIdentifier)
-                            continue;
+                    if (roomIdentifier == subIdentifier)
+                        continue;
 
-                        Room.Get(subIdentifier);
-                    }
-
-                    Room.Get(roomIdentifier);
+                    Room.Get(subIdentifier);
                 }
-
-                return;
             }
 
             Room.Get(roomIdentifier);
