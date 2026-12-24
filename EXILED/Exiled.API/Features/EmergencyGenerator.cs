@@ -66,7 +66,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets the emergencyGenerator's <see cref="Room"/>.
         /// </summary>
-        public Room Room => field ??= Room.FindParentRoom(GameObject);
+        public Room Room => field ??= Room.Get(Position);
 
         /// <summary>
         /// Gets or sets the emergencyGenerator' state.

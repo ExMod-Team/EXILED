@@ -223,7 +223,7 @@ namespace Exiled.API.Features.Ragdoll
         /// <summary>
         /// Gets the <see cref="Features.Room"/> the ragdoll is located in.
         /// </summary>
-        public Room Room => Room.FindParentRoom(GameObject);
+        public Room Room => Room.Get(Position);
 
         /// <summary>
         /// Gets the <see cref="ZoneType"/> the ragdoll is in.

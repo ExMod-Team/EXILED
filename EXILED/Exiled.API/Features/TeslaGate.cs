@@ -211,7 +211,7 @@ namespace Exiled.API.Features
         /// <returns>The corresponding <see cref="TeslaGate"/> instance.</returns>
         public static TeslaGate Get(BaseTeslaGate baseTeslaGate) => BaseTeslaGateToTeslaGate.TryGetValue(baseTeslaGate, out TeslaGate teslagate)
             ? teslagate
-            : new TeslaGate(baseTeslaGate, Room.FindParentRoom(baseTeslaGate.gameObject));
+            : new TeslaGate(baseTeslaGate, Room.Get(baseTeslaGate.Position));
 
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="TeslaGate"/> filtered based on a predicate.

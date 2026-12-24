@@ -348,7 +348,7 @@ namespace Exiled.API.Features
         {
             foreach (RoomLightController controller in RoomLightController.Instances)
             {
-                Room room = controller.GetComponentInParent<Room>();
+                Room room = Room.Get(controller.Room);
                 if (room == null)
                     continue;
 

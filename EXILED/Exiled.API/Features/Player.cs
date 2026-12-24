@@ -1102,7 +1102,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets the current <see cref="Room"/> the player is in.
         /// </summary>
-        public Room CurrentRoom => Room.FindParentRoom(GameObject);
+        public Room CurrentRoom => Room.Get(Position);
 
         /// <summary>
         /// Gets the current zone the player is in.
