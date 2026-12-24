@@ -67,7 +67,7 @@ namespace Exiled.Events.Patches.Generic
             room.DoorsValue.Clear();
             room.CamerasValue.Clear();
             room.SpeakersValue.Clear();
-            room.RoomLightControllersValue.Clear();
+            room.LightControllersValue.Clear();
             room.NearestRoomsValue.Clear();
 
             Room.RoomIdentifierToRoom.Remove(__instance);
