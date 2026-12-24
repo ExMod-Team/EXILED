@@ -25,7 +25,7 @@ namespace Exiled.Events.EventArgs.Scp079
         public LosingSignalEventArgs(ReferenceHub player)
         {
             Player = Player.Get(player);
-            Scp079 = Player.Role.As<Scp079Role>();
+            Scp079 = Player.Role as Scp079Role;
             IsAllowed = true;
         }
 

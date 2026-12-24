@@ -11,7 +11,6 @@ namespace Exiled.API.Features.Hazards
     using System.Collections.Generic;
     using System.Linq;
 
-    using Exiled.API.Features.Core;
     using Exiled.API.Features.Pickups;
     using Exiled.API.Interfaces;
 
@@ -24,7 +23,7 @@ namespace Exiled.API.Features.Hazards
     /// <summary>
     /// A wrapper for <see cref="MetalGateHazard"/>.
     /// </summary>
-    public class MetalGate : TypeCastObject<MetalGate>, IWrapper<MetalGateHazard>, IWorldSpace
+    public class MetalGate : IWrapper<MetalGateHazard>, IWorldSpace
     {
         /// <summary>
         /// <see cref="Dictionary{TKey,TValue}"/> with <see cref="MetalGateHazard"/> to it's <see cref="Hazard"/>.

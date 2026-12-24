@@ -28,7 +28,7 @@ namespace Exiled.Events.EventArgs.Player
         public ChangingChaosCarSettingsEventArgs(Player player, bool freeFlight, float scale, float motorTorque, float brakeTorque, bool isAllowed = true)
         {
             Player = player;
-            ChaosCar = player.Role.As<ChaosCarRole>();
+            ChaosCar = player.Role as ChaosCarRole;
             FreeFlight = freeFlight;
             Scale = scale;
             MotorTorque = motorTorque;

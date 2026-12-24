@@ -25,7 +25,7 @@ namespace Exiled.Events.EventArgs.Scp049
         public AttackingEventArgs(Player player, Player target, bool isAllowed = true)
         {
             Player = player;
-            Scp049 = player.Role.As<Scp049Role>();
+            Scp049 = player.Role as Scp049Role;
             Target = target;
             IsAllowed = isAllowed;
         }

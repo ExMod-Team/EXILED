@@ -29,7 +29,7 @@ namespace Exiled.Events.EventArgs.Scp3114
         public RevealedEventArgs(Player player, bool isManualReveal)
         {
             Player = player;
-            Scp3114 = Player.Role.As<Scp3114Role>();
+            Scp3114 = Player.Role as Scp3114Role;
             IsManualReveal = isManualReveal;
         }
 

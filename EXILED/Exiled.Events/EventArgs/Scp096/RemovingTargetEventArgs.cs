@@ -33,7 +33,7 @@ namespace Exiled.Events.EventArgs.Scp096
         public RemovingTargetEventArgs(Player scp096, Player target, bool isAllowed = true)
         {
             Player = scp096;
-            Scp096 = scp096.Role.As<Scp096Role>();
+            Scp096 = scp096.Role as Scp096Role;
             Target = target;
             IsAllowed = isAllowed;
         }

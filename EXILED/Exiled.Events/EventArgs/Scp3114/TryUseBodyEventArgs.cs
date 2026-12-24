@@ -33,7 +33,7 @@ namespace Exiled.Events.EventArgs.Scp3114
         public TryUseBodyEventArgs(Player player, Ragdoll ragdoll, bool isAllowed = true)
         {
             Player = player;
-            Scp3114 = Player.Role.As<Scp3114Role>();
+            Scp3114 = Player.Role as Scp3114Role;
             Ragdoll = ragdoll;
             IsAllowed = isAllowed;
         }

@@ -26,7 +26,7 @@ namespace Exiled.Events.EventArgs.Scp049
         public FinishingSenseEventArgs(ReferenceHub scp049, ReferenceHub target, double cooldowntime, bool isAllowed = true)
         {
             Player = Player.Get(scp049);
-            Scp049 = Player.Role.As<Scp049Role>();
+            Scp049 = Player.Role as Scp049Role;
             Target = Player.Get(target);
             IsAllowed = isAllowed;
             CooldownTime = cooldowntime;
