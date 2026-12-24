@@ -50,7 +50,6 @@ namespace Exiled.API.Features
             GameObject = identifier.gameObject;
 
             Identifier = identifier;
-            RoomIdentifierToRoom.Add(Identifier, this);
 
             Type = FindType(GameObject);
 
