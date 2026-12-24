@@ -32,19 +32,42 @@ namespace Exiled.Events.Patches.Generic
         {
             List<CodeInstruction> newInstructions = ListPool<CodeInstruction>.Pool.Get(codeInstructions);
 
-            // Room.Get(this).InternalCreate();
+            // Initialize(this);
             newInstructions.InsertRange(
                 0,
                 new CodeInstruction[]
                 {
                     new(OpCodes.Ldarg_0),
-                    new(OpCodes.Callvirt, Method(typeof(Room), nameof(Room.CreateComponent))),
+                    new(OpCodes.Callvirt, Method(typeof(RoomList), nameof(Initialize))),
                 });
 
             for (int z = 0; z < newInstructions.Count; z++)
                 yield return newInstructions[z];
 
             ListPool<CodeInstruction>.Pool.Return(newInstructions);
+        }
+
+        private static void Initialize(RoomIdentifier roomIdentifier)
+        {
+            if (roomIdentifier.Zone is FacilityZone.Surface)
+            {
+                if (roomIdentifier.Name is RoomName.SzExterior)
+                {
+                    foreach (RoomIdentifier roomId2 in roomIdentifier.gameObject.GetComponentsInChildren<RoomIdentifier>())
+                    {
+                        if (roomIdentifier == roomId2)
+                            continue;
+
+                        Room.Get(roomId2);
+                    }
+
+                    Room.Get(roomIdentifier);
+                }
+
+                return;
+            }
+
+            Room.Get(roomIdentifier);
         }
     }
 
