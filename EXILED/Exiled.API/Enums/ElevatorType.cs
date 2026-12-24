@@ -40,7 +40,12 @@ namespace Exiled.API.Enums
         Scp049,
 
         /// <summary>
-        /// Heavy Containment Zone SCP-914 elevator.
+        /// Heavy Containment Zone SCP-953 elevator.
+        /// </summary>
+        Scp953,
+
+        /// <summary>
+        /// Light Containment Zone SCP-914 elevator.
         /// </summary>
         Scp914,
 

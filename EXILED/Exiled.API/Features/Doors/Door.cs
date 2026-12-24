@@ -57,7 +57,7 @@ namespace Exiled.API.Features.Doors
             }
 
             Type = GetDoorType();
-            if (Base != null && Type is DoorType.UnknownDoor or DoorType.UnknownGate or DoorType.UnknownElevator)
+            if (Base != null && Type.IsUnknown())
                 Log.Warn($"[DoorType] Type: {Type} Room: {Room?.Type ?? RoomType.Unknown} Name: {Name} GameObjectName: {GameObject.name}");
         }
 
@@ -674,7 +674,12 @@ namespace Exiled.API.Features.Doors
                     "Prison BreakableDoor" => DoorType.PrisonDoor,
                     "914 Door" => DoorType.Scp914Door,
                     "EZ PortallessBreakableDoor" => DoorType.ServerRoomCloset,
-                    "Keycard BreakableDoor" => DoorType.Lcz914Up,
+                    "Keycard BreakableDoor" => Room?.Type switch
+                    {
+                        RoomType.Lcz914 => DoorType.Lcz914Up,
+                        RoomType.Hcz953 => DoorType.Hcz953,
+                        _ => DoorType.UnknownDoor,
+                    },
                     "EZ Keycard BreakableDoor" => Room?.Type switch
                     {
                         RoomType.Lcz914 => DoorType.Lcz914Down,
@@ -692,21 +697,7 @@ namespace Exiled.API.Features.Doors
                         _ => DoorType.UnknownGate,
                     },
                     "Nuke Elevator Door" => DoorType.ElevatorNuke,
-                    not null when Base is Interactables.Interobjects.ElevatorDoor elevatorGroup => elevatorGroup?.Group switch
-                    {
-                        // "Cargo Elevator Door" is used by both the server room and the Gate B elevators, so only the group can tell them apart.
-                        ElevatorGroup.ServerRoom => DoorType.ElevatorServerRoom,
-                        ElevatorGroup.Scp914 => DoorType.ElevatorScp914,
-                        ElevatorGroup.Scp049 => DoorType.ElevatorScp049,
-                        ElevatorGroup.GateB => DoorType.ElevatorGateB,
-                        ElevatorGroup.GateA01 or ElevatorGroup.GateA02 => DoorType.ElevatorGateA,
-                        ElevatorGroup.LczA01 or ElevatorGroup.LczA02 => DoorType.ElevatorLczA,
-                        ElevatorGroup.LczB01 or ElevatorGroup.LczB02 => DoorType.ElevatorLczB,
-                        ElevatorGroup.LczC01 or ElevatorGroup.LczC02 => DoorType.ElevatorLczC,
-                        ElevatorGroup.SzMiniwaveSpawn01 or ElevatorGroup.SzMiniwaveSpawn02 or ElevatorGroup.SzMiniwaveSpawn03 or
-                        ElevatorGroup.SzMiniwaveSpawn04 or ElevatorGroup.SzMiniwaveSpawn05 => DoorType.ElevatorSurfaceMiniwaveSpawn,
-                        _ => DoorType.UnknownElevator,
-                    },
+                    not null when Base is Interactables.Interobjects.ElevatorDoor elevatorGroup => elevatorGroup?.Group.GetElevatorType().GetDoorType() ?? DoorType.UnknownDoor,
                     "Spawnable Unsecured Pryable GateDoor" => DoorType.SpawnableUnsecuredGate,
                     _ => DoorType.UnknownDoor,
                 };
@@ -742,7 +733,12 @@ namespace Exiled.API.Features.Doors
                 "LCZ_ARMORY" => DoorType.LczArmory,
                 "SURFACE_NUKE" => DoorType.NukeSurface,
                 "HCZ_ARMORY" => DoorType.HczArmory,
-                "096" => DoorType.Scp096,
+                "096" => Room?.Type switch
+                {
+                    RoomType.HczEzCheckpointA => DoorType.Scp096,
+                    RoomType.Hcz953 => DoorType.Scp953,
+                    _ => DoorType.UnknownDoor,
+                },
                 "049_ARMORY" => DoorType.Scp049Armory,
                 "079_ARMORY" => DoorType.Scp079Armory,
                 "GATE_A" => DoorType.GateA,

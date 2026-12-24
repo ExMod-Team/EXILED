@@ -433,5 +433,10 @@ namespace Exiled.API.Enums
         /// Surface Zone's Garage room.
         /// </summary>
         SurfaceGarage,
+
+        /// <summary>
+        /// Heavy Containment Zone's SCP-953 room.
+        /// </summary>
+        Hcz953,
     }
 }

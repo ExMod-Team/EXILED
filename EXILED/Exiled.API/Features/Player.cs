@@ -3881,7 +3881,7 @@ namespace Exiled.API.Features
             => ReferenceHub.playerEffectsController.TryGetEffect(out statusEffect);
 
         /// <summary>
-        /// Gets a <see cref="byte"/> indicating the intensity of the given <see cref="StatusEffectBase"></see>.
+        /// Gets a <see cref="byte"/> indicating the intensity of the given <see cref="StatusEffectBase"/>.
         /// </summary>
         /// <typeparam name="T">The <see cref="StatusEffectBase"/> to check.</typeparam>
         /// <exception cref="ArgumentException">Thrown if the given type is not a valid <see cref="StatusEffectBase"/>.</exception>
