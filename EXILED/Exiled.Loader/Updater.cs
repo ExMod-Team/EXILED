@@ -64,13 +64,31 @@ namespace Exiled.Loader
         /// </summary>
         internal bool Busy { get; private set; }
 
-        private IEnumerable<ExiledLib> ExiledLib =>
-            from Assembly a in AppDomain.CurrentDomain.GetAssemblies()
-            let name = a.GetName().Name
-            where name.StartsWith("Exiled.", StringComparison.OrdinalIgnoreCase) &&
-            !(config.ExcludeAssemblies?.Contains(name, StringComparison.OrdinalIgnoreCase) ?? false) &&
-            name != Assembly.GetExecutingAssembly().GetName().Name
-            select new ExiledLib(a);
+        private IEnumerable<ExiledLib> ExiledLib
+        {
+            get
+            {
+                Dictionary<string, ExiledLib> exiledLibs = new();
+                foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
+                {
+                    string name = assembly.GetName().Name;
+                    if (!name.StartsWith("Exiled.", StringComparison.OrdinalIgnoreCase))
+                        continue;
+
+                    if (config.ExcludeAssemblies?.Contains(name, StringComparison.OrdinalIgnoreCase) ?? false)
+                        continue;
+
+                    ExiledLib exLib = new(assembly);
+
+                    if (exiledLibs.TryGetValue(name, out ExiledLib value) && value.CompareTo(exLib) > 0)
+                        continue;
+
+                    exiledLibs[name] = exLib;
+                }
+
+                return exiledLibs.Values;
+            }
+        }
 
         private string Folder => File.Exists(Path.Combine(LabApi.Loader.Features.Paths.PathManager.Plugins.FullName, "global", "Exiled.Loader.dll")) ? "global" : Server.Port.ToString();
 
