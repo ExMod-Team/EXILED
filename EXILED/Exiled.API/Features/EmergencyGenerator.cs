@@ -115,6 +115,16 @@ namespace Exiled.API.Features
         }
 
         /// <summary>
+        /// Gets a value indicating whether the generator is waiting for forced activation after the warhead detonated.
+        /// </summary>
+        public bool IsWarheadCountdown => Base._warheadCountdown;
+
+        /// <summary>
+        /// Gets a value indicating whether the generator has entered its forced countdown, disabling the lever.
+        /// </summary>
+        public bool IsForcedCountdown => Base._forcedCountdown;
+
+        /// <summary>
         /// Gets or sets a value indicating whether the emergencyGenerator is open.
         /// </summary>
         public bool IsOpen
@@ -166,6 +176,34 @@ namespace Exiled.API.Features
         {
             get => Base._totalDeactivationTime;
             set => Base._totalDeactivationTime = value;
+        }
+
+        /// <summary>
+        /// Gets or sets the delay in seconds before forced activation if SCP-079 was present when the warhead detonated.
+        /// </summary>
+        public float PostWarheadActivationTime
+        {
+            get => Base._postWarheadActivationTimeSeconds;
+            set => Base._postWarheadActivationTimeSeconds = value;
+        }
+
+        /// <summary>
+        /// Gets or sets the elapsed time in seconds on the timer for forced activation.
+        /// </summary>
+        public float PostWarheadTime
+        {
+            get => Base._postWarheadTime;
+            set => Base._postWarheadTime = value;
+        }
+
+        /// <summary>
+        /// Gets or sets the delay in seconds before reinforcements arrive when the generator engages.
+        /// The opposing wave is paused for the same duration.
+        /// </summary>
+        public float WaveRespawnTime
+        {
+            get => Base._waveRespawnTime;
+            set => Base._waveRespawnTime = value;
         }
 
         /// <summary>

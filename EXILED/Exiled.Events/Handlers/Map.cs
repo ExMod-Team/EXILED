@@ -20,6 +20,7 @@ namespace Exiled.Events.Handlers
 
     using MapGeneration.Distributors;
 
+    using GeneratorActivatedEventArgs = EventArgs.Map.GeneratorActivatedEventArgs;
     using GeneratorActivatingEventArgs = EventArgs.Map.GeneratorActivatingEventArgs;
     using PickupDestroyedEventArgs = EventArgs.Map.PickupDestroyedEventArgs;
 
@@ -54,9 +55,29 @@ namespace Exiled.Events.Handlers
         public static Event<AnnouncingChaosEntranceEventArgs> AnnouncingChaosEntrance { get; set; } = new();
 
         /// <summary>
-        /// Invoked before a <see cref="Scp079Generator"/> has been activated.
+        /// Invoked before an SCP-079 generator engages at the end of its countdown.
         /// </summary>
         public static Event<GeneratorActivatingEventArgs> GeneratorActivating { get; set; } = new();
+
+        /// <summary>
+        /// Invoked after an SCP-079 generator has engaged.
+        /// </summary>
+        public static Event<GeneratorActivatedEventArgs> GeneratorActivated { get; set; } = new();
+
+        /// <summary>
+        /// Invoked before an emergency generator enters its forced countdown after the warhead detonates.
+        /// </summary>
+        public static Event<EmergencyGeneratorForceActivatingEventArgs> EmergencyGeneratorForceActivating { get; set; } = new();
+
+        /// <summary>
+        /// Invoked before an emergency generator engages at the end of its countdown.
+        /// </summary>
+        public static Event<EmergencyGeneratorActivatingEventArgs> EmergencyGeneratorActivating { get; set; } = new();
+
+        /// <summary>
+        /// Invoked after an emergency generator has engaged.
+        /// </summary>
+        public static Event<EmergencyGeneratorActivatedEventArgs> EmergencyGeneratorActivated { get; set; } = new();
 
         /// <summary>
         /// Invoked before decontaminating the light containment zone.
@@ -188,27 +209,60 @@ namespace Exiled.Events.Handlers
         public static void OnAnnouncingChaosEntrance(AnnouncingChaosEntranceEventArgs ev) => AnnouncingChaosEntrance.InvokeSafely(ev);
 
         /// <summary>
-        /// Called before a <see cref="Scp079Generator"/> has been activated.
+        /// Called before a generator engages at the end of its countdown.
         /// </summary>
         /// <param name="ev">The <see cref="LabApi.Events.Arguments.ServerEvents.GeneratorActivatingEventArgs"/> instance.</param>
         public static void OnGeneratorActivating(LabApi.Events.Arguments.ServerEvents.GeneratorActivatingEventArgs ev)
         {
-            // EXILED only wraps SCP-079 generators; emergency generators do not raise this event.
-            // The old patch sat in the Engaged setter, which the game only reaches after LabAPI allowed. A LabAPI deny does not
-            // restart the lever delay, so the game raises this again every frame; skipping it keeps EXILED handlers from seeing that.
-            if (!GeneratorActivating.Patched || !ev.IsAllowed || ev.Generator.Base is not Scp079Generator generator)
+            // The game retries every frame when LabAPI denies activation without restarting the lever delay.
+            if (!ev.IsAllowed)
                 return;
 
-            GeneratorActivatingEventArgs exiledEv = new(generator);
-            GeneratorActivating.InvokeSafely(exiledEv);
+            GeneratorBase generator = ev.Generator.Base;
 
-            if (exiledEv.IsAllowed)
-                return;
+            switch (generator)
+            {
+                case Scp079Generator scp079Generator when GeneratorActivating.Patched:
+                    GeneratorActivatingEventArgs generatorEv = new(scp079Generator);
+                    GeneratorActivating.InvokeSafely(generatorEv);
 
-            ev.IsAllowed = false;
+                    ev.IsAllowed = generatorEv.IsAllowed;
+                    break;
 
-            // On an EXILED deny, restart the lever delay as the removed EXILED patch did; otherwise the game would raise this every frame.
-            generator._leverStopwatch.Restart();
+                case EmergencyGenerator emergencyGenerator when EmergencyGeneratorActivating.Patched:
+                    EmergencyGeneratorActivatingEventArgs emergencyEv = new(API.Features.EmergencyGenerator.Get(emergencyGenerator));
+                    EmergencyGeneratorActivating.InvokeSafely(emergencyEv);
+
+                    ev.IsAllowed = emergencyEv.IsAllowed;
+                    break;
+            }
+
+            if (!ev.IsAllowed)
+                generator._leverStopwatch.Restart();
+        }
+
+        /// <summary>
+        /// Called before an emergency generator enters its forced countdown.
+        /// </summary>
+        /// <param name="ev">The <see cref="EmergencyGeneratorForceActivatingEventArgs"/> instance.</param>
+        public static void OnEmergencyGeneratorForceActivating(EmergencyGeneratorForceActivatingEventArgs ev) => EmergencyGeneratorForceActivating.InvokeSafely(ev);
+
+        /// <summary>
+        /// Called after a generator has engaged.
+        /// </summary>
+        /// <param name="ev">The <see cref="LabApi.Events.Arguments.ServerEvents.GeneratorActivatedEventArgs"/> instance.</param>
+        public static void OnGeneratorActivated(LabApi.Events.Arguments.ServerEvents.GeneratorActivatedEventArgs ev)
+        {
+            switch (ev.Generator.Base)
+            {
+                case Scp079Generator generator when GeneratorActivated.Patched:
+                    GeneratorActivated.InvokeSafely(new GeneratorActivatedEventArgs(API.Features.Generator.Get(generator)));
+                    break;
+
+                case EmergencyGenerator emergencyGenerator when EmergencyGeneratorActivated.Patched:
+                    EmergencyGeneratorActivated.InvokeSafely(new EmergencyGeneratorActivatedEventArgs(API.Features.EmergencyGenerator.Get(emergencyGenerator)));
+                    break;
+            }
         }
 
         /// <summary>

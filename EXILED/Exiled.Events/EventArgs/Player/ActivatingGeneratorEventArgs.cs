@@ -27,11 +27,14 @@ namespace Exiled.Events.EventArgs.Player
         /// <param name="generator">
         /// <inheritdoc cref="Generator" />
         /// </param>
-        public ActivatingGeneratorEventArgs(Player player, Scp079Generator generator)
+        /// <param name="isAllowed">
+        /// <inheritdoc cref="IsAllowed" />
+        /// </param>
+        public ActivatingGeneratorEventArgs(Player player, Scp079Generator generator, bool isAllowed = true)
         {
             Player = player;
             Generator = Generator.Get(generator);
-            IsAllowed = true;
+            IsAllowed = isAllowed;
         }
 
         /// <summary>

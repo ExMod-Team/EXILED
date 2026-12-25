@@ -14,7 +14,7 @@ namespace Exiled.Events.EventArgs.Map
     using MapGeneration.Distributors;
 
     /// <summary>
-    /// Contains all information after activating a generator.
+    /// Contains information before an SCP-079 generator engages at the end of its countdown.
     /// </summary>
     public class GeneratorActivatingEventArgs : IGeneratorEvent, IDeniableEvent
     {
