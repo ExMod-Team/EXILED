@@ -9,12 +9,13 @@ namespace Exiled.Events.Commands.Config
 {
     using System;
     using System.Collections.Generic;
-    using System.Linq;
 
-    using API.Enums;
-    using API.Features;
-    using API.Interfaces;
     using CommandSystem;
+
+    using Exiled.API.Enums;
+    using Exiled.API.Features;
+    using Exiled.API.Interfaces;
+
     using Loader;
 
     /// <summary>
@@ -51,7 +52,7 @@ namespace Exiled.Events.Commands.Config
             bool haveBeenSaved = ConfigManager.Save(configs);
 
             LoaderPlugin.Instance.SaveConfig();
-            response = $"Configs have been merged successfully! Feel free to remove the file in the following path:\n\"{Paths.Config}\"";
+            response = $"Configs have been split successfully! Feel free to remove the file in the following path:\n\"{Paths.Config}\"";
             return haveBeenSaved;
         }
     }

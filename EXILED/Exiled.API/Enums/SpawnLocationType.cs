@@ -6,8 +6,6 @@
 // -----------------------------------------------------------------------
 namespace Exiled.API.Enums
 {
-    using System;
-
     /// <summary>
     /// All of the valid spawn location types.
     /// </summary>
@@ -26,7 +24,7 @@ namespace Exiled.API.Enums
         /// <summary>
         /// The inside of SCP-049's Armory room.
         /// </summary>
-        Inside049Armory = 3,
+        Inside049Armory,
 
         /// <summary>
         /// The inside of the inner SCP-079 door.
@@ -54,16 +52,6 @@ namespace Exiled.API.Enums
         Inside173Connector,
 
         /// <summary>
-        /// Inside the first Escape door.
-        /// </summary>
-        InsideEscapePrimary,
-
-        /// <summary>
-        /// Inside the second Escape door.
-        /// </summary>
-        InsideEscapeSecondary,
-
-        /// <summary>
         /// Just inside the Intercom door.
         /// </summary>
         InsideIntercom,
@@ -79,15 +67,9 @@ namespace Exiled.API.Enums
         InsideLczCafe,
 
         /// <summary>
-        /// Inside the Nuke armory.
+        /// Inside the surface CASSIE room, which contains the nuke panel.
         /// </summary>
-        [Obsolete("This Location has been removed from the game.")]
-        InsideNukeArmory,
-
-        /// <summary>
-        /// Inside the surface nuke room.
-        /// </summary>
-        InsideSurfaceNuke,
+        InsideSurfaceCassie,
 
         /// <summary>
         /// Inside the first SCP-079 gate.
@@ -100,7 +82,7 @@ namespace Exiled.API.Enums
         Inside173Gate,
 
         /// <summary>
-        /// Just inside of SCP-914.
+        /// Just inside of SCP-914's machine room.
         /// </summary>
         Inside914,
 
@@ -130,18 +112,6 @@ namespace Exiled.API.Enums
         InsideHidChamber,
 
         /// <summary>
-        /// Inside the lower door that leads to the stairs in Micro-HID room.
-        /// </summary>
-        [Obsolete("This location has been removed from the game.")]
-        InsideHidLower,
-
-        /// <summary>
-        /// Inside the upper door that leads into the Micro-HID room just after the stairs.
-        /// </summary>
-        [Obsolete("This location has been removed from the game. Use InsideHidLab instead.")]
-        InsideHidUpper,
-
-        /// <summary>
         /// Just inside the LCZ WC door.
         /// </summary>
         InsideLczWc,
@@ -152,27 +122,27 @@ namespace Exiled.API.Enums
         InsideGr18Glass,
 
         /// <summary>
-        /// Inside 106's Primary Door
+        /// Inside 106's Primary Door.
         /// </summary>
         Inside106Primary,
 
         /// <summary>
-        /// Inside 106's Secondary Door
+        /// Inside 106's Secondary Door.
         /// </summary>
         Inside106Secondary,
 
         /// <summary>
-        /// Inside 939 Cryo Chamber
+        /// Inside 939 Cryo Chamber.
         /// </summary>
         Inside939Cryo,
 
         /// <summary>
-        /// Inside SCP-079's Armory
+        /// Inside SCP-079's Armory.
         /// </summary>
         Inside079Armory,
 
         /// <summary>
-        /// Inside SCP-127's Lab
+        /// Inside SCP-127's Lab.
         /// </summary>
         Inside127Lab,
 

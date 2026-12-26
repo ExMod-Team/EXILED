@@ -11,7 +11,9 @@ namespace Exiled.Events.Patches.Generic
 
     using Exiled.API.Features;
     using Exiled.API.Features.Roles;
+
     using HarmonyLib;
+
     using InventorySystem;
 
     /// <summary>
@@ -25,7 +27,7 @@ namespace Exiled.Events.Patches.Generic
         {
             if (Player.TryGet(__instance._hub, out Player player))
             {
-                if (player.Role.Is(out FpcRole fpc))
+                if (player.Role is FpcRole fpc)
                     __result *= fpc.IsUsingStamina ? fpc.StaminaUsageMultiplier : 0;
                 __result *= player.IsUsingStamina ? 1 : 0;
             }

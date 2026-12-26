@@ -7,8 +7,9 @@
 
 namespace Exiled.Events.EventArgs.Scp106
 {
-    using API.Features;
+    using Exiled.API.Features;
     using Exiled.API.Features.Roles;
+
     using Interfaces;
 
     using UnityEngine;
@@ -24,19 +25,28 @@ namespace Exiled.Events.EventArgs.Scp106
         /// <param name="player">
         /// <inheritdoc cref="Player" />
         /// </param>
+        /// <param name="rawPosition">
+        /// <inheritdoc cref="RawPosition" />
+        /// </param>
         /// <param name="position">
         /// <inheritdoc cref="Position" />
         /// </param>
         /// <param name="isAllowed">
         /// <inheritdoc cref="IsAllowed" />
         /// </param>
-        public TeleportingEventArgs(Player player, Vector3 position, bool isAllowed = true)
+        public TeleportingEventArgs(Player player, Vector3 rawPosition, Vector3 position, bool isAllowed = true)
         {
             Player = player;
-            Scp106 = player.Role.As<Scp106Role>();
+            Scp106 = player.Role as Scp106Role;
+            RawPosition = rawPosition;
             Position = position;
             IsAllowed = isAllowed;
         }
+
+        /// <summary>
+        /// Gets the selected position from the Client.
+        /// </summary>
+        public Vector3 RawPosition { get; }
 
         /// <summary>
         /// Gets or sets the teleporting position.

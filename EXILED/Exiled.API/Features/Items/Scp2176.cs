@@ -10,6 +10,7 @@ namespace Exiled.API.Features.Items
     using Exiled.API.Features.Pickups;
 
     using InventorySystem.Items;
+    using InventorySystem.Items.Identifiers;
     using InventorySystem.Items.Pickups;
     using InventorySystem.Items.ThrowableProjectiles;
 
@@ -35,7 +36,7 @@ namespace Exiled.API.Features.Items
         /// <summary>
         /// Initializes a new instance of the <see cref="Scp2176"/> class.
         /// </summary>
-        /// <param name="player">The owner of the grenade. Leave <see langword="null"/> for no owner.</param>
+        /// <param name="player">The owner of the SCP-2176. Leave <see langword="null"/> for no owner.</param>
         /// <remarks>The player parameter will always need to be defined if this grenade is custom using Exiled.CustomItems.</remarks>
         internal Scp2176(Player player = null)
             : this((ThrowableItem)(player ?? Server.Host).Inventory.CreateItemInstance(new(ItemType.SCP2176, 0), true))

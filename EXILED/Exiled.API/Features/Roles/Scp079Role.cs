@@ -12,9 +12,13 @@ namespace Exiled.API.Features.Roles
 
     using Exiled.API.Enums;
     using Exiled.API.Features.Doors;
+
     using Interactables.Interobjects.DoorUtils;
+
     using MapGeneration;
+
     using Mirror;
+
     using PlayerRoles;
     using PlayerRoles.PlayableScps;
     using PlayerRoles.PlayableScps.Scp079;
@@ -23,7 +27,10 @@ namespace Exiled.API.Features.Roles
     using PlayerRoles.PlayableScps.Scp079.Rewards;
     using PlayerRoles.Subroutines;
     using PlayerRoles.Voice;
+    using PlayerRoles.Voice.LandlinePhones;
+
     using RelativePositioning;
+
     using Utils.NonAllocLINQ;
 
     using Mathf = UnityEngine.Mathf;
@@ -49,6 +56,11 @@ namespace Exiled.API.Features.Roles
                 Log.Error("Scp079SpeakerAbility subroutine not found in Scp079Role::ctor");
 
             SpeakerAbility = scp079SpeakerAbility;
+
+            if (!SubroutineModule.TryGetSubroutine(out Scp079LandlinePhoneAbility scp079LandlinePhoneAbility))
+                Log.Error("Scp079LandlinePhoneAbility subroutine not found in Scp079Role::ctor");
+
+            LandlinePhoneAbility = scp079LandlinePhoneAbility;
 
             if (!SubroutineModule.TryGetSubroutine(out Scp079DoorStateChanger scp079DoorAbility))
                 Log.Error("Scp079DoorStateChanger subroutine not found in Scp079Role::ctor");
@@ -137,6 +149,11 @@ namespace Exiled.API.Features.Roles
         public Scp079SpeakerAbility SpeakerAbility { get; }
 
         /// <summary>
+        /// Gets SCP-079's <see cref="Scp079LandlinePhoneAbility"/>.
+        /// </summary>
+        public Scp079LandlinePhoneAbility LandlinePhoneAbility { get; }
+
+        /// <summary>
         /// Gets SCP-079's <see cref="Scp079DoorAbility"/>.
         /// </summary>
         public Scp079DoorStateChanger DoorStateChanger { get; }
@@ -212,8 +229,15 @@ namespace Exiled.API.Features.Roles
         /// </summary>
         public Camera Camera
         {
-            get => Camera.Get(Base.CurrentCamera) ?? Camera.Get(CameraType.Hcz079ContChamber);
-            set => Base._curCamSync.CurrentCamera = value.Base;
+            get
+            {
+                if (Base.CurrentCameraSync.TryGetCurrentCamera(out Scp079Camera cam))
+                    return Camera.Get(cam);
+
+                return Camera.Get(CameraType.Hcz079ContChamber);
+            }
+
+            set => Base.CurrentCameraSync.SetCurrentCamera(value.Base);
         }
 
         /// <summary>
@@ -229,7 +253,13 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Gets the speaker SCP-079 is currently using. Can be <see langword="null"/>.
         /// </summary>
-        public Scp079Speaker Speaker => Scp079Speaker.TryGetSpeaker(Base.CurrentCamera, out Scp079Speaker speaker) ? speaker : null;
+        public Scp079Speaker Speaker => Scp079Speaker.TryGetSpeaker(Camera.Base, out Scp079Speaker speaker) ? speaker : null;
+
+        /// <summary>
+        /// Gets the phone selected by SCP-079, or <see langword="null"/> if none is selected.
+        /// </summary>
+        /// <remarks>A phone can remain selected after a call ends.</remarks>
+        public Phone CurrentPhone => Phone.Get(LandlinePhoneAbility.CurPhone);
 
         /// <summary>
         /// Gets the doors SCP-079 has locked. Can be <see langword="null"/>.
@@ -394,6 +424,55 @@ namespace Exiled.API.Features.Roles
         public new Scp079GameRole Base { get; }
 
         /// <summary>
+        /// Checks whether SCP-079 can interact with a phone from the current camera.
+        /// </summary>
+        /// <param name="phone">The phone to check.</param>
+        /// <returns>Whether the signal, phone state and camera allow interaction.</returns>
+        public bool CanInteractWithPhone(Phone phone)
+        {
+            if (IsLost || phone?.State is not (LandlinePhone.PhoneState.Idle or LandlinePhone.PhoneState.Ringing or LandlinePhone.PhoneState.InCall))
+                return false;
+
+            return CurrentCameraSync.TryGetCurrentCamera(out Scp079Camera camera)
+                && Scp079LandlinePhoneAbility.ValidateCameraInteraction(phone.Base, camera);
+        }
+
+        /// <summary>
+        /// Tries to interact with a phone as SCP-079. Selecting the same phone again clears the selection.
+        /// </summary>
+        /// <remarks>The phone still processes the click when deselected. Use <see cref="TryLeavePhone"/> to avoid starting or answering another call.</remarks>
+        /// <param name="phone">The phone to interact with.</param>
+        /// <returns>Whether the interaction was sent to the phone. The call state may remain unchanged.</returns>
+        public bool TryInteractWithPhone(Phone phone)
+        {
+            if (!CanInteractWithPhone(phone))
+                return false;
+
+            LandlinePhoneAbility.CurPhone = LandlinePhoneAbility.CurPhone == phone.Base ? null : phone.Base;
+            phone.Base.ServerInteract(Owner.ReferenceHub, 0);
+            LandlinePhoneAbility.ServerSendRpc(true);
+            return true;
+        }
+
+        /// <summary>
+        /// Tries to leave the selected phone without dialing or answering a new call.
+        /// </summary>
+        /// <returns>Whether the selection was cleared. Other users may keep the call active.</returns>
+        public bool TryLeavePhone()
+        {
+            Phone phone = CurrentPhone;
+            if (phone is null)
+                return false;
+
+            if (phone.State == LandlinePhone.PhoneState.InCall)
+                return TryInteractWithPhone(phone);
+
+            LandlinePhoneAbility.CurPhone = null;
+            LandlinePhoneAbility.ServerSendRpc(true);
+            return true;
+        }
+
+        /// <summary>
         /// Unlocks all doors that SCP-079 has locked.
         /// </summary>
         public void UnlockAllDoors() => DoorLockChanger.ServerUnlock();
@@ -445,7 +524,7 @@ namespace Exiled.API.Features.Roles
         /// </summary>
         /// <param name="door">The door to lock.</param>
         /// <returns><see langword="true"/> if the door has been lock; otherwise, <see langword="false"/>.</returns>
-        /// <param name="consumeEnergy">Indicates if the energy cost should be consumed or not.</param>
+        /// <param name="consumeEnergy">Indicates if the energy cost should be consumed.</param>
         public bool LockDoor(Door door, bool consumeEnergy = true)
         {
             if (door is not null)
@@ -523,13 +602,14 @@ namespace Exiled.API.Features.Roles
         /// <param name="door">The door to get the cost to modify.</param>
         /// <param name="action">The action.</param>
         /// <returns>The cost to modify the door.</returns>
-        public int GetCost(Door door, DoorAction action) => action is DoorAction.Locked or DoorAction.Unlocked ? DoorLockChanger.GetCostForDoor(action, door.Base) :
-            DoorStateChanger.GetCostForDoor(action, door.Base);
+        public int GetCost(Door door, DoorAction action) => action is DoorAction.Locked or DoorAction.Unlocked
+            ? DoorLockChanger.GetCostForDoor(action, door.Base)
+            : DoorStateChanger.GetCostForDoor(action, door.Base);
 
         /// <summary>
         /// Blackout the current room.
         /// </summary>
-        /// <param name="consumeEnergy">Indicates if the energy cost should be consumed or not.</param>
+        /// <param name="consumeEnergy">Indicates if the energy cost should be consumed.</param>
         public void BlackoutRoom(bool consumeEnergy = true)
         {
             if (consumeEnergy)
@@ -545,7 +625,7 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Blackout the current zone.
         /// </summary>
-        /// <param name="consumeEnergy">Indicates if the energy cost should be consumed or not.</param>
+        /// <param name="consumeEnergy">Indicates if the energy cost should be consumed.</param>
         public void BlackoutZone(bool consumeEnergy = true)
         {
             foreach (RoomLightController lightController in RoomLightController.Instances)
@@ -569,7 +649,7 @@ namespace Exiled.API.Features.Roles
         /// </summary>
         /// <param name="position">The SyncNormal Position.</param>
         /// <param name="pingType">The PingType to return.</param>
-        /// <param name="consumeEnergy">Indicates if the energy cost should be consumed or not.</param>
+        /// <param name="consumeEnergy">Indicates if the energy cost should be consumed.</param>
         public void Ping(Vector3 position, PingType pingType = PingType.Default, bool consumeEnergy = true)
         {
             PingAbility._syncPos = new(position);
@@ -587,7 +667,7 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Trigger the Lockdown Room Ability to lock the current room.
         /// </summary>
-        public void LockdownRoom() => LockdownRoomAbility.ServerInitLockdown();
+        public void LockdownRoom() => LockdownRoomAbility.ServerInitLockdown(Camera.Room.Identifier);
 
         /// <summary>
         /// Cancels the Actual Lockdown.
@@ -597,10 +677,10 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Trigger the SCP-079's Tesla Gate Ability.
         /// </summary>
-        /// <param name="consumeEnergy">Indicates if the energy cost should be consume or not.</param>
+        /// <param name="consumeEnergy">Indicates if the energy cost should be consume.</param>
         public void ActivateTesla(bool consumeEnergy = true)
         {
-            Scp079Camera cam = CurrentCameraSync.CurrentCamera;
+            Scp079Camera cam = Camera.Base;
             RewardManager.MarkRoom(cam.Room);
 
             if (!global::TeslaGate.AllGates.TryGetFirst(x => cam.Position.TryGetRoom(out RoomIdentifier camRoom) && x.transform.position.TryGetRoom(out RoomIdentifier teslaRoom) && camRoom == teslaRoom, out global::TeslaGate teslaGate))
@@ -609,7 +689,7 @@ namespace Exiled.API.Features.Roles
             if (consumeEnergy)
                 AuxManager.CurrentAux -= TeslaAbility._cost;
 
-            teslaGate.RpcInstantBurst();
+            teslaGate.RpcInstantBurst(global::TeslaGate.TriggerReason.Scp079);
             TeslaAbility._nextUseTime = NetworkTime.time + TeslaAbility._cooldown;
             TeslaAbility.ServerSendRpc(false);
         }

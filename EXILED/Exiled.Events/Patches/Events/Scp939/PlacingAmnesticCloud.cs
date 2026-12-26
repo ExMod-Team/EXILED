@@ -16,7 +16,9 @@ namespace Exiled.Events.Patches.Events.Scp939
     using Exiled.Events.Handlers;
 
     using HarmonyLib;
+
     using Mirror;
+
     using PlayerRoles.PlayableScps.Scp939;
     using PlayerRoles.Subroutines;
 
@@ -87,28 +89,28 @@ namespace Exiled.Events.Patches.Events.Scp939
                 new(OpCodes.Ret),
             });
 
-            // Remove this.Cooldown.IsReady from if (this.Cooldown.IsReady)
-            offset = -12;
-            index = newInstructions.FindLastIndex(i => i.operand == (object)Method(typeof(AbilityCooldown), nameof(AbilityCooldown.Trigger))) + offset;
-            newInstructions.RemoveRange(index, 2);
-
-            newInstructions.InsertRange(index, new[]
-            {
-                // ev.IsReady
-                new CodeInstruction(OpCodes.Ldloc_S, ev.LocalIndex),
-                new(OpCodes.Callvirt, PropertyGetter(typeof(PlacingAmnesticCloudEventArgs), nameof(PlacingAmnesticCloudEventArgs.Cooldown))),
-            });
-
-            // Remove this._failedCooldown from this.Cooldown.Trigger(this._failedCooldown)
+            // Replace "this.Cooldown.IsReady" in "if (this.Cooldown.IsReady)" with "ev.IsReady"
             offset = -2;
             index = newInstructions.FindLastIndex(i => i.operand == (object)PropertyGetter(typeof(AbilityCooldown), nameof(AbilityCooldown.IsReady))) + offset;
             newInstructions.RemoveRange(index, 3);
 
             newInstructions.InsertRange(index, new[]
             {
-                // ev.Cooldown
+                // ev.IsReady
                 new CodeInstruction(OpCodes.Ldloc_S, ev.LocalIndex),
                 new(OpCodes.Callvirt, PropertyGetter(typeof(PlacingAmnesticCloudEventArgs), nameof(PlacingAmnesticCloudEventArgs.IsReady))),
+            });
+
+            // Replace "this._failedCooldown" in "this.Cooldown.Trigger(this._failedCooldown)" with "ev.Cooldown" (the conv.r8 after it stays)
+            offset = -1;
+            index = newInstructions.FindLastIndex(i => i.LoadsField(Field(typeof(Scp939AmnesticCloudAbility), nameof(Scp939AmnesticCloudAbility._failedCooldown)))) + offset;
+            newInstructions.RemoveRange(index, 2);
+
+            newInstructions.InsertRange(index, new[]
+            {
+                // ev.Cooldown
+                new CodeInstruction(OpCodes.Ldloc_S, ev.LocalIndex),
+                new(OpCodes.Callvirt, PropertyGetter(typeof(PlacingAmnesticCloudEventArgs), nameof(PlacingAmnesticCloudEventArgs.Cooldown))),
             });
 
             for (int z = 0; z < newInstructions.Count; z++)

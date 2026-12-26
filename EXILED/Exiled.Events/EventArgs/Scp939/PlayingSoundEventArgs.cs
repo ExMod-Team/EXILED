@@ -7,9 +7,11 @@
 
 namespace Exiled.Events.EventArgs.Scp939
 {
-    using API.Features;
+    using Exiled.API.Features;
     using Exiled.API.Features.Roles;
+
     using Interfaces;
+
     using PlayerRoles.PlayableScps.Scp939.Mimicry;
 
     /// <summary>
@@ -38,7 +40,7 @@ namespace Exiled.Events.EventArgs.Scp939
         public PlayingSoundEventArgs(Player player, EnvMimicrySequence sound, bool isReady, float cooldown, bool isAllowed = true)
         {
             Player = player;
-            Scp939 = Player.Role.As<Scp939Role>();
+            Scp939 = Player.Role as Scp939Role;
             Sound = sound;
             IsReady = isReady;
             Cooldown = cooldown;

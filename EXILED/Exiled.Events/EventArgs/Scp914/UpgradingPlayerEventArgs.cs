@@ -7,7 +7,7 @@
 
 namespace Exiled.Events.EventArgs.Scp914
 {
-    using API.Features;
+    using Exiled.API.Features;
 
     using global::Scp914;
 
@@ -25,11 +25,11 @@ namespace Exiled.Events.EventArgs.Scp914
         /// </summary>
         /// <param name="player">The <see cref="Player" /> being upgraded.</param>
         /// <param name="heldOnly">
-        /// <inheritdoc cref="HeldOnly" />
+        /// <inheritdoc cref="HeldOnly"/>
         /// </param>
         /// <param name="setting">The <see cref="Scp914KnobSetting" /> being used.</param>
         /// <param name="upgradeItems">
-        /// <inheritdoc cref="UpgradeItems" />
+        /// <inheritdoc cref="UpgradeItems"/>
         /// </param>
         /// <param name="outputPos">
         /// <inheritdoc cref="OutputPosition"/>

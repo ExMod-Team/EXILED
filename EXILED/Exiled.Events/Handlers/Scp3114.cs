@@ -12,6 +12,8 @@ namespace Exiled.Events.Handlers
     using Exiled.Events.EventArgs.Scp3114;
     using Exiled.Events.Features;
 
+    using LabApi.Events.Arguments.Scp3114Events;
+
     /// <summary>
     /// Scp3114 related events.
     /// </summary>
@@ -83,8 +85,14 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called after reveals.
         /// </summary>
-        /// <param name="ev">The <see cref="RevealedEventArgs" /> instance.</param>
-        public static void OnRevealed(RevealedEventArgs ev) => Revealed.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="Scp3114RevealedEventArgs" /> instance.</param>
+        public static void OnRevealed(Scp3114RevealedEventArgs ev)
+        {
+            if (!Revealed.Patched)
+                return;
+
+            Revealed.InvokeSafely(new RevealedEventArgs(API.Features.Player.Get(ev.Player.ReferenceHub), !ev.Forced));
+        }
 
         /// <summary>
         /// Called after SCP-3114 slaps a player.
@@ -95,8 +103,25 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before revealing.
         /// </summary>
-        /// <param name="ev">The <see cref="RevealingEventArgs" /> instance.</param>
-        public static void OnRevealing(RevealingEventArgs ev) => Revealing.InvokeSafely(ev);
+        /// <param name="ev">The <see cref="Scp3114RevealingEventArgs" /> instance.</param>
+        public static void OnRevealing(Scp3114RevealingEventArgs ev)
+        {
+            if (!Revealing.Patched)
+                return;
+
+            RevealingEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), !ev.Forced, ev.IsAllowed);
+            Revealing.InvokeSafely(exiledEv);
+
+            ev.IsAllowed = exiledEv.IsAllowed;
+
+            // A blocked timeout reveal leaves the timer expired, so the game would raise the event again every frame: restart the timer.
+            // A blocked manual reveal needs nothing, the disguise keeps its remaining time.
+            if (ev.Forced && !ev.IsAllowed && exiledEv.Scp3114 is { } scp3114)
+            {
+                scp3114.Identity.RemainingDuration.Trigger(scp3114.Identity._disguiseDurationSeconds);
+                scp3114.Identity.ServerResendIdentity();
+            }
+        }
 
         /// <summary>
         ///    Called before sending any SCP-3114 voicelines.

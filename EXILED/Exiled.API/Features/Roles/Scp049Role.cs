@@ -11,13 +11,16 @@ namespace Exiled.API.Features.Roles
     using System.Linq;
 
     using CustomPlayerEffects;
+
     using PlayerRoles;
     using PlayerRoles.PlayableScps;
     using PlayerRoles.PlayableScps.HumeShield;
     using PlayerRoles.PlayableScps.Scp049;
     using PlayerRoles.Ragdolls;
     using PlayerRoles.Subroutines;
+
     using PlayerStatsSystem;
+
     using UnityEngine;
 
     using Scp049GameRole = PlayerRoles.PlayableScps.Scp049.Scp049Role;
@@ -111,12 +114,12 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Gets the ragdoll that is currently being revived by SCP-049. Will be <see langword="null"/> if <see cref="IsRecalling"/> is <see langword="false"/>.
         /// </summary>
-        public Ragdoll RecallingRagdoll => Features.Ragdoll.Get(ResurrectAbility.CurRagdoll);
+        public Ragdoll.Ragdoll RecallingRagdoll => Features.Ragdoll.Ragdoll.Get(ResurrectAbility.CurRagdoll);
 
         /// <summary>
         /// Gets all the dead zombies.
         /// </summary>
-        public IEnumerable<Player> DeadZombies => Scp049ResurrectAbility.DeadZombies.Select(x => Player.Get(x));
+        public IEnumerable<Player> DeadZombies => Scp049ResurrectAbility.DeadZombies.Select(Player.Get);
 
         /// <summary>
         /// Gets all the resurrected players.
@@ -231,7 +234,7 @@ namespace Exiled.API.Features.Roles
             HumeShieldModuleBase humeShield = ResurrectAbility.CastRole.HumeShieldModule;
             humeShield.HsCurrent = Mathf.Min(humeShield.HsCurrent + 100f, humeShield.HsMax);
 
-            return Resurrect(Features.Ragdoll.GetLast(player));
+            return Resurrect(Features.Ragdoll.Ragdoll.GetLast(player));
         }
 
         /// <summary>
@@ -239,7 +242,7 @@ namespace Exiled.API.Features.Roles
         /// </summary>
         /// <param name="ragdoll">The Ragdoll to resurrect.</param>
         /// <returns>The Resurrected Ragdoll.</returns>
-        public bool Resurrect(Ragdoll ragdoll)
+        public bool Resurrect(Ragdoll.Ragdoll ragdoll)
         {
             if (ragdoll is null)
                 return false;
@@ -337,7 +340,7 @@ namespace Exiled.API.Features.Roles
         /// </summary>
         /// <param name="ragdoll">The ragdoll to check.</param>
         /// <returns><see langword="true"/> if the body can be revived; otherwise, <see langword="false"/>.</returns>
-        public bool CanResurrect(Ragdoll ragdoll) => ragdoll is not null && ResurrectAbility.CheckRagdoll(ragdoll.Base);
+        public bool CanResurrect(Ragdoll.Ragdoll ragdoll) => ragdoll is not null && ResurrectAbility.CheckRagdoll(ragdoll.Base);
 
         /// <summary>
         /// Returns a <see langword="bool"/> indicating whether SCP-049 is close enough to a ragdoll to revive it.
@@ -350,10 +353,10 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Returns a <see langword="bool"/> indicating whether SCP-049 is close enough to a ragdoll to revive it.
         /// </summary>
-        /// <remarks>This method only returns whether SCP-049 is close enough to the body to revive it; the body may have expired. Make sure to check <see cref="CanResurrect(Ragdoll)"/> to ensure the body can be revived.</remarks>
+        /// <remarks>This method only returns whether SCP-049 is close enough to the body to revive it; the body may have expired. Make sure to check <see cref="CanResurrect(Ragdoll.Ragdoll)"/> to ensure the body can be revived.</remarks>
         /// <param name="ragdoll">The ragdoll to check.</param>
         /// <returns><see langword="true"/> if close enough to revive the body; otherwise, <see langword="false"/>.</returns>
-        public bool IsInRecallRange(Ragdoll ragdoll) => ragdoll is not null && IsInRecallRange(ragdoll.Base);
+        public bool IsInRecallRange(Ragdoll.Ragdoll ragdoll) => ragdoll is not null && IsInRecallRange(ragdoll.Base);
 
         /// <summary>
         /// Gets the Spawn Chance of SCP-049.

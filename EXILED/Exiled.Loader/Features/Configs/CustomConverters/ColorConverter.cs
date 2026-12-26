@@ -14,7 +14,9 @@ namespace Exiled.Loader.Features.Configs.CustomConverters
 
     using Exiled.API.Features;
     using Exiled.API.Features.Pools;
+
     using UnityEngine;
+
     using YamlDotNet.Core;
     using YamlDotNet.Core.Events;
     using YamlDotNet.Serialization;
@@ -79,13 +81,9 @@ namespace Exiled.Loader.Features.Configs.CustomConverters
                 }
 
                 if (isColor32)
-                {
                     coordinates.Add((byte)Mathf.Round(Mathf.Clamp01(coordinate) * 255f));
-                }
                 else
-                {
                     coordinates.Add(coordinate);
-                }
             }
 
             object color;
@@ -110,20 +108,25 @@ namespace Exiled.Loader.Features.Configs.CustomConverters
 
             Dictionary<string, float> coordinates = DictionaryPool<string, float>.Pool.Get();
 
-            if (value is Color color)
+            switch (value)
             {
-                coordinates["r"] = color.r;
-                coordinates["g"] = color.g;
-                coordinates["b"] = color.b;
-                coordinates["a"] = color.a;
-            }
-            else if (value is Color32 color32)
-            {
-                color = color32;
-                coordinates["r"] = color.r;
-                coordinates["g"] = color.g;
-                coordinates["b"] = color.b;
-                coordinates["a"] = color.a;
+                case Color color:
+                    {
+                        coordinates["r"] = color.r;
+                        coordinates["g"] = color.g;
+                        coordinates["b"] = color.b;
+                        coordinates["a"] = color.a;
+                        break;
+                    }
+
+                case Color32 color32:
+                    {
+                        coordinates["r"] = color32.r;
+                        coordinates["g"] = color32.g;
+                        coordinates["b"] = color32.b;
+                        coordinates["a"] = color32.a;
+                        break;
+                    }
             }
 
             emitter.Emit(new MappingStart());

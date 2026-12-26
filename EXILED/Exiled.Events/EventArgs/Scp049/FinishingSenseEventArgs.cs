@@ -19,22 +19,14 @@ namespace Exiled.Events.EventArgs.Scp049
         /// <summary>
         /// Initializes a new instance of the <see cref="FinishingSenseEventArgs"/> class.
         /// </summary>
-        /// <param name="scp049">The SCP-049 instance triggering the event.
-        /// <inheritdoc cref="Player" />
-        /// </param>
-        /// <param name="target">The player targeted by SCP-049's Sense ability.
-        /// <inheritdoc cref="Player" />
-        /// </param>
-        /// <param name="cooldowntime">The time in seconds before the Sense ability can be used again.
-        /// <inheritdoc cref="double" />
-        /// </param>
-        /// <param name="isAllowed">Specifies whether the Sense effect is allowed to finish.
-        /// <inheritdoc cref="bool" />
-        /// </param>
+        /// <param name="scp049">The SCP-049 instance triggering the event.</param>
+        /// <param name="target">The player targeted by SCP-049's Sense ability.</param>
+        /// <param name="cooldowntime">The time in seconds before the Sense ability can be used again.</param>
+        /// <param name="isAllowed">Specifies whether the Sense effect is allowed to finish.</param>
         public FinishingSenseEventArgs(ReferenceHub scp049, ReferenceHub target, double cooldowntime, bool isAllowed = true)
         {
             Player = Player.Get(scp049);
-            Scp049 = Player.Role.As<Scp049Role>();
+            Scp049 = Player.Role as Scp049Role;
             Target = Player.Get(target);
             IsAllowed = isAllowed;
             CooldownTime = cooldowntime;
@@ -59,7 +51,7 @@ namespace Exiled.Events.EventArgs.Scp049
         public double CooldownTime { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether the server will finishing or not finishing 049 Sense Ability.
+        /// Gets or sets a value indicating whether the server will finishing 049 Sense Ability.
         /// </summary>
         public bool IsAllowed { get; set; }
     }

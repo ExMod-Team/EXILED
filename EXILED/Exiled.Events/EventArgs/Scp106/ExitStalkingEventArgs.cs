@@ -7,7 +7,8 @@
 
 namespace Exiled.Events.EventArgs.Scp106
 {
-    using API.Features;
+    using Exiled.API.Features;
+
     using Interfaces;
 
     using Scp106Role = API.Features.Roles.Scp106Role;
@@ -25,7 +26,7 @@ namespace Exiled.Events.EventArgs.Scp106
         public ExitStalkingEventArgs(Player player, bool isAllowed = true)
         {
             Player = player;
-            Scp106 = player.Role.As<Scp106Role>();
+            Scp106 = player.Role as Scp106Role;
             IsAllowed = isAllowed;
         }
 

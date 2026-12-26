@@ -14,22 +14,29 @@ namespace Exiled.API.Features
 
     using CommandSystem;
     using CommandSystem.Commands.RemoteAdmin.Dummies;
-    using Exiled.API.Enums;
+
     using Exiled.API.Features.CustomStats;
     using Exiled.API.Features.Items;
     using Exiled.API.Features.Roles;
+
     using Footprinting;
+
     using InventorySystem;
     using InventorySystem.Items.Usables;
     using InventorySystem.Items.Usables.Scp330;
+
     using MEC;
+
     using Mirror;
+
     using NetworkManagerUtils.Dummies;
+
     using PlayerRoles;
     using PlayerRoles.FirstPersonControl;
     using PlayerRoles.Subroutines;
+
     using PlayerStatsSystem;
-    using RelativePositioning;
+
     using UnityEngine;
 
     /// <summary>
@@ -109,7 +116,7 @@ namespace Exiled.API.Features
 
             set
             {
-                if(!value.HasValue)
+                if (!value.HasValue)
                     return;
 
                 if (!GameObject.TryGetComponent(out PlayerFollower follower))
@@ -138,7 +145,7 @@ namespace Exiled.API.Features
 
             set
             {
-                if(!value.HasValue)
+                if (!value.HasValue)
                     return;
 
                 if (!GameObject.TryGetComponent(out PlayerFollower follower))
@@ -167,7 +174,7 @@ namespace Exiled.API.Features
 
             set
             {
-                if(!value.HasValue)
+                if (!value.HasValue)
                     return;
 
                 if (!GameObject.TryGetComponent(out PlayerFollower follower))
@@ -263,7 +270,7 @@ namespace Exiled.API.Features
 
             Timing.CallDelayed(SpawnSetRoleDelay, () =>
             {
-                npc.Role.Set(role, SpawnReason.ForceClass);
+                npc.Role.Set(role, RoleChangeReason.RemoteAdmin);
                 npc.Position = position;
                 npc.CustomHealthStat = (HealthStat)npc.ReferenceHub.playerStats._dictionarizedTypes[typeof(HealthStat)];
                 npc.Health = npc.MaxHealth; // otherwise the npc will spawn with 0 health
@@ -288,7 +295,7 @@ namespace Exiled.API.Features
 
             Timing.CallDelayed(SpawnSetRoleDelay, () =>
             {
-                npc.Role.Set(role, SpawnReason.ForceClass, position is null ? RoleSpawnFlags.All : RoleSpawnFlags.AssignInventory);
+                npc.Role.Set(role, RoleChangeReason.RemoteAdmin, position is null ? RoleSpawnFlags.All : RoleSpawnFlags.AssignInventory);
                 npc.ReferenceHub.playerStats._dictionarizedTypes[typeof(HealthStat)] = npc.ReferenceHub.playerStats.StatModules[Array.IndexOf(PlayerStats.DefinedModules, typeof(HealthStat))] = npc.CustomHealthStat = new HealthStat { Hub = npc.ReferenceHub };
                 npc.Health = npc.MaxHealth; // otherwise the npc will spawn with 0 health
                 npc.ReferenceHub.playerStats._dictionarizedTypes[typeof(HumeShieldStat)] = npc.ReferenceHub.playerStats.StatModules[Array.IndexOf(PlayerStats.DefinedModules, typeof(HumeShieldStat))] = npc.CustomHumeShieldStat = new CustomHumeShieldStat { Hub = npc.ReferenceHub };
@@ -298,7 +305,7 @@ namespace Exiled.API.Features
             });
 
             if (ignored)
-                Round.IgnoredPlayers.Add(npc.ReferenceHub);
+                Round.IgnoredPlayers.Add(npc);
 
             Dictionary.Add(npc.GameObject, npc);
             return npc;
@@ -341,7 +348,7 @@ namespace Exiled.API.Features
         {
             try
             {
-                Round.IgnoredPlayers.Remove(ReferenceHub);
+                Round.IgnoredPlayers.Remove(this);
                 Dictionary.Remove(ReferenceHub.gameObject);
                 NetworkServer.Destroy(ReferenceHub.gameObject);
             }
@@ -355,13 +362,7 @@ namespace Exiled.API.Features
         /// Schedules the destruction of the NPC after a delay.
         /// </summary>
         /// <param name="time">The delay in seconds before the NPC is destroyed.</param>
-        public void LateDestroy(float time)
-        {
-            Timing.CallDelayed(time, () =>
-            {
-                this?.Destroy();
-            });
-        }
+        public void LateDestroy(float time) => Timing.CallDelayed(time, () => this?.Destroy());
 
         /// <summary>
         /// Moves this Npc by a direction relative to where they are looking.
@@ -458,7 +459,7 @@ namespace Exiled.API.Features
         /// <returns>True if successful.</returns>
         public bool TryEatCandy(CandyKindID candyKind)
         {
-            foreach(Item? item in Items)
+            foreach (Item? item in Items)
             {
                 if (item is not Scp330 scp330)
                     continue;
@@ -493,38 +494,27 @@ namespace Exiled.API.Features
         /// Gets actions that can be done by the Dummy.
         /// </summary>
         /// <returns><see cref="IReadOnlyList{DummyAction}"/>.</returns>
-        public IReadOnlyList<DummyAction> GetActions()
-        {
-            return DummyActionCollector.ServerGetActions(ReferenceHub);
-        }
+        public IReadOnlyList<DummyAction> GetActions() => DummyActionCollector.ServerGetActions(ReferenceHub);
 
         /// <summary>
         /// Equips Item.
         /// <see cref="Inventory.PopulateDummyAction"/>.
         /// </summary>
         /// <param name="item">The <see cref="Item"/> to equip.</param>
-        public void EquipItem(Item item)
-        {
-            Inventory?.ServerSelectItem(item.Serial);
-        }
+        public void EquipItem(Item item) => Inventory?.ServerSelectItem(item.Serial);
 
         /// <summary>
         /// Equips nothing.
         /// <see cref="Inventory.PopulateDummyAction"/>.
         /// </summary>
-        public void HolsterItem()
-        {
-            Inventory?.ServerSelectItem(0);
-        }
+        public void HolsterItem() => Inventory?.ServerSelectItem(0);
 
         /// <summary>
         /// Forces the Npc to stop using item.
         /// </summary>
         /// <param name="item">The <see cref="Item"/> to cancel usage of.</param>
-        public void CancelUseItem(Item item)
-        {
+        public void CancelUseItem(Item item) =>
             UsableItemsController.ServerEmulateMessage(item.Serial, StatusMessage.StatusType.Cancel);
-        }
 
         /// <summary>
         /// Forces the Npc to shoot.

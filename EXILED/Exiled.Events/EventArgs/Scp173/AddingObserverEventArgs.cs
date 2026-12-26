@@ -9,6 +9,7 @@ namespace Exiled.Events.EventArgs.Scp173
 {
     using Exiled.API.Features;
     using Exiled.API.Features.Roles;
+
     using Interfaces;
 
     /// <summary>
@@ -24,7 +25,7 @@ namespace Exiled.Events.EventArgs.Scp173
         /// <param name="isAllowed"><inheritdoc cref="IsAllowed" /></param>
         public AddingObserverEventArgs(Player player, Player observer, bool isAllowed = true)
         {
-            Scp173 = player.Role.As<Scp173Role>();
+            Scp173 = player.Role as Scp173Role;
             Player = player;
             Observer = observer;
             IsAllowed = isAllowed;

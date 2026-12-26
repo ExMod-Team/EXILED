@@ -12,13 +12,17 @@ namespace Exiled.API.Features
     using System.Linq;
 
     using Exiled.API.Enums;
-    using Exiled.API.Extensions;
     using Exiled.API.Features.Doors;
     using Exiled.API.Features.Pools;
     using Exiled.API.Interfaces;
+
+    using Extensions;
+
     using Interactables.Interobjects;
     using Interactables.Interobjects.DoorUtils;
+
     using UnityEngine;
+
     using Utils;
 
     using static Interactables.Interobjects.ElevatorChamber;
@@ -64,12 +68,6 @@ namespace Exiled.API.Features
         public static IReadOnlyCollection<Lift> List => ElevatorChamberToLift.Values;
 
         /// <summary>
-        /// Gets a random <see cref="Lift"/>.
-        /// </summary>
-        /// <returns><see cref="Lift"/> object.</returns>
-        public static Lift Random => List.GetRandomValue();
-
-        /// <summary>
         /// Gets the base <see cref="ElevatorChamber"/>.
         /// </summary>
         public ElevatorChamber Base { get; }
@@ -83,7 +81,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets a value of the internal doors list.
         /// </summary>
-        public IReadOnlyCollection<Doors.ElevatorDoor> Doors => internalDoorsList.Select(x => Door.Get<Doors.ElevatorDoor>(x)).ToList();
+        public IReadOnlyCollection<Doors.ElevatorDoor> Doors => internalDoorsList.Select(Door.Get<Doors.ElevatorDoor>).ToList();
 
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Player"/> in the <see cref="Room"/>.
@@ -110,8 +108,8 @@ namespace Exiled.API.Features
         /// </summary>
         public Vector3 Position
         {
-            get => Base.transform.position;
-            set => Base.transform.position = value;
+            get => Transform.position;
+            set => Transform.position = value;
         }
 
         /// <summary>
@@ -119,8 +117,8 @@ namespace Exiled.API.Features
         /// </summary>
         public Quaternion Rotation
         {
-            get => Base.transform.rotation;
-            set => Base.transform.rotation = value;
+            get => Transform.rotation;
+            set => Transform.rotation = value;
         }
 
         /// <summary>
@@ -133,12 +131,6 @@ namespace Exiled.API.Features
         }
 
         /// <summary>
-        /// Gets the <see cref="UnityEngine.Bounds"/> representing the space inside the lift.
-        /// </summary>
-        [Obsolete("It's now necessary to use RelativeBounds instead", true)]
-        public Bounds Bounds => Base.WorldspaceBounds.Bounds;
-
-        /// <summary>
         /// Gets the <see cref="Utils.RelativeBounds"/> representing the space inside the lift.
         /// </summary>
         public RelativeBounds RelativeBounds => Base.WorldspaceBounds;
@@ -146,17 +138,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets the lift's <see cref="ElevatorType"/>.
         /// </summary>
-        public ElevatorType Type => Group switch
-        {
-            ElevatorGroup.Scp049 => ElevatorType.Scp049,
-            ElevatorGroup.GateA01 or ElevatorGroup.GateA02 => ElevatorType.GateA,
-            ElevatorGroup.GateB => ElevatorType.GateB,
-            ElevatorGroup.ServerRoom => ElevatorType.ServerRoom,
-            ElevatorGroup.LczA01 or ElevatorGroup.LczA02 => ElevatorType.LczA,
-            ElevatorGroup.LczB01 or ElevatorGroup.LczB02 => ElevatorType.LczB,
-            ElevatorGroup.Nuke01 or ElevatorGroup.Nuke02 => ElevatorType.Nuke,
-            _ => ElevatorType.Unknown,
-        };
+        public ElevatorType Type => Group.GetElevatorType();
 
         /// <summary>
         /// Gets the <see cref="ElevatorGroup"/>.
@@ -179,18 +161,22 @@ namespace Exiled.API.Features
         public bool IsLocked => Base.ActiveLocksAnyDoors > 0 || Base.ActiveLocksAllDoors > 0;
 
         /// <summary>
-        /// Gets or sets the <see cref="AnimationTime"/>.
+        /// Gets or sets the <see cref="TravelTime"/>.
         /// </summary>
-        public float AnimationTime
+        public float TravelTime
         {
-            get => Base._animationTime;
-            set => Base._animationTime = value;
+            get => Base is StandardElevatorChamber standardElevatorChamber ? standardElevatorChamber._travelTime : 0;
+            set
+            {
+                if (Base is StandardElevatorChamber standardElevatorChamber)
+                    standardElevatorChamber._travelTime = value;
+            }
         }
 
         /// <summary>
         /// Gets the <see cref="RotationTime"/>.
         /// </summary>
-        public float RotationTime => Base._rotationTime;
+        public float RotationTime => Base is StandardElevatorChamber standardElevatorChamber ? standardElevatorChamber._rotationTime : 0;
 
         /// <summary>
         /// Gets the <see cref="DoorOpenTime"/>.
@@ -205,7 +191,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets the total <see cref="MoveTime"/>.
         /// </summary>
-        public float MoveTime => AnimationTime + RotationTime + DoorOpenTime + DoorCloseTime;
+        public float MoveTime => TravelTime + RotationTime + DoorOpenTime + DoorCloseTime;
 
         /// <summary>
         /// Gets the <see cref="CurrentLevel"/>.
@@ -255,6 +241,13 @@ namespace Exiled.API.Features
         public static Lift Get(ElevatorGroup type) => Get(lift => lift.Group == type).FirstOrDefault();
 
         /// <summary>
+        /// Gets all lifts corresponding to the specified types, if any.
+        /// </summary>
+        /// <param name="types">The types.</param>
+        /// <returns>All corresponding lifts.</returns>
+        public static IEnumerable<Lift> Get(IEnumerable<ElevatorType> types) => Get(lift => types.Contains(lift.Type));
+
+        /// <summary>
         /// Gets the <see cref="Lift"/> corresponding to the specified name, if any.
         /// </summary>
         /// <param name="name">The lift's name.</param>
@@ -278,8 +271,8 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Lift"/> filtered based on a predicate.
         /// </summary>
-        /// <param name="predicate">The condition to satify.</param>
-        /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Lift"/> which contains elements that satify the condition.</returns>
+        /// <param name="predicate">The condition to satisfy.</param>
+        /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Lift"/> which contains elements that satisfy the condition.</returns>
         public static IEnumerable<Lift> Get(Func<Lift, bool> predicate) => List.Where(predicate);
 
         /// <summary>
@@ -317,13 +310,13 @@ namespace Exiled.API.Features
             {
                 if (!forceLock)
                 {
-                    door.DoorLockType = 0;
+                    door.DoorLockReason = 0;
 
-                    door.ChangeLock(DoorLockType.None);
+                    door.ChangeLock(DoorLockReason.None);
                 }
                 else
                 {
-                    door.ChangeLock((DoorLockType)lockReason);
+                    door.ChangeLock((DoorLockReason)lockReason);
                 }
             }
         }

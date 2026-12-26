@@ -10,6 +10,7 @@ namespace Exiled.API.Features.Pickups.Projectiles
     using Exiled.API.Enums;
     using Exiled.API.Interfaces;
 
+    using InventorySystem.Items;
     using InventorySystem.Items.ThrowableProjectiles;
 
     /// <summary>
@@ -51,16 +52,16 @@ namespace Exiled.API.Features.Pickups.Projectiles
         }
 
         /// <summary>
-        /// Gets or sets the additional duration of the <see cref="EffectType.Blinded"/> effect.
+        /// Gets or sets the additional duration of the <see cref="EffectType.Blurred"/> effect.
         /// </summary>
-        public float AdditionalBlindedEffect
+        public float AdditionalBlurredEffect
         {
             get => Base._additionalBlurDuration;
             set => Base._additionalBlurDuration = value;
         }
 
         /// <summary>
-        /// Gets or sets the how much the flashbang going to be intensified when exploding on <see cref="RoomType.Surface"/>.
+        /// Gets or sets the how much the flashbang going to be intensified when exploding on <see cref="ZoneType.Surface"/>.
         /// </summary>
         public float SurfaceDistanceIntensifier
         {

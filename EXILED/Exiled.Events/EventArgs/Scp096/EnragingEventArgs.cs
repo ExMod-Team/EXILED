@@ -7,8 +7,9 @@
 
 namespace Exiled.Events.EventArgs.Scp096
 {
-    using API.Features;
+    using Exiled.API.Features;
     using Exiled.API.Features.Roles;
+
     using Interfaces;
 
     /// <summary>
@@ -31,7 +32,7 @@ namespace Exiled.Events.EventArgs.Scp096
         public EnragingEventArgs(Player player, float initialDuration, bool isAllowed = true)
         {
             Player = player;
-            Scp096 = player.Role.As<Scp096Role>();
+            Scp096 = player.Role as Scp096Role;
             InitialDuration = initialDuration;
             IsAllowed = isAllowed;
         }

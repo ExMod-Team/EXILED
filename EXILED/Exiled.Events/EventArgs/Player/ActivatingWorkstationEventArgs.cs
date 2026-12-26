@@ -7,7 +7,7 @@
 
 namespace Exiled.Events.EventArgs.Player
 {
-    using API.Features;
+    using Exiled.API.Features;
 
     using Interfaces;
 
@@ -35,14 +35,14 @@ namespace Exiled.Events.EventArgs.Player
         public ActivatingWorkstationEventArgs(Player player, WorkstationController controller, bool isAllowed = true)
         {
             Player = player;
-            WorkstationController = controller;
+            Workstation = Workstation.Get(controller);
             IsAllowed = isAllowed;
         }
 
         /// <summary>
         /// Gets the workstation.
         /// </summary>
-        public WorkstationController WorkstationController { get; }
+        public Workstation Workstation { get; }
 
         /// <summary>
         /// Gets or sets the workstation status.

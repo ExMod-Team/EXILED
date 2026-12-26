@@ -9,6 +9,8 @@ namespace Exiled.API.Extensions
 {
     using System;
 
+    using Unity.Collections.LowLevel.Unsafe;
+
     /// <summary>
     /// Extensions for bitwise operations.
     /// </summary>
@@ -22,7 +24,7 @@ namespace Exiled.API.Extensions
         /// <param name="newFlags">The flags to add.</param>
         /// <returns>The enum value with the specified flags added.</returns>
         public static T AddFlags<T>(this T flags, params T[] newFlags)
-            where T : Enum => flags.ModifyFlags(true, newFlags);
+            where T : struct, Enum => flags.ModifyFlags(true, newFlags);
 
         /// <summary>
         /// Removes the specified flags from the given enum value.
@@ -32,7 +34,7 @@ namespace Exiled.API.Extensions
         /// <param name="oldFlags">The flags to remove.</param>
         /// <returns>The enum value with the specified flags removed.</returns>
         public static T RemoveFlags<T>(this T flags, params T[] oldFlags)
-            where T : Enum => flags.ModifyFlags(false, oldFlags);
+            where T : struct, Enum => flags.ModifyFlags(false, oldFlags);
 
         /// <summary>
         /// Sets the specified flag to the given value, default is true.
@@ -43,13 +45,13 @@ namespace Exiled.API.Extensions
         /// <typeparam name="T">The type of the enum.</typeparam>
         /// <returns>The flags enum with the flag set to the given value.</returns>
         public static T ModifyFlags<T>(this T flags, bool value, params T[] changeFlags)
-            where T : Enum
+            where T : struct, Enum
         {
-            long currentValue = Convert.ToInt64(flags);
+            ulong currentValue = GetBits(flags);
 
             foreach (T flag in changeFlags)
             {
-                long flagValue = Convert.ToInt64(flag);
+                ulong flagValue = GetBits(flag);
 
                 if (value)
                     currentValue |= flagValue;
@@ -57,18 +59,22 @@ namespace Exiled.API.Extensions
                     currentValue &= ~flagValue;
             }
 
-            return (T)Enum.ToObject(typeof(T), currentValue);
+            return UnsafeUtility.As<ulong, T>(ref currentValue);
         }
 
         /// <summary>
-        /// Checks if flag has specified value.
+        /// Reads the raw bits of an enum value without boxing it.
         /// </summary>
-        /// <param name="flag">Flag to check.</param>
-        /// <param name="value">Value to check in flag.</param>
+        /// <param name="value">The enum value to read.</param>
         /// <typeparam name="T">The type of the enum.</typeparam>
-        /// <returns><see langword="true"/> if value is presented in flag. Otherwise, <see langword="false"/>.</returns>
-        [Obsolete("Use Enum::HasFlag instead.")]
-        public static bool HasFlagFast<T>(this T flag, T value)
-            where T : Enum => flag.HasFlag(value);
+        /// <returns>The bits of the enum value, zero-extended to 64 bits.</returns>
+        private static ulong GetBits<T>(T value)
+            where T : struct, Enum => UnsafeUtility.SizeOf<T>() switch
+            {
+                sizeof(byte) => UnsafeUtility.As<T, byte>(ref value),
+                sizeof(ushort) => UnsafeUtility.As<T, ushort>(ref value),
+                sizeof(uint) => UnsafeUtility.As<T, uint>(ref value),
+                _ => UnsafeUtility.As<T, ulong>(ref value),
+            };
     }
 }

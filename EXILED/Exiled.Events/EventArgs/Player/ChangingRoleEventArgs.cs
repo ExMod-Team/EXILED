@@ -10,14 +10,17 @@ namespace Exiled.Events.EventArgs.Player
     using System.Collections.Generic;
     using System.Linq;
 
-    using API.Enums;
-    using API.Features;
     using Exiled.API.Extensions;
-    using Exiled.API.Features.Pools;
+    using Exiled.API.Features;
+
     using Interfaces;
+
     using InventorySystem;
+    using InventorySystem.Items;
+
     using LabApi.Events.Arguments.PlayerEvents;
     using LabApi.Events.Handlers;
+
     using PlayerRoles;
 
     /// <summary>
@@ -25,8 +28,6 @@ namespace Exiled.Events.EventArgs.Player
     /// </summary>
     public class ChangingRoleEventArgs : IPlayerEvent, IDeniableEvent
     {
-        private RoleTypeId newRole;
-
         /// <summary>
         /// Initializes a new instance of the <see cref="ChangingRoleEventArgs" /> class.
         /// </summary>
@@ -46,17 +47,8 @@ namespace Exiled.Events.EventArgs.Player
         {
             Player = player;
             NewRole = newRole;
-            Reason = (SpawnReason)reason;
+            Reason = reason;
             SpawnFlags = spawnFlags;
-        }
-
-        /// <summary>
-        /// Finalizes an instance of the <see cref="ChangingRoleEventArgs"/> class.
-        /// </summary>
-        ~ChangingRoleEventArgs()
-        {
-            ListPool<ItemType>.Pool.Return(Items);
-            DictionaryPool<ItemType, ushort>.Pool.Return(Ammo);
         }
 
         /// <summary>
@@ -69,7 +61,7 @@ namespace Exiled.Events.EventArgs.Player
         /// </summary>
         public RoleTypeId NewRole
         {
-            get => newRole;
+            get;
             set
             {
                 InventoryRoleInfo inventory = value.GetInventory();
@@ -80,9 +72,7 @@ namespace Exiled.Events.EventArgs.Player
                 PlayerReceivingLoadoutEventArgs playerReceivingLoadoutEventArgs = new(Player.ReferenceHub, inventory.Items.ToList(), inventory.Ammo, !ShouldPreserveInventory);
                 PlayerEvents.OnReceivingLoadout(playerReceivingLoadoutEventArgs);
                 if (!playerReceivingLoadoutEventArgs.IsAllowed)
-                {
                     return;
-                }
 
                 foreach (ItemType itemType in playerReceivingLoadoutEventArgs.Items)
                     Items.Add(itemType);
@@ -90,19 +80,19 @@ namespace Exiled.Events.EventArgs.Player
                 foreach (KeyValuePair<ItemType, ushort> ammoPair in playerReceivingLoadoutEventArgs.Ammo)
                     Ammo.Add(ammoPair.Key, ammoPair.Value);
 
-                newRole = value;
+                field = value;
             }
         }
 
         /// <summary>
         /// Gets base items that the player will receive.
         /// </summary>
-        public List<ItemType> Items { get; } = ListPool<ItemType>.Pool.Get();
+        public List<ItemType> Items { get; } = new();
 
         /// <summary>
         /// Gets the base ammo values for the new role.
         /// </summary>
-        public Dictionary<ItemType, ushort> Ammo { get; } = DictionaryPool<ItemType, ushort>.Pool.Get();
+        public Dictionary<ItemType, ushort> Ammo { get; } = new();
 
         /// <summary>
         /// Gets or sets a value indicating whether the inventory will be preserved.
@@ -116,7 +106,7 @@ namespace Exiled.Events.EventArgs.Player
         /// <summary>
         /// Gets or sets the reason for their class change.
         /// </summary>
-        public SpawnReason Reason { get; set; }
+        public RoleChangeReason Reason { get; set; }
 
         /// <summary>
         /// Gets or sets the spawn flags for their class change.

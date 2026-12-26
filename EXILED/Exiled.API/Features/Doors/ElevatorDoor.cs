@@ -11,7 +11,10 @@ namespace Exiled.API.Features.Doors
     using System.Linq;
 
     using Exiled.API.Enums;
+    using Exiled.API.Extensions;
+
     using Interactables.Interobjects;
+
     using UnityEngine;
 
     /// <summary>
@@ -29,8 +32,7 @@ namespace Exiled.API.Features.Doors
         {
             Base = door;
             Lift = Lift.Get(x => x.Group == Group).FirstOrDefault();
-
-            Panel = Object.FindObjectsByType<ElevatorPanel>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault(x => x._door == door);
+            Panel = Object.FindObjectsByType<ElevatorPanel>(FindObjectsInactive.Include).FirstOrDefault(x => x._door == door);
         }
 
         /// <summary>
@@ -51,17 +53,7 @@ namespace Exiled.API.Features.Doors
         /// <summary>
         /// Gets the type according to <see cref="Group"/>.
         /// </summary>
-        public ElevatorType ElevatorType => Group switch
-        {
-            ElevatorGroup.Scp049 => ElevatorType.Scp049,
-            ElevatorGroup.GateA01 or ElevatorGroup.GateA02 => ElevatorType.GateA,
-            ElevatorGroup.GateB => ElevatorType.GateB,
-            ElevatorGroup.ServerRoom => ElevatorType.ServerRoom,
-            ElevatorGroup.LczA01 or ElevatorGroup.LczA02 => ElevatorType.LczA,
-            ElevatorGroup.LczB01 or ElevatorGroup.LczB02 => ElevatorType.LczB,
-            ElevatorGroup.Nuke01 or ElevatorGroup.Nuke02 => ElevatorType.Nuke,
-            _ => ElevatorType.Unknown,
-        };
+        public ElevatorType ElevatorType => Group.GetElevatorType();
 
         /// <summary>
         /// Gets the <see cref="Lift"/> associated with this elevator door.

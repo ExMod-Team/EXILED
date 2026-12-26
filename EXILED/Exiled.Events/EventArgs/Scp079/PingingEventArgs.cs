@@ -7,10 +7,10 @@
 
 namespace Exiled.Events.EventArgs.Scp079
 {
-    using API.Features;
-
     using Exiled.API.Enums;
+    using Exiled.API.Features;
     using Exiled.API.Features.Roles;
+
     using Interfaces;
 
     using RelativePositioning;
@@ -46,7 +46,7 @@ namespace Exiled.Events.EventArgs.Scp079
         public PingingEventArgs(ReferenceHub hub, RelativePosition position, int powerCost, byte proccesorindex, Vector3 syncNormal, bool isAllowed = true)
         {
             Player = Player.Get(hub);
-            Scp079 = Player.Role.As<Scp079Role>();
+            Scp079 = Player.Role as Scp079Role;
             Position = position.Position;
             Room = Room.Get(Position);
             AuxiliaryPowerCost = powerCost;

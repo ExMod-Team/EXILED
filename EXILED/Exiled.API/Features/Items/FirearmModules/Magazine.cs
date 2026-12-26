@@ -7,12 +7,12 @@
 
 namespace Exiled.API.Features.Items.FirearmModules
 {
-    using System;
-
     using Exiled.API.Features.Items.FirearmModules.Barrel;
     using Exiled.API.Features.Items.FirearmModules.Primary;
+
     using InventorySystem.Items.Firearms.Modules;
     using InventorySystem.Items.Firearms.Modules.Scp127;
+
     using UnityEngine;
 
     /// <summary>
@@ -45,7 +45,7 @@ namespace Exiled.API.Features.Items.FirearmModules
         public abstract int MaxAmmo { get; set; }
 
         /// <summary>
-        /// Gets target <see cref="Exiled.API.Features.Items.Firearm"/> assotiated with this magazine.
+        /// Gets target <see cref="Items.Firearm"/> assotiated with this magazine.
         /// </summary>
         public abstract Firearm Firearm { get; }
 
@@ -69,7 +69,7 @@ namespace Exiled.API.Features.Items.FirearmModules
                     MagazineModule magazine => magazine switch
                     {
                         Scp127MagazineModule scp127MagazineModule => new Scp127Magazine(scp127MagazineModule),
-                        _ => new NormalMagazine(magazine)
+                        _ => new NormalMagazine(magazine),
                     },
                     _ => null,
                 },

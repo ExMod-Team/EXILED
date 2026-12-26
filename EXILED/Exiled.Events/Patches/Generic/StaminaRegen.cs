@@ -11,19 +11,21 @@ namespace Exiled.Events.Patches.Generic
 
     using Exiled.API.Features;
     using Exiled.API.Features.Roles;
+
     using HarmonyLib;
-    using InventorySystem;
+
+    using PlayerRoles.FirstPersonControl;
 
     /// <summary>
-    /// Patches <see cref="Inventory.StaminaRegenMultiplier"/>.
+    /// Patches <see cref="FpcStateProcessor.ServerRegenRate"/>.
     /// Implements <see cref="FpcRole.StaminaRegenMultiplier"/>.
     /// </summary>
-    [HarmonyPatch(typeof(Inventory), nameof(Inventory.StaminaRegenMultiplier), MethodType.Getter)]
+    [HarmonyPatch(typeof(FpcStateProcessor), nameof(FpcStateProcessor.ServerRegenRate), MethodType.Getter)]
     internal class StaminaRegen
     {
-        private static void Postfix(Inventory __instance, ref float __result)
+        private static void Postfix(FpcStateProcessor __instance, ref float __result)
         {
-            if (Player.TryGet(__instance._hub, out Player player) && player.Role.Is(out FpcRole fpc))
+            if (Player.TryGet(__instance.Hub, out Player player) && player.Role is FpcRole fpc)
                 __result *= fpc.StaminaRegenMultiplier;
         }
     }

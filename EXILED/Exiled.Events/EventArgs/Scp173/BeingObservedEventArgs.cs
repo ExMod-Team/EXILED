@@ -20,19 +20,19 @@ namespace Exiled.Events.EventArgs.Scp173
         /// Initializes a new instance of the <see cref="BeingObservedEventArgs" /> class.
         /// </summary>
         /// <param name="target">
-        /// The <see cref="Exiled.API.Features.Player"/> instance of the target.
+        /// The <see cref="API.Features.Player"/> instance of the target.
         /// </param>
         /// <param name="scp173">
-        /// The <see cref="Exiled.API.Features.Player"/> instance of the SCP-173.
+        /// The <see cref="API.Features.Player"/> instance of the SCP-173.
         /// </param>
         /// <param name="isAllowed">
         /// Whether the target will be counted as observing the SCP-173.
         /// </param>
-        public BeingObservedEventArgs(API.Features.Player target, API.Features.Player scp173, bool isAllowed = true)
+        public BeingObservedEventArgs(Player target, Player scp173, bool isAllowed = true)
         {
             Target = target;
             Player = scp173;
-            Scp173 = scp173.Role.As<Scp173Role>();
+            Scp173 = scp173.Role as Scp173Role;
             IsAllowed = isAllowed;
         }
 

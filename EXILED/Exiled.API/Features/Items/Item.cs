@@ -11,15 +11,16 @@ namespace Exiled.API.Features.Items
     using System.Linq;
 
     using Exiled.API.Extensions;
-    using Exiled.API.Features.Core;
     using Exiled.API.Features.Items.Keycards;
     using Exiled.API.Features.Pickups;
     using Exiled.API.Interfaces;
+
     using InventorySystem;
     using InventorySystem.Items;
     using InventorySystem.Items.Armor;
     using InventorySystem.Items.Autosync;
     using InventorySystem.Items.Firearms.Ammo;
+    using InventorySystem.Items.Identifiers;
     using InventorySystem.Items.Jailbird;
     using InventorySystem.Items.Keycards;
     using InventorySystem.Items.MarshmallowMan;
@@ -34,7 +35,9 @@ namespace Exiled.API.Features.Items
     using InventorySystem.Items.Usables.Scp1576;
     using InventorySystem.Items.Usables.Scp244;
     using InventorySystem.Items.Usables.Scp330;
+
     using NetworkManagerUtils.Dummies;
+
     using UnityEngine;
 
     using BaseConsumable = InventorySystem.Items.Usables.Consumable;
@@ -42,7 +45,7 @@ namespace Exiled.API.Features.Items
     /// <summary>
     /// A wrapper class for <see cref="ItemBase"/>.
     /// </summary>
-    public class Item : TypeCastObject<Item>, IWrapper<ItemBase>
+    public class Item : IWrapper<ItemBase>
     {
         /// <summary>
         /// A dictionary of all <see cref="ItemBase"/>'s that have been converted into <see cref="Item"/>.
@@ -82,8 +85,9 @@ namespace Exiled.API.Features.Items
         /// Initializes a new instance of the <see cref="Item"/> class.
         /// </summary>
         /// <param name="type">The <see cref="ItemType"/> of the item to create.</param>
-        internal Item(ItemType type)
-            : this(Server.Host.Inventory.CreateItemInstance(new(type, 0), false))
+        /// <param name="player">The owner of the item. Leave <see langword="null"/> for no owner.</param>
+        internal Item(ItemType type, Player player = null)
+            : this((player ?? Server.Host).Inventory.CreateItemInstance(new(type, 0), false))
         {
         }
 
@@ -127,9 +131,14 @@ namespace Exiled.API.Features.Items
         public ItemCategory Category => Base.Category;
 
         /// <summary>
-        /// Gets the <see cref="ItemTierFlags"/> of the item.
+        /// Gets the <see cref="InventorySystem.Items.ItemRarity"/> of the item.
         /// </summary>
-        public ItemTierFlags TierFlags => Base.TierFlags;
+        public ItemRarity ItemRarity => Base.Rarity;
+
+        /// <summary>
+        /// Gets the <see cref="InventorySystem.Items.ItemFlags"/> of the item.
+        /// </summary>
+        public ItemFlags ItemFlags => Base.Flags;
 
         /// <summary>
         /// Gets the Weight of the item.
@@ -169,10 +178,10 @@ namespace Exiled.API.Features.Items
         /// <summary>
         /// Gets a value indicating whether this item is a weapon.
         /// </summary>
-        public bool IsWeapon => this is Firearm || Type is ItemType.Jailbird or ItemType.MicroHID or ItemType.SCP1509;
+        public bool IsWeapon => (ItemFlags & (ItemFlags.SpecialWeapon | ItemFlags.Firearm | ItemFlags.Melee)) is not 0;
 
         /// <summary>
-        /// Gets a value indicating whether or not this item is a firearm.
+        /// Gets a value indicating whether this item is a firearm.
         /// </summary>
         public bool IsFirearm => this is Firearm;
 
@@ -242,7 +251,7 @@ namespace Exiled.API.Features.Items
                         ItemType.KeycardCustomManagement => new ManagementKeycard(keycard),
                         ItemType.KeycardCustomMetalCase => new MetalKeycard(keycard),
                         _ => new Keycard(keycard),
-                    }
+                    },
                 },
                 UsableItem usable => usable switch
                 {
@@ -333,37 +342,37 @@ namespace Exiled.API.Features.Items
         {
             InventorySystem.Items.Firearms.Firearm => type switch
             {
-                ItemType.GunSCP127 => new Scp127(),
-                _ => new Firearm(type),
+                ItemType.GunSCP127 => new Scp127(owner),
+                _ => new Firearm(type, owner),
             },
             KeycardItem keycard => keycard switch
             {
-                ChaosKeycardItem => new ChaosKeycard(type),
-                SingleUseKeycardItem => new SingleUseKeycard(type),
+                ChaosKeycardItem => new ChaosKeycard(type, owner),
+                SingleUseKeycardItem => new SingleUseKeycard(type, owner),
                 _ => type switch
                 {
-                    ItemType.KeycardCustomTaskForce => new TaskForceKeycard(type),
-                    ItemType.KeycardCustomSite02 => new Site02Keycard(type),
-                    ItemType.KeycardCustomManagement => new ManagementKeycard(type),
-                    ItemType.KeycardCustomMetalCase => new MetalKeycard(type),
+                    ItemType.KeycardCustomTaskForce => new TaskForceKeycard(type, owner),
+                    ItemType.KeycardCustomSite02 => new Site02Keycard(type, owner),
+                    ItemType.KeycardCustomManagement => new ManagementKeycard(type, owner),
+                    ItemType.KeycardCustomMetalCase => new MetalKeycard(type, owner),
                     _ => new Keycard(type, owner),
-                }
+                },
             },
             UsableItem usable => usable switch
             {
                 Scp330Bag => new Scp330(),
-                Scp244Item => new Scp244(type),
-                Scp1576Item => new Scp1576(),
-                Scp1344Item => new Scp1344(),
-                BaseConsumable => new Consumable(type),
-                _ => new Usable(type),
+                Scp244Item => new Scp244(type, owner),
+                Scp1576Item => new Scp1576(owner),
+                Scp1344Item => new Scp1344(owner),
+                BaseConsumable => new Consumable(type, owner),
+                _ => new Usable(type, owner),
             },
-            RadioItem => new Radio(),
-            MicroHIDItem => new MicroHid(),
+            RadioItem => new Radio(owner),
+            MicroHIDItem => new MicroHid(owner),
             BodyArmor => new Armor(type),
             AmmoItem => new Ammo(type),
-            ToggleableLightItemBase => new Flashlight(type),
-            JailbirdItem => new Jailbird(),
+            ToggleableLightItemBase => new Flashlight(type, owner),
+            JailbirdItem => new Jailbird(owner),
             ThrowableItem throwable => throwable.Projectile switch
             {
                 FlashbangGrenade => new FlashGrenade(owner),
@@ -372,9 +381,9 @@ namespace Exiled.API.Features.Items
                 Scp018Projectile => new Scp018(type, owner),
                 _ => new Throwable(type, owner),
             },
-            Scp1509Item => new Scp1509(),
+            Scp1509Item => new Scp1509(owner),
             MarshmallowItem => new Marshmallow(type, owner),
-            _ => new(type),
+            _ => new(type, owner),
         };
 
         /// <summary>
@@ -421,7 +430,19 @@ namespace Exiled.API.Features.Items
         /// <summary>
         /// Destroy this item.
         /// </summary>
-        public void Destroy() => Owner.RemoveItem(this);
+        public void Destroy()
+        {
+            if (Owner.RemoveItem(this))
+                return;
+
+            if (Base != null)
+            {
+                BaseToItem.Remove(Base);
+
+                if (Base.gameObject != null)
+                    Object.Destroy(Base.gameObject);
+            }
+        }
 
         /// <summary>
         /// Creates the <see cref="Pickup"/> that based on this <see cref="Item"/>.
@@ -450,7 +471,7 @@ namespace Exiled.API.Features.Items
         /// Clones the current item with a different serial.
         /// </summary>
         /// <returns> Cloned item object. </returns>
-        public virtual Item Clone() => Create(Type);
+        public virtual Item Clone() => Create(Type, Owner);
 
         /// <summary>
         /// Returns the Item in a human readable format.

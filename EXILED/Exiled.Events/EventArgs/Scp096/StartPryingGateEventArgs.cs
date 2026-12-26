@@ -7,10 +7,11 @@
 
 namespace Exiled.Events.EventArgs.Scp096
 {
-    using API.Features;
-    using API.Features.Doors;
+    using Exiled.API.Features;
+    using Exiled.API.Features.Doors;
 
     using Interactables.Interobjects;
+
     using Interfaces;
 
     using Scp096Role = API.Features.Roles.Scp096Role;
@@ -35,7 +36,7 @@ namespace Exiled.Events.EventArgs.Scp096
         public StartPryingGateEventArgs(Player player, PryableDoor gate, bool isAllowed = true)
         {
             Player = player;
-            Scp096 = player.Role.As<Scp096Role>();
+            Scp096 = player.Role as Scp096Role;
             Gate = Door.Get<Gate>(gate);
             IsAllowed = isAllowed;
         }

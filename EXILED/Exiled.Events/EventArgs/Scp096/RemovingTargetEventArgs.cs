@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // <copyright file="RemovingTargetEventArgs.cs" company="ExMod Team">
 // Copyright (c) ExMod Team. All rights reserved.
 // Licensed under the CC BY-SA 3.0 license.
@@ -7,7 +7,7 @@
 
 namespace Exiled.Events.EventArgs.Scp096
 {
-    using API.Features;
+    using Exiled.API.Features;
 
     using Interfaces;
 
@@ -33,7 +33,7 @@ namespace Exiled.Events.EventArgs.Scp096
         public RemovingTargetEventArgs(Player scp096, Player target, bool isAllowed = true)
         {
             Player = scp096;
-            Scp096 = scp096.Role.As<Scp096Role>();
+            Scp096 = scp096.Role as Scp096Role;
             Target = target;
             IsAllowed = isAllowed;
         }

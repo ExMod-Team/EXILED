@@ -11,18 +11,21 @@ namespace Exiled.CustomItems.API.Features
 
     using Exiled.API.Extensions;
     using Exiled.API.Features;
-    using Exiled.API.Features.Items;
+    using Exiled.API.Features.Components;
     using Exiled.API.Features.Pickups;
     using Exiled.API.Features.Pickups.Projectiles;
     using Exiled.API.Features.Roles;
     using Exiled.Events.EventArgs.Map;
     using Exiled.Events.EventArgs.Player;
 
-    using Footprinting;
+    using InventorySystem;
     using InventorySystem.Items;
+    using InventorySystem.Items.Identifiers;
     using InventorySystem.Items.Pickups;
     using InventorySystem.Items.ThrowableProjectiles;
+
     using Mirror;
+
     using UnityEngine;
 
     using Object = UnityEngine.Object;
@@ -70,31 +73,43 @@ namespace Exiled.CustomItems.API.Features
         /// <returns>The <see cref="Pickup"/> spawned.</returns>
         public virtual Pickup Throw(Vector3 position, float force, float weight, float fuseTime = 3f, ItemType grenadeType = ItemType.GrenadeHE, Player? player = null)
         {
-            if (player is null)
-                player = Server.Host;
+            player ??= Server.Host;
 
-            player.Role.Is(out FpcRole fpcRole);
-            Vector3 velocity = fpcRole.FirstPersonController.FpcModule.Motor.Velocity;
+            Vector3 velocity = Vector3.zero;
+            Quaternion rotation = Quaternion.identity;
 
-            Throwable throwable = (Throwable)Item.Create(grenadeType, player);
+            if (player != Server.Host)
+            {
+                if (player.Role is FpcRole fpcRole)
+                    velocity = fpcRole.FirstPersonController.FpcModule.Motor.Velocity;
 
-            ThrownProjectile thrownProjectile = Object.Instantiate(throwable.Base.Projectile, position, throwable.Owner.CameraTransform.rotation);
+                if (player.CameraTransform != null)
+                    rotation = player.CameraTransform.rotation;
+            }
+
+            InventoryItemLoader.TryGetItem(grenadeType, out ThrowableItem template);
+
+            ThrownProjectile thrownProjectile = Object.Instantiate(template.Projectile, position, rotation);
 
             PickupSyncInfo newInfo = new()
             {
-                ItemId = throwable.Type,
-                Locked = !throwable.Base._repickupable,
+                ItemId = grenadeType,
+                Locked = !template._repickupable,
                 Serial = ItemSerialGenerator.GenerateNext(),
                 WeightKg = weight,
             };
+
             if (thrownProjectile is TimeGrenade time)
                 time._fuseTime = fuseTime;
+
             thrownProjectile.NetworkInfo = newInfo;
-            thrownProjectile.PreviousOwner = new Footprint(throwable.Owner.ReferenceHub);
+            thrownProjectile.PreviousOwner = player.Footprint;
             NetworkServer.Spawn(thrownProjectile.gameObject);
             thrownProjectile.InfoReceivedHook(default, newInfo);
+
             if (thrownProjectile.TryGetComponent(out Rigidbody component))
-                throwable.Base.PropelBody(component, throwable.Base.FullThrowSettings.StartTorque, ThrowableNetworkHandler.GetLimitedVelocity(velocity));
+                template.PropelBody(component, template.FullThrowSettings.StartTorque, ThrowableNetworkHandler.GetLimitedVelocity(velocity));
+
             thrownProjectile.ServerActivate();
 
             return Pickup.Get(thrownProjectile);
@@ -183,7 +198,7 @@ namespace Exiled.CustomItems.API.Features
                 timeGrenade.FuseTime = FuseTime;
 
             if (ExplodeOnCollision)
-                ev.Projectile.GameObject.AddComponent<Exiled.API.Features.Components.CollisionHandler>().Init((ev.Player ?? Server.Host).GameObject, ev.Projectile.Base);
+                ev.Projectile.GameObject.AddComponent<CollisionHandler>().Init((ev.Player ?? Server.Host).GameObject, ev.Projectile.Base);
         }
 
         private void OnInternalExplodingGrenade(ExplodingGrenadeEventArgs ev)
@@ -197,7 +212,7 @@ namespace Exiled.CustomItems.API.Features
 
         private void OnInternalChangedIntoGrenade(ChangedIntoGrenadeEventArgs ev)
         {
-            if (!Check(ev.Pickup))
+            if (!Check(ev.Grenade))
                 return;
 
             if (ev.Projectile is TimeGrenadeProjectile timedGrenade)
@@ -206,7 +221,7 @@ namespace Exiled.CustomItems.API.Features
             OnChangedIntoGrenade(ev);
 
             if (ExplodeOnCollision)
-                ev.Projectile.GameObject.AddComponent<Exiled.API.Features.Components.CollisionHandler>().Init((ev.Pickup.PreviousOwner ?? Server.Host).GameObject, ev.Projectile.Base);
+                ev.Projectile.GameObject.AddComponent<CollisionHandler>().Init((ev.Grenade.PreviousOwner ?? Server.Host).GameObject, ev.Projectile.Base);
         }
     }
 }

@@ -10,12 +10,15 @@ namespace Exiled.Events.Patches.Events.Scp106
     using System.Collections.Generic;
     using System.Reflection.Emit;
 
-    using API.Features.Pools;
+    using Exiled.API.Features.Pools;
     using Exiled.Events.Attributes;
     using Exiled.Events.EventArgs.Scp106;
     using Exiled.Events.Handlers;
+
     using HarmonyLib;
+
     using PlayerRoles.PlayableScps.Scp106;
+
     using UnityEngine;
 
     using static HarmonyLib.AccessTools;
@@ -37,7 +40,8 @@ namespace Exiled.Events.Patches.Events.Scp106
             LocalBuilder ev = generator.DeclareLocal(typeof(TeleportingEventArgs));
             Label continueLabel = generator.DefineLabel();
 
-            int offset = -2;
+            // return safePosition; (since 15.0 a foreach precedes it, so this ldloc.0 is the target of its leave and must keep the label)
+            int offset = -1;
             int index = newInstructions.FindLastIndex(x => x.opcode == OpCodes.Ret) + offset;
 
             newInstructions.InsertRange(
@@ -45,9 +49,13 @@ namespace Exiled.Events.Patches.Events.Scp106
                 new[]
                 {
                     // Player.Get(this.Owner);
-                    new(OpCodes.Ldarg_0),
+                    new CodeInstruction(OpCodes.Ldarg_0).MoveLabelsFrom(newInstructions[index]),
                     new(OpCodes.Callvirt, PropertyGetter(typeof(Scp106HuntersAtlasAbility), nameof(Scp106HuntersAtlasAbility.Owner))),
                     new(OpCodes.Call, Method(typeof(Player), nameof(Player.Get), new[] { typeof(ReferenceHub) })),
+
+                    // rawPosition
+                    new(OpCodes.Ldarg_0),
+                    new(OpCodes.Ldfld, Field(typeof(Scp106HuntersAtlasAbility), nameof(Scp106HuntersAtlasAbility._syncPos))),
 
                     // safePosition
                     new(OpCodes.Ldloc_0),
@@ -55,7 +63,7 @@ namespace Exiled.Events.Patches.Events.Scp106
                     // true
                     new(OpCodes.Ldc_I4_1),
 
-                    // TeleportingEventArgs ev = new(player, safePosition, true);
+                    // TeleportingEventArgs ev = new(player, rawPosition, safePosition, true);
                     new(OpCodes.Newobj, GetDeclaredConstructors(typeof(TeleportingEventArgs))[0]),
                     new(OpCodes.Dup),
                     new(OpCodes.Dup),

@@ -7,13 +7,9 @@
 
 namespace Exiled.API.Features.DamageHandlers
 {
-    using Enums;
-
-    using Extensions;
+    using System;
 
     using Items;
-
-    using PlayerStatsSystem;
 
     using BaseFirearmHandler = PlayerStatsSystem.FirearmDamageHandler;
     using BaseHandler = PlayerStatsSystem.DamageHandlerBase;
@@ -35,14 +31,6 @@ namespace Exiled.API.Features.DamageHandlers
             Item = item;
         }
 
-        /// <inheritdoc/>
-        public override DamageType Type => Item switch
-        {
-            Firearm _ when DamageTypeExtensions.ItemConversion.ContainsKey(Item.Type) => DamageTypeExtensions.ItemConversion[Item.Type],
-            MicroHid _ => DamageType.MicroHid,
-            _ => DamageType.Firearm,
-        };
-
         /// <summary>
         /// Gets or sets the <see cref="Items.Item"/> used by the damage handler.
         /// </summary>
@@ -53,27 +41,33 @@ namespace Exiled.API.Features.DamageHandlers
         /// </summary>
         public HitboxType Hitbox
         {
-            get => As<BaseFirearmHandler>().Hitbox;
-            set => As<BaseFirearmHandler>().Hitbox = value;
+            get => Base is not BaseFirearmHandler firearmDamageHandler ? throw new InvalidOperationException() : firearmDamageHandler.Hitbox;
+            set
+            {
+                if (Base is not BaseFirearmHandler firearmDamageHandler)
+                    throw new InvalidOperationException();
+
+                firearmDamageHandler.Hitbox = value;
+            }
         }
 
         /// <summary>
         /// Gets the penetration.
         /// </summary>
-        public float Penetration => As<BaseFirearmHandler>()._penetration;
+        public float Penetration => Base is not BaseFirearmHandler firearmDamageHandler ? throw new InvalidOperationException() : firearmDamageHandler._penetration;
 
         /// <summary>
         /// Gets a value indicating whether the human hitboxes should be used.
         /// </summary>
-        public bool UseHumanHitboxes => As<BaseFirearmHandler>()._useHumanHitboxes;
+        public bool UseHumanHitboxes => Base is not BaseFirearmHandler firearmDamageHandler ? throw new InvalidOperationException() : firearmDamageHandler._useHumanHitboxes;
 
         /// <inheritdoc/>
         public override void ProcessDamage(Player player)
         {
-            if (Is(out BaseFirearmHandler firearmHandler))
-                firearmHandler.ProcessDamage(player.ReferenceHub);
-            else if (Is(out MicroHidDamageHandler microHidHandler))
-                microHidHandler.ProcessDamage(player.ReferenceHub);
+            if (Base is not BaseFirearmHandler firearmDamageHandler)
+                throw new InvalidOperationException();
+
+            firearmDamageHandler.ProcessDamage(player.ReferenceHub);
         }
 
         /// <inheritdoc/>

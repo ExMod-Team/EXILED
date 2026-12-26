@@ -7,8 +7,10 @@
 
 namespace Exiled.Events.EventArgs.Scp049
 {
-    using API.Features;
+    using Exiled.API.Features;
+    using Exiled.API.Features.Ragdoll;
     using Exiled.API.Features.Roles;
+
     using Interfaces;
 
     /// <summary>
@@ -32,7 +34,7 @@ namespace Exiled.Events.EventArgs.Scp049
         {
             Ragdoll = ragdoll;
             Target = Ragdoll.Owner;
-            Scp049 = player.Role.As<Scp049Role>();
+            Scp049 = player.Role as Scp049Role;
             Player = player;
             IsAllowed = isAllowed;
         }

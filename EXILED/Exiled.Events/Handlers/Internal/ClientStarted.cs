@@ -13,12 +13,16 @@ namespace Exiled.Events.Handlers.Internal
     using System.Reflection;
 
     using AdminToys;
+
     using Exiled.API.Enums;
     using Exiled.API.Features;
     using Exiled.API.Features.Attributes;
     using Exiled.API.Features.Toys;
+
     using Mirror;
+
     using PlayerRoles.Ragdolls;
+
     using UnityEngine;
 
     /// <summary>
@@ -31,7 +35,7 @@ namespace Exiled.Events.Handlers.Internal
         /// </summary>
         public static void OnClientStarted()
         {
-            // required for logging
+            // Required for logging
             try
             {
                 PrefabHelper.Prefabs.Clear();
@@ -46,15 +50,26 @@ namespace Exiled.Events.Handlers.Internal
                 {
                     if (!prefabs.ContainsKey(prefab.Key))
                     {
-                        if (!prefab.Value.TryGetComponent(out NetworkBehaviour component))
+                        if (prefab.Value.TryGetComponent(out NetworkBehaviour component))
+                        {
+                            Log.Debug($"{prefab.Key}: {component.name}");
+
+                            prefabs.Add(prefab.Key, (prefab.Value, component));
+                        }
+                        else if (prefab.Value.TryGetComponent(out NetworkIdentity identity))
+                        {
+                            Log.Debug($"{prefab.Key}: {identity.name}");
+
+                            prefabs.Add(prefab.Key, (prefab.Value, identity));
+                        }
+                        else
                         {
                             Log.Error($"Failed to get component for prefab: {prefab.Value.name} ({prefab.Key})");
-                            continue;
+
+                            Log.Error("Components:");
+                            foreach (Component comp in prefab.Value.GetComponents<Component>())
+                                Log.Error($"- {comp.GetType().FullName}");
                         }
-
-                        Log.Debug($"{prefab.Key}: {component.name}");
-
-                        prefabs.Add(prefab.Key, (prefab.Value, component));
                     }
                 }
 
@@ -79,10 +94,8 @@ namespace Exiled.Events.Handlers.Internal
                 for (int i = 0; i < EnumUtils<PrefabType>.Values.Length; i++)
                 {
                     PrefabType prefabType = EnumUtils<PrefabType>.Values[i];
-                    if (prefabType is PrefabType.HCZOneSided or PrefabType.HCZTwoSided)
-                        continue;
 
-                    // skip obsolete prefabs
+                    // Skip obsolete prefabs
                     if (typeof(PrefabType).GetField(prefabType.ToString()).GetCustomAttribute<ObsoleteAttribute>() != null)
                         continue;
 
@@ -124,7 +137,7 @@ namespace Exiled.Events.Handlers.Internal
                     Log.Warn($"Missing prefab in {nameof(PrefabType)}: {missing.Value.Item1.name} ({missing.Key})");
                 }
 
-                // set all admin toy prefab caches and log any missing prefabs
+                // Set all admin toy prefab caches and log any missing prefabs
                 CameraToy.EzArmCameraPrefab = PrefabHelper.GetPrefab<Scp079CameraToy>(PrefabType.EzArmCameraToy);
                 if (!CameraToy.EzArmCameraPrefab)
                     Log.Warn("EzArmCamera prefab could not be found!");

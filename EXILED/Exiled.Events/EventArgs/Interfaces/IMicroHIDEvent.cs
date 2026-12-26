@@ -7,15 +7,15 @@
 
 namespace Exiled.Events.EventArgs.Interfaces
 {
-    using API.Features.Items;
+    using Exiled.API.Features.Items;
 
     /// <summary>
-    /// Event args used for all <see cref="API.Features.Items.MicroHid" /> related events.
+    /// Event args used for all <see cref="MicroHid" /> related events.
     /// </summary>
     public interface IMicroHIDEvent : IItemEvent
     {
         /// <summary>
-        /// Gets the <see cref="API.Features.Items.MicroHid" /> triggering the event.
+        /// Gets the <see cref="MicroHid" /> triggering the event.
         /// </summary>
         public MicroHid MicroHID { get; }
     }

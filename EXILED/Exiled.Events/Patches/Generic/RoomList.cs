@@ -12,15 +12,13 @@ namespace Exiled.Events.Patches.Generic
     using System.Collections.Generic;
     using System.Reflection.Emit;
 
-    using API.Features;
+    using Exiled.API.Features;
 
     using Exiled.API.Features.Pools;
 
     using HarmonyLib;
 
     using MapGeneration;
-
-    using UnityEngine;
 
     using static HarmonyLib.AccessTools;
 
@@ -34,20 +32,38 @@ namespace Exiled.Events.Patches.Generic
         {
             List<CodeInstruction> newInstructions = ListPool<CodeInstruction>.Pool.Get(codeInstructions);
 
-            // Room.Get(gameObject).InternalCreate();
+            // Initialize(this);
             newInstructions.InsertRange(
                 0,
                 new CodeInstruction[]
                 {
                     new(OpCodes.Ldarg_0),
-                    new(OpCodes.Callvirt, PropertyGetter(typeof(Component), nameof(Component.gameObject))),
-                    new(OpCodes.Callvirt, Method(typeof(Room), nameof(Room.CreateComponent))),
+                    new(OpCodes.Callvirt, Method(typeof(RoomList), nameof(Initialize))),
                 });
 
             for (int z = 0; z < newInstructions.Count; z++)
                 yield return newInstructions[z];
 
             ListPool<CodeInstruction>.Pool.Return(newInstructions);
+        }
+
+        private static void Initialize(RoomIdentifier roomIdentifier)
+        {
+            if (roomIdentifier.Zone is FacilityZone.Surface)
+            {
+                if (roomIdentifier.Name is not RoomName.SzExterior)
+                    return;
+
+                foreach (RoomIdentifier subIdentifier in roomIdentifier.gameObject.GetComponentsInChildren<RoomIdentifier>())
+                {
+                    if (roomIdentifier == subIdentifier)
+                        continue;
+
+                    Room.Get(subIdentifier);
+                }
+            }
+
+            Room.Get(roomIdentifier);
         }
     }
 
@@ -64,13 +80,13 @@ namespace Exiled.Events.Patches.Generic
                 return;
             }
 
-            room.WindowsValue.ForEach(window => Window.BreakableWindowToWindow.Remove(window.Base));
+            room.WindowsValue.ForEach(window => Window.BreakableGlassToWindow.Remove(window.Base));
 
             room.WindowsValue.Clear();
             room.DoorsValue.Clear();
             room.CamerasValue.Clear();
             room.SpeakersValue.Clear();
-            room.RoomLightControllersValue.Clear();
+            room.LightControllersValue.Clear();
             room.NearestRoomsValue.Clear();
 
             Room.RoomIdentifierToRoom.Remove(__instance);

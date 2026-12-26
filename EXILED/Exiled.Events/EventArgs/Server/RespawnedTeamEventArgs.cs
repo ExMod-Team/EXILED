@@ -12,7 +12,7 @@ namespace Exiled.Events.EventArgs.Server
 
     using Exiled.API.Features;
     using Exiled.Events.EventArgs.Interfaces;
-    using Respawning;
+
     using Respawning.Waves;
 
     /// <summary>
@@ -37,7 +37,7 @@ namespace Exiled.Events.EventArgs.Server
         public IEnumerable<Player> Players { get; }
 
         /// <summary>
-        /// Gets the spawned team.
+        /// Gets the spawned wave.
         /// </summary>
         public SpawnableWaveBase Wave { get; }
     }

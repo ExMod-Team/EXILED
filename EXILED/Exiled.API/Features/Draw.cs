@@ -8,7 +8,6 @@
 namespace Exiled.API.Features
 {
     using System;
-    using System.Buffers;
     using System.Collections.Generic;
 
     using DrawableLine;
@@ -26,7 +25,7 @@ namespace Exiled.API.Features
     /// </summary>
     public static class Draw
     {
-        // smallest array that fits the largest default segment (17 for sphere)
+        // Smallest array that fits the largest default segment (17 for sphere)
         private static readonly Vector3[] ArrayNonAlloc = new Vector3[17];
 
         /// <summary>
@@ -53,9 +52,7 @@ namespace Exiled.API.Features
         /// <param name="duration"> How long the line should remain visible.<para><warning><b>Warning:</b> Avoid using <see cref="float.PositiveInfinity"/> or extremely large values, as these lines cannot be removed from the client once sent.</warning></para></param>
         /// <param name="players">A collection of <see cref="Player"/>s to show the path to.</param>
         public static void Path(Vector3[] points, Color color, float duration, IEnumerable<Player> players = null)
-        {
-            Send(players, duration, color, points, points.Length);
-        }
+            => Send(players, duration, color, points, points.Length);
 
         /// <summary>
         /// Draws a circle at a specific position.
@@ -69,9 +66,7 @@ namespace Exiled.API.Features
         /// <param name="horizontal">Indicates whether the circle should be drawn on the horizontal plane (XZ) or vertical plane (XY).</param>
         /// <param name="segments">The number of line segments used to draw the circle. Higher values result in a smoother circle.</param>
         public static void Circle(Vector3 origin, Quaternion rotation, Vector3 scale, Color color, float duration, IEnumerable<Player> players = null, bool horizontal = true, int segments = 16)
-        {
-            Send(players, duration, color, GetCirclePoints(origin, rotation, scale, ref segments, horizontal), segments);
-        }
+            => Send(players, duration, color, GetCirclePoints(origin, rotation, scale, ref segments, horizontal), segments);
 
         /// <summary>
         /// Draws a wireframe sphere composed of two circles (horizontal and vertical).
@@ -105,9 +100,7 @@ namespace Exiled.API.Features
         /// <param name="duration"> How long the line should remain visible.<para><warning><b>Warning:</b> Avoid using <see cref="float.PositiveInfinity"/> or extremely large values, as these lines cannot be removed from the client once sent.</warning></para></param>
         /// <param name="players">A collection of <see cref="Player"/>s to show the bounds to.</param>
         public static void Bounds(Bounds bounds, Color color, float duration, IEnumerable<Player> players = null)
-        {
-            Box(bounds.center, bounds.size, Quaternion.identity, color, duration, players);
-        }
+            => Box(bounds.center, bounds.size, Quaternion.identity, color, duration, players);
 
         /// <summary>
         /// Draws the edges of a <see cref="RelativeBounds"/> object.
@@ -117,9 +110,7 @@ namespace Exiled.API.Features
         /// <param name="duration"> How long the line should remain visible.<para><warning><b>Warning:</b> Avoid using <see cref="float.PositiveInfinity"/> or extremely large values, as these lines cannot be removed from the client once sent.</warning></para></param>
         /// <param name="players">A collection of <see cref="Player"/>s to show the bounds to.</param>
         public static void RelativeBounds(RelativeBounds relativeBounds, Color color, float duration, IEnumerable<Player> players = null)
-        {
-            Box(relativeBounds.Origin, relativeBounds.Bounds.size, relativeBounds.Rotation, color, duration, players);
-        }
+            => Box(relativeBounds.Origin, relativeBounds.Bounds.size, relativeBounds.Rotation, color, duration, players);
 
         /// <summary>
         /// Draws a collider.
@@ -323,7 +314,7 @@ namespace Exiled.API.Features
                 segments++;
 
             Vector3[] array = segments < 17 ? ArrayNonAlloc : new Vector3[segments + 1];
-            float num = MathF.PI * 2f / (float)segments;
+            float num = Mathf.PI * 2f / (float)segments;
 
             for (int i = 0; i < segments; i++)
             {
@@ -357,7 +348,7 @@ namespace Exiled.API.Features
 
         private static void Send(IEnumerable<Player> players, float duration, Color color, Vector3[] points, int count, int offset = 0)
         {
-            if (points == null || points.Length - offset < 2 || count - offset < 2)
+            if (points == null || offset < 0 || count < 2 || points.Length - offset < count)
                 return;
 
             using NetworkWriterPooled writer = NetworkWriterPool.Get();
@@ -366,25 +357,23 @@ namespace Exiled.API.Features
             writer.WriteFloatNullable(duration);
             writer.WriteColorNullable(color);
             writer.WriteInt(count);
+
             for (int i = offset; i < count + offset; i++)
                 writer.Write(points[i]);
+
             ArraySegment<byte> data = writer.ToArraySegment();
 
             if (players != null)
             {
                 foreach (Player ply in players)
-                {
                     ply.Connection.Send(data);
-                }
             }
             else
             {
                 foreach (NetworkConnectionToClient connectionToClient in NetworkServer.connections.Values)
                 {
                     if (connectionToClient.isReady)
-                    {
                         connectionToClient.Send(data);
-                    }
                 }
             }
         }

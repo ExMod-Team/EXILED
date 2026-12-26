@@ -12,12 +12,17 @@ namespace Exiled.API.Features.Lockers
     using System.Diagnostics;
     using System.Linq;
 
-    using Exiled.API.Enums;
     using Exiled.API.Extensions;
     using Exiled.API.Features.Pickups;
     using Exiled.API.Interfaces;
+
+    using Interactables.Interobjects.DoorUtils;
+
+    using InventorySystem.Items;
     using InventorySystem.Items.Pickups;
+
     using MapGeneration.Distributors;
+
     using UnityEngine;
 
     /// <summary>
@@ -58,10 +63,10 @@ namespace Exiled.API.Features.Lockers
         public Locker Locker { get; }
 
         /// <inheritdoc/>
-        public Vector3 Position => Base.transform.position;
+        public Vector3 Position => Transform.position;
 
         /// <inheritdoc/>
-        public Quaternion Rotation => Base.transform.rotation;
+        public Quaternion Rotation => Transform.rotation;
 
         /// <summary>
         /// Gets the <see cref="Chamber"/> <see cref="UnityEngine.GameObject"/>.
@@ -112,10 +117,10 @@ namespace Exiled.API.Features.Lockers
         /// <summary>
         /// Gets or sets required permissions to open this chamber.
         /// </summary>
-        public KeycardPermissions RequiredPermissions
+        public DoorPermissionFlags RequiredPermissions
         {
-            get => (KeycardPermissions)Base.RequiredPermissions;
-            set => Base.RequiredPermissions = (Interactables.Interobjects.DoorUtils.DoorPermissionFlags)value;
+            get => Base.RequiredPermissions;
+            set => Base.RequiredPermissions = value;
         }
 
         /// <summary>
@@ -196,7 +201,7 @@ namespace Exiled.API.Features.Lockers
         public void AddItem(Pickup item)
         {
             Transform parent = UseMultipleSpawnpoints && Spawnpoints.Any()
-                ? Spawnpoints.GetRandomValue()
+                ? Spawnpoints.Random()
                 : Spawnpoint;
 
             if (IsOpen)
@@ -281,15 +286,8 @@ namespace Exiled.API.Features.Lockers
         /// Otherwise, the default spawn point is used.
         /// </summary>
         /// <returns>A <see cref="Vector3"/> representing the position of the selected spawn point.</returns>
-        public Vector3 GetRandomSpawnPoint()
-        {
-            if (UseMultipleSpawnpoints && Spawnpoints.Any())
-            {
-                return Spawnpoints.GetRandomValue().position;
-            }
-
-            return Spawnpoint.position;
-        }
+        public Vector3 GetRandomSpawnPoint() =>
+            UseMultipleSpawnpoints && Spawnpoints.Any() ? Spawnpoints.Random().position : Spawnpoint.position;
 
         /// <summary>
         /// Returns the Door in a human-readable format.
@@ -310,7 +308,14 @@ namespace Exiled.API.Features.Lockers
             if (Chambers.TryGetValue(chamber, out Chamber chmb))
                 return chmb;
 
-            return new(chamber, Locker.Get(x => x.Chambers.Any(x => x.Base == chamber)).FirstOrDefault());
+            Locker locker = Locker.Get(x => x.Chambers.Any(x => x.Base == chamber)).FirstOrDefault();
+            if (locker == null)
+            {
+                Log.Error($"Failed to find chamber for {chamber}!");
+                return null;
+            }
+
+            return new(chamber, locker);
         }
     }
 }

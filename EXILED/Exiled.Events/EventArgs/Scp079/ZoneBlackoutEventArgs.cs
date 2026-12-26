@@ -11,10 +11,10 @@ namespace Exiled.Events.EventArgs.Scp079
     using Exiled.API.Extensions;
     using Exiled.API.Features;
     using Exiled.Events.EventArgs.Interfaces;
-    using MapGeneration;
-    using PlayerRoles.PlayableScps.Scp079;
 
-    using Scp079Role = API.Features.Roles.Scp079Role;
+    using MapGeneration;
+
+    using PlayerRoles.PlayableScps.Scp079;
 
     /// <summary>
     /// Contains all information before SCP-079 lockdowns a room.
@@ -45,7 +45,7 @@ namespace Exiled.Events.EventArgs.Scp079
         public ZoneBlackoutEventArgs(ReferenceHub player, FacilityZone zone, float auxiliaryPowerCost, float blackoutduration, float cooldown, Scp079HudTranslation scp079HudTranslation)
         {
             Player = Player.Get(player);
-            Scp079 = Player.Role.As<API.Features.Roles.Scp079Role>();
+            Scp079 = Player.Role as API.Features.Roles.Scp079Role;
             Zone = zone.GetZone();
             AuxiliaryPowerCost = auxiliaryPowerCost;
             BlackoutDuration = blackoutduration;

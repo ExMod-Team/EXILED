@@ -23,6 +23,9 @@ namespace Exiled.Loader
     using Exiled.Loader.GHApi.Models;
     using Exiled.Loader.GHApi.Settings;
     using Exiled.Loader.Models;
+
+    using LabApi.Loader;
+
     using ServerOutput;
 
 #pragma warning disable SA1310 // Field names should not contain underscore
@@ -116,7 +119,9 @@ namespace Exiled.Loader
             try
             {
                 using HttpClient client = CreateHttpClient();
-                if (Busy = FindUpdate(client, !LabApi.Loader.PluginLoader.Dependencies.Any(x => x.GetName().Name == "Exiled.API"), out NewVersion newVersion))
+
+                Busy = FindUpdate(client, PluginLoader.Dependencies.All(x => x.GetName().Name != "Exiled.API"), out NewVersion newVersion);
+                if (Busy)
                     Update(client, newVersion);
             }
             catch (Exception e)
@@ -301,8 +306,8 @@ namespace Exiled.Loader
         /// <param name="releases"> is the list of releases (array).</param>
         /// <param name="release"> is the most recent release of Exiled.</param>
         /// <param name="smallestVersion"> finds the smallest version of the Exiled Library.</param>
-        /// <param name="forced"> if this update was forced or not.</param>
-        /// <returns>the if the specific release was found or not.</returns>
+        /// <param name="forced"> if this update was forced.</param>
+        /// <returns>the if the specific release was found.</returns>
         private bool FindRelease(TaggedRelease[] releases, out Release release, ExiledLib smallestVersion, bool forced = false)
         {
             bool includePRE = config.ShouldDownloadTestingReleases || ExiledLib.Any(l => l.Version.PreRelease is not null);
@@ -330,7 +335,7 @@ namespace Exiled.Loader
         /// <param name="assetName"> passes in the specified asset name.</param>
         /// <param name="release"> passes in the release version.</param>
         /// <param name="asset"> is the asset that is tied to the release.</param>
-        /// <returns>if it was able to find the asset or not.</returns>
+        /// <returns>if it was able to find the asset.</returns>
         private bool FindAsset(string assetName, Release release, out ReleaseAsset asset)
         {
             for (int z = 0; z < release.Assets.Length; z++)

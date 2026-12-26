@@ -12,33 +12,41 @@ namespace Exiled.API.Features
     using System.Linq;
 
     using DamageHandlers;
+
     using Enums;
+
     using Exiled.API.Extensions;
     using Exiled.API.Features.Doors;
     using Exiled.API.Interfaces;
+
+    using MapGeneration.Spawnables;
+
     using UnityEngine;
 
     /// <summary>
-    /// A wrapper class for <see cref="BreakableWindow"/>.
+    /// A wrapper class for <see cref="BreakableGlass"/>.
     /// </summary>
-    public class Window : IWrapper<BreakableWindow>, IWorldSpace
+    public class Window : IWrapper<BreakableGlass>, IWorldSpace
     {
         /// <summary>
-        /// A <see cref="Dictionary{TKey,TValue}"/> containing all known <see cref="BreakableWindow"/>s and their corresponding <see cref="Window"/>.
+        /// A <see cref="Dictionary{TKey,TValue}"/> containing all known <see cref="BreakableGlass"/>s and their corresponding <see cref="Window"/>.
         /// </summary>
-        internal static readonly Dictionary<BreakableWindow, Window> BreakableWindowToWindow = new(new ComponentsEqualityComparer());
+        internal static readonly Dictionary<BreakableGlass, Window> BreakableGlassToWindow = new(new ComponentsEqualityComparer());
+
+        private readonly float initialHealth;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Window"/> class.
         /// </summary>
-        /// <param name="window">The base <see cref="BreakableWindow"/> for this door.</param>
+        /// <param name="window">The base <see cref="BreakableGlass"/> for this door.</param>
         /// <param name="room">The <see cref="Room"/> for this window.</param>
-        internal Window(BreakableWindow window, Room room)
+        internal Window(BreakableGlass window, Room room)
         {
-            BreakableWindowToWindow.Add(window, this);
+            BreakableGlassToWindow.Add(window, this);
             Base = window;
             Room = room;
             Type = GetGlassType();
+            initialHealth = window.Health;
 
             if (Type is GlassType.Unknown)
                 Log.Warn($"[GLASSTYPE UNKNOWN] Room = ({Room}) BASE = [{Base}] HP = {{{Base?.Health}}}");
@@ -47,12 +55,12 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Window"/> which contains all the <see cref="Window"/> instances.
         /// </summary>
-        public static IReadOnlyCollection<Window> List => BreakableWindowToWindow.Values;
+        public static IReadOnlyCollection<Window> List => BreakableGlassToWindow.Values;
 
         /// <summary>
-        /// Gets the base-game <see cref="BreakableWindow"/> for this window.
+        /// Gets the base-game <see cref="BreakableGlass"/> for this window.
         /// </summary>
-        public BreakableWindow Base { get; }
+        public BreakableGlass Base { get; }
 
         /// <summary>
         /// Gets the <see cref="UnityEngine.GameObject"/> of the window.
@@ -84,8 +92,8 @@ namespace Exiled.API.Features
         /// </summary>
         public Vector3 Position
         {
-            get => GameObject.transform.position;
-            set => GameObject.transform.position = value;
+            get => Transform.position;
+            set => Transform.position = value;
         }
 
         /// <summary>
@@ -103,12 +111,17 @@ namespace Exiled.API.Features
         }
 
         /// <summary>
-        /// Gets or sets if the window's remaining health. No effect if the window cannot be broken.
+        /// Gets or sets the window's remaining health.
         /// </summary>
+        /// <remarks>Setting this to a positive value repairs the window if it is broken.</remarks>
         public float Health
         {
             get => Base.Health;
-            set => Base.Health = value;
+            set
+            {
+                Base.Health = value;
+                Base.IsBroken = value <= 0;
+            }
         }
 
         /// <summary>
@@ -116,8 +129,8 @@ namespace Exiled.API.Features
         /// </summary>
         public Quaternion Rotation
         {
-            get => GameObject.transform.rotation;
-            set => GameObject.transform.rotation = value;
+            get => Transform.rotation;
+            set => Transform.rotation = value;
         }
 
         /// <summary>
@@ -127,16 +140,6 @@ namespace Exiled.API.Features
         {
             get => Base._preventScpDamage;
             set => Base._preventScpDamage = value;
-        }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether this window is broken.
-        /// </summary>
-        [Obsolete("You should use IsBroken Propperty now", true)]
-        public bool SyncStatus
-        {
-            get => Base._prevStatus;
-            set => Base._prevStatus = value;
         }
 
         /// <summary>
@@ -153,24 +156,29 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="breakableWindow">The base-game <see cref="Window"/>.</param>
         /// <returns>A <see cref="Door"/> wrapper object.</returns>
-        public static Window Get(BreakableWindow breakableWindow) => BreakableWindowToWindow.TryGetValue(breakableWindow, out Window window)
-            ? window
-            : new(breakableWindow, breakableWindow.GetComponentInParent<Room>());
+        public static Window Get(BreakableGlass breakableWindow)
+        {
+            if (BreakableGlassToWindow.TryGetValue(breakableWindow, out Window window))
+                return window;
+
+            Room room = Room.Get(breakableWindow.transform.position);
+            return room is null ? null : new Window(breakableWindow, room);
+        }
 
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Window"/> filtered based on a predicate.
         /// </summary>
         /// <param name="predicate">The condition to satisfy.</param>
-        /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Window"/> which contains elements that satify the condition.</returns>
+        /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Window"/> which contains elements that satisfy the condition.</returns>
         public static IEnumerable<Window> Get(Func<Window, bool> predicate) => List.Where(predicate);
 
         /// <summary>
-        /// Try-get a <see cref="Window"/> belonging to the <see cref="BreakableWindow"/>, if any.
+        /// Try-get a <see cref="Window"/> belonging to the <see cref="BreakableGlass"/>, if any.
         /// </summary>
-        /// <param name="breakableWindow">The <see cref="BreakableWindow"/> instance.</param>
+        /// <param name="breakableWindow">The <see cref="BreakableGlass"/> instance.</param>
         /// <param name="window">A <see cref="Window"/> or <see langword="null"/> if not found.</param>
         /// <returns>Whether a window was found.</returns>
-        public static bool TryGet(BreakableWindow breakableWindow, out Window window)
+        public static bool TryGet(BreakableGlass breakableWindow, out Window window)
         {
             window = Get(breakableWindow);
             return window is not null;
@@ -180,7 +188,7 @@ namespace Exiled.API.Features
         /// Try-get a <see cref="IEnumerable{T}"/> of <see cref="Window"/> filtered based on a predicate.
         /// </summary>
         /// <param name="predicate">The condition to satisfy.</param>
-        /// <param name="windows">A <see cref="IEnumerable{T}"/> of <see cref="Window"/> which contains elements that satify the condition.</param>
+        /// <param name="windows">A <see cref="IEnumerable{T}"/> of <see cref="Window"/> which contains elements that satisfy the condition.</param>
         /// <returns>Whether at least one window was found.</returns>
         public static bool TryGet(Func<Window, bool> predicate, out IEnumerable<Window> windows)
         {
@@ -194,6 +202,11 @@ namespace Exiled.API.Features
         public void BreakWindow() => Base.ServerDamageWindow(Health);
 
         /// <summary>
+        /// Repairs the window and restores its original <see cref="Health"/>.
+        /// </summary>
+        public void RepairWindow() => Health = initialHealth;
+
+        /// <summary>
         /// Damages the window.
         /// </summary>
         /// <param name="amount">The amount of damage to deal.</param>
@@ -204,10 +217,8 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="amount">The amount of damage to deal.</param>
         /// <param name="handler">The handler of damage.</param>
-        public void DamageWindow(float amount, DamageHandlerBase handler)
-        {
-            Base.Damage(amount, handler, Vector3.zero);
-        }
+        /// <returns>Whether the Window get Damage.</returns>
+        public bool DamageWindow(float amount, DamageHandlerBase handler) => Base.Damage(amount, handler, Vector3.zero);
 
         /// <summary>
         /// Returns the Window in a human-readable format.
@@ -215,41 +226,72 @@ namespace Exiled.API.Features
         /// <returns>A string containing Window-related data.</returns>
         public override string ToString() => $"{Type} ({Health}) [{IsBroken}] *{DisableScpDamage}*";
 
-        private GlassType GetGlassType() => Base.name.RemoveBracketsOnEndOfName() switch
+        private GlassType GetGlassType() => Base.name.GetBefore('_').RemoveBracketsOnEndOfName() switch
         {
-            "B272sa" => Room?.Type switch
+            "BreakableGlass" => Room?.Type switch
             {
-                RoomType.LczGlassBox => GlassType.GR18,
-                RoomType.Lcz330 => GlassType.Scp330,
+                RoomType.SurfaceCassie => Base.name.ElementAtOrDefault(16) switch
+                {
+                    '1' => GlassType.SurfaceCassieUpperHall,
+                    '2' or '3' => GlassType.SurfaceCassieLowerHall,
+                    '4' or '5' or '6' => GlassType.SurfaceCassieChamber,
+                    _ => GlassType.Unknown,
+                },
+                RoomType.SurfaceGateA => Base.name.ElementAtOrDefault(16) switch
+                {
+                    '1' => GlassType.SurfaceUpstairCornerRoadGateA,
+                    '2' or '3' => GlassType.SurfaceBigWindowGateA,
+                    '4' => GlassType.SurfaceStairUpperGateA,
+                    '5' or '6' => GlassType.SurfaceSmallWindowGateA,
+                    '7' => GlassType.SurfaceRoofGateA,
+                    '8' => GlassType.SurfaceStairLowerGateA,
+                    '9' or '0' => GlassType.SurfaceAdminOfficeGateA,
+                    _ => GlassType.Unknown,
+                },
                 _ => GlassType.Unknown,
             },
             "GLASS" => Room?.Type switch
             {
-                RoomType.Hcz079 => GlassType.Scp079,
-                RoomType.HczHid => GlassType.MicroHid,
                 RoomType.HczEzCheckpointA => GlassType.HczEzCheckpointA,
                 RoomType.HczEzCheckpointB => GlassType.HczEzCheckpointB,
-                RoomType.EzGateA when Base.name[7] == '5' => GlassType.GateAArmory,
-                RoomType.EzGateA => GlassType.GateAPit,
-                RoomType.HczLoadingBay => GlassType.HczLoadingBay,
                 _ => GlassType.Unknown,
             },
             "Window" => Room?.Type switch
             {
-                RoomType.Hcz049 => GlassType.Scp049,
-                RoomType.Hcz127 => GlassType.Scp127,
-                RoomType.HczHid => GlassType.MicroHid,
+                RoomType.Hcz127 when Base.name.ElementAtOrDefault(8) == '3' => GlassType.Scp127Large,
+                RoomType.Hcz127 => GlassType.Scp127Small,
                 RoomType.HczTestRoom => GlassType.TestRoom,
                 _ => GlassType.Unknown,
             },
-            "Glass" => Room?.Type switch
+            "HCZ Breakable Glass" => Room?.Type switch
             {
-                RoomType.Hcz079 => GlassType.Scp079Trigger,
                 RoomType.HczHid => GlassType.MicroHid,
+                RoomType.Hcz049 => GlassType.Scp049,
                 _ => GlassType.Unknown,
             },
-            "glass" => GlassType.Scp079,
-            "VTGLASS" => GlassType.Plants,
+            "EZ Breakable Glass" => Room?.Type switch
+            {
+                RoomType.EzGateB when Base.name.Length is 18 => GlassType.GateBSecurity,
+                RoomType.EzGateB => GlassType.GateBHallway,
+                _ => GlassType.Unknown,
+            },
+            "Checkpoint Breakable Glass" => Room?.Type switch
+            {
+                RoomType.HczEzCheckpointA => GlassType.HczEzCheckpointA,
+                RoomType.HczEzCheckpointB => GlassType.HczEzCheckpointB,
+                _ => GlassType.Unknown,
+            },
+            "LCZ Breakable Glass" => Room?.Type switch
+            {
+                RoomType.LczPlants or RoomType.LczPlants2 => GlassType.Plants,
+                RoomType.LczGlassBox => GlassType.GR18,
+                RoomType.Lcz330 => GlassType.Scp330,
+                _ => GlassType.Unknown,
+            },
+            "HCZ 127 Breakable Glass" => GlassType.HczLoadingBay,
+            "HCZ Recontainment Button Breakable Glass" => GlassType.Scp079Trigger,
+            "HCZ Armored Breakable Glass" => GlassType.Scp079,
+            "Glass" => GlassType.MicroHid,
             _ => GlassType.Unknown,
         };
     }

@@ -9,7 +9,7 @@ namespace Exiled.Events.EventArgs.Scp173
 {
     using System.Collections.Generic;
 
-    using API.Features;
+    using Exiled.API.Features;
 
     using Interfaces;
 
@@ -39,7 +39,7 @@ namespace Exiled.Events.EventArgs.Scp173
         public BlinkingEventArgs(Player player, List<Player> targets, Vector3 blinkPos)
         {
             Player = player;
-            Scp173 = player.Role.As<Scp173Role>();
+            Scp173 = player.Role as Scp173Role;
             BlinkPosition = blinkPos;
             Targets = targets;
             BlinkCooldown = Scp173BlinkTimer.CooldownBaseline;

@@ -7,8 +7,9 @@
 
 namespace Exiled.Events.EventArgs.Player
 {
-    using API.Features;
-    using API.Features.DamageHandlers;
+    using Exiled.API.Features;
+    using Exiled.API.Features.DamageHandlers;
+    using Exiled.API.Features.Ragdoll;
 
     using Interfaces;
 
@@ -39,7 +40,7 @@ namespace Exiled.Events.EventArgs.Player
         public DiedEventArgs(Player target, RoleTypeId targetOldRole, DamageHandlerBase damageHandler, BasicRagdoll ragdoll)
         {
             DamageHandler = new CustomDamageHandler(target, damageHandler);
-            Attacker = DamageHandler.BaseIs(out CustomAttackerHandler attackerDamageHandler) ? attackerDamageHandler.Attacker : null;
+            Attacker = DamageHandler is CustomAttackerHandler attackerDamageHandler ? attackerDamageHandler.Attacker : null;
             Player = target;
             TargetOldRole = targetOldRole;
             Ragdoll = Ragdoll.Get(ragdoll);

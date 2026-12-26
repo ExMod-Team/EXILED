@@ -7,8 +7,9 @@
 
 namespace Exiled.Events.EventArgs.Scp3114
 {
-    using API.Features;
+    using Exiled.API.Features;
     using Exiled.API.Features.Roles;
+
     using Interfaces;
 
     /// <summary>
@@ -31,7 +32,7 @@ namespace Exiled.Events.EventArgs.Scp3114
         public RevealingEventArgs(Player player, bool isManualReveal, bool isAllowed = true)
         {
             Player = player;
-            Scp3114 = Player.Role.As<Scp3114Role>();
+            Scp3114 = Player.Role as Scp3114Role;
             IsManualReveal = isManualReveal;
             IsAllowed = isAllowed;
         }

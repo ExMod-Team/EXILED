@@ -7,8 +7,9 @@
 
 namespace Exiled.Events.EventArgs.Scp049
 {
-    using API.Features;
+    using Exiled.API.Features;
     using Exiled.API.Features.Roles;
+
     using Interfaces;
 
     /// <summary>
@@ -24,7 +25,7 @@ namespace Exiled.Events.EventArgs.Scp049
         public SendingCallEventArgs(Player player, bool isAllowed = true)
         {
             Player = player;
-            Scp049 = Player.Role.As<Scp049Role>();
+            Scp049 = Player.Role as Scp049Role;
             Duration = PlayerRoles.PlayableScps.Scp049.Scp049CallAbility.BaseCooldown;
             IsAllowed = isAllowed;
         }

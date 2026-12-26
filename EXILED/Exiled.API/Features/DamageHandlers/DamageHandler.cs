@@ -12,6 +12,7 @@ namespace Exiled.API.Features.DamageHandlers
     using Footprinting;
 
     using PlayerStatsSystem;
+
     using UnityEngine;
 
     using BaseHandler = PlayerStatsSystem.DamageHandlerBase;
@@ -52,20 +53,28 @@ namespace Exiled.API.Features.DamageHandlers
             Target = target;
             TargetFootprint = target?.Footprint ?? default;
 
-            if (baseHandler is PlayerStatsSystem.AttackerDamageHandler attackerDamageHandler)
+            switch (baseHandler)
             {
-                Attacker = Player.Get(attackerDamageHandler.Attacker.Hub);
-                AttackerFootprint = attackerDamageHandler.Attacker;
-            }
-            else if (baseHandler is GenericDamageHandler genericDamageHandler)
-            {
-                Attacker = Player.Get(genericDamageHandler.Attacker.Hub);
-                AttackerFootprint = genericDamageHandler.Attacker;
-            }
-            else
-            {
-                Attacker = null;
-                AttackerFootprint = default;
+                case PlayerStatsSystem.AttackerDamageHandler attackerDamageHandler:
+                    {
+                        Attacker = Player.Get(attackerDamageHandler.Attacker.Hub);
+                        AttackerFootprint = attackerDamageHandler.Attacker;
+                        break;
+                    }
+
+                case GenericDamageHandler genericDamageHandler:
+                    {
+                        Attacker = Player.Get(genericDamageHandler.Attacker.Hub);
+                        AttackerFootprint = genericDamageHandler.Attacker;
+                        break;
+                    }
+
+                default:
+                    {
+                        Attacker = null;
+                        AttackerFootprint = default;
+                        break;
+                    }
             }
         }
 
@@ -94,10 +103,10 @@ namespace Exiled.API.Features.DamageHandlers
         /// </summary>
         public virtual float Damage
         {
-            get => Is(out StandardDamageHandler handler) ? handler.Damage : 0f;
+            get => Base is StandardDamageHandler handler ? handler.Damage : 0f;
             set
             {
-                if (Is(out StandardDamageHandler handler))
+                if (Base is StandardDamageHandler handler)
                     handler.Damage = value;
             }
         }
@@ -107,10 +116,10 @@ namespace Exiled.API.Features.DamageHandlers
         /// </summary>
         public Vector3 StartVelocity
         {
-            get => Is(out StandardDamageHandler handler) ? handler.StartVelocity : Vector3.zero;
+            get => Base is StandardDamageHandler handler ? handler.StartVelocity : Vector3.zero;
             set
             {
-                if (Is(out StandardDamageHandler handler))
+                if (Base is StandardDamageHandler handler)
                     handler.StartVelocity = value;
             }
         }
@@ -120,10 +129,10 @@ namespace Exiled.API.Features.DamageHandlers
         /// </summary>
         public float DealtHealthDamage
         {
-            get => Is(out StandardDamageHandler handler) ? handler.DealtHealthDamage : 0f;
+            get => Base is StandardDamageHandler handler ? handler.DealtHealthDamage : 0f;
             set
             {
-                if (Is(out StandardDamageHandler handler))
+                if (Base is StandardDamageHandler handler)
                     handler.DealtHealthDamage = value;
             }
         }
@@ -133,10 +142,10 @@ namespace Exiled.API.Features.DamageHandlers
         /// </summary>
         public float AbsorbedAhpDamage
         {
-            get => Is(out StandardDamageHandler handler) ? handler.AbsorbedAhpDamage : 0f;
+            get => Base is StandardDamageHandler handler ? handler.AbsorbedAhpDamage : 0f;
             set
             {
-                if (Is(out StandardDamageHandler handler))
+                if (Base is StandardDamageHandler handler)
                     handler.AbsorbedAhpDamage = value;
             }
         }
@@ -144,7 +153,7 @@ namespace Exiled.API.Features.DamageHandlers
         /// <inheritdoc/>
         public override Action ApplyDamage(Player player)
         {
-            if (!Is(out StandardDamageHandler damageHandler))
+            if (Base is not StandardDamageHandler damageHandler)
                 return player.GetModule<HealthStat>().CurValue > 0f ? Action.Damage : Action.Death;
 
             if (Damage <= 0f)
@@ -153,7 +162,7 @@ namespace Exiled.API.Features.DamageHandlers
             damageHandler.ApplyDamage(player.ReferenceHub);
 
             StartVelocity = player.Velocity;
-            As<StandardDamageHandler>().StartVelocity.y = Mathf.Max(damageHandler.StartVelocity.y, 0f);
+            damageHandler.StartVelocity.y = Mathf.Max(damageHandler.StartVelocity.y, 0f);
             AhpStat ahpModule = player.GetModule<AhpStat>();
             HealthStat healthModule = player.GetModule<HealthStat>();
 

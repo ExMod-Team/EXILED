@@ -7,10 +7,11 @@
 
 namespace Exiled.Events.EventArgs.Scp079
 {
-    using API.Features;
+    using Exiled.API.Features;
     using Exiled.API.Features.Doors;
     using Exiled.API.Features.Roles;
     using Exiled.Events.EventArgs.Interfaces;
+
     using Interactables.Interobjects.DoorUtils;
 
     using Player;
@@ -35,7 +36,7 @@ namespace Exiled.Events.EventArgs.Scp079
         public TriggeringDoorEventArgs(Player player, DoorVariant door, float auxiliaryPowerCost)
         {
             Player = player;
-            Scp079 = player.Role.As<Scp079Role>();
+            Scp079 = player.Role as Scp079Role;
             Door = Door.Get(door);
             AuxiliaryPowerCost = auxiliaryPowerCost;
         }

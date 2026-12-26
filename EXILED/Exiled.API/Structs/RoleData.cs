@@ -10,6 +10,7 @@ namespace Exiled.API.Structs
     using System;
 
     using Mirror;
+
     using PlayerRoles;
 
     /// <summary>
@@ -37,7 +38,7 @@ namespace Exiled.API.Structs
         /// </summary>
         /// <remarks>Simply having an authority does not make a direct impact. This enum largely exists to constrict possibly
         /// unwanted behavior, so make sure your RoleData actually does what behavior you want.
-        /// (I. E. <see cref="Authority.AffectSelf"/> will not make a RoleData affect the viewer UNLESS they are the target of an existing RoleData).</remarks>
+        /// (I. E. <see cref="AffectSelf"/> will not make a RoleData affect the viewer UNLESS they are the target of an existing RoleData).</remarks>
         [Flags]
         public enum Authority
         {

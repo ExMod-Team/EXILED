@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // <copyright file="FoundPosition.cs" company="ExMod Team">
 // Copyright (c) ExMod Team. All rights reserved.
 // Licensed under the CC BY-SA 3.0 license.
@@ -11,10 +11,12 @@ namespace Exiled.Events.Patches.Events.Scp2536
     using System.Reflection.Emit;
 
     using Christmas.Scp2536;
+
     using Exiled.API.Features;
     using Exiled.API.Features.Pools;
     using Exiled.Events.Attributes;
     using Exiled.Events.EventArgs.Scp2536;
+
     using HarmonyLib;
 
     using static HarmonyLib.AccessTools;
@@ -75,6 +77,9 @@ namespace Exiled.Events.Patches.Events.Scp2536
 
                 // this uses the address already on stack (see 3rd comment) with the value from the event args
                 new(OpCodes.Stind_Ref),
+
+                // return true (the result was popped above, and only true reaches here)
+                new(OpCodes.Ldc_I4_1),
             });
 
             for (int z = 0; z < newInstructions.Count; z++)

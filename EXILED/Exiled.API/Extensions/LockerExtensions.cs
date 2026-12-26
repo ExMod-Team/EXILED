@@ -7,22 +7,21 @@
 
 namespace Exiled.API.Extensions
 {
-    using System;
-
     using Exiled.API.Enums;
+
     using MapGeneration.Distributors;
 
     /// <summary>
-    /// A set of extensions for <see cref="Enums.LockerType"/>.
+    /// A set of extensions for <see cref="LockerType"/>.
     /// </summary>
     public static class LockerExtensions
     {
         /// <summary>
-        /// Gets the <see cref="LockerType"/> from the given <see cref="Locker"/> object.
+        /// Gets the <see cref="LockerType"/> from the given <see cref="BaseLocker"/> object.
         /// </summary>
-        /// <param name="locker">The <see cref="Locker"/> to check.</param>
+        /// <param name="locker">The <see cref="BaseLocker"/> to check.</param>
         /// <returns>The corresponding <see cref="LockerType"/>.</returns>
-        public static LockerType GetLockerType(this Locker locker) => locker.name.GetLockerTypeByName();
+        public static LockerType GetLockerType(this BaseLocker locker) => locker.name.GetLockerTypeByName();
 
         /// <summary>
         /// Gets the <see cref="LockerType"/> by name.
@@ -50,6 +49,11 @@ namespace Exiled.API.Extensions
             "MicroHIDpedestal" => LockerType.MicroHid,
             "SCP_127_Container" => LockerType.Scp127Pedestal,
             "Scp1509PedestalStructure Variant" => LockerType.Scp1509Pedestal,
+            "EngineerPersonnelLocker" => LockerType.EngineerPersonnelLocker,
+            "FacilityGuardPersonnelLocker" => LockerType.FacilityGuardPersonnelLocker,
+            "OfficeWorkerPersonnelLocker" => LockerType.OfficeWorkerPersonnelLocker,
+            "ScientistPersonnelLocker" => LockerType.ScientistPersonnelLocker,
+            "VacantPersonnelLocker" => LockerType.VacantPersonnelLocker,
             _ => LockerType.Unknown,
         };
     }

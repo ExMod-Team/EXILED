@@ -13,7 +13,7 @@ namespace Exiled.Events.Patches.Generic
     using System.Linq;
     using System.Reflection.Emit;
 
-    using API.Features;
+    using Exiled.API.Features;
 
     using Exiled.API.Features.Doors;
     using Exiled.API.Features.Pools;
@@ -74,11 +74,9 @@ namespace Exiled.Events.Patches.Generic
             Door door = Door.Create(doorVariant, rooms);
 
             foreach (Room room in rooms)
-            {
                 room.DoorsValue.Add(door);
-            }
 
-            if (door.Is(out CheckpointDoor checkpoint))
+            if (door is CheckpointDoor checkpoint)
             {
                 foreach (DoorVariant subDoor in checkpoint.Base.SubDoors)
                 {

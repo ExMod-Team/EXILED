@@ -16,6 +16,9 @@ namespace Exiled.API.Features.Items
     using InventorySystem.Items.Pickups;
     using InventorySystem.Items.Usables;
 
+    using LabApi.Events.Arguments.PlayerEvents;
+    using LabApi.Events.Handlers;
+
     using UnityEngine;
 
     /// <summary>
@@ -37,8 +40,9 @@ namespace Exiled.API.Features.Items
         /// Initializes a new instance of the <see cref="Usable"/> class.
         /// </summary>
         /// <param name="type">The <see cref="ItemType"/> of the usable item.</param>
-        internal Usable(ItemType type)
-            : this((UsableItem)Server.Host.Inventory.CreateItemInstance(new(type, 0), false))
+        /// <param name="player">The owner of the Usable item. Leave <see langword="null"/> for no owner.</param>
+        internal Usable(ItemType type, Player player = null)
+            : this((UsableItem)(player ?? Server.Host).Inventory.CreateItemInstance(new(type, 0), false))
         {
         }
 
@@ -146,6 +150,9 @@ namespace Exiled.API.Features.Items
             Base.ServerOnUsingCompleted();
 
             typeof(UsableItemsController).InvokeStaticEvent(nameof(UsableItemsController.ServerOnUsingCompleted), new object[] { owner.ReferenceHub, Base });
+
+            // The game raises LabAPI's UsedItem right after ServerOnUsingCompleted, and EXILED's UsedItem event comes from it.
+            PlayerEvents.OnUsedItem(new PlayerUsedItemEventArgs(owner.ReferenceHub, Base));
 
             Base.Owner = oldOwner.ReferenceHub;
         }

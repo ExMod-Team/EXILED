@@ -17,19 +17,21 @@ namespace Exiled.Loader
     using System.Security.Principal;
     using System.Threading;
 
-    using API.Enums;
-    using API.Interfaces;
-
     using CommandSystem.Commands.Shared;
 
+    using Exiled.API.Enums;
     using Exiled.API.Features;
     using Exiled.API.Features.Pools;
+    using Exiled.API.Interfaces;
+
     using Features;
     using Features.Configs;
     using Features.Configs.CustomConverters;
+
     using LabApi.Loader;
     using LabApi.Loader.Features.Misc;
     using LabApi.Loader.Features.Plugins.Configuration;
+
     using YamlDotNet.Serialization;
     using YamlDotNet.Serialization.NodeDeserializers;
 
@@ -55,14 +57,6 @@ namespace Exiled.Loader
 
             Log.SendRaw($"Exiled.API - Version {LabApi.Loader.PluginLoader.Dependencies.FirstOrDefault(x => x.GetName().Name == "Exiled.API").GetCustomAttribute<AssemblyInformationalVersionAttribute>().InformationalVersion}", ConsoleColor.DarkRed);
             Log.SendRaw($"{Assembly.GetExecutingAssembly().GetName().Name} - Version {Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>().InformationalVersion}", ConsoleColor.DarkRed);
-
-            if (MultiAdminFeatures.MultiAdminUsed)
-            {
-                Log.SendRaw($"Detected MultiAdmin! Version: {MultiAdminFeatures.MultiAdminVersion} | Features: {MultiAdminFeatures.MultiAdminModFeatures}", ConsoleColor.Cyan);
-
-                MultiAdminFeatures.CallEvent(MultiAdminFeatures.EventType.SERVER_START);
-                MultiAdminFeatures.CallAction(MultiAdminFeatures.ActionType.SET_SUPPORTED_FEATURES, MultiAdminFeatures.ModFeatures.All);
-            }
 
             CustomNetworkManager.Modded = true;
 
@@ -345,7 +339,6 @@ namespace Exiled.Loader
                         Properties properties = plugin.Properties;
                         if (properties is { IsEnabled: true })
                         {
-                            // copy pasted from LabAPI plugin enabling
                             try
                             {
                                 CustomNetworkManager.Modded = true;
@@ -626,7 +619,7 @@ namespace Exiled.Loader
                 Plugins.Add(plugin);
             }
 
-            // inefficient enumeration (could be forced inside earlier foreach), but a lot easier to read.
+            // Inefficient enumeration (could be forced inside earlier foreach), but a lot easier to read.
             foreach (Assembly attempt in failed)
             {
                 LabPlugin plugin = CreateLabAPIPlugin(attempt, Locations[attempt]);

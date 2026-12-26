@@ -7,9 +7,11 @@
 
 namespace Exiled.Events.EventArgs.Scp096
 {
-    using API.Features;
+    using Exiled.API.Features;
     using Exiled.API.Features.Doors;
+
     using Interfaces;
+
     using UnityEngine;
 
     using Scp096Role = API.Features.Roles.Scp096Role;
@@ -31,9 +33,10 @@ namespace Exiled.Events.EventArgs.Scp096
         public TryingNotToCryEventArgs(Player player, bool isAllowed = true)
         {
             Player = player;
-            Scp096 = player.Role.As<Scp096Role>();
-            GameObject = Physics.Raycast(player.CameraTransform.position, player.CameraTransform.forward, out RaycastHit hit, 1f) ?
-                        hit.collider.gameObject : null;
+            Scp096 = player.Role as Scp096Role;
+            GameObject = Physics.Raycast(player.CameraTransform.position, player.CameraTransform.forward, out RaycastHit hit, 1f)
+                ? hit.collider.gameObject
+                : null;
             Door = Door.Get(GameObject);
             IsAllowed = isAllowed;
         }

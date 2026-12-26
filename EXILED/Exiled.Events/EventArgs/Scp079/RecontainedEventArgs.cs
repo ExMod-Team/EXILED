@@ -7,8 +7,9 @@
 
 namespace Exiled.Events.EventArgs.Scp079
 {
-    using API.Features;
+    using Exiled.API.Features;
     using Exiled.API.Features.Roles;
+
     using Interfaces;
 
     /// <summary>
@@ -28,7 +29,7 @@ namespace Exiled.Events.EventArgs.Scp079
         public RecontainedEventArgs(Player player, PlayerRoles.PlayableScps.Scp079.Scp079Recontainer scp079Recontainer)
         {
             Player = player;
-            Scp079 = player.Role.As<Scp079Role>();
+            Scp079 = player.Role as Scp079Role;
             Recontainer = scp079Recontainer;
             Attacker = Player.Get(scp079Recontainer._activatorGlass.LastAttacker);
             IsAutomatic = scp079Recontainer._activatorGlass.LastAttacker.IsSet;

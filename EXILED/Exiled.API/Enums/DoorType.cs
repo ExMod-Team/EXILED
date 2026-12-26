@@ -7,9 +7,8 @@
 
 namespace Exiled.API.Enums
 {
-    using System;
-
     using Exiled.API.Features.Doors;
+
     using Interactables.Interobjects;
 
     /// <summary>
@@ -22,7 +21,7 @@ namespace Exiled.API.Enums
         /// <summary>
         /// Represents an unknown door.
         /// </summary>
-        UnknownDoor = 0,
+        UnknownDoor,
 
         /// <summary>
         /// Represents the 914 door.
@@ -100,11 +99,6 @@ namespace Exiled.API.Enums
         GR18Gate,
 
         /// <summary>
-        /// Represents the 914 gate.
-        /// </summary>
-        Scp914Gate,
-
-        /// <summary>
         /// Represents the 939_CRYO door.
         /// </summary>
         Scp939Cryo,
@@ -120,19 +114,14 @@ namespace Exiled.API.Enums
         CheckpointLczB,
 
         /// <summary>
+        /// Represents the CHECKPOINT_LCZ_C door.
+        /// </summary>
+        CheckpointLczC,
+
+        /// <summary>
         /// Represents any entrance zone styled door.
         /// </summary>
         EntranceDoor,
-
-        /// <summary>
-        /// Represents the ESCAPE_PRIMARY door.
-        /// </summary>
-        EscapePrimary,
-
-        /// <summary>
-        /// Represents the ESCAPE_SECONDARY door.
-        /// </summary>
-        EscapeSecondary,
 
         /// <summary>
         /// Represents the GATE_A door.
@@ -165,23 +154,9 @@ namespace Exiled.API.Enums
         HIDChamber,
 
         /// <summary>
-        /// Represents the HID_UPPER door.
-        /// </summary>
-        [Obsolete("This Door has been renamed too HID_LAB.")]
-        HIDUpper,
-
-        /// <summary>
         /// Represents the HID_LAB door.
         /// </summary>
-#pragma warning disable CS0618
-        HIDLab = HIDUpper,
-#pragma warning restore CS0618
-
-        /// <summary>
-        /// Represents the HID_LOWER door.
-        /// </summary>
-        [Obsolete("This Door has been removed from the game.")]
-        HIDLower,
+        HIDLab,
 
         /// <summary>
         /// Represents the INTERCOM door.
@@ -207,12 +182,6 @@ namespace Exiled.API.Enums
         /// Represents any light containment styled door.
         /// </summary>
         LightContainmentDoor,
-
-        /// <summary>
-        /// Represents the NUKE_ARMORY door.
-        /// </summary>
-        [Obsolete("This Door has been removed from the game.")]
-        NukeArmory,
 
         /// <summary>
         /// Represents the NUKE_SURFACE door.
@@ -248,12 +217,6 @@ namespace Exiled.API.Enums
         /// Represents the Gate in the Checkpoint between EZ and HCZ.
         /// </summary>
         CheckpointGateB,
-
-        /// <summary>
-        /// Represents a door than Yamato never implemented.
-        /// </summary>
-        [Obsolete("This Door has never been in the game.")]
-        SurfaceDoor,
 
         /// <summary>
         /// Represents the CHECKPOINT_EZ_HCZ_A door.
@@ -296,6 +259,16 @@ namespace Exiled.API.Enums
         ElevatorScp049,
 
         /// <summary>
+        /// Represents the Elevator door for <see cref="ElevatorGroup.Scp953"/>.
+        /// </summary>
+        ElevatorScp953,
+
+        /// <summary>
+        /// Represents the Elevator door for <see cref="ElevatorGroup.Scp914"/>.
+        /// </summary>
+        ElevatorScp914,
+
+        /// <summary>
         /// Represents the Elevator door for <see cref="ElevatorGroup.LczA01"/> and <see cref="ElevatorGroup.LczA02"/>.
         /// </summary>
         ElevatorLczA,
@@ -304,6 +277,11 @@ namespace Exiled.API.Enums
         /// Represents the Elevator door for <see cref="ElevatorGroup.LczB01"/> and <see cref="ElevatorGroup.LczB02"/>.
         /// </summary>
         ElevatorLczB,
+
+        /// <summary>
+        /// Represents the Elevator door for <see cref="ElevatorGroup.LczC01"/> and <see cref="ElevatorGroup.LczC02"/>.
+        /// </summary>
+        ElevatorLczC,
 
         /// <summary>
         /// Represents the Armory door in <see cref="RoomType.HczEzCheckpointA"/>.
@@ -326,11 +304,6 @@ namespace Exiled.API.Enums
         Scp173NewGate,
 
         /// <summary>
-        /// Represents the ESCAPE_FINAL door.
-        /// </summary>
-        EscapeFinal,
-
-        /// <summary>
         /// Represents the Elevator door for <see cref="ElevatorGroup.ServerRoom"/>.
         /// </summary>
         ElevatorServerRoom,
@@ -346,7 +319,7 @@ namespace Exiled.API.Enums
         ServerRoomCloset,
 
         /// <summary>
-        /// Represents the checkpoint that handle door for <see cref="DoorType.Scp106Primary"/> and <see cref="DoorType.Scp106Secondary"/>.
+        /// Represents the checkpoint that handle door for <see cref="Scp106Primary"/> and <see cref="Scp106Secondary"/>.
         /// </summary>
         Scp106Checkpoint,
 
@@ -379,5 +352,105 @@ namespace Exiled.API.Enums
         /// Represents a spawnable unsecured gate.
         /// </summary>
         SpawnableUnsecuredGate,
+
+        /// <summary>
+        /// Represents the SZ_CASSIE_EXT door.
+        /// </summary>
+        SurfaceCassieExterior,
+
+        /// <summary>
+        /// Represents the SZ_CASSIE_ROLLER door.
+        /// </summary>
+        SurfaceCassieRoller,
+
+        /// <summary>
+        /// Represents the SZ_CASSIE_CHAMBER door.
+        /// </summary>
+        SurfaceCassieChamber,
+
+        /// <summary>
+        /// Represents the SZ_GATE_A door.
+        /// </summary>
+        SurfaceGateA,
+
+        /// <summary>
+        /// Represents the SZ_GATE_B door.
+        /// </summary>
+        SurfaceGateB,
+
+        /// <summary>
+        /// Represents the SZ_GARAGE door.
+        /// </summary>
+        SurfaceGarage,
+
+        /// <summary>
+        /// Represents the EZ_GATE_B_CHECKPOINT door.
+        /// </summary>
+        EzGateBCheckpoint,
+
+        /// <summary>
+        /// Represents any surface zone Exterior Single styled door.
+        /// </summary>
+        SurfaceExteriorSingleDoor,
+
+        /// <summary>
+        /// Represents any surface zone Exterior Double styled door.
+        /// </summary>
+        SurfaceExteriorDoubleDoor,
+
+        /// <summary>
+        /// Represents any surface zone Interior Single styled door.
+        /// </summary>
+        SurfaceInteriorSingleDoor,
+
+        /// <summary>
+        /// Represents any GarageDoor that is white and angle at 90°.
+        /// </summary>
+        GarageDoorWhite,
+
+        /// <summary>
+        /// Represents any GarageDoor that is yellow and angle at 90°.
+        /// </summary>
+        GarageDoorYellow,
+
+        /// <summary>
+        /// Represents any GarageDoor that is not angle.
+        /// </summary>
+        GarageDoorWhiteTall,
+
+        /// <summary>
+        /// Represents any MiniWaveElevator Door.
+        /// </summary>
+        ElevatorSurfaceMiniwaveSpawn,
+
+        /// <summary>
+        /// Represents Door.
+        /// </summary>
+        Lcz914Down,
+
+        /// <summary>
+        /// Represents Door.
+        /// </summary>
+        Lcz914Up,
+
+        /// <summary>
+        /// Represents Door.
+        /// </summary>
+        EzGateBSecurity,
+
+        /// <summary>
+        /// Represents Door.
+        /// </summary>
+        EzGateBHallway,
+
+        /// <summary>
+        /// Represents the 953 Containement door.
+        /// </summary>
+        Scp953,
+
+        /// <summary>
+        /// Represents the 953 Room door.
+        /// </summary>
+        Hcz953,
     }
 }

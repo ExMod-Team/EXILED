@@ -11,6 +11,7 @@ namespace Exiled.API.Features.Items.FirearmModules.Primary
 
     using Exiled.API.Enums;
 
+    using InventorySystem.Items;
     using InventorySystem.Items.Firearms.Modules;
 
     /// <summary>
@@ -45,7 +46,6 @@ namespace Exiled.API.Features.Items.FirearmModules.Primary
         public override int Ammo
         {
             get => Magazine.AmmoStored;
-
             set
             {
                 int modifyCount = Math.Max(0, value) - Ammo;
@@ -55,7 +55,7 @@ namespace Exiled.API.Features.Items.FirearmModules.Primary
         }
 
         /// <summary>
-        /// Gets or sets an used <see cref="Exiled.API.Enums.AmmoType"/> for this magazine.
+        /// Gets or sets an used <see cref="Enums.AmmoType"/> for this magazine.
         /// </summary>
         public abstract AmmoType AmmoType { get; set; }
 

@@ -12,25 +12,27 @@ namespace Exiled.Events.Patches.Events.Player
     using System.Linq;
     using System.Reflection.Emit;
 
-    using API.Features;
-    using API.Features.Pools;
-    using API.Features.Roles;
+    using Exiled.API.Features;
+    using Exiled.API.Features.Pools;
+    using Exiled.API.Features.Roles;
+
     using Exiled.Events.EventArgs.Player;
+
     using HarmonyLib;
+
     using InventorySystem;
-    using InventorySystem.Configs;
     using InventorySystem.Items;
-    using InventorySystem.Items.Armor;
     using InventorySystem.Items.Pickups;
     using InventorySystem.Items.Usables.Scp1344;
+
     using LabApi.Events.Arguments.PlayerEvents;
     using LabApi.Events.Handlers;
-    using Mirror;
 
     using PlayerRoles;
 
+    using UnityEngine;
+
     using static HarmonyLib.AccessTools;
-    using static UnityEngine.GraphicsBuffer;
 
     using Player = Handlers.Player;
 
@@ -181,7 +183,9 @@ namespace Exiled.Events.Patches.Events.Player
             if (newRole is RoleTypeId.Scp173)
                 Scp173Role.TurnedPlayers.Remove(player);
 
+            player.MaxHumeShield = -1;
             player.MaxHealth = default;
+            player.Scale = Vector3.one;
         }
 
         private static void ChangeInventory(ChangingRoleEventArgs ev)
@@ -191,13 +195,13 @@ namespace Exiled.Events.Patches.Events.Player
                 if (ev is null)
                     return;
 
-                if (ev.ShouldPreserveInventory || ev.Reason == API.Enums.SpawnReason.Destroyed)
+                if (ev.ShouldPreserveInventory || ev.Reason == RoleChangeReason.Destroyed)
                     return;
 
                 Inventory inventory = ev.Player.Inventory;
-                if (InventoryItemProvider.KeepItemsAfterEscaping && ev.Reason == API.Enums.SpawnReason.Escaped)
+                if (InventoryItemProvider.KeepItemsAfterEscaping && ev.Reason == RoleChangeReason.Escaped)
                 {
-                    List<ItemPickupBase> list = new List<ItemPickupBase>();
+                    List<ItemPickupBase> list = new();
 
                     HashSet<ushort> hashSet = HashSetPool<ushort>.Pool.Get();
                     foreach (KeyValuePair<ushort, ItemBase> item2 in inventory.UserInventory.Items)

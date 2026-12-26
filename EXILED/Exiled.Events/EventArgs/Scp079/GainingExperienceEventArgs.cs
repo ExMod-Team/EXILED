@@ -9,10 +9,9 @@ namespace Exiled.Events.EventArgs.Scp079
 {
     using Exiled.API.Features;
     using Exiled.Events.EventArgs.Interfaces;
+
     using PlayerRoles;
     using PlayerRoles.PlayableScps.Scp079;
-
-    using Scp079Role = API.Features.Roles.Scp079Role;
 
     /// <summary>
     /// Contains all information before SCP-079 gains experience.
@@ -40,7 +39,7 @@ namespace Exiled.Events.EventArgs.Scp079
         public GainingExperienceEventArgs(Player player, Scp079HudTranslation gainType, int amount, RoleTypeId roleType, bool isAllowed = true)
         {
             Player = player;
-            Scp079 = player.Role.As<API.Features.Roles.Scp079Role>();
+            Scp079 = player.Role as API.Features.Roles.Scp079Role;
             GainType = gainType;
             RoleType = roleType;
             Amount = amount;

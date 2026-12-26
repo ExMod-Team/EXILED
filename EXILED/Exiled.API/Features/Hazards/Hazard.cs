@@ -12,16 +12,18 @@ namespace Exiled.API.Features.Hazards
     using System.Linq;
 
     using Exiled.API.Enums;
-    using Exiled.API.Features.Core;
     using Exiled.API.Interfaces;
+
     using global::Hazards;
+
     using PlayerRoles.PlayableScps.Scp939;
+
     using UnityEngine;
 
     /// <summary>
     /// A wrapper for <see cref="EnvironmentalHazard"/>.
     /// </summary>
-    public class Hazard : TypeCastObject<Hazard>, IWrapper<EnvironmentalHazard>
+    public class Hazard : IWrapper<EnvironmentalHazard>
     {
         /// <summary>
         /// <see cref="Dictionary{TKey,TValue}"/> with <see cref="EnvironmentalHazard"/> to it's <see cref="Hazard"/>.
@@ -102,7 +104,7 @@ namespace Exiled.API.Features.Hazards
         /// <summary>
         /// Gets the room where this hazard is located.
         /// </summary>
-        public Room Room => Room.FindParentRoom(Base.gameObject);
+        public Room Room => Room.Get(Position);
 
         /// <summary>
         /// Gets or sets the position.
@@ -119,15 +121,16 @@ namespace Exiled.API.Features.Hazards
         /// <param name="environmentalHazard">The <see cref="EnvironmentalHazard"/> instance.</param>
         /// <returns><see cref="Hazard"/> for <see cref="EnvironmentalHazard"/>.</returns>
         public static Hazard Get(EnvironmentalHazard environmentalHazard) =>
-            EnvironmentalHazardToHazard.TryGetValue(environmentalHazard, out Hazard hazard) ? hazard
-            : environmentalHazard switch
-        {
-            TantrumEnvironmentalHazard tantrumEnvironmentalHazard => new TantrumHazard(tantrumEnvironmentalHazard),
-            Scp939AmnesticCloudInstance scp939AmnesticCloudInstance => new AmnesticCloudHazard(scp939AmnesticCloudInstance),
-            SinkholeEnvironmentalHazard sinkholeEnvironmentalHazard => new SinkholeHazard(sinkholeEnvironmentalHazard),
-            global::Hazards.TemporaryHazard temporaryHazard => new TemporaryHazard(temporaryHazard),
-            _ => new Hazard(environmentalHazard)
-        };
+            EnvironmentalHazardToHazard.TryGetValue(environmentalHazard, out Hazard hazard)
+                ? hazard
+                : environmentalHazard switch
+                {
+                    TantrumEnvironmentalHazard tantrumEnvironmentalHazard => new TantrumHazard(tantrumEnvironmentalHazard),
+                    Scp939AmnesticCloudInstance scp939AmnesticCloudInstance => new AmnesticCloudHazard(scp939AmnesticCloudInstance),
+                    SinkholeEnvironmentalHazard sinkholeEnvironmentalHazard => new SinkholeHazard(sinkholeEnvironmentalHazard),
+                    global::Hazards.TemporaryHazard temporaryHazard => new TemporaryHazard(temporaryHazard),
+                    _ => new Hazard(environmentalHazard),
+                };
 
         /// <summary>
         /// Gets the <see cref="Hazard"/> by <see cref="EnvironmentalHazard"/>.

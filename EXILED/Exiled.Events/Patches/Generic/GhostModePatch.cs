@@ -10,9 +10,9 @@ namespace Exiled.Events.Patches.Generic
     using System.Collections.Generic;
     using System.Reflection.Emit;
 
-    using API.Features;
-    using API.Features.Pools;
-    using API.Features.Roles;
+    using Exiled.API.Features;
+    using Exiled.API.Features.Pools;
+    using Exiled.API.Features.Roles;
 
     using HarmonyLib;
 
@@ -27,7 +27,7 @@ namespace Exiled.Events.Patches.Generic
     [HarmonyPatch(typeof(FpcServerPositionDistributor), nameof(FpcServerPositionDistributor.WriteAll))]
     internal class GhostModePatch
     {
-        private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator)
+        private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {
             List<CodeInstruction> newInstructions = ListPool<CodeInstruction>.Pool.Get(instructions);
 
@@ -67,7 +67,7 @@ namespace Exiled.Events.Patches.Generic
             if (Player.Get(hubReceiver) is not Player receiver || Player.Get(hubTarget) is not Player target)
                 return;
 
-            isInvisible = target.Role.Is(out FpcRole role) && (role.IsInvisible || role.IsInvisibleFor.Contains(receiver));
+            isInvisible = target.Role is FpcRole role && (role.IsInvisible || role.IsInvisibleFor.Contains(receiver));
         }
     }
 }

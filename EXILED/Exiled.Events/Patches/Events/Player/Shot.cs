@@ -10,16 +10,16 @@ namespace Exiled.Events.Patches.Events.Player
 #pragma warning disable SA1402
 #pragma warning disable SA1649
     using System.Collections.Generic;
-    using System.Reflection;
     using System.Reflection.Emit;
 
-    using API.Features.Pools;
+    using Exiled.API.Features.Pools;
     using Exiled.Events.Attributes;
     using Exiled.Events.EventArgs.Player;
+
     using HarmonyLib;
+
     using InventorySystem.Items.Firearms.Modules;
     using InventorySystem.Items.Firearms.Modules.Misc;
-    using UnityEngine;
 
     using static HarmonyLib.AccessTools;
 
@@ -35,7 +35,9 @@ namespace Exiled.Events.Patches.Events.Player
         {
             List<CodeInstruction> newInstructions = ListPool<CodeInstruction>.Pool.Get(instructions);
 
-            int index = newInstructions.FindIndex(i => i.opcode == OpCodes.Ldloc_2);
+            // IDestructible destructible = target.Destructible; is local 3 since 15.0 (local 2 is the attacker's hub).
+            // Insert right after it, past the game's AnyBlocker check.
+            int index = newInstructions.FindIndex(i => i.opcode == OpCodes.Ldloc_3);
 
             Label continueLabel = generator.DefineLabel();
 
@@ -58,7 +60,7 @@ namespace Exiled.Events.Patches.Events.Player
                     new(OpCodes.Callvirt, PropertyGetter(typeof(HitscanHitregModuleBase), nameof(HitscanHitregModuleBase.Firearm))),
 
                     // destructible
-                    new(OpCodes.Ldloc_2),
+                    new(OpCodes.Ldloc_3),
 
                     // damage
                     new(OpCodes.Ldloc_0),
@@ -75,7 +77,7 @@ namespace Exiled.Events.Patches.Events.Player
                     new(OpCodes.Callvirt, PropertyGetter(typeof(ShotEventArgs), nameof(ShotEventArgs.CanHurt))),
                     new(OpCodes.Brtrue, continueLabel),
 
-                    new(OpCodes.Ldc_I4_0),
+                    new(OpCodes.Ldc_R4, 0f),
                     new(OpCodes.Stloc_0),
 
                     new CodeInstruction(OpCodes.Nop).WithLabels(continueLabel),

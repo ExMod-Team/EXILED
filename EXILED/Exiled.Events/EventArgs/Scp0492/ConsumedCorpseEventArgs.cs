@@ -7,8 +7,10 @@
 
 namespace Exiled.Events.EventArgs.Scp0492
 {
-    using API.Features;
+    using Exiled.API.Features;
+    using Exiled.API.Features.Ragdoll;
     using Exiled.API.Features.Roles;
+
     using Interfaces;
 
     using PlayerRoles.PlayableScps.Scp049.Zombies;
@@ -28,7 +30,7 @@ namespace Exiled.Events.EventArgs.Scp0492
         public ConsumedCorpseEventArgs(ReferenceHub player, BasicRagdoll ragDoll)
         {
             Player = Player.Get(player);
-            Scp0492 = Player.Role.As<Scp0492Role>();
+            Scp0492 = Player.Role as Scp0492Role;
             Ragdoll = Ragdoll.Get(ragDoll);
         }
 

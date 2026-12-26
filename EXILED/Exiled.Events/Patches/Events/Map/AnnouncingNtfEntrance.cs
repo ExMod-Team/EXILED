@@ -7,17 +7,19 @@
 
 namespace Exiled.Events.Patches.Events.Map
 {
-    using System;
     using System.Collections.Generic;
-    using System.Reflection;
     using System.Reflection.Emit;
     using System.Text.RegularExpressions;
 
-    using API.Features.Pools;
+    using Exiled.API.Features.Pools;
+
     using Exiled.Events.Attributes;
     using Exiled.Events.EventArgs.Map;
+
     using Handlers;
+
     using HarmonyLib;
+
     using Respawning.Announcements;
     using Respawning.NamingRules;
 
@@ -42,6 +44,9 @@ namespace Exiled.Events.Patches.Events.Map
 
             int offset = 2;
             int index = newInstructions.FindIndex(instruction => instruction.Calls(Method(typeof(UnitNamingRule), nameof(UnitNamingRule.TranslateToCassie)))) + offset;
+
+            // string cassie = rule.TranslateToCassie(lastGeneratedName); (local 4 since 15.0; local 3 is the int scpsLeft)
+            object cassie = newInstructions[index - 1].operand;
 
             newInstructions.InsertRange(
                 index,
@@ -101,7 +106,7 @@ namespace Exiled.Events.Patches.Events.Map
                     new(OpCodes.Dup),
                     new(OpCodes.Stloc_2),
                     new(OpCodes.Callvirt, Method(typeof(UnitNamingRule), nameof(UnitNamingRule.TranslateToCassie))),
-                    new(OpCodes.Stloc_3),
+                    new(OpCodes.Stloc_S, cassie),
 
                     // scpsLeft = ev.ScpsLeft;
                     new(OpCodes.Ldloc_S, ev.LocalIndex),

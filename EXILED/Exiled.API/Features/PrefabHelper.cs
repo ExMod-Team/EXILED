@@ -14,9 +14,11 @@ namespace Exiled.API.Features
 
     using Exiled.API.Enums;
     using Exiled.API.Features.Attributes;
-    using MapGeneration.Distributors;
+
     using MapGeneration.RoomConnectors;
+
     using Mirror;
+
     using UnityEngine;
 
     /// <summary>
@@ -30,9 +32,15 @@ namespace Exiled.API.Features
         internal static readonly Dictionary<PrefabType, (GameObject, Component)> Prefabs = new(Enum.GetValues(typeof(PrefabType)).Length);
 
         /// <summary>
+        /// HCZ door connectors spawned by <see cref="SpawnHczDoor"/> that have not started yet.
+        /// The <c>ServerDetectWalls</c> patch keeps their walls instead of detecting new ones.
+        /// </summary>
+        internal static readonly HashSet<WallableSmallNodeRoomConnector> ExplicitWallConnectors = new();
+
+        /// <summary>
         /// Gets a <see cref="IReadOnlyDictionary{TKey,TValue}"/> of <see cref="PrefabType"/> and their corresponding <see cref="GameObject"/>.
         /// </summary>
-        public static IReadOnlyDictionary<PrefabType, (GameObject, Component)> PrefabToGameObjectAndComponent => Prefabs;
+        public static IReadOnlyDictionary<PrefabType, (GameObject GameObject, Component Component)> PrefabToGameObjectAndComponent => Prefabs;
 
         /// <summary>
         /// Gets a <see cref="IReadOnlyDictionary{TKey,TValue}"/> of <see cref="PrefabType"/> and their corresponding <see cref="GameObject"/>.
@@ -53,13 +61,6 @@ namespace Exiled.API.Features
         /// <returns>Returns the <see cref="GameObject"/>.</returns>
         public static GameObject GetPrefab(PrefabType prefabType)
         {
-#pragma warning disable CS0618 // Type or member is obsolete
-            if (prefabType is PrefabType.HCZOneSided or PrefabType.HCZTwoSided)
-#pragma warning restore CS0618 // Type or member is obsolete
-            {
-                prefabType = PrefabType.HCZBreakableDoor;
-            }
-
             if (Prefabs.TryGetValue(prefabType, out (GameObject, Component) prefab))
                 return prefab.Item1;
 
@@ -99,16 +100,6 @@ namespace Exiled.API.Features
         /// <param name="prefabType">The <see cref="PrefabType"/>.</param>
         /// <param name="position">The <see cref="Vector3"/> position where the <see cref="GameObject"/> will spawn.</param>
         /// <param name="rotation">The <see cref="Quaternion"/> rotation of the <see cref="GameObject"/>.</param>
-        /// <returns>Returns the <see cref="GameObject"/> instantied.</returns>
-        [Obsolete("This method will be removed in Exiled 10 in favour of overload with more parameters")]
-        public static GameObject Spawn(PrefabType prefabType, Vector3 position, Quaternion? rotation) => Spawn(prefabType, position, rotation, true);
-
-        /// <summary>
-        /// Spawns the <see cref="GameObject"/> of the specified <see cref="PrefabType"/>.
-        /// </summary>
-        /// <param name="prefabType">The <see cref="PrefabType"/>.</param>
-        /// <param name="position">The <see cref="Vector3"/> position where the <see cref="GameObject"/> will spawn.</param>
-        /// <param name="rotation">The <see cref="Quaternion"/> rotation of the <see cref="GameObject"/>.</param>
         /// <param name="spawn">Whether the <see cref="PrefabType"/> should be initially spawned.</param>
         /// <returns>Returns the <see cref="GameObject"/> instantied.</returns>
         public static GameObject Spawn(PrefabType prefabType, Vector3 position = default, Quaternion? rotation = null, bool spawn = true)
@@ -119,25 +110,6 @@ namespace Exiled.API.Features
             rotation ??= Quaternion.identity;
 
             GameObject newGameObject = UnityEngine.Object.Instantiate(gameObject, position, rotation.Value);
-
-            if (newGameObject.TryGetComponent(out StructurePositionSync positionSync))
-            {
-                positionSync.Network_position = position;
-                positionSync.Network_rotationY = (sbyte)Mathf.RoundToInt(rotation.Value.eulerAngles.y / StructurePositionSync.ConversionRate);
-            }
-
-#pragma warning disable CS0618 // Type or member is obsolete
-            if (prefabType is PrefabType.HCZOneSided or PrefabType.HCZTwoSided or PrefabType.HCZBreakableDoor)
-            {
-                newGameObject.GetComponent<WallableSmallNodeRoomConnector>().Network_syncBitmask = prefabType switch
-                {
-                    PrefabType.HCZTwoSided => 0b00000000,
-                    PrefabType.HCZOneSided => 0b00000001,
-                    PrefabType.HCZBreakableDoor => 0b00000011,
-                    _ => 0
-                };
-            }
-#pragma warning restore CS0618 // Type or member is obsolete
 
             if (spawn)
                 NetworkServer.Spawn(newGameObject);
@@ -151,24 +123,55 @@ namespace Exiled.API.Features
         /// <param name="prefabType">The <see cref="PrefabType"/>.</param>
         /// <param name="position">The <see cref="Vector3"/> position where the <see cref="GameObject"/> will spawn.</param>
         /// <param name="rotation">The <see cref="Quaternion"/> rotation of the <see cref="GameObject"/>.</param>
-        /// <typeparam name="T">The <see cref="Component"/> type.</typeparam>
-        /// <returns>Returns the <see cref="Component"/> of the <see cref="GameObject"/>.</returns>
-        [Obsolete("This method will be removed in Exiled 10 in favour of overload with more parameters")]
-        public static T Spawn<T>(PrefabType prefabType, Vector3 position, Quaternion? rotation)
-            where T : Component
-            => Spawn<T>(prefabType, position, rotation, true);
-
-        /// <summary>
-        /// Spawns the <see cref="GameObject"/> of the specified <see cref="PrefabType"/>.
-        /// </summary>
-        /// <param name="prefabType">The <see cref="PrefabType"/>.</param>
-        /// <param name="position">The <see cref="Vector3"/> position where the <see cref="GameObject"/> will spawn.</param>
-        /// <param name="rotation">The <see cref="Quaternion"/> rotation of the <see cref="GameObject"/>.</param>
         /// <param name="spawn">Whether the <see cref="PrefabType"/> should be initially spawned.</param>
         /// <typeparam name="T">The <see cref="Component"/> type.</typeparam>
         /// <returns>Returns the <see cref="Component"/> of the <see cref="GameObject"/>.</returns>
         public static T Spawn<T>(PrefabType prefabType, Vector3 position = default, Quaternion? rotation = null, bool spawn = true)
             where T : Component
             => Spawn(prefabType, position, rotation, spawn)?.GetComponent<T>();
+
+        /// <summary>
+        /// Spawns an HCZ door (<see cref="PrefabType.HCZBreakableDoor"/>) with the chosen walls.
+        /// </summary>
+        /// <param name="position">The <see cref="Vector3"/> position where the door will spawn.</param>
+        /// <param name="rotation">The <see cref="Quaternion"/> rotation of the door.</param>
+        /// <param name="frontWall">Whether the wall on the door's forward side is shown.</param>
+        /// <param name="backWall">Whether the wall on the door's back side is shown.</param>
+        /// <param name="spawn">Whether the door should be initially spawned.</param>
+        /// <returns>Returns the <see cref="GameObject"/> instantied, or <see langword="null"/> if the prefab is not loaded.</returns>
+        /// <remarks>Spawned with <see cref="Spawn(PrefabType, Vector3, Quaternion?, bool)"/> instead, the door gets walls where the game finds no room behind it.</remarks>
+        public static GameObject SpawnHczDoor(Vector3 position = default, Quaternion? rotation = null, bool frontWall = false, bool backWall = false, bool spawn = true)
+        {
+            if (!TryGetPrefab(PrefabType.HCZBreakableDoor, out GameObject prefab))
+                return null;
+
+            GameObject door = UnityEngine.Object.Instantiate(prefab, position, rotation ?? Quaternion.identity);
+            WallableSmallNodeRoomConnector connector = door.GetComponent<WallableSmallNodeRoomConnector>();
+
+            ExplicitWallConnectors.Add(connector);
+            SetHczDoorWalls(connector, frontWall, backWall);
+
+            if (spawn)
+                NetworkServer.Spawn(door);
+
+            return door;
+        }
+
+        /// <summary>
+        /// Shows or hides the walls of an HCZ door.
+        /// </summary>
+        /// <param name="connector">The door's <see cref="WallableSmallNodeRoomConnector"/>.</param>
+        /// <param name="frontWall">Whether the wall on the door's forward side is shown.</param>
+        /// <param name="backWall">Whether the wall on the door's back side is shown.</param>
+        public static void SetHczDoorWalls(WallableSmallNodeRoomConnector connector, bool frontWall, bool backWall)
+        {
+            byte oldMask = connector._syncBitmask;
+            byte newMask = (byte)((frontWall ? 1 : 0) | (backWall ? 2 : 0));
+
+            connector.Network_syncBitmask = newMask;
+
+            // The sync hook only runs on a host, so update the server's own walls as well.
+            connector.UpdateMask(oldMask, newMask);
+        }
     }
 }

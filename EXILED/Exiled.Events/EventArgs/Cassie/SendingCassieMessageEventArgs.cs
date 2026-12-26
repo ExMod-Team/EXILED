@@ -11,8 +11,11 @@ namespace Exiled.Events.EventArgs.Cassie
     using System.Text;
 
     using Exiled.API.Features.Pools;
+
     using global::Cassie;
+
     using Interfaces;
+
     using Subtitles;
 
     /// <summary>
@@ -20,11 +23,7 @@ namespace Exiled.Events.EventArgs.Cassie
     /// </summary>
     public class SendingCassieMessageEventArgs : IDeniableEvent
     {
-        private readonly CassieAnnouncement announcement;
         private readonly CassieTtsPayload payload;
-
-        private string customSubtitles;
-        private float glitchScale;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="SendingCassieMessageEventArgs" /> class.
@@ -35,7 +34,7 @@ namespace Exiled.Events.EventArgs.Cassie
         /// </param>
         public SendingCassieMessageEventArgs(CassieAnnouncement annc, bool isAllowed = true)
         {
-            announcement = annc;
+            Announcement = annc;
             payload = annc.Payload;
 
             Words = payload.Content;
@@ -84,13 +83,13 @@ namespace Exiled.Events.EventArgs.Cassie
         /// </summary>
         public string CustomSubtitles
         {
-            get => customSubtitles;
+            get;
             set
             {
-                if (customSubtitles != value)
+                if (field != value)
                     SubtitleSource = CassieTtsPayload.SubtitleMode.Custom;
 
-                customSubtitles = value;
+                field = value;
             }
         }
 
@@ -104,13 +103,13 @@ namespace Exiled.Events.EventArgs.Cassie
         /// </summary>
         public float GlitchScale
         {
-            get => glitchScale;
+            get;
             set
             {
                 if (!MakeNoise && value is not 0)
                     MakeNoise = true;
 
-                glitchScale = value;
+                field = value;
             }
         }
 
@@ -123,12 +122,6 @@ namespace Exiled.Events.EventArgs.Cassie
         /// Gets or sets a value indicating whether the message can be sent.
         /// </summary>
         public bool IsAllowed { get; set; }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether the event can be executed.
-        /// </summary>
-        [Obsolete("Useless and will be removed in Exiled 10.")]
-        public bool IsCustomAnnouncement { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating where the subtitles for this message came from.
@@ -144,7 +137,6 @@ namespace Exiled.Events.EventArgs.Cassie
             {
                 CassieTtsPayload newPayload;
 
-                // I love readonly fields :)
                 if (SubtitleSource is CassieTtsPayload.SubtitleMode.FromTranslation)
                 {
                     newPayload = new CassieTtsPayload(Words, MakeHold, payload._subtitleMessage.SubtitleParts);
@@ -157,11 +149,11 @@ namespace Exiled.Events.EventArgs.Cassie
                         newPayload = new CassieTtsPayload(Words, CustomSubtitles, MakeHold);
                 }
 
-                return announcement switch
+                return field switch
                 {
                     CassieScpTerminationAnnouncement =>
 
-                        // this is disabled via patch b/c termination messages are not modifiable at the stage the SendCassieMessage patch is in.
+                        // This is disabled via patch b/c termination messages are not modifiable at the stage the SendCassieMessage patch is in.
                         throw new InvalidOperationException("SendCassieMessage was called for a SCP termination message!"),
 
                     CassieWaveAnnouncement waveAnnc => new CassieWaveAnnouncement(waveAnnc.Wave, newPayload),
@@ -169,6 +161,7 @@ namespace Exiled.Events.EventArgs.Cassie
                     _ => new CassieAnnouncement(newPayload, 0, GlitchScale / (API.Features.Warhead.IsDetonated ? 2F : 1F) * (MakeNoise ? 1F : 0F)),
                 };
             }
+            private set;
         }
     }
 }

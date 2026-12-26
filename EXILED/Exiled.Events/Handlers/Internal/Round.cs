@@ -12,6 +12,7 @@ namespace Exiled.Events.Handlers.Internal
     using System.Linq;
 
     using CentralAuth;
+
     using Exiled.API.Enums;
     using Exiled.API.Extensions;
     using Exiled.API.Features;
@@ -24,25 +25,29 @@ namespace Exiled.Events.Handlers.Internal
     using Exiled.Events.EventArgs.Scp049;
     using Exiled.Events.Patches.Generic;
     using Exiled.Loader;
-    using Exiled.Loader.Features;
+
     using global::Scp914.Processors;
+
     using InventorySystem;
     using InventorySystem.Items;
     using InventorySystem.Items.Firearms.Attachments;
     using InventorySystem.Items.Firearms.Attachments.Components;
-    using InventorySystem.Items.Usables;
-    using InventorySystem.Items.Usables.Scp244.Hypothermia;
     using InventorySystem.Items.Usables.Scp330;
+
     using Mirror;
+
     using PlayerRoles;
     using PlayerRoles.FirstPersonControl;
     using PlayerRoles.PlayableScps.Scp049.Zombies;
     using PlayerRoles.RoleAssign;
     using PlayerRoles.SpawnData;
+
     using RelativePositioning;
+
     using Respawning.NamingRules;
+
     using UnityEngine;
-    using Utils.Networking;
+
     using Utils.NonAllocLINQ;
 
     /// <summary>
@@ -56,15 +61,11 @@ namespace Exiled.Events.Handlers.Internal
         /// <remarks>This is required to check if we can skip writing all the data for a fake role without looking inside the stack trace (very expensive compared to the patch at <see cref="RoleSyncCallerCheck"/>).</remarks>
         internal static bool SendingNewRoleInfo { get; set; }
 
-        /// <inheritdoc cref="Handlers.Player.OnUsedItem" />
-        public static void OnServerOnUsingCompleted(ReferenceHub hub, UsableItem usable) => Handlers.Player.OnUsedItem(new (hub, usable, false));
-
         /// <inheritdoc cref="Handlers.Server.OnWaitingForPlayers" />
         public static void OnWaitingForPlayers()
         {
             GenerateAttachments();
             AddMissingScp914Processors();
-            MultiAdminFeatures.CallEvent(MultiAdminFeatures.EventType.WAITING_FOR_PLAYERS);
 
             if (Events.Instance.Config.ShouldReloadConfigsAtRoundRestart)
                 ConfigManager.Reload();
@@ -86,8 +87,6 @@ namespace Exiled.Events.Handlers.Internal
             Scp096Role.TurnedPlayers.Clear();
             Scp079Role.TurnedPlayers.Clear();
 
-            MultiAdminFeatures.CallEvent(MultiAdminFeatures.EventType.ROUND_END);
-
             TeslaGate.IgnoredPlayers.Clear();
             TeslaGate.IgnoredRoles.Clear();
             TeslaGate.IgnoredTeams.Clear();
@@ -95,13 +94,10 @@ namespace Exiled.Events.Handlers.Internal
             API.Features.Round.IgnoredPlayers.Clear();
         }
 
-        /// <inheritdoc cref="Handlers.Server.OnRoundStarted" />
-        public static void OnRoundStarted() => MultiAdminFeatures.CallEvent(MultiAdminFeatures.EventType.ROUND_START);
-
         /// <inheritdoc cref="Handlers.Player.OnChangingRole(ChangingRoleEventArgs)" />
         public static void OnChangingRole(ChangingRoleEventArgs ev)
         {
-            if (!ev.Player.IsHost && ev.NewRole == RoleTypeId.Spectator && ev.Reason is not SpawnReason.Destroyed && Events.Instance.Config.ShouldDropInventory)
+            if (!ev.Player.IsHost && ev.NewRole == RoleTypeId.Spectator && ev.Reason is not RoleChangeReason.Destroyed && Events.Instance.Config.ShouldDropInventory)
                 ev.Player.Inventory.ServerDropEverything();
         }
 
@@ -138,8 +134,10 @@ namespace Exiled.Events.Handlers.Internal
         {
             if (ev.Target is null)
                 return;
+
             if ((Events.Instance.Config.CanScp049SenseTutorial || ev.Target.Role.Type is not RoleTypeId.Tutorial) && !Scp049Role.TurnedPlayers.Contains(ev.Target))
                 return;
+
             ev.Target = ev.Scp049.SenseAbility.CanFindTarget(out ReferenceHub hub) ? Player.Get(hub) : null;
         }
 
@@ -152,10 +150,10 @@ namespace Exiled.Events.Handlers.Internal
                 SettingBase.SendToPlayer(ev.Player);
 
             // TODO: Remove if this has been fixed for https://git.scpslgame.com/northwood-qa/scpsl-bug-reporting/-/issues/52
-            foreach (Room room in Room.List.Where(current => current.AreLightsOff))
+            foreach (LightController room in LightController.Get(current => current.AreLightsOff))
             {
-                ev.Player.SendFakeSyncVar(room.RoomLightControllerNetIdentity, typeof(RoomLightController), nameof(RoomLightController.NetworkLightsEnabled), true);
-                ev.Player.SendFakeSyncVar(room.RoomLightControllerNetIdentity, typeof(RoomLightController), nameof(RoomLightController.NetworkLightsEnabled), false);
+                ev.Player.SendFakeSyncVar(room.Base.netIdentity, typeof(RoomLightController), nameof(RoomLightController.NetworkLightsEnabled), true);
+                ev.Player.SendFakeSyncVar(room.Base.netIdentity, typeof(RoomLightController), nameof(RoomLightController.NetworkLightsEnabled), false);
             }
 
             // Fix bug that player that Join do not receive information about other players Scale
@@ -230,17 +228,14 @@ namespace Exiled.Events.Handlers.Internal
                         writer.WriteByte(data.UnitId.Value);
                         break;
 
-                    // W stylecop :heart:
-#pragma warning disable SA1013
                     case PlayerRoles.HumanRole { UsesUnitNames: true }:
-#pragma warning restore SA1013
-                    {
-                        if (!NamingRulesManager.GeneratedNames.TryGetValue(Team.FoundationForces, out List<string> list))
-                            return actualRole;
+                        {
+                            if (!NamingRulesManager.GeneratedNames.TryGetValue(Team.FoundationForces, out List<string> list))
+                                return actualRole;
 
-                        writer.WriteByte((byte)list.Count);
-                        break;
-                    }
+                            writer.WriteByte((byte)list.Count);
+                            break;
+                        }
 
                     case PlayerRoles.PlayableScps.Scp1507.Scp1507Role flamingo:
                         writer.WriteByte((byte)flamingo.ServerSpawnReason);
@@ -269,10 +264,12 @@ namespace Exiled.Events.Handlers.Internal
             return data.Role;
         }
 
-        /// <inheritdoc cref="Handlers.Warhead.OnDetonated()"/>
+        /// <summary>
+        /// Called after the warhead has been detonated. Hooked to <see cref="Handlers.Warhead.Detonated"/>.
+        /// </summary>
         public static void OnWarheadDetonated()
         {
-            // fix for black candy
+            // Fix for black candy
             CandyBlack.Outcomes.RemoveAll(outcome => outcome is TeleportOutcome);
         }
 
@@ -321,9 +318,7 @@ namespace Exiled.Events.Handlers.Internal
                 ItemBase item = entry.Value;
 
                 if (item is null || item.TryGetComponent<Scp914ItemProcessor>(out _))
-                {
                     continue;
-                }
 
                 ItemType[] outputs = new[] { itemType };
 

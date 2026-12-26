@@ -10,8 +10,10 @@ namespace Exiled.API.Features.Items
     using System.Collections.Generic;
     using System.Linq;
 
+    using InventorySystem.Items;
     using InventorySystem.Items.Firearms.Modules;
     using InventorySystem.Items.Firearms.Modules.Scp127;
+
     using UnityEngine;
 
     /// <summary>
@@ -19,12 +21,12 @@ namespace Exiled.API.Features.Items
     /// </summary>
     public class Scp127 : Firearm
     {
-        #pragma warning disable SA1401
+#pragma warning disable SA1401
         /// <summary>
         /// Custom amount of max HS.
         /// </summary>
         internal float? CustomHsMax;
-        #pragma warning restore SA1401
+#pragma warning restore SA1401
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Scp127"/> class.
@@ -53,8 +55,9 @@ namespace Exiled.API.Features.Items
         /// <summary>
         /// Initializes a new instance of the <see cref="Scp127"/> class.
         /// </summary>
-        internal Scp127()
-            : this((InventorySystem.Items.Firearms.Firearm)Server.Host.Inventory.CreateItemInstance(new(ItemType.GunSCP127, 0), false))
+        /// <param name="player">The owner of the SCP-127 item. Leave <see langword="null"/> for no owner.</param>
+        internal Scp127(Player player = null)
+            : this((InventorySystem.Items.Firearms.Firearm)(player ?? Server.Host).Inventory.CreateItemInstance(new(ItemType.GunSCP127, 0), false))
         {
         }
 

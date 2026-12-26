@@ -7,8 +7,8 @@
 
 namespace Exiled.Events.EventArgs.Player
 {
-    using API.Features;
-    using API.Features.DamageHandlers;
+    using Exiled.API.Features;
+    using Exiled.API.Features.DamageHandlers;
 
     using Interfaces;
 
@@ -38,12 +38,9 @@ namespace Exiled.Events.EventArgs.Player
             DamageHandler = new CustomDamageHandler(Player, damageHandler);
             HandlerOutput = handlerOutput;
 
-            if (DamageHandler.BaseIs(out CustomAttackerHandler attackerDamageHandler))
-                Attacker = attackerDamageHandler.Attacker;
-            else if (damageHandler is GenericDamageHandler genericDamageHandler)
-                Attacker = Player.Get(genericDamageHandler.Attacker);
-            else
-                Attacker = null;
+            Attacker = DamageHandler is CustomAttackerHandler attackerDamageHandler
+                ? attackerDamageHandler.Attacker
+                : damageHandler switch { GenericDamageHandler genericDamageHandler => Player.Get(genericDamageHandler.Attacker), _ => null };
         }
 
         /// <inheritdoc/>

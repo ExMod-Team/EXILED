@@ -12,14 +12,21 @@ namespace Exiled.API.Extensions
     using System.Linq;
 
     using Enums;
+
     using Features.Spawn;
+
     using Footprinting;
+
     using InventorySystem;
     using InventorySystem.Configs;
+    using InventorySystem.Items;
+
     using PlayerRoles;
+    using PlayerRoles.ChaosCar;
     using PlayerRoles.FirstPersonControl;
-    using Respawning;
+
     using Respawning.Waves;
+
     using UnityEngine;
 
     using Team = PlayerRoles.Team;
@@ -84,9 +91,9 @@ namespace Exiled.API.Extensions
             RoleTypeId.ChaosConscript or RoleTypeId.ChaosMarauder or RoleTypeId.ChaosRepressor or RoleTypeId.ChaosRifleman or RoleTypeId.ChaosFlamingo => Team.ChaosInsurgency,
             RoleTypeId.Scientist => Team.Scientists,
             RoleTypeId.ClassD => Team.ClassD,
-            RoleTypeId.Scp049 or RoleTypeId.Scp939 or RoleTypeId.Scp0492 or RoleTypeId.Scp079 or RoleTypeId.Scp096 or RoleTypeId.Scp106 or RoleTypeId.Scp173 or RoleTypeId.Scp3114 or RoleTypeId.ZombieFlamingo=> Team.SCPs,
+            RoleTypeId.Scp049 or RoleTypeId.Scp939 or RoleTypeId.Scp0492 or RoleTypeId.Scp079 or RoleTypeId.Scp096 or RoleTypeId.Scp106 or RoleTypeId.Scp173 or RoleTypeId.Scp953 or RoleTypeId.Scp3114 or RoleTypeId.ZombieFlamingo => Team.SCPs,
             RoleTypeId.FacilityGuard or RoleTypeId.NtfCaptain or RoleTypeId.NtfPrivate or RoleTypeId.NtfSergeant or RoleTypeId.NtfSpecialist or RoleTypeId.NtfFlamingo => Team.FoundationForces,
-            RoleTypeId.Tutorial => Team.OtherAlive,
+            RoleTypeId.Tutorial or RoleTypeId.DrivableChaosCar => Team.OtherAlive,
             RoleTypeId.Flamingo or RoleTypeId.AlphaFlamingo => Team.Flamingos,
             _ => Team.Dead,
         };
@@ -138,14 +145,14 @@ namespace Exiled.API.Extensions
         };
 
         /// <summary>
-        /// Checks whether a <see cref="RoleTypeId"/> is an <see cref="IFpcRole"/> or not.
+        /// Checks whether a <see cref="RoleTypeId"/> is an <see cref="IFpcRole"/>.
         /// </summary>
         /// <param name="roleType">The <see cref="RoleTypeId"/>.</param>
-        /// <returns>Returns whether <paramref name="roleType"/> is an <see cref="IFpcRole"/> or not.</returns>
+        /// <returns>Returns whether <paramref name="roleType"/> is an <see cref="IFpcRole"/>.</returns>
         public static bool IsFpcRole(this RoleTypeId roleType) => roleType.GetRoleBase() is IFpcRole;
 
         /// <summary>
-        ///  Checks if the role is an SCP role.
+        /// Checks if the role is an SCP role.
         /// </summary>
         /// <param name="roleType">The <see cref="RoleTypeId"/>.</param>
         /// <returns>A boolean which is true when the role is an SCP role.</returns>
@@ -193,6 +200,12 @@ namespace Exiled.API.Extensions
         /// <returns>Returns a <see cref="SpawnLocation"/> representing the spawn, or <see langword="null"/> if no spawns were found.</returns>
         public static SpawnLocation GetRandomSpawnLocation(this RoleTypeId roleType)
         {
+            if (roleType is RoleTypeId.DrivableChaosCar && ChaosCarAnimPlayer.Singleton != null)
+            {
+                Transform spawnpoint = ChaosCarAnimPlayer.Singleton.Spawnpoint;
+                return spawnpoint == null ? null : new(roleType, spawnpoint.position, spawnpoint.eulerAngles.y);
+            }
+
             if (roleType.TryGetRoleBase(out FpcStandardRoleBase fpcRole) &&
                 fpcRole.SpawnpointHandler != null &&
                 fpcRole.SpawnpointHandler.TryGetSpawnpoint(out Vector3 position, out float horizontalRotation))
@@ -225,12 +238,7 @@ namespace Exiled.API.Extensions
         /// </summary>
         /// <param name="roleType">The <see cref="RoleTypeId"/>.</param>
         /// <returns>An <see cref="Array"/> of <see cref="ItemType"/> that the role receives on spawn. Will be empty for classes that do not spawn with ammo.</returns>
-        public static Dictionary<AmmoType, ushort> GetStartingAmmo(this RoleTypeId roleType)
-        {
-            InventoryRoleInfo info = roleType.GetInventory();
-
-            return info.Ammo.ToDictionary(kvp => kvp.Key.GetAmmoType(), kvp => kvp.Value);
-        }
+        public static Dictionary<AmmoType, ushort> GetStartingAmmo(this RoleTypeId roleType) => roleType.GetInventory().Ammo.ToDictionary(kvp => kvp.Key.GetAmmoType(), kvp => kvp.Value);
 
         /// <summary>
         /// Gets the <see cref="SpawnableFaction"/> of a <see cref="SpawnableWaveBase"/>.
@@ -243,7 +251,7 @@ namespace Exiled.API.Extensions
             NtfMiniWave => SpawnableFaction.NtfMiniWave,
             ChaosSpawnWave => SpawnableFaction.ChaosWave,
             ChaosMiniWave => SpawnableFaction.ChaosMiniWave,
-            _ => SpawnableFaction.None
+            _ => SpawnableFaction.None,
         };
 
         /// <summary>

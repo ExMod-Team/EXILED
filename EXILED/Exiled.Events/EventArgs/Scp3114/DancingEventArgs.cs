@@ -7,11 +7,12 @@
 
 namespace Exiled.Events.EventArgs.Scp3114
 {
+    using System;
+
     using Exiled.API.Enums;
     using Exiled.API.Features;
     using Exiled.API.Features.Roles;
     using Exiled.Events.EventArgs.Interfaces;
-    using Exiled.Events.Patches.Events.Scp3114;
 
     /// <summary>
     /// Contains all information before SCP-3114 changes its dancing status.
@@ -27,7 +28,7 @@ namespace Exiled.Events.EventArgs.Scp3114
         public DancingEventArgs(bool newState, Player player, bool isAllowed = true)
         {
             Player = player;
-            Scp3114 = player.Role.As<Scp3114Role>();
+            Scp3114 = player.Role as Scp3114Role ?? throw new InvalidOperationException();
             IsDancing = newState;
             DanceType = newState ? (Scp3114.NextDanceType ?? (DanceType)UnityEngine.Random.Range(0, Scp3114.Dance._danceVariants)) : (DanceType)byte.MaxValue;
             Scp3114.NextDanceType = null;

@@ -10,22 +10,18 @@ namespace Exiled.Events.Patches.Events.Scp330
     using System.Collections.Generic;
     using System.Reflection.Emit;
 
-    using API.Features.Pools;
+    using Exiled.API.Features.Pools;
     using Exiled.Events.Attributes;
     using Exiled.Events.EventArgs.Scp330;
 
     using Handlers;
 
     using HarmonyLib;
+
     using InventorySystem.Items;
-    using InventorySystem.Items.Pickups;
     using InventorySystem.Items.Usables.Scp330;
 
-    using Mirror;
-
     using static HarmonyLib.AccessTools;
-
-    using Player = API.Features.Player;
 
     /// <summary>
     /// Patches the <see cref="Scp330NetworkHandler.ServerDropCandy" /> method to add the
@@ -94,16 +90,8 @@ namespace Exiled.Events.Patches.Events.Scp330
             ListPool<CodeInstruction>.Pool.Return(newInstructions);
         }
 
-        private static CandyKindID GetCandyID(Scp330Bag scp330Bag, int index)
-        {
-            if (index < 0 || index > scp330Bag.Candies.Count)
-                return CandyKindID.None;
-            return scp330Bag.Candies[index];
-        }
+        private static CandyKindID GetCandyID(Scp330Bag scp330Bag, int index) => index < 0 || index > scp330Bag.Candies.Count ? CandyKindID.None : scp330Bag.Candies[index];
 
-        private static int GetIDCandy(Scp330Bag scp330Bag, CandyKindID candyKindId)
-        {
-            return scp330Bag.Candies.FindIndex(x => candyKindId == x);
-        }
+        private static int GetIDCandy(Scp330Bag scp330Bag, CandyKindID candyKindId) => scp330Bag.Candies.FindIndex(x => candyKindId == x);
     }
 }

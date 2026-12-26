@@ -8,7 +8,6 @@
 namespace Exiled.Events.Patches.Events.Scp3114
 {
     using System.Collections.Generic;
-    using System.Linq;
     using System.Reflection.Emit;
 
     using Exiled.API.Features.Pools;
@@ -17,6 +16,7 @@ namespace Exiled.Events.Patches.Events.Scp3114
     using Exiled.Events.Handlers;
 
     using HarmonyLib;
+
     using PlayerRoles.PlayableScps.Scp3114;
     using PlayerRoles.PlayableScps.Subroutines;
 
@@ -24,7 +24,7 @@ namespace Exiled.Events.Patches.Events.Scp3114
 
     /// <summary>
     /// Patches <see cref="Scp3114Slap.DamagePlayers" />.
-    /// Adds the <see cref="Handlers.Scp3114.Slapped" /> event.
+    /// Adds the <see cref="Scp3114.Slapped" /> event.
     /// </summary>
     [EventPatch(typeof(Scp3114), nameof(Scp3114.Slapped))]
     [HarmonyPatch(typeof(Scp3114Slap), nameof(Scp3114Slap.DamagePlayers))]

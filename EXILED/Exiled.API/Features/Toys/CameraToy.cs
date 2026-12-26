@@ -17,7 +17,7 @@ namespace Exiled.API.Features.Toys
     using CameraType = Enums.CameraType;
 
     /// <summary>
-    /// A wrapper class for <see cref="AdminToys.AdminToyBase"/>.
+    /// A wrapper class for <see cref="AdminToyBase"/>.
     /// </summary>
     public class CameraToy : AdminToy, IWrapper<Scp079CameraToy>
     {
@@ -59,8 +59,11 @@ namespace Exiled.API.Features.Toys
         public Scp079CameraToy Base { get; }
 
         /// <summary>
-        /// Gets or sets the Vertical Restriction.
+        /// Gets or sets how high and low the camera can move from its initial rotation in degrees.
         /// </summary>
+        /// <remarks>
+        /// X should be less than or equal to y. e.g. <c>Vector2(-10, 30)</c> means you can look up 10 degrees and down 30.
+        /// </remarks>
         public Vector2 VerticalConstraint
         {
             get => Base.NetworkVerticalConstraint;
@@ -68,8 +71,11 @@ namespace Exiled.API.Features.Toys
         }
 
         /// <summary>
-        /// Gets or sets the Horizontal restriction.
+        /// Gets or sets how left and right the camera can move from its initial rotation in degrees.
         /// </summary>
+        /// <remarks>
+        /// X should be less than or equal to y. e.g. <c>Vector2(-10, 30)</c> means you can look left 10 degrees and right 30.
+        /// </remarks>
         public Vector2 HorizontalConstraint
         {
             get => Base.NetworkHorizontalConstraint;
@@ -77,8 +83,12 @@ namespace Exiled.API.Features.Toys
         }
 
         /// <summary>
-        /// Gets or sets the Zoom restriction.
+        /// Gets or sets the min and max zoom level of the camera.
         /// </summary>
+        /// <remarks>
+        /// Values range from 0.0 to 1.0, with zero being the minimum zoom, and 1 being the maximum zoom.
+        /// X should be less than or equal to y.
+        /// </remarks>
         public Vector2 ZoomConstraint
         {
             get => Base.NetworkZoomConstraint;
@@ -86,8 +96,12 @@ namespace Exiled.API.Features.Toys
         }
 
         /// <summary>
-        /// Gets or sets the Room where the Camera is associated with.
+        /// Gets or sets the room associated with this camera.
         /// </summary>
+        /// <remarks>
+        /// Room will never be <see langword="null"/>.
+        /// This determines what cameras are visible to SCP-079 for what room.
+        /// </remarks>
         public Room Room
         {
             get => Room.Get(Base.NetworkRoom);
@@ -95,7 +109,7 @@ namespace Exiled.API.Features.Toys
         }
 
         /// <summary>
-        /// Gets or sets the Name of the Camera.
+        /// Gets or sets the name of the camera displayed to SCP-079 on HUD.
         /// </summary>
         public string Name
         {
@@ -124,10 +138,10 @@ namespace Exiled.API.Features.Toys
         /// Creates a new <see cref="CameraToy"/>.
         /// </summary>
         /// <param name="parent">The transform to create this <see cref="CameraToy"/> on.</param>
-        /// <param name="type">The <see cref="CameraType"/> of the camera.</param>
         /// <param name="position">The local position of the camera.</param>
         /// <param name="rotation">The local rotation of the camera.</param>
         /// <param name="scale">The local scale of the camera.</param>
+        /// <param name="type">The <see cref="CameraType"/> of the camera.</param>
         /// <param name="name">The name (label) of the camera.</param>
         /// <param name="room">The room associated with this camera.</param>
         /// <param name="verticalConstraint">The vertical limits. Leave null to use prefab default.</param>
@@ -135,7 +149,7 @@ namespace Exiled.API.Features.Toys
         /// <param name="zoomConstraint">The zoom limits. Leave null to use prefab default.</param>
         /// <param name="spawn">Whether the camera should be initially spawned.</param>
         /// <returns>The new <see cref="CameraToy"/>.</returns>
-        public static CameraToy Create(Transform parent = null, CameraType type = CameraType.EzArmCameraToy, Vector3? position = null, Quaternion? rotation = null, Vector3? scale = null, string name = "New Camera", Room room = null, Vector2? verticalConstraint = null, Vector2? horizontalConstraint = null, Vector2? zoomConstraint = null, bool spawn = true)
+        public static CameraToy Create(Transform parent = null, Vector3? position = null, Quaternion? rotation = null, Vector3? scale = null, CameraType type = CameraType.EzArmCameraToy, string name = "New Camera", Room room = null, Vector2? verticalConstraint = null, Vector2? horizontalConstraint = null, Vector2? zoomConstraint = null, bool spawn = true)
         {
             Scp079CameraToy prefab = type switch
             {
@@ -156,11 +170,10 @@ namespace Exiled.API.Features.Toys
             CameraToy toy = new(Object.Instantiate(prefab, parent))
             {
                 Name = name,
+                LocalPosition = position ?? Vector3.zero,
+                LocalRotation = rotation ?? Quaternion.identity,
+                Scale = scale ?? Vector3.one,
             };
-
-            toy.Transform.localPosition = position ?? Vector3.zero;
-            toy.Transform.localRotation = rotation ?? Quaternion.identity;
-            toy.Transform.localScale = scale ?? Vector3.one;
 
             if (verticalConstraint.HasValue)
                 toy.VerticalConstraint = verticalConstraint.Value;

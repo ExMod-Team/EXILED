@@ -8,6 +8,7 @@
 namespace Exiled.Events.EventArgs.Scp079
 {
     using Exiled.API.Features;
+    using Exiled.API.Features.Roles;
     using Exiled.Events.EventArgs.Interfaces;
 
     /// <summary>
@@ -24,7 +25,7 @@ namespace Exiled.Events.EventArgs.Scp079
         public LostSignalEventArgs(ReferenceHub player)
         {
             Player = Player.Get(player);
-            Scp079 = Player.Role.As<API.Features.Roles.Scp079Role>();
+            Scp079 = Player.Role as Scp079Role;
         }
 
         /// <summary>
@@ -33,6 +34,6 @@ namespace Exiled.Events.EventArgs.Scp079
         public Player Player { get; }
 
         /// <inheritdoc/>
-        public API.Features.Roles.Scp079Role Scp079 { get; }
+        public Scp079Role Scp079 { get; }
     }
 }

@@ -7,24 +7,25 @@
 
 namespace Exiled.API.Features.Pickups
 {
-    using System;
     using System.Collections.Generic;
     using System.Linq;
 
     using Exiled.API.Extensions;
-    using Exiled.API.Features.Core;
     using Exiled.API.Features.Pickups.Keycards;
     using Exiled.API.Features.Pickups.Projectiles;
     using Exiled.API.Interfaces;
 
     using InventorySystem;
     using InventorySystem.Items;
+    using InventorySystem.Items.Identifiers;
     using InventorySystem.Items.Pickups;
     using InventorySystem.Items.ThrowableProjectiles;
     using InventorySystem.Items.Usables.Scp244;
 
     using Mirror;
+
     using RelativePositioning;
+
     using UnityEngine;
 
     using BaseAmmoPickup = InventorySystem.Items.Firearms.Ammo.AmmoPickup;
@@ -45,7 +46,7 @@ namespace Exiled.API.Features.Pickups
     /// <summary>
     /// A wrapper class for <see cref="ItemPickupBase"/>.
     /// </summary>
-    public class Pickup : TypeCastObject<Pickup>, IWrapper<ItemPickupBase>, IWorldSpace
+    public class Pickup : IWrapper<ItemPickupBase>, IWorldSpace
     {
         /// <summary>
         /// A dictionary of all <see cref="ItemBase"/>'s that have been converted into <see cref="Items.Item"/>.
@@ -85,8 +86,7 @@ namespace Exiled.API.Features.Pickups
         /// <param name="type">The <see cref="ItemType"/> of the pickup.</param>
         internal Pickup(ItemType type)
         {
-            if (!InventoryItemLoader.AvailableItems.TryGetValue(type, out ItemBase itemBase))
-                return;
+            ItemBase itemBase = type.GetItemBase();
 
             Base = Object.Instantiate(itemBase.PickupDropModel);
 
@@ -110,6 +110,12 @@ namespace Exiled.API.Features.Pickups
         public static IEnumerable<Pickup> List => BaseToPickup.Values;
 
         /// <summary>
+        /// Gets a randomly selected <see cref="Pickup"/>.
+        /// </summary>
+        /// <returns>A randomly selected <see cref="Pickup"/> object.</returns>
+        public static Pickup Random => BaseToPickup.Random().Value;
+
+        /// <summary>
         /// Gets the <see cref="UnityEngine.GameObject"/> of the Pickup.
         /// </summary>
         public GameObject GameObject => Base.gameObject;
@@ -127,7 +133,7 @@ namespace Exiled.API.Features.Pickups
         /// <summary>
         /// Gets the current <see cref="Room"/> the Pickup is in.
         /// </summary>
-        public Room Room => Room.FindParentRoom(GameObject);
+        public Room Room => Room.Get(Position);
 
         /// <summary>
         /// Gets the pickup's PhysicsModule.
@@ -274,7 +280,7 @@ namespace Exiled.API.Features.Pickups
         /// </summary>
         public RelativePosition RelativePosition
         {
-            get => new(Room.transform.TransformPoint(Position));
+            get => new(Room.Transform.TransformPoint(Position));
             set => Position = value.Position;
         }
 
@@ -376,7 +382,7 @@ namespace Exiled.API.Features.Pickups
         /// </summary>
         /// <param name="pickups">An <see cref="IEnumerable{T}"/> of <see cref="ItemPickupBase"/> to convert into an <see cref="IEnumerable{T}"/> of <see cref="Pickup"/>.</param>
         /// <returns>An <see cref="IEnumerable{T}"/> of <see cref="Pickup"/> containing all existing <see cref="ItemPickupBase"/> instances.</returns>
-        public static IEnumerable<Pickup> Get(IEnumerable<ItemPickupBase> pickups) => pickups.Select(ipb => Get(ipb));
+        public static IEnumerable<Pickup> Get(IEnumerable<ItemPickupBase> pickups) => pickups.Select(Get);
 
         /// <summary>
         /// Gets an <see cref="IEnumerable{T}"/> of <see cref="Pickup"/> containing all existing <see cref="ItemPickupBase"/> instances given an <see cref="ItemType"/>.
@@ -415,7 +421,7 @@ namespace Exiled.API.Features.Pickups
             foreach (ItemPickupBase ipb in pickups)
             {
                 Pickup pickup = Get(ipb);
-                if (pickup is null || !pickup.Cast(out T param))
+                if (pickup is not T param)
                     continue;
 
                 yield return param;
@@ -434,7 +440,7 @@ namespace Exiled.API.Features.Pickups
         {
             foreach (Pickup pickup in List)
             {
-                if (pickup.Type != type || !pickup.Cast(out T param))
+                if (pickup.Type != type || pickup is not T param)
                     continue;
 
                 yield return param;
@@ -453,7 +459,7 @@ namespace Exiled.API.Features.Pickups
             foreach (GameObject gameObject in gameObjects)
             {
                 Pickup pickup = Get(gameObject);
-                if (pickup is null || !pickup.Cast(out T param))
+                if (pickup is not T param)
                     continue;
 
                 yield return param;
@@ -476,8 +482,8 @@ namespace Exiled.API.Features.Pickups
         /// <br />- The Micro HID can be cast to <see cref="MicroHIDPickup"/>.
         /// <br />- SCP-244 A and B variants can be cast to <see cref="Scp244Pickup"/>.
         /// <br />- SCP-330 can be cast to <see cref="Scp330Pickup"/>.
-        /// <br />- SCP-018 can be cast to <see cref="Projectiles.Scp018Projectile"/>.
-        /// <br />- SCP-2176 can be cast to <see cref="Projectiles.Scp2176Projectile"/>.
+        /// <br />- SCP-018 can be cast to <see cref="Scp018Projectile"/>.
+        /// <br />- SCP-2176 can be cast to <see cref="Scp2176Projectile"/>.
         /// </para>
         /// <para>
         /// Items that are not listed above do not have a subclass, and can only use the base <see cref="Pickup"/> class.
@@ -543,8 +549,8 @@ namespace Exiled.API.Features.Pickups
         /// <br />- The Micro HID can be cast to <see cref="MicroHIDPickup"/>.
         /// <br />- SCP-244 A and B variants can be cast to <see cref="Scp244Pickup"/>.
         /// <br />- SCP-330 can be cast to <see cref="Scp330Pickup"/>.
-        /// <br />- SCP-018 can be cast to <see cref="Projectiles.Scp018Projectile"/>.
-        /// <br />- SCP-2176 can be cast to <see cref="Projectiles.Scp2176Projectile"/>.
+        /// <br />- SCP-018 can be cast to <see cref="Scp018Projectile"/>.
+        /// <br />- SCP-2176 can be cast to <see cref="Scp2176Projectile"/>.
         /// </para>
         /// <para>
         /// Items that are not listed above do not have a subclass, and can only use the base <see cref="Pickup"/> class.

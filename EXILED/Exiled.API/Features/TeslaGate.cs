@@ -12,9 +12,13 @@ namespace Exiled.API.Features
     using System.Linq;
 
     using Exiled.API.Interfaces;
+
     using Hazards;
+
     using MEC;
+
     using PlayerRoles;
+
     using UnityEngine;
 
     using BaseTeslaGate = global::TeslaGate;
@@ -24,6 +28,11 @@ namespace Exiled.API.Features
     /// </summary>
     public class TeslaGate : IWrapper<BaseTeslaGate>, IWorldSpace
     {
+        /// <summary>
+        /// The square distance of the value from <see cref="TeslaGateController.ServerReceiveMessage"/> that check if the player is too far for being shot.
+        /// </summary>
+        public const float SqrDistance = 2.2f * 2.2f;
+
         /// <summary>
         /// A <see cref="Dictionary{TKey,TValue}"/> containing all known <see cref="BaseTeslaGate"/>s and their corresponding <see cref="TeslaGate"/>.
         /// </summary>
@@ -84,7 +93,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets the tesla gate's rotation.
         /// </summary>
-        public Quaternion Rotation => Quaternion.Euler(Base.localRotation);
+        public Quaternion Rotation => Transform.rotation;
 
         /// <summary>
         /// Gets the tesla gate's <see cref="Features.Room"/> which is located in.
@@ -171,44 +180,44 @@ namespace Exiled.API.Features
         /// </summary>
         public bool UseInstantBurst
         {
-            get => Base.next079burst;
-            set => Base.next079burst = value;
+            get => Base.nextBurst;
+            set => Base.nextBurst = value;
         }
 
         /// <summary>
         /// Gets a <see cref="List{T}"/> of <see cref="TantrumHazard"/> which contains all the tantrums to destroy.
         /// </summary>
-        public IEnumerable<TantrumHazard> TantrumsToDestroy => Base.TantrumsToBeDestroyed.Select(x => Hazard.Get<TantrumHazard>(x));
+        public IEnumerable<TantrumHazard> TantrumsToDestroy => Base.TantrumsToBeDestroyed.Select(Hazard.Get<TantrumHazard>);
 
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Player"/> which contains all the players inside the hurt range.
         /// </summary>
-        public IEnumerable<Player> PlayersInHurtRange => Player.List.Where(IsPlayerInHurtRange);
+        public IEnumerable<Player> PlayersInHurtRange => Player.Enumerable.Where(IsPlayerInHurtRange);
 
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Player"/> which contains all the players inside the idle range.
         /// </summary>
-        public IEnumerable<Player> PlayersInIdleRange => Player.List.Where(IsPlayerInIdleRange);
+        public IEnumerable<Player> PlayersInIdleRange => Player.Enumerable.Where(IsPlayerInIdleRange);
 
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Player"/> which contains all the players inside the trigger range.
         /// </summary>
-        public IEnumerable<Player> PlayersInTriggerRange => Player.List.Where(IsPlayerInTriggerRange);
+        public IEnumerable<Player> PlayersInTriggerRange => Player.Enumerable.Where(IsPlayerInTriggerRange);
 
         /// <summary>
         /// Gets the <see cref="TeslaGate"/> belonging to the <see cref="BaseTeslaGate"/>.
         /// </summary>
         /// <param name="baseTeslaGate">The <see cref="BaseTeslaGate"/> instance.</param>
         /// <returns>The corresponding <see cref="TeslaGate"/> instance.</returns>
-        public static TeslaGate Get(BaseTeslaGate baseTeslaGate) => BaseTeslaGateToTeslaGate.TryGetValue(baseTeslaGate, out TeslaGate teslagate) ?
-            teslagate :
-            new(baseTeslaGate, Room.FindParentRoom(baseTeslaGate.gameObject));
+        public static TeslaGate Get(BaseTeslaGate baseTeslaGate) => BaseTeslaGateToTeslaGate.TryGetValue(baseTeslaGate, out TeslaGate teslagate)
+            ? teslagate
+            : new TeslaGate(baseTeslaGate, Room.Get(baseTeslaGate.Position));
 
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="TeslaGate"/> filtered based on a predicate.
         /// </summary>
-        /// <param name="predicate">The condition to satify.</param>
-        /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="TeslaGate"/> which contains elements that satify the condition.</returns>
+        /// <param name="predicate">The condition to satisfy.</param>
+        /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="TeslaGate"/> which contains elements that satisfy the condition.</returns>
         public static IEnumerable<TeslaGate> Get(Func<TeslaGate, bool> predicate) => List.Where(predicate);
 
         /// <summary>
@@ -226,8 +235,8 @@ namespace Exiled.API.Features
         /// <summary>
         /// Try-get a <see cref="IEnumerable{T}"/> of <see cref="TeslaGate"/> filtered based on a predicate.
         /// </summary>
-        /// <param name="predicate">The condition to satify.</param>
-        /// <param name="gates">A <see cref="IEnumerable{T}"/> of <see cref="TeslaGate"/> which contains elements that satify the condition.</param>
+        /// <param name="predicate">The condition to satisfy.</param>
+        /// <param name="gates">A <see cref="IEnumerable{T}"/> of <see cref="TeslaGate"/> which contains elements that satisfy the condition.</param>
         /// <returns>Whether at least one tesla gate was found.</returns>
         public static bool TryGet(Func<TeslaGate, bool> predicate, out IEnumerable<TeslaGate> gates)
         {
@@ -242,7 +251,7 @@ namespace Exiled.API.Features
         public void Trigger(bool isInstantBurst = false)
         {
             if (isInstantBurst)
-                Base.RpcInstantBurst();
+                Base.RpcInstantBurst(BaseTeslaGate.TriggerReason.Scp079);
             else
                 Base.ServerSideCode();
         }
@@ -253,7 +262,7 @@ namespace Exiled.API.Features
         public void ForceTrigger()
         {
             Timing.RunCoroutine(Base.ServerSideWaitForAnimation());
-            Base.RpcPlayAnimation();
+            Base.RpcPlayAnimation(BaseTeslaGate.TriggerReason.Scp079);
         }
 
         /// <summary>

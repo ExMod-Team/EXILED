@@ -7,9 +7,12 @@
 
 namespace Exiled.Events.EventArgs.Scp049
 {
-    using API.Features;
+    using Exiled.API.Features;
+    using Exiled.API.Features.Ragdoll;
     using Exiled.API.Features.Roles;
+
     using Interfaces;
+
     using PlayerRoles.Ragdolls;
 
     /// <summary>
@@ -35,7 +38,7 @@ namespace Exiled.Events.EventArgs.Scp049
         public FinishingRecallEventArgs(Player target, Player scp049, BasicRagdoll ragdoll, bool isAllowed = true)
         {
             Player = scp049;
-            Scp049 = Player.Role.As<Scp049Role>();
+            Scp049 = Player.Role as Scp049Role;
             Target = target;
             Ragdoll = Ragdoll.Get(ragdoll);
             IsAllowed = isAllowed;

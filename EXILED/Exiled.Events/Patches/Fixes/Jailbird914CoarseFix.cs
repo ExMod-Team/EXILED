@@ -12,12 +12,11 @@ namespace Exiled.Events.Patches.Fixes
     using System.Collections.Generic;
     using System.Reflection.Emit;
 
-    using API.Features;
-    using API.Features.Pools;
+    using Exiled.API.Features.Pools;
 
     using HarmonyLib;
+
     using InventorySystem.Items.Jailbird;
-    using Mirror;
 
     using static HarmonyLib.AccessTools;
 
@@ -32,16 +31,12 @@ namespace Exiled.Events.Patches.Fixes
         {
             List<CodeInstruction> newInstructions = ListPool<CodeInstruction>.Pool.Get(instructions);
 
-            int offset = -1;
+            int offset = 1;
             int index = newInstructions.FindIndex(i => i.opcode == OpCodes.Blt_S) + offset;
+            int lastIndex = newInstructions.FindLastIndex(i => i.opcode == OpCodes.Blt_S);
 
             List<Label> labels = newInstructions[index].ExtractLabels();
-
-            int offsetToRemove = 2;
-            int indexToRemove = newInstructions.FindIndex(i => i.opcode == OpCodes.Blt_S) + offsetToRemove;
-            int countToRemove = newInstructions.FindLastIndex(i => i.opcode == OpCodes.Blt_S) - indexToRemove + offsetToRemove;
-
-            newInstructions.RemoveRange(indexToRemove, countToRemove);
+            newInstructions.RemoveRange(index, lastIndex - index + 1);
 
             newInstructions.InsertRange(
                 index,
