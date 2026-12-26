@@ -30,6 +30,8 @@ namespace Exiled.Events.Patches.Events.Player
 
     using PlayerRoles;
 
+    using UnityEngine;
+
     using static HarmonyLib.AccessTools;
 
     using Player = Handlers.Player;
@@ -181,7 +183,9 @@ namespace Exiled.Events.Patches.Events.Player
             if (newRole is RoleTypeId.Scp173)
                 Scp173Role.TurnedPlayers.Remove(player);
 
+            player.MaxHumeShield = -1;
             player.MaxHealth = default;
+            player.Scale = Vector3.one;
         }
 
         private static void ChangeInventory(ChangingRoleEventArgs ev)
@@ -191,11 +195,11 @@ namespace Exiled.Events.Patches.Events.Player
                 if (ev is null)
                     return;
 
-                if (ev.ShouldPreserveInventory || ev.Reason == API.Enums.SpawnReason.Destroyed)
+                if (ev.ShouldPreserveInventory || ev.Reason == RoleChangeReason.Destroyed)
                     return;
 
                 Inventory inventory = ev.Player.Inventory;
-                if (InventoryItemProvider.KeepItemsAfterEscaping && ev.Reason == API.Enums.SpawnReason.Escaped)
+                if (InventoryItemProvider.KeepItemsAfterEscaping && ev.Reason == RoleChangeReason.Escaped)
                 {
                     List<ItemPickupBase> list = new();
 

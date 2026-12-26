@@ -166,19 +166,32 @@ namespace Exiled.API.Extensions
                         .SelectMany(x => x.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance))
                         .Where(m => m.GetCustomAttributes(typeof(ClientRpcAttribute), false).Length > 0 || m.GetCustomAttributes(typeof(TargetRpcAttribute), false).Length > 0))
                     {
-                        MethodBody methodBody = method.GetMethodBody();
-
-                        if (methodBody is null)
-                            continue;
-
-                        byte[] bytecodes = methodBody.GetILAsByteArray();
+                        string rpcFullName = GetFullName(method);
 
                         if (!RpcFullNamesValue.ContainsKey($"{method.ReflectedType.Name}.{method.Name}"))
-                            RpcFullNamesValue.Add($"{method.ReflectedType.Name}.{method.Name}", method.Module.ResolveString(BitConverter.ToInt32(bytecodes, bytecodes.IndexOf((byte)OpCodes.Ldstr.Value) + 1)));
+                            RpcFullNamesValue.Add($"{method.ReflectedType.Name}.{method.Name}", rpcFullName);
                     }
                 }
 
                 return ReadOnlyRpcFullNamesValue;
+
+                static string GetFullName(MethodInfo rpc)
+                {
+                    List<CodeInstruction> instructions = PatchProcessor.GetOriginalInstructions(rpc);
+
+                    object operand = null;
+                    try
+                    {
+                        operand = instructions.Single(c => c.opcode == OpCodes.Ldstr).operand;
+
+                        return (string)operand;
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Error($"Error finding RPC full name for method {rpc.ReflectedType.Name}.{rpc.Name}! Found operand type: {operand?.GetType().Name ?? "Null"}. Exception: {ex}");
+                        return string.Empty;
+                    }
+                }
             }
         }
 
@@ -210,6 +223,30 @@ namespace Exiled.API.Extensions
         /// <param name="target">Target to set info.</param>
         /// <param name="info">Setting info.</param>
         public static void SetPlayerInfoForTargetOnly(this Player player, Player target, string info) => player.SendFakeSyncVar(target.ReferenceHub.networkIdentity, typeof(NicknameSync), nameof(NicknameSync.Network_customPlayerInfoString), info);
+
+        /// <summary>
+        /// Set <see cref="Player.DisplayNickname"/> to the player that only <paramref name="target"/> can see.
+        /// </summary>
+        /// <param name="player">Only this player can see info.</param>
+        /// <param name="target">Target to set info.</param>
+        /// <param name="name">Nickname to set.</param>
+        public static void SetNameForTargetOnly(this Player player, Player target, string name) => player.SendFakeSyncVar(target.ReferenceHub.networkIdentity, typeof(NicknameSync), nameof(NicknameSync.Network_displayName), name);
+
+        /// <summary>
+        /// Sets <see cref="Color"/> of the room that only the <paramref name="target"/> player can see.
+        /// </summary>
+        /// <param name="player">Only this player can see info.</param>
+        /// <param name="target">Only this player can see room color.</param>
+        /// <param name="color">Color to set.</param>
+        public static void SetColorForTargetOnly(this Player player, Player target, Color color) => player.SendFakeSyncVar(target.ReferenceHub.networkIdentity, typeof(RoomLightController), nameof(RoomLightController.NetworkOverrideColor), color);
+
+        /// <summary>
+        /// Sets the lights of the room to be either on or off, visible only to the <paramref name="target"/> player.
+        /// </summary>
+        /// <param name="player">Only this player can see info.</param>
+        /// <param name="target">The player who will see the lights state change.</param>
+        /// <param name="value">The state to set the lights to. True for on, false for off.</param>
+        public static void SetLightsForTargetOnly(this Player player, Player target, bool value) => player.SendFakeSyncVar(target.ReferenceHub.networkIdentity, typeof(RoomLightController), nameof(RoomLightController.NetworkLightsEnabled), value);
 
         /// <summary>
         /// Plays a gun sound that only the <paramref name="player"/> can hear.
@@ -457,12 +494,12 @@ namespace Exiled.API.Extensions
         public static void ResetIntercomDisplayText() => ResyncSyncVar(IntercomDisplay._singleton.netIdentity, typeof(IntercomDisplay), nameof(IntercomDisplay.Network_overrideText));
 
         /// <summary>
-        /// Sets <see cref="Room.Color"/> of a <paramref name="room"/> that only the <paramref name="target"/> player can see.
+        /// Sets <see cref="LightController.Color"/> of a <paramref name="room"/> that only the <paramref name="target"/> player can see.
         /// </summary>
         /// <param name="room">Room to modify.</param>
         /// <param name="target">Only this player can see room color.</param>
         /// <param name="color">Color to set.</param>
-        public static void SetRoomColorForTargetOnly(this Room room, Player target, Color color) => target.SendFakeSyncVar(room.RoomLightControllerNetIdentity, typeof(RoomLightController), nameof(RoomLightController.NetworkOverrideColor), color);
+        public static void SetRoomColorForTargetOnly(this LightController room, Player target, Color color) => target.SendFakeSyncVar(room.Base.netIdentity, typeof(RoomLightController), nameof(RoomLightController.NetworkOverrideColor), color);
 
         /// <summary>
         /// Sets the lights of a <paramref name="room"/> to be either on or off, visible only to the <paramref name="target"/> player.
@@ -470,7 +507,7 @@ namespace Exiled.API.Extensions
         /// <param name="room">The room to modify the lights of.</param>
         /// <param name="target">The player who will see the lights state change.</param>
         /// <param name="value">The state to set the lights to. True for on, false for off.</param>
-        public static void SetRoomLightsForTargetOnly(this Room room, Player target, bool value) => target.SendFakeSyncVar(room.RoomLightControllerNetIdentity, typeof(RoomLightController), nameof(RoomLightController.NetworkLightsEnabled), value);
+        public static void SetRoomLightsForTargetOnly(this LightController room, Player target, bool value) => target.SendFakeSyncVar(room.Base.netIdentity, typeof(RoomLightController), nameof(RoomLightController.NetworkLightsEnabled), value);
 
         /// <summary>
         /// Sets <see cref="Player.DisplayNickname"/> of a <paramref name="player"/> that only the <paramref name="target"/> player can see.
@@ -661,9 +698,9 @@ namespace Exiled.API.Extensions
         /// </summary>
         /// <param name="player">Target to send.</param>
         /// <param name="words">Announcement words.</param>
-        /// <param name="makeHold">Same on <see cref="Cassie.Message(string, bool, bool, bool)"/>'s isHeld.</param>
-        /// <param name="makeNoise">Same on <see cref="Cassie.Message(string, bool, bool, bool)"/>'s isNoisy.</param>
-        /// <param name="isSubtitles">Same on <see cref="Cassie.Message(string, bool, bool, bool)"/>'s isSubtitles.</param>
+        /// <param name="makeHold">Same on <see cref="CASSIE.Message(string, bool, bool, bool)"/>'s isHeld.</param>
+        /// <param name="makeNoise">Same on <see cref="CASSIE.Message(string, bool, bool, bool)"/>'s isNoisy.</param>
+        /// <param name="isSubtitles">Same on <see cref="CASSIE.Message(string, bool, bool, bool)"/>'s isSubtitles.</param>
         public static void PlayCassieAnnouncement(this Player player, string words, bool makeHold = false, bool makeNoise = true, bool isSubtitles = false)
         {
             CassieAnnouncement announcement = new(new CassieTtsPayload(words, isSubtitles, makeHold), 0, makeNoise ? 1 : 0);
@@ -680,8 +717,8 @@ namespace Exiled.API.Extensions
         /// <param name="player">Target to send.</param>
         /// <param name="words">The message to be reproduced.</param>
         /// <param name="customSubtitles">The custom subtitles to show.</param>
-        /// <param name="makeHold">Same on <see cref="Cassie.MessageTranslated(string, string, bool, bool)"/>'s isHeld.</param>
-        /// <param name="makeNoise">Same on <see cref="Cassie.MessageTranslated(string, string, bool, bool)"/>'s isNoisy.</param>
+        /// <param name="makeHold">Same on <see cref="CASSIE.Message(string, string, bool, bool)"/>'s isHeld.</param>
+        /// <param name="makeNoise">Same on <see cref="CASSIE.Message(string, string, bool, bool)"/>'s isNoisy.</param>
         public static void MessageTranslated(this Player player, string words, string customSubtitles, bool makeHold = false, bool makeNoise = true)
         {
             CassieAnnouncement announcement = new(new CassieTtsPayload(words, customSubtitles, makeHold), 0, makeNoise ? 1 : 0);
@@ -1084,10 +1121,7 @@ namespace Exiled.API.Extensions
         }
 
         // Get components index in identity.(private)
-        private static int GetComponentIndex(NetworkIdentity identity, Type type)
-        {
-            return Array.FindIndex(identity.NetworkBehaviours, (x) => x.GetType() == type);
-        }
+        private static int GetComponentIndex(NetworkIdentity identity, Type type) => Array.FindIndex(identity.NetworkBehaviours, (x) => x.GetType() == type);
 
         // Make custom writer(private)
         private static void MakeCustomSyncWriter(NetworkIdentity behaviorOwner, Type targetType, Action<NetworkWriter> customSyncObject, Action<NetworkWriter> customSyncVar, NetworkWriter owner, NetworkWriter observer)

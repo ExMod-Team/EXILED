@@ -298,9 +298,7 @@ namespace Exiled.API.Features.DamageHandlers
             if (output is HandlerOutput.Death)
             {
                 if (customCassieAnnouncement?.Announcement != null && (overrideCassieForAllRole || ply.IsSCP()))
-                {
-                    Cassie.Message(customCassieAnnouncement.Announcement);
-                }
+                    CASSIE.Message(customCassieAnnouncement.Announcement);
             }
 
             return output;

@@ -36,7 +36,6 @@ namespace Exiled.Events.Handlers.Internal.Registration
             // Round
             Handlers.Server.WaitingForPlayers += Round.OnWaitingForPlayers;
             Handlers.Server.RestartingRound += Round.OnRestartingRound;
-            Handlers.Server.RoundStarted += Round.OnRoundStarted;
             Handlers.Player.ChangingRole += Round.OnChangingRole;
             Handlers.Player.Spawned += Round.OnSpawned;
             Handlers.Player.SpawningRagdoll += Round.OnSpawningRagdoll;
@@ -56,6 +55,8 @@ namespace Exiled.Events.Handlers.Internal.Registration
             // API caches
             RagdollManager.OnRagdollSpawned += RagdollList.OnSpawnedRagdoll;
             RagdollManager.OnRagdollRemoved += RagdollList.OnRemovedRagdoll;
+            RoomLightController.OnAdded += LightControllersList.OnSpawnedLightController;
+            RoomLightController.OnRemoved += LightControllersList.OnRemovedLightController;
             ItemPickupBase.OnPickupAdded += PickupEvent.OnSpawnedPickup;
             ItemPickupBase.OnPickupDestroyed += PickupEvent.OnRemovedPickup;
             AdminToyBase.OnAdded += AdminToyList.OnAddedAdminToys;
@@ -73,7 +74,6 @@ namespace Exiled.Events.Handlers.Internal.Registration
             // Round
             Handlers.Server.WaitingForPlayers -= Round.OnWaitingForPlayers;
             Handlers.Server.RestartingRound -= Round.OnRestartingRound;
-            Handlers.Server.RoundStarted -= Round.OnRoundStarted;
             Handlers.Player.ChangingRole -= Round.OnChangingRole;
             Handlers.Player.Spawned -= Round.OnSpawned;
             Handlers.Player.SpawningRagdoll -= Round.OnSpawningRagdoll;

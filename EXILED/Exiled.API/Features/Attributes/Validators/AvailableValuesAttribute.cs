@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // <copyright file="AvailableValuesAttribute.cs" company="ExMod Team">
 // Copyright (c) ExMod Team. All rights reserved.
 // Licensed under the CC BY-SA 3.0 license.
@@ -21,10 +21,7 @@ namespace Exiled.API.Features.Attributes.Validators
         /// Initializes a new instance of the <see cref="AvailableValuesAttribute"/> class.
         /// </summary>
         /// <param name="values"><inheritdoc cref="Values"/></param>
-        public AvailableValuesAttribute(params object[] values)
-        {
-            Values = values;
-        }
+        public AvailableValuesAttribute(params object[] values) => Values = values;
 
         /// <summary>
         /// Gets the array of possible values.

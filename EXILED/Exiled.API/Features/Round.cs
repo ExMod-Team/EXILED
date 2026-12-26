@@ -194,7 +194,7 @@ namespace Exiled.API.Features
         }
 
         /// <summary>
-        /// Gets get the initial lobby Waiting Time.
+        /// Gets the initial lobby Waiting Time.
         /// </summary>
         public static short InitialLobbyWaitingTime { get; } = ConfigFile.ServerConfig.GetShort("lobby_waiting_time", 20);
 

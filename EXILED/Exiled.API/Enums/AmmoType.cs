@@ -47,7 +47,7 @@ namespace Exiled.API.Enums
         Ammo12Gauge,
 
         /// <summary>
-        /// 44 Caliber Revolver Ammo
+        /// 44 Caliber Revolver ammo.
         /// Used by <see cref="ItemType.GunRevolver"/>.
         /// </summary>
         Ammo44Cal,

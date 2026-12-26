@@ -11,6 +11,8 @@ namespace Exiled.API.Features
     using System.Collections.Generic;
     using System.Reflection;
 
+    using Achievements;
+
     using GameCore;
 
     using Interfaces;
@@ -105,7 +107,7 @@ namespace Exiled.API.Features
         public static ushort Port => ServerStatic.ServerPort;
 
         /// <summary>
-        /// Gets the actual ticks per second of the server.
+        /// Gets the current TPS (Ticks per Second) of the Server.
         /// </summary>
         public static double Tps
         {
@@ -159,8 +161,8 @@ namespace Exiled.API.Features
             }
         }
 
-        /// <inheritdoc cref="Player.Count"/>
-        public static int PlayerCount => Player.Count;
+        /// <inheritdoc cref="Player.ConnectedCount"/>
+        public static int PlayerCount => Player.ConnectedCount;
 
         /// <inheritdoc cref="Player.ConnectedCount"/>
         public static int PlayerConnectedCount => Player.ConnectedCount;
@@ -231,6 +233,23 @@ namespace Exiled.API.Features
         {
             get => IdleMode.IdleModeEnabled;
             set => IdleMode.IdleModeEnabled = value;
+        }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether achievement granting is enabled.
+        /// </summary>
+        public static bool AchievementsEnabled
+        {
+            get => !AchievementManager.AchievementsDisabled;
+            set
+            {
+                if (AchievementManager.AchievementsDisabled != value)
+                    return;
+
+                AchievementManager.AchievementsDisabled = !value;
+                ServerConfigSynchronizer.Singleton.RefreshMainBools();
+                ServerConfigSynchronizer.OnRefreshed?.Invoke();
+            }
         }
 
         /// <summary>

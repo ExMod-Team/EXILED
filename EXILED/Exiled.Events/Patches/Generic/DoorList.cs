@@ -76,7 +76,7 @@ namespace Exiled.Events.Patches.Generic
             foreach (Room room in rooms)
                 room.DoorsValue.Add(door);
 
-            if (door.Is(out CheckpointDoor checkpoint))
+            if (door is CheckpointDoor checkpoint)
             {
                 foreach (DoorVariant subDoor in checkpoint.Base.SubDoors)
                 {

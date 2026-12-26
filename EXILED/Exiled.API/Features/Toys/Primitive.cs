@@ -11,6 +11,7 @@ namespace Exiled.API.Features.Toys
 
     using Enums;
 
+    using Exiled.API.Extensions;
     using Exiled.API.Interfaces;
     using Exiled.API.Structs;
 
@@ -64,7 +65,7 @@ namespace Exiled.API.Features.Toys
         public bool Collidable
         {
             get => Flags.HasFlag(PrimitiveFlags.Collidable);
-            set => Flags = value ? (Flags | PrimitiveFlags.Collidable) : (Flags & ~PrimitiveFlags.Collidable);
+            set => Flags = Flags.ModifyFlags(value, PrimitiveFlags.Collidable);
         }
 
         /// <summary>
@@ -73,7 +74,7 @@ namespace Exiled.API.Features.Toys
         public bool Visible
         {
             get => Flags.HasFlag(PrimitiveFlags.Visible);
-            set => Flags = value ? (Flags | PrimitiveFlags.Visible) : (Flags & ~PrimitiveFlags.Visible);
+            set => Flags = Flags.ModifyFlags(value, PrimitiveFlags.Visible);
         }
 
         /// <summary>

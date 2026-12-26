@@ -2000,6 +2000,7 @@ Last Update (15.0.0.0)
  [16] = SzMiniwaveSpawn03
  [17] = SzMiniwaveSpawn04
  [18] = SzMiniwaveSpawn05
+ [19] = Scp953
 ```
 
 </details>
@@ -4570,10 +4571,11 @@ Last Update (15.0.0.0)
  [42] = LczCheckpointC
  [43] = HczCheckpointC
  [44] = LczGreenhouse2
- [45] = SzGateA
- [46] = SzGateB
- [47] = SzCassie
- [48] = SzGarage
+ [45] = Hcz953
+ [46] = SzGateA
+ [47] = SzGateB
+ [48] = SzCassie
+ [49] = SzGarage
 ```
 
 </details>
@@ -6353,6 +6355,7 @@ Last Update (15.0.0.0)
 </details>
 
 
+
 ### External resources
 
 - [Available Colors (en.scpslgame.com)](https://en.scpslgame.com/index.php/Docs:Permissions#Colors)
@@ -6397,8 +6400,8 @@ Last Update (15.0.0.0)
 | 27  | ZombieFlamingo | SCPs             | Scp              | Anomalies       |
 | 28  | NtfFlamingo    | FoundationForces | Mtf              | FacilityForces  |
 | 29  | ChaosFlamingo  | ChaosInsurgency  | ChaosInsurgency  | ChaosInsurgency |
-| 30  | Scp953         | Dead             | None             | Draw            |
-| 31  | DrivableChaosCar | Dead             | None             | Draw            |
+| 30  | Scp953         | SCPs             | Scp              | Anomalies       |
+| 31  | DrivableChaosCar | OtherAlive       | Tutorial         | Draw            |
 ```
 
 </details>
@@ -6444,5 +6447,6 @@ All available DamageHandlers
     - PlayerStatsSystem.UniversalDamageHandler : PlayerStatsSystem.StandardDamageHandler, 
     - PlayerStatsSystem.WarheadDamageHandler : PlayerStatsSystem.StandardDamageHandler, 
     - _Scripts.Multiplayer_Core.PlayerStats.TeslaDamageHandler : PlayerStatsSystem.StandardDamageHandler, 
+
 ```
 </details>

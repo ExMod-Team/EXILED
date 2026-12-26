@@ -67,7 +67,7 @@ namespace Exiled.Events.Patches.Generic
             if (Player.Get(hubReceiver) is not Player receiver || Player.Get(hubTarget) is not Player target)
                 return;
 
-            isInvisible = target.Role.Is(out FpcRole role) && (role.IsInvisible || role.IsInvisibleFor.Contains(receiver));
+            isInvisible = target.Role is FpcRole role && (role.IsInvisible || role.IsInvisibleFor.Contains(receiver));
         }
     }
 }

@@ -10,7 +10,6 @@ namespace Exiled.CustomItems.API.Features
     using System;
     using System.Linq;
 
-    using Exiled.API.Enums;
     using Exiled.API.Extensions;
     using Exiled.API.Features;
     using Exiled.API.Features.Doors;
@@ -21,6 +20,8 @@ namespace Exiled.CustomItems.API.Features
     using Exiled.API.Interfaces.Keycards;
     using Exiled.Events.EventArgs.Item;
     using Exiled.Events.EventArgs.Player;
+
+    using Interactables.Interobjects.DoorUtils;
 
     using InventorySystem.Items;
     using InventorySystem.Items.Keycards;
@@ -69,7 +70,7 @@ namespace Exiled.CustomItems.API.Features
         /// <summary>
         /// Gets or sets the permissions for custom keycard.
         /// </summary>
-        public virtual KeycardPermissions Permissions { get; set; } = KeycardPermissions.None;
+        public virtual DoorPermissionFlags Permissions { get; set; } = DoorPermissionFlags.None;
 
         /// <summary>
         /// Gets or sets a color of keycard permissions.
@@ -103,7 +104,7 @@ namespace Exiled.CustomItems.API.Features
         /// <inheritdoc/>
         public override void Give(Player player, Item item, bool displayMessage = true)
         {
-            if (item.Is(out Keycard card))
+            if (item is Keycard card)
                 SetupKeycard(card);
             base.Give(player, item, displayMessage);
         }
@@ -111,7 +112,7 @@ namespace Exiled.CustomItems.API.Features
         /// <inheritdoc/>
         public override Pickup? Spawn(Vector3 position, Item item, Player? previousOwner = null)
         {
-            if (item.Is(out Keycard card))
+            if (item is Keycard card)
                 SetupKeycard(card);
 
             return base.Spawn(position, item, previousOwner);

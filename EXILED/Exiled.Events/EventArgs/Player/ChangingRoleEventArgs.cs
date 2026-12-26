@@ -10,10 +10,8 @@ namespace Exiled.Events.EventArgs.Player
     using System.Collections.Generic;
     using System.Linq;
 
-    using Exiled.API.Enums;
     using Exiled.API.Extensions;
     using Exiled.API.Features;
-    using Exiled.API.Features.Pools;
 
     using Interfaces;
 
@@ -49,17 +47,8 @@ namespace Exiled.Events.EventArgs.Player
         {
             Player = player;
             NewRole = newRole;
-            Reason = (SpawnReason)reason;
+            Reason = reason;
             SpawnFlags = spawnFlags;
-        }
-
-        /// <summary>
-        /// Finalizes an instance of the <see cref="ChangingRoleEventArgs"/> class.
-        /// </summary>
-        ~ChangingRoleEventArgs()
-        {
-            ListPool<ItemType>.Pool.Return(Items);
-            DictionaryPool<ItemType, ushort>.Pool.Return(Ammo);
         }
 
         /// <summary>
@@ -98,12 +87,12 @@ namespace Exiled.Events.EventArgs.Player
         /// <summary>
         /// Gets base items that the player will receive.
         /// </summary>
-        public List<ItemType> Items { get; } = ListPool<ItemType>.Pool.Get();
+        public List<ItemType> Items { get; } = new();
 
         /// <summary>
         /// Gets the base ammo values for the new role.
         /// </summary>
-        public Dictionary<ItemType, ushort> Ammo { get; } = DictionaryPool<ItemType, ushort>.Pool.Get();
+        public Dictionary<ItemType, ushort> Ammo { get; } = new();
 
         /// <summary>
         /// Gets or sets a value indicating whether the inventory will be preserved.
@@ -117,7 +106,7 @@ namespace Exiled.Events.EventArgs.Player
         /// <summary>
         /// Gets or sets the reason for their class change.
         /// </summary>
-        public SpawnReason Reason { get; set; }
+        public RoleChangeReason Reason { get; set; }
 
         /// <summary>
         /// Gets or sets the spawn flags for their class change.

@@ -7,6 +7,8 @@
 
 namespace Exiled.Events.EventArgs.Scp079
 {
+    using System;
+
     using Exiled.API.Features;
     using Exiled.API.Features.Roles;
     using Exiled.Events.EventArgs.Interfaces;
@@ -38,7 +40,7 @@ namespace Exiled.Events.EventArgs.Scp079
         public ElevatorTeleportingEventArgs(Player player, RoomIdentifier room, ElevatorChamber elevatorChamber, float auxiliaryPowerCost)
         {
             Player = player;
-            Scp079 = player.Role.As<Scp079Role>();
+            Scp079 = player.Role as Scp079Role ?? throw new InvalidOperationException();
             Room = Room.Get(room);
             Lift = Lift.Get(elevatorChamber);
             AuxiliaryPowerCost = auxiliaryPowerCost;

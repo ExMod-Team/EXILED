@@ -58,7 +58,7 @@ namespace Exiled.API.Features.Core.UserSettings
         {
             Base = settingBase;
 
-            if (OriginalDefinition != null && OriginalDefinition.Is(out DropdownSetting dropdown))
+            if (OriginalDefinition is DropdownSetting dropdown)
             {
                 Options = dropdown.Options;
             }
@@ -149,9 +149,6 @@ namespace Exiled.API.Features.Core.UserSettings
         /// Gets a string representation of this <see cref="DropdownSetting"/>.
         /// </summary>
         /// <returns>A string in human-readable format.</returns>
-        public override string ToString()
-        {
-            return base.ToString() + $" ={DefaultOptionIndex}= -{SelectedIndex}- /{string.Join(";", Options)}/";
-        }
+        public override string ToString() => base.ToString() + $" ={DefaultOptionIndex}= -{SelectedIndex}- /{string.Join(";", Options)}/";
     }
 }

@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // <copyright file="ButtonSetting.cs" company="ExMod Team">
 // Copyright (c) ExMod Team. All rights reserved.
 // Licensed under the CC BY-SA 3.0 license.
@@ -44,7 +44,7 @@ namespace Exiled.API.Features.Core.UserSettings
         {
             Base = settingBase;
 
-            if (OriginalDefinition != null && OriginalDefinition.Is(out ButtonSetting setting))
+            if (OriginalDefinition is ButtonSetting setting)
             {
                 Text = setting.Text;
                 HoldTime = setting.HoldTime;
@@ -94,9 +94,6 @@ namespace Exiled.API.Features.Core.UserSettings
         /// Returns a representation of this <see cref="ButtonSetting"/>.
         /// </summary>
         /// <returns>A string in human-readable format.</returns>
-        public override string ToString()
-        {
-            return base.ToString() + $" ={Text}= -{HoldTime}- /{LastPress}/";
-        }
+        public override string ToString() => base.ToString() + $" ={Text}= -{HoldTime}- /{LastPress}/";
     }
 }

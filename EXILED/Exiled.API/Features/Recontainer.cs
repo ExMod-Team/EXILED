@@ -187,9 +187,7 @@ namespace Exiled.API.Features
         {
             Base.BeginOvercharge();
             if (endOvercharge)
-            {
                 Base._unlockStopwatch.Start();
-            }
         }
 
         /// <summary>

@@ -74,10 +74,10 @@ namespace Exiled.API.Features
         /// </summary>
         public Vector3 Position
         {
-            get => Base.transform.position;
+            get => Transform.position;
             set
             {
-                Base.transform.position = value;
+                Transform.position = value;
                 Map.Respawn(Base);
             }
         }
@@ -88,10 +88,10 @@ namespace Exiled.API.Features
         /// <remarks>The setter only works in the y-axis (left to right) due to base game limitations.</remarks>
         public Quaternion Rotation
         {
-            get => Base.transform.rotation;
+            get => Transform.rotation;
             set
             {
-                Base.transform.rotation = value;
+                Transform.rotation = value;
                 Map.Respawn(Base);
             }
         }

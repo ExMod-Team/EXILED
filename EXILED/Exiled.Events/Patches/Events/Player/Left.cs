@@ -61,9 +61,7 @@ namespace Exiled.Events.Patches.Events.Player
 
             Log.SendRaw($"Player {player.Nickname} disconnected", ConsoleColor.Green);
 
-            LeftEventArgs ev = new(player);
-
-            Handlers.Player.OnLeft(ev);
+            Handlers.Player.OnLeft(new LeftEventArgs(player));
         }
     }
 }

@@ -92,6 +92,11 @@ namespace Exiled.Events.Handlers
         public static Event<BannedEventArgs> Banned { get; set; } = new();
 
         /// <summary>
+        /// Invoked before the driver changes the Chaos car settings.
+        /// </summary>
+        public static Event<ChangingChaosCarSettingsEventArgs> ChangingChaosCarSettings { get; set; } = new();
+
+        /// <summary>
         /// Invoked after a <see cref="API.Features.Player"/> is changing danger state.
         /// </summary>
         public static Event<ChangingDangerStateEventArgs> ChangingDangerState { get; set; } = new();
@@ -395,6 +400,11 @@ namespace Exiled.Events.Handlers
         public static Event<InteractingLockerEventArgs> InteractingLocker { get; set; } = new();
 
         /// <summary>
+        /// Invoked when a metal gate checks a player or an alarm is requested for that player.
+        /// </summary>
+        public static Event<TriggeringMetalGateEventArgs> TriggeringMetalGate { get; set; } = new();
+
+        /// <summary>
         /// Invoked before a <see cref="API.Features.Player"/> triggers a tesla gate.
         /// </summary>
         public static Event<TriggeringTeslaEventArgs> TriggeringTesla { get; set; } = new();
@@ -691,6 +701,16 @@ namespace Exiled.Events.Handlers
         public static Event<ChangingWearablesEventArgs> ChangingWearables { get; set; } = new();
 
         /// <summary>
+        /// Invoked before a <see cref="API.Features.Player"/> interacts with a phone.
+        /// </summary>
+        public static Event<InteractingPhoneEventArgs> InteractingPhone { get; set; } = new();
+
+        /// <summary>
+        /// Invoked before a <see cref="API.Features.Player"/>  through a phone.
+        /// </summary>
+        public static Event<TalkingPhoneEventArgs> TalkingPhone { get; set; } = new();
+
+        /// <summary>
         /// Called before a player's emotion changed.
         /// </summary>
         /// <param name="ev">The <see cref="ChangingEmotionEventArgs"/> instance.</param>
@@ -725,6 +745,12 @@ namespace Exiled.Events.Handlers
         /// </summary>
         /// <param name="ev">The <see cref="BanningEventArgs"/> instance.</param>
         public static void OnBanning(BanningEventArgs ev) => Banning.InvokeSafely(ev);
+
+        /// <summary>
+        /// Called before the driver changes the Chaos car settings.
+        /// </summary>
+        /// <param name="ev">The <see cref="ChangingChaosCarSettingsEventArgs"/> instance.</param>
+        public static void OnChangingChaosCarSettings(ChangingChaosCarSettingsEventArgs ev) => ChangingChaosCarSettings.InvokeSafely(ev);
 
         /// <summary>
         /// Called before a player's danger state changes.
@@ -1300,6 +1326,12 @@ namespace Exiled.Events.Handlers
         }
 
         /// <summary>
+        /// Called when a metal gate checks a player or an alarm is requested for that player.
+        /// </summary>
+        /// <param name="ev">The <see cref="TriggeringMetalGateEventArgs"/> instance.</param>
+        public static void OnTriggeringMetalGate(TriggeringMetalGateEventArgs ev) => TriggeringMetalGate.InvokeSafely(ev);
+
+        /// <summary>
         /// Called before a <see cref="API.Features.Player"/> triggers a tesla.
         /// </summary>
         /// <param name="ev">The <see cref="TriggeringTeslaEventArgs"/> instance.</param>
@@ -1558,11 +1590,10 @@ namespace Exiled.Events.Handlers
             if (!TogglingNoClip.Patched)
                 return;
 
-            TogglingNoClipEventArgs exiledEv = new(ev.Player.ReferenceHub, ev.NewNoclipState);
+            TogglingNoClipEventArgs exiledEv = new(ev.Player.ReferenceHub, ev.NewNoclipState, ev.IsAllowed);
             TogglingNoClip.InvokeSafely(exiledEv);
 
-            if (!exiledEv.IsAllowed)
-                ev.IsAllowed = false;
+            ev.IsAllowed = exiledEv.IsAllowed;
         }
 
         /// <summary>
@@ -2040,6 +2071,36 @@ namespace Exiled.Events.Handlers
         /// </summary>
         /// <param name="ev">The <see cref="ChangingWearablesEventArgs"/> instance.</param>
         public static void OnChangingWearables(ChangingWearablesEventArgs ev) => ChangingWearables.InvokeSafely(ev);
+
+        /// <summary>
+        /// Called before a <see cref="API.Features.Player"/> interacts with a phone.
+        /// </summary>
+        /// <param name="ev">The <see cref="InteractingPhoneEventArgs"/> instance.</param>
+        public static void OnInteractingPhone(InteractingPhoneEventArgs ev) => InteractingPhone.InvokeSafely(ev);
+
+        /// <summary>
+        /// Called before a <see cref="API.Features.Player"/> talks through a phone.
+        /// </summary>
+        /// <param name="ev">The <see cref="TalkingPhoneEventArgs"/> instance.</param>
+        public static void OnTalkingPhone(TalkingPhoneEventArgs ev) => TalkingPhone.InvokeSafely(ev);
+
+        /// <summary>
+        /// Raises <see cref="TriggeringMetalGate"/> for a manual alarm.
+        /// </summary>
+        /// <param name="gate">The metal gate.</param>
+        /// <param name="player">The player triggering the alarm.</param>
+        /// <returns>Whether the gate should sound its alarm.</returns>
+        internal static bool OnPlayerAlarmRequested(API.Features.Hazards.MetalGate gate, API.Features.Player player)
+        {
+            if (!TriggeringMetalGate.Patched)
+                return true;
+
+            TriggeringMetalGateEventArgs ev = new(player, gate);
+
+            OnTriggeringMetalGate(ev);
+
+            return ev.IsAllowed;
+        }
 
         private static IEnumerator<float> WaitForMouseLookAndApply(FirstPersonMovementModule fpcModule, Vector2 rotation)
         {

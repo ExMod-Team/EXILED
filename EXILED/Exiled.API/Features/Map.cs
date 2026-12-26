@@ -21,6 +21,7 @@ namespace Exiled.API.Features
     using Enums;
 
     using Exiled.API.Extensions;
+    using Exiled.API.Features.Hazards;
     using Exiled.API.Features.Items.Keycards;
     using Exiled.API.Features.Pickups;
 
@@ -146,6 +147,11 @@ namespace Exiled.API.Features
                     ? DecontaminationStatus.Countdown
                     : DecontaminationStatus.Disabled;
         }
+
+        /// <summary>
+        /// Gets the bounds for the default escape zone on surface.
+        /// </summary>
+        public static Bounds DefaultEscapeZone => Escape.DefaultEscapeZone;
 
         /// <summary>
         /// Gets the <see cref="Escape.EscapeZones"/> that will trigger Escape for player.
@@ -342,7 +348,7 @@ namespace Exiled.API.Features
         {
             foreach (RoomLightController controller in RoomLightController.Instances)
             {
-                Room room = controller.GetComponentInParent<Room>();
+                Room room = Room.Get(controller.Room);
                 if (room == null)
                     continue;
 
@@ -387,10 +393,7 @@ namespace Exiled.API.Features
         /// <param name="type">Filters by <see cref="ItemType"/>.</param>
         /// <returns><see cref="Pickup"/> object.</returns>
         public static Pickup GetRandomPickup(ItemType type = ItemType.None)
-        {
-            List<Pickup> pickups = (type != ItemType.None ? Pickup.List.Where(p => p.Type == type) : Pickup.List).ToList();
-            return pickups.GetRandomValue();
-        }
+            => (type is ItemType.None ? Pickup.List : Pickup.Get(type)).Random();
 
         /// <summary>
         /// Plays a random ambient sound.
@@ -527,7 +530,7 @@ namespace Exiled.API.Features
         /// <param name="toleration">The maximum toleration to define the radius from which get the cameras.</param>
         /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Camera"/> which contains all the found cameras.</returns>
         public static IEnumerable<Camera> GetNearCameras(Vector3 position, float toleration = 15f)
-            => Camera.Get(cam => (position - cam.Position).sqrMagnitude <= toleration * toleration);
+            => Camera.Get(cam => MathExtensions.DistanceSquared(position, cam.Position) <= toleration * toleration);
 
         /// <summary>
         /// Explode.
@@ -588,7 +591,7 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="structure">The base game structure to respawn.</param>
         /// <remarks>Called after every position or rotation change.</remarks>
-        internal static void Respawn(NetworkBehaviour structure)
+        public static void Respawn(NetworkBehaviour structure)
         {
             if (!NetworkServer.spawned.ContainsKey(structure.netId))
                 return;
@@ -613,6 +616,9 @@ namespace Exiled.API.Features
             CustomKeycardItem.DataDict.Clear();
 
             SingleUseKeycard.RemainingUses.Clear();
+
+            BarbedWire.BarbedWireHazardToBarbedWire.Clear();
+            MetalGate.MetalGateHazardToMetalGate.Clear();
 
 #pragma warning disable CS0618
             Scp559.CakeToWrapper.Clear();

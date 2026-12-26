@@ -20,7 +20,7 @@ namespace Exiled.API.Features.Core.UserSettings
     /// <summary>
     /// A base class for all Server Specific Settings.
     /// </summary>
-    public class SettingBase : TypeCastObject<SettingBase>, IWrapper<ServerSpecificSettingBase>
+    public class SettingBase : IWrapper<ServerSpecificSettingBase>
     {
         /// <summary>
         /// A <see cref="Dictionary{TKey,TValue}"/> that contains <see cref="SettingBase"/> that were received by a players.
@@ -379,10 +379,7 @@ namespace Exiled.API.Features.Core.UserSettings
         /// Returns a string representation of this <see cref="SettingBase"/>.
         /// </summary>
         /// <returns>A string in human-readable format.</returns>
-        public override string ToString()
-        {
-            return $"{Id} ({Label}) [{HintDescription}] {{{ResponseMode}}} ^{Header}^";
-        }
+        public override string ToString() => $"{Id} ({Label}) [{HintDescription}] {{{ResponseMode}}} ^{Header}^";
 
         /// <summary>
         /// Internal method that fires when a setting is updated.
@@ -401,7 +398,7 @@ namespace Exiled.API.Features.Core.UserSettings
                 setting = Create(settingBase);
                 ReceivedSettings.Add(player, new() { setting });
 
-                if (setting.Is(out ButtonSetting _))
+                if (setting is ButtonSetting)
                     goto invoke;
 
                 return;
@@ -412,7 +409,7 @@ namespace Exiled.API.Features.Core.UserSettings
                 setting = Create(settingBase);
                 list.Add(setting);
 
-                if (setting.Is(out ButtonSetting _))
+                if (setting is ButtonSetting)
                     goto invoke;
 
                 return;

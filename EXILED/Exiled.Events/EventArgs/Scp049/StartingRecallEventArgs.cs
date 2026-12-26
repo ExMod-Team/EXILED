@@ -34,7 +34,7 @@ namespace Exiled.Events.EventArgs.Scp049
         {
             Ragdoll = ragdoll;
             Target = Ragdoll.Owner;
-            Scp049 = player.Role.As<Scp049Role>();
+            Scp049 = player.Role as Scp049Role;
             Player = player;
             IsAllowed = isAllowed;
         }

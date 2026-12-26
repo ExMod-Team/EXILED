@@ -40,7 +40,7 @@ namespace Exiled.API.Features.Items
         /// Initializes a new instance of the <see cref="ExplosiveGrenade"/> class.
         /// </summary>
         /// <param name="type">The <see cref="ItemType"/> of the grenade.</param>
-        /// <param name="player">The owner of the grenade. Leave <see langword="null"/> for no owner.</param>
+        /// <param name="player">The owner of the Explosive Grenade item. Leave <see langword="null"/> for no owner.</param>
         /// <remarks>The player parameter will always need to be defined if this grenade is custom using Exiled.CustomItems.</remarks>
         internal ExplosiveGrenade(ItemType type, Player player = null)
             : this((ThrowableItem)(player ?? Server.Host).Inventory.CreateItemInstance(new(type, 0), true))

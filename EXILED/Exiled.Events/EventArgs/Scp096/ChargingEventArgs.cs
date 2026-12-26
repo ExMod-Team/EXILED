@@ -29,7 +29,7 @@ namespace Exiled.Events.EventArgs.Scp096
         public ChargingEventArgs(Player player, bool isAllowed = true)
         {
             Player = player;
-            Scp096 = player.Role.As<Scp096Role>();
+            Scp096 = player.Role as Scp096Role;
             IsAllowed = isAllowed;
         }
 

@@ -7,7 +7,6 @@
 
 namespace Exiled.API.Features.Items
 {
-    using Exiled.API.Enums;
     using Exiled.API.Interfaces;
 
     using Interactables.Interobjects.DoorUtils;
@@ -34,9 +33,9 @@ namespace Exiled.API.Features.Items
         /// Initializes a new instance of the <see cref="Keycard"/> class.
         /// </summary>
         /// <param name="type">The <see cref="ItemType"/> of the keycard.</param>
-        /// <param name="owner">The owner of the grenade. Leave <see langword="null"/> for no owner.</param>
-        internal Keycard(ItemType type, Player owner = null)
-            : this((KeycardItem)(owner ?? Server.Host).Inventory.CreateItemInstance(new(type, 0), false))
+        /// <param name="player">The owner of the Keycard item. Leave <see langword="null"/> for no owner.</param>
+        internal Keycard(ItemType type, Player player = null)
+            : this((KeycardItem)(player ?? Server.Host).Inventory.CreateItemInstance(new(type, 0), false))
         {
         }
 
@@ -46,19 +45,19 @@ namespace Exiled.API.Features.Items
         public new KeycardItem Base { get; }
 
         /// <summary>
-        /// Gets or sets the <see cref="KeycardPermissions"/> of the keycard.
+        /// Gets or sets the <see cref="DoorPermissionFlags"/> of the keycard.
         /// </summary>
-        public virtual KeycardPermissions Permissions
+        public virtual DoorPermissionFlags Permissions
         {
             get
             {
                 foreach (DetailBase detail in Base.Details)
                 {
                     if (detail is IDoorPermissionProvider doorPermissionProvider)
-                        return (KeycardPermissions)doorPermissionProvider.GetPermissions(null);
+                        return doorPermissionProvider.GetPermissions(null);
                 }
 
-                return KeycardPermissions.None;
+                return DoorPermissionFlags.None;
             }
 
             set
@@ -67,7 +66,7 @@ namespace Exiled.API.Features.Items
                 {
                     if (detail is PredefinedPermsDetail doorPermissionProvider)
                     {
-                        KeycardLevels keycardLevels = new((DoorPermissionFlags)value);
+                        KeycardLevels keycardLevels = new(value);
                         doorPermissionProvider._containmentLevel = keycardLevels.Containment;
                         doorPermissionProvider._armoryLevel = keycardLevels.Armory;
                         doorPermissionProvider._adminLevel = keycardLevels.Admin;

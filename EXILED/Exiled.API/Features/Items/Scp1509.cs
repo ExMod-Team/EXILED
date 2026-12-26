@@ -36,8 +36,9 @@ namespace Exiled.API.Features.Items
         /// <summary>
         /// Initializes a new instance of the <see cref="Scp1509"/> class.
         /// </summary>
-        internal Scp1509()
-            : this((Scp1509Item)Server.Host.Inventory.CreateItemInstance(new(ItemType.SCP1509, 0), false))
+        /// <param name="player">The owner of the SCP-1509 item. Leave <see langword="null"/> for no owner.</param>
+        internal Scp1509(Player player = null)
+            : this((Scp1509Item)(player ?? Server.Host).Inventory.CreateItemInstance(new(ItemType.SCP1509, 0), false))
         {
         }
 
@@ -153,6 +154,11 @@ namespace Exiled.API.Features.Items
                 Base.RevivedPlayers.AddRange(value.Select(x => x.ReferenceHub));
             }
         }
+
+        /// <summary>
+        /// Gets a value indicating whether resurrection ability available.
+        /// </summary>
+        public bool CanResurrect => Base.CanResurrect;
 
         /// <summary>
         /// Gets a player that is eligible for respawn as a <paramref name="roleTypeId"/>.

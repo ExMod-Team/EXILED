@@ -46,7 +46,6 @@ namespace Exiled.API.Features.Items.FirearmModules.Primary
         public override int Ammo
         {
             get => Magazine.AmmoStored;
-
             set
             {
                 int modifyCount = Math.Max(0, value) - Ammo;

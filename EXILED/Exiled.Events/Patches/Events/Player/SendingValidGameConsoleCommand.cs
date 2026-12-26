@@ -159,7 +159,7 @@ namespace Exiled.Events.Patches.Events.Player
                     new(OpCodes.Ldloc_S, 4),
 
                     // CommandType.Client
-                    new (OpCodes.Ldc_I4_S, (sbyte)CommandType.Client),
+                    new(OpCodes.Ldc_I4_S, (sbyte)CommandType.Client),
 
                     // query
                     new(OpCodes.Ldarg_1),

@@ -32,7 +32,7 @@ namespace Exiled.Events.EventArgs.Scp939
         public ChangingFocusEventArgs(ReferenceHub player, bool state, bool isAllowed = true)
         {
             Player = Player.Get(player);
-            Scp939 = Player.Role.As<Scp939Role>();
+            Scp939 = Player.Role as Scp939Role;
             State = state;
             IsAllowed = isAllowed;
         }

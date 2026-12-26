@@ -12,7 +12,6 @@ namespace Exiled.API.Features.Hazards
     using System.Linq;
 
     using Exiled.API.Enums;
-    using Exiled.API.Features.Core;
     using Exiled.API.Interfaces;
 
     using global::Hazards;
@@ -24,7 +23,7 @@ namespace Exiled.API.Features.Hazards
     /// <summary>
     /// A wrapper for <see cref="EnvironmentalHazard"/>.
     /// </summary>
-    public class Hazard : TypeCastObject<Hazard>, IWrapper<EnvironmentalHazard>
+    public class Hazard : IWrapper<EnvironmentalHazard>
     {
         /// <summary>
         /// <see cref="Dictionary{TKey,TValue}"/> with <see cref="EnvironmentalHazard"/> to it's <see cref="Hazard"/>.
@@ -105,7 +104,7 @@ namespace Exiled.API.Features.Hazards
         /// <summary>
         /// Gets the room where this hazard is located.
         /// </summary>
-        public Room Room => Room.FindParentRoom(Base.gameObject);
+        public Room Room => Room.Get(Position);
 
         /// <summary>
         /// Gets or sets the position.

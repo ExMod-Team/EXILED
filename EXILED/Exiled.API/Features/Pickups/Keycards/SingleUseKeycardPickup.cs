@@ -7,9 +7,10 @@
 
 namespace Exiled.API.Features.Pickups.Keycards
 {
-    using Exiled.API.Enums;
     using Exiled.API.Features.Items;
     using Exiled.API.Features.Items.Keycards;
+
+    using Interactables.Interobjects.DoorUtils;
 
     using InventorySystem.Items;
     using InventorySystem.Items.Keycards;
@@ -47,7 +48,7 @@ namespace Exiled.API.Features.Pickups.Keycards
         public float TimeToDestroy { get; set; }
 
         /// <inheritdoc/>
-        public override KeycardPermissions Permissions { get; set; }
+        public override DoorPermissionFlags Permissions { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether the Keycard allow the closing of Doors.
@@ -80,7 +81,7 @@ namespace Exiled.API.Features.Pickups.Keycards
             if (itemBase is SingleUseKeycardItem singleUseKeycardItem)
             {
                 TimeToDestroy = singleUseKeycardItem._timeToDestroy;
-                Permissions = (KeycardPermissions)singleUseKeycardItem._singleUsePermissions;
+                Permissions = singleUseKeycardItem._singleUsePermissions;
                 AllowClosingDoors = singleUseKeycardItem._allowClosingDoors;
             }
         }

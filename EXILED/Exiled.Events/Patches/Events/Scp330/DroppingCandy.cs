@@ -90,16 +90,8 @@ namespace Exiled.Events.Patches.Events.Scp330
             ListPool<CodeInstruction>.Pool.Return(newInstructions);
         }
 
-        private static CandyKindID GetCandyID(Scp330Bag scp330Bag, int index)
-        {
-            if (index < 0 || index > scp330Bag.Candies.Count)
-                return CandyKindID.None;
-            return scp330Bag.Candies[index];
-        }
+        private static CandyKindID GetCandyID(Scp330Bag scp330Bag, int index) => index < 0 || index > scp330Bag.Candies.Count ? CandyKindID.None : scp330Bag.Candies[index];
 
-        private static int GetIDCandy(Scp330Bag scp330Bag, CandyKindID candyKindId)
-        {
-            return scp330Bag.Candies.FindIndex(x => candyKindId == x);
-        }
+        private static int GetIDCandy(Scp330Bag scp330Bag, CandyKindID candyKindId) => scp330Bag.Candies.FindIndex(x => candyKindId == x);
     }
 }

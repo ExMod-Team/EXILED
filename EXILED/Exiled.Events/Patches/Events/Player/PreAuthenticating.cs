@@ -42,31 +42,31 @@ namespace Exiled.Events.Patches.Events.Player
                     new(OpCodes.Ldloc_S, 10),
 
                     // ipaddress
-                    new (OpCodes.Ldloc_S, 15),
+                    new(OpCodes.Ldloc_S, 15),
 
                     // expiration
-                    new (OpCodes.Ldloc_S, 11),
+                    new(OpCodes.Ldloc_S, 11),
 
                     // flags
-                    new (OpCodes.Ldloc_S, 17),
+                    new(OpCodes.Ldloc_S, 17),
 
                     // country
-                    new (OpCodes.Ldloc_S, 13),
+                    new(OpCodes.Ldloc_S, 13),
 
                     // signature
-                    new (OpCodes.Ldloc_S, 14),
+                    new(OpCodes.Ldloc_S, 14),
 
                     // request
-                    new (OpCodes.Ldarg_1),
+                    new(OpCodes.Ldarg_1),
 
                     // position
-                    new (OpCodes.Ldloc_S, 9),
+                    new(OpCodes.Ldloc_S, 9),
 
                     // PreAuthenticatingEventArgs ev = new (userid, ipaddress, expiration, flags, country, signature, request, position)
-                    new (OpCodes.Newobj, GetDeclaredConstructors(typeof(PreAuthenticatingEventArgs))[0]),
+                    new(OpCodes.Newobj, GetDeclaredConstructors(typeof(PreAuthenticatingEventArgs))[0]),
 
                     // OnPreAuthenticating(ev)
-                    new (OpCodes.Call, AccessTools.Method(typeof(Handlers.Player), nameof(Handlers.Player.OnPreAuthenticating))),
+                    new(OpCodes.Call, Method(typeof(Handlers.Player), nameof(Handlers.Player.OnPreAuthenticating))),
                 });
 
             for (int z = 0; z < newInstructions.Count; z++)

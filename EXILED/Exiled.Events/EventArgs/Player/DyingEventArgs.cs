@@ -38,7 +38,7 @@ namespace Exiled.Events.EventArgs.Player
             DamageHandler = new CustomDamageHandler(target, damageHandler);
             Player = target;
             ItemsToDrop = Player.Items.ToList();
-            Attacker = DamageHandler.BaseIs(out CustomAttackerHandler attackerDamageHandler) ? attackerDamageHandler.Attacker : null;
+            Attacker = DamageHandler is CustomAttackerHandler attackerDamageHandler ? attackerDamageHandler.Attacker : null;
         }
 
         /// <summary>

@@ -35,7 +35,7 @@ namespace Exiled.Events.Handlers.Internal
         /// </summary>
         public static void OnClientStarted()
         {
-            // required for logging
+            // Required for logging
             try
             {
                 PrefabHelper.Prefabs.Clear();
@@ -95,7 +95,7 @@ namespace Exiled.Events.Handlers.Internal
                 {
                     PrefabType prefabType = EnumUtils<PrefabType>.Values[i];
 
-                    // skip obsolete prefabs
+                    // Skip obsolete prefabs
                     if (typeof(PrefabType).GetField(prefabType.ToString()).GetCustomAttribute<ObsoleteAttribute>() != null)
                         continue;
 
@@ -137,7 +137,7 @@ namespace Exiled.Events.Handlers.Internal
                     Log.Warn($"Missing prefab in {nameof(PrefabType)}: {missing.Value.Item1.name} ({missing.Key})");
                 }
 
-                // set all admin toy prefab caches and log any missing prefabs
+                // Set all admin toy prefab caches and log any missing prefabs
                 CameraToy.EzArmCameraPrefab = PrefabHelper.GetPrefab<Scp079CameraToy>(PrefabType.EzArmCameraToy);
                 if (!CameraToy.EzArmCameraPrefab)
                     Log.Warn("EzArmCamera prefab could not be found!");

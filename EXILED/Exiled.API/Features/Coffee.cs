@@ -36,7 +36,6 @@ namespace Exiled.API.Features
         public Coffee(BaseCoffee coffee)
         {
             Base = coffee;
-
             BaseToWrapper.Add(coffee, this);
         }
 
@@ -112,6 +111,6 @@ namespace Exiled.API.Features
         /// Interacts with <see cref="Coffee"/>.
         /// </summary>
         /// <param name="player">The player who interacts. If <see langword="null"/>, it will be chosen randomly.</param>
-        public void Interact(Player player = null) => Base.ServerInteract((player ?? Player.Get(x => x.IsHuman).GetRandomValue()).ReferenceHub, byte.MaxValue);
+        public void Interact(Player player = null) => Base.ServerInteract((player ?? Player.Get(x => x.IsHuman).Random()).ReferenceHub, byte.MaxValue);
     }
 }

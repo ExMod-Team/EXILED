@@ -80,7 +80,7 @@ namespace Exiled.CustomItems.API.Features
 
             if (player != Server.Host)
             {
-                if (player.Role.Is(out FpcRole fpcRole))
+                if (player.Role is FpcRole fpcRole)
                     velocity = fpcRole.FirstPersonController.FpcModule.Motor.Velocity;
 
                 if (player.CameraTransform != null)
