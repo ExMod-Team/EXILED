@@ -45,6 +45,26 @@ namespace Exiled.Events.Handlers
         public static Event<PickupTriggeringMetalGateEventArgs> PickupTriggeringMetalGate { get; set; } = new();
 
         /// <summary>
+        /// Invoked before an outline is added to a pickup.
+        /// </summary>
+        public static Event<AddingPickupOutlineEventArgs> AddingPickupOutline { get; set; } = new();
+
+        /// <summary>
+        /// Invoked after an outline is added to a pickup.
+        /// </summary>
+        public static Event<AddedPickupOutlineEventArgs> AddedPickupOutline { get; set; } = new();
+
+        /// <summary>
+        /// Invoked before an outline is removed from a pickup.
+        /// </summary>
+        public static Event<RemovingPickupOutlineEventArgs> RemovingPickupOutline { get; set; } = new();
+
+        /// <summary>
+        /// Invoked after an outline is removed from a pickup.
+        /// </summary>
+        public static Event<RemovedPickupOutlineEventArgs> RemovedPickupOutline { get; set; } = new();
+
+        /// <summary>
         /// Invoked before a keycard interacts with a door.
         /// </summary>
         /// <seealso cref="Player.InteractingDoor"/>
@@ -183,6 +203,30 @@ namespace Exiled.Events.Handlers
         /// </summary>
         /// <param name="ev">The <see cref="PickupTriggeringMetalGateEventArgs"/> instance.</param>
         public static void OnPickupTriggeringMetalGate(PickupTriggeringMetalGateEventArgs ev) => PickupTriggeringMetalGate.InvokeSafely(ev);
+
+        /// <summary>
+        /// Called before an outline is added to a pickup.
+        /// </summary>
+        /// <param name="ev">The <see cref="AddingPickupOutlineEventArgs"/> instance.</param>
+        public static void OnAddingPickupOutline(AddingPickupOutlineEventArgs ev) => AddingPickupOutline.InvokeSafely(ev);
+
+        /// <summary>
+        /// Called after an outline is added to a pickup.
+        /// </summary>
+        /// <param name="ev">The <see cref="AddedPickupOutlineEventArgs"/> instance.</param>
+        public static void OnAddedPickupOutline(AddedPickupOutlineEventArgs ev) => AddedPickupOutline.InvokeSafely(ev);
+
+        /// <summary>
+        /// Called before an outline is removed from a pickup.
+        /// </summary>
+        /// <param name="ev">The <see cref="RemovingPickupOutlineEventArgs"/> instance.</param>
+        public static void OnRemovingPickupOutline(RemovingPickupOutlineEventArgs ev) => RemovingPickupOutline.InvokeSafely(ev);
+
+        /// <summary>
+        /// Called after an outline is removed from a pickup.
+        /// </summary>
+        /// <param name="ev">The <see cref="RemovedPickupOutlineEventArgs"/> instance.</param>
+        public static void OnRemovedPickupOutline(RemovedPickupOutlineEventArgs ev) => RemovedPickupOutline.InvokeSafely(ev);
 
         /// <summary>
         /// Called before keycard interacts with a door.

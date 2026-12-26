@@ -19,6 +19,8 @@ namespace Exiled.API.Features
 
     using DamageHandlers;
 
+    using Effects.Outlines;
+
     using Enums;
 
     using Exiled.API.Features.CustomStats;
@@ -95,6 +97,7 @@ namespace Exiled.API.Features
     using Firearm = Items.Firearm;
     using FirearmPickup = Pickups.FirearmPickup;
     using HumanRole = Roles.HumanRole;
+    using OutlineEffect = Effects.Outlines.OutlineEffect;
 
     /// <summary>
     /// Represents the in-game player, by encapsulating a <see cref="global::ReferenceHub"/>.
@@ -1139,6 +1142,27 @@ namespace Exiled.API.Features
         /// Gets all currently active <see cref="EffectType">effects</see>.
         /// </summary>
         public IEnumerable<EffectType> ActiveEffectTypes => ActiveEffects.Select(effect => effect.GetEffectType());
+
+        /// <summary>
+        /// Gets the outline controller of the player's current model, or <see langword="null"/> if unavailable.
+        /// </summary>
+        public OutlineEffectController OutlineController => Role is FpcRole fpc ? fpc.Model?.OutlineController : null;
+
+        /// <summary>
+        /// Gets all outlines applied to the player's current model.
+        /// </summary>
+        public IEnumerable<OutlineEffect> Outlines => OutlineController?.AllAvailableOutlines ?? [];
+
+        /// <summary>
+        /// Gets the player's highest-priority active outline on the server, or <see langword="null"/> if none is active.
+        /// </summary>
+        /// <remarks>The outline visible to each viewer may differ.</remarks>
+        public OutlineEffect CurrentOutline => OutlineController?.CurrentActive;
+
+        /// <summary>
+        /// Gets a value indicating whether the player's client should hide outlines.
+        /// </summary>
+        public bool ShouldHideOutlines => ReferenceHub.ShouldHideOutlines();
 
         /// <summary>
         /// Gets or sets the player's group.
@@ -3962,6 +3986,64 @@ namespace Exiled.API.Features
             if (Enum.TryParse(effectName, out EffectType type))
                 ChangeEffectIntensity(type, intensity, duration);
         }
+
+        /// <inheritdoc cref="TryAddOutline(Color, out int, float, int, bool, bool, float)"/>
+        public bool TryAddOutline(Color color, float thickness = 1f, int priority = 0, bool seeThroughWalls = false, bool fill = false, float stencilShrink = 0f)
+            => TryAddOutline(color, out _, thickness, priority, seeThroughWalls, fill, stencilShrink);
+
+        /// <summary>
+        /// Tries to add an outline to the player's current model.
+        /// </summary>
+        /// <param name="color">The color of the outline.</param>
+        /// <param name="outlineId">The ID to pass to <see cref="TryRemoveOutline(int)"/> on success, or -1 on failure.</param>
+        /// <param name="thickness">The thickness of the outline.</param>
+        /// <param name="priority">Higher values take precedence. Use a distinct priority for each outline on the same target.</param>
+        /// <param name="seeThroughWalls">Whether the outline is visible through walls.</param>
+        /// <param name="fill">Whether the outline fills the silhouette.</param>
+        /// <param name="stencilShrink">The amount by which to shrink the stencil mask.</param>
+        /// <returns><see langword="true"/> if the outline was added.</returns>
+        public bool TryAddOutline(Color color, out int outlineId, float thickness = 1f, int priority = 0, bool seeThroughWalls = false, bool fill = false, float stencilShrink = 0f)
+        {
+            OutlineEffect effect = new(priority, color, thickness, stencilShrink, seeThroughWalls, fill, null);
+            bool added = TryAddOutline(effect);
+            outlineId = added ? effect.OutlineId : -1;
+
+            return added;
+        }
+
+        /// <summary>
+        /// Tries to add an outline to the player's current model.
+        /// </summary>
+        /// <param name="effect">The outline to add. Use a separate instance for each target.</param>
+        /// <returns><see langword="true"/> if the outline was added.</returns>
+        public bool TryAddOutline(OutlineEffect effect) => ReferenceHub.TryAddOutlineEffect(effect);
+
+        /// <summary>
+        /// Tries to remove an outline from the player.
+        /// </summary>
+        /// <param name="effect">The outline to remove.</param>
+        /// <returns><see langword="true"/> if the outline was removed.</returns>
+        public bool TryRemoveOutline(OutlineEffect effect) => ReferenceHub.TryRemoveOutlineEffect(effect);
+
+        /// <summary>
+        /// Tries to remove an outline from the player by its ID.
+        /// </summary>
+        /// <param name="id">The <see cref="OutlineEffect.OutlineId"/> of the outline to remove.</param>
+        /// <returns><see langword="true"/> if the outline was removed.</returns>
+        public bool TryRemoveOutline(int id) => ReferenceHub.TryRemoveOutlineEffect(id);
+
+        /// <summary>
+        /// Removes all outlines from the player.
+        /// </summary>
+        public void RemoveAllOutlines() => ReferenceHub.RemoveAllOutlines();
+
+        /// <summary>
+        /// Checks whether this player can see any active outline on the target.
+        /// </summary>
+        /// <param name="target">The player whose outlines are being checked.</param>
+        /// <returns><see langword="true"/> if the player meets the visibility rules of at least one outline.</returns>
+        /// <remarks>This check is independent of <see cref="ShouldHideOutlines"/>.</remarks>
+        public bool CanSeeAnyOutline(Player target) => ReferenceHub.CanSeeAnyOutline(target.ReferenceHub);
 
         /// <summary>
         /// Gets an instance of <see cref="DangerStackBase"/> by <see cref="DangerType"/> if the Scp1853 effect is enabled or null if it is not enabled.

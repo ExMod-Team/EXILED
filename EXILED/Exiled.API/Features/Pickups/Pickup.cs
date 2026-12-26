@@ -10,6 +10,8 @@ namespace Exiled.API.Features.Pickups
     using System.Collections.Generic;
     using System.Linq;
 
+    using Effects.Outlines;
+
     using Exiled.API.Extensions;
     using Exiled.API.Features.Pickups.Keycards;
     using Exiled.API.Features.Pickups.Projectiles;
@@ -139,6 +141,22 @@ namespace Exiled.API.Features.Pickups
         /// Gets the pickup's PhysicsModule.
         /// </summary>
         public PickupStandardPhysics PhysicsModule => Base.PhysicsModule as PickupStandardPhysics;
+
+        /// <summary>
+        /// Gets the pickup's outline controller, or <see langword="null"/> before it is initialized.
+        /// </summary>
+        public OutlineEffectController OutlineController => Base.OutlineController;
+
+        /// <summary>
+        /// Gets all outlines applied to the pickup.
+        /// </summary>
+        public IEnumerable<OutlineEffect> Outlines => OutlineController?.AllAvailableOutlines ?? [];
+
+        /// <summary>
+        /// Gets the pickup's highest-priority active outline on the server, or <see langword="null"/> if none is active.
+        /// </summary>
+        /// <remarks>The outline visible to each viewer may differ.</remarks>
+        public OutlineEffect CurrentOutline => OutlineController?.CurrentActive;
 
         /// <summary>
         /// Gets or sets the unique serial number for the item.
@@ -601,6 +619,56 @@ namespace Exiled.API.Features.Pickups
 
             return Base.SearchTimeForPlayer(player.ReferenceHub);
         }
+
+        /// <inheritdoc cref="TryAddOutline(Color, out int, float, int, bool, bool, float)"/>
+        public bool TryAddOutline(Color color, float thickness = 1f, int priority = 0, bool seeThroughWalls = false, bool fill = false, float stencilShrink = 0f)
+            => TryAddOutline(color, out _, thickness, priority, seeThroughWalls, fill, stencilShrink);
+
+        /// <summary>
+        /// Tries to add an outline to the spawned pickup.
+        /// </summary>
+        /// <param name="color">The color of the outline.</param>
+        /// <param name="outlineId">The ID to pass to <see cref="TryRemoveOutline(int)"/> on success, or -1 on failure.</param>
+        /// <param name="thickness">The thickness of the outline.</param>
+        /// <param name="priority">Higher values take precedence. Use a distinct priority for each outline on the same target.</param>
+        /// <param name="seeThroughWalls">Whether the outline is visible through walls.</param>
+        /// <param name="fill">Whether the outline fills the silhouette.</param>
+        /// <param name="stencilShrink">The amount by which to shrink the stencil mask.</param>
+        /// <returns><see langword="true"/> if the outline was added.</returns>
+        public bool TryAddOutline(Color color, out int outlineId, float thickness = 1f, int priority = 0, bool seeThroughWalls = false, bool fill = false, float stencilShrink = 0f)
+        {
+            OutlineEffect effect = new(priority, color, thickness, stencilShrink, seeThroughWalls, fill, null);
+            bool added = TryAddOutline(effect);
+            outlineId = added ? effect.OutlineId : -1;
+
+            return added;
+        }
+
+        /// <summary>
+        /// Tries to add an outline to the spawned pickup.
+        /// </summary>
+        /// <param name="effect">The outline to add. Use a separate instance for each target.</param>
+        /// <returns><see langword="true"/> if the outline was added.</returns>
+        public bool TryAddOutline(OutlineEffect effect) => Base.TryAddOutlineEffect(effect);
+
+        /// <summary>
+        /// Tries to remove an outline from the pickup.
+        /// </summary>
+        /// <param name="effect">The outline to remove.</param>
+        /// <returns><see langword="true"/> if the outline was removed.</returns>
+        public bool TryRemoveOutline(OutlineEffect effect) => Base.TryRemoveOutlineEffect(effect);
+
+        /// <summary>
+        /// Tries to remove an outline from the pickup by its ID.
+        /// </summary>
+        /// <param name="id">The <see cref="OutlineEffect.OutlineId"/> of the outline to remove.</param>
+        /// <returns><see langword="true"/> if the outline was removed.</returns>
+        public bool TryRemoveOutline(int id) => Base.TryRemoveOutlineEffect(id);
+
+        /// <summary>
+        /// Removes all outlines from the pickup.
+        /// </summary>
+        public void RemoveAllOutlines() => Base.RemoveAllOutlines();
 
         /// <summary>
         /// Spawns pickup on a server.

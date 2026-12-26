@@ -440,6 +440,26 @@ namespace Exiled.Events.Handlers
         public static Event<ReceivingEffectEventArgs> ReceivingEffect { get; set; } = new();
 
         /// <summary>
+        /// Invoked before a player receives an outline.
+        /// </summary>
+        public static Event<ReceivingOutlineEventArgs> ReceivingOutline { get; set; } = new();
+
+        /// <summary>
+        /// Invoked after a player receives an outline.
+        /// </summary>
+        public static Event<ReceivedOutlineEventArgs> ReceivedOutline { get; set; } = new();
+
+        /// <summary>
+        /// Invoked before an outline is removed from a player.
+        /// </summary>
+        public static Event<RemovingOutlineEventArgs> RemovingOutline { get; set; } = new();
+
+        /// <summary>
+        /// Invoked after an outline is removed from a player.
+        /// </summary>
+        public static Event<RemovedOutlineEventArgs> RemovedOutline { get; set; } = new();
+
+        /// <summary>
         /// Invoked before muting a user.
         /// </summary>
         public static Event<IssuingMuteEventArgs> IssuingMute { get; set; } = new();
@@ -1342,6 +1362,30 @@ namespace Exiled.Events.Handlers
         /// </summary>
         /// <param name="ev">The <see cref="ReceivingEffectEventArgs"/> instance.</param>
         public static void OnReceivingEffect(ReceivingEffectEventArgs ev) => ReceivingEffect.InvokeSafely(ev);
+
+        /// <summary>
+        /// Called before a player receives an outline.
+        /// </summary>
+        /// <param name="ev">The <see cref="ReceivingOutlineEventArgs"/> instance.</param>
+        public static void OnReceivingOutline(ReceivingOutlineEventArgs ev) => ReceivingOutline.InvokeSafely(ev);
+
+        /// <summary>
+        /// Called after a player receives an outline.
+        /// </summary>
+        /// <param name="ev">The <see cref="ReceivedOutlineEventArgs"/> instance.</param>
+        public static void OnReceivedOutline(ReceivedOutlineEventArgs ev) => ReceivedOutline.InvokeSafely(ev);
+
+        /// <summary>
+        /// Called before an outline is removed from a player.
+        /// </summary>
+        /// <param name="ev">The <see cref="RemovingOutlineEventArgs"/> instance.</param>
+        public static void OnRemovingOutline(RemovingOutlineEventArgs ev) => RemovingOutline.InvokeSafely(ev);
+
+        /// <summary>
+        /// Called after an outline is removed from a player.
+        /// </summary>
+        /// <param name="ev">The <see cref="RemovedOutlineEventArgs"/> instance.</param>
+        public static void OnRemovedOutline(RemovedOutlineEventArgs ev) => RemovedOutline.InvokeSafely(ev);
 
         /// <summary>
         /// Called before a user's radio battery charge is changed.
