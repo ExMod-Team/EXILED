@@ -90,11 +90,11 @@ namespace Exiled.Loader
         /// </summary>
         /// <param name="translations">The translations to be saved, already serialized in yaml format.</param>
         /// <returns>Returns a value indicating whether the translations have been saved successfully.</returns>
-        public static bool SaveDefaultTranslation(string translations)
+        public static bool SaveDefaultTranslation(string? translations)
         {
             try
             {
-                File.WriteAllText(Paths.Translations, translations);
+                File.WriteAllText(Paths.Translations, translations ?? string.Empty);
 
                 return true;
             }
@@ -211,7 +211,7 @@ namespace Exiled.Loader
         /// <returns>The <see cref="ITranslation"/> of the desired plugin.</returns>
         private static ITranslation LoadDefaultTranslation(this IPlugin<IConfig> plugin, Dictionary<string, object>? rawTranslations)
         {
-            rawTranslations ??= Loader.Deserializer.Deserialize<Dictionary<string, object>>(Read());
+            rawTranslations ??= Loader.Deserializer.Deserialize<Dictionary<string, object>>(Read()) ?? new();
 
             if (!rawTranslations.TryGetValue(plugin.Prefix, out object rawDeserializedTranslation))
             {

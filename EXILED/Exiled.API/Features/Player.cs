@@ -267,7 +267,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets the player's user id.
         /// </summary>
-        public string UserId => ReferenceHub.authManager.UserId;
+        public string? UserId => ReferenceHub.authManager.UserId;
 
         /// <summary>
         /// Gets the player's user id without the authentication.
@@ -289,7 +289,7 @@ namespace Exiled.API.Features
                 if (string.IsNullOrEmpty(UserId))
                     return AuthenticationType.Unknown;
 
-                return UserId.Substring(UserId.LastIndexOf('@') + 1) switch
+                return UserId!.Substring(UserId.LastIndexOf('@') + 1) switch
                 {
                     "steam" => AuthenticationType.Steam,
                     "discord" => AuthenticationType.Discord,
@@ -308,7 +308,7 @@ namespace Exiled.API.Features
         /// <remarks>
         /// This is always <see langword="false"/> if <c>online_mode</c> is set to <see langword="false"/>.
         /// </remarks>
-        [MemberNotNullWhen(true, nameof(Nickname), nameof(CustomName))]
+        [MemberNotNullWhen(true, nameof(Nickname), nameof(CustomName), nameof(UserId), nameof(RawUserId))]
         public bool IsVerified { get; internal set; }
 
         /// <summary>
@@ -324,7 +324,8 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets or sets the player's nickname displayed to other player.
         /// </summary>
-        public string? DisplayNickname
+        [AllowNull]
+        public string DisplayNickname
         {
             get => ReferenceHub.nicknameSync.DisplayName;
             set => ReferenceHub.nicknameSync.DisplayName = value;
@@ -1136,6 +1137,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets or sets the player's rank color.
         /// </summary>
+        [AllowNull]
         public string RankColor
         {
             get => ReferenceHub.serverRoles.Network_myColor;
@@ -1145,7 +1147,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets or sets the player's rank name.
         /// </summary>
-        public string RankName
+        public string? RankName
         {
             get => ReferenceHub.serverRoles.Network_myText;
             set => ReferenceHub.serverRoles.SetText(value);
@@ -1511,7 +1513,7 @@ namespace Exiled.API.Features
                 }
 
                 if (playerFound is not null)
-                    UserIdsCache[playerFound.UserId] = playerFound;
+                    UserIdsCache[playerFound.UserId!] = playerFound;
 
                 return playerFound;
             }
@@ -1685,7 +1687,7 @@ namespace Exiled.API.Features
         /// <param name="isPermanent"> Whether to add a player's UserId permanently. It will write a player's UserId to UserIDReservedSlots.txt file.</param>
         /// <returns><see langword="true"/> if the slot was successfully added, or <see langword="false"/> if the provided UserId already has a reserved slot.</returns>
         /// <seealso cref="AddReservedSlot(string, bool)"/>
-        public bool GiveReservedSlot(bool isPermanent) => AddReservedSlot(UserId, isPermanent);
+        public bool GiveReservedSlot(bool isPermanent) => IsVerified && AddReservedSlot(UserId, isPermanent);
 
         /// <summary>
         /// Adds a player's UserId to the whitelist.
@@ -1693,7 +1695,7 @@ namespace Exiled.API.Features
         /// <param name="isPermanent"> Whether to add a player's UserId permanently. It will write a player's UserId to UserIDWhitelist.txt file.</param>
         /// <returns><see langword="true"/> if the record was successfully added, or <see langword="false"/> if the provided UserId already is in whitelist.</returns>
         /// <seealso cref="AddToWhitelist(string, bool)"/>
-        public bool GrantWhitelist(bool isPermanent) => AddToWhitelist(UserId, isPermanent);
+        public bool GrantWhitelist(bool isPermanent) => IsVerified && AddToWhitelist(UserId, isPermanent);
 
         /// <summary>
         /// Tries to add <see cref="RoleTypeId"/> to FriendlyFire rules.

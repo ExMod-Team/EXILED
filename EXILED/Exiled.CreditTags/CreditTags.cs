@@ -74,7 +74,7 @@ namespace Exiled.CreditTags
             if (player.DoNotTrack && !Instance.Config.IgnoreDntFlag && !force)
                 return false;
 
-            if (!DatabaseHandler.TryGetRank(player.UserId, out RankType cachedRank))
+            if (!DatabaseHandler.TryGetRank(player.UserId!, out RankType cachedRank))
                 return false;
 
             ShowRank(cachedRank);
