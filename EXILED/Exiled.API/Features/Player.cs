@@ -308,6 +308,7 @@ namespace Exiled.API.Features
         /// <remarks>
         /// This is always <see langword="false"/> if <c>online_mode</c> is set to <see langword="false"/>.
         /// </remarks>
+        [MemberNotNullWhen(true, nameof(Nickname), nameof(CustomName))]
         public bool IsVerified { get; internal set; }
 
         /// <summary>
@@ -323,7 +324,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets or sets the player's nickname displayed to other player.
         /// </summary>
-        public string DisplayNickname
+        public string? DisplayNickname
         {
             get => ReferenceHub.nicknameSync.DisplayName;
             set => ReferenceHub.nicknameSync.DisplayName = value;
@@ -1347,7 +1348,7 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="sender">The command sender.</param>
         /// <returns>A <see cref="Player"/> or <see langword="null"/> if not found.</returns>
-        public static Player? Get(CommandSystem.ICommandSender sender) => Get(sender as CommandSender);
+        public static Player? Get(CommandSystem.ICommandSender sender) => sender is CommandSender casted ? Get(casted) : null;
 
         /// <summary>
         /// Gets the <see cref="Player"/> belonging to the <see cref="Footprinting.Footprint"/>, if any.
@@ -1361,7 +1362,7 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="sender">The command sender.</param>
         /// <returns>A <see cref="Player"/> or <see langword="null"/> if not found.</returns>
-        public static Player? Get(CommandSender? sender) => sender is null ? null : Get(sender.SenderId);
+        public static Player? Get(CommandSender sender) => Get(sender.SenderId);
 
         /// <summary>
         /// Gets the <see cref="Player"/> belonging to the <see cref="PlayerCommandSender"/>, if any.
