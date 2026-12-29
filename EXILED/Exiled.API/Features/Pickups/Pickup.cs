@@ -249,7 +249,7 @@ namespace Exiled.API.Features.Pickups
         /// <seealso cref="CreateAndSpawn(ItemType, Vector3, Quaternion?, Player)"/>
         public Player? PreviousOwner
         {
-            get => Player.Get(Base.PreviousOwner.Hub);
+            get => Base.PreviousOwner.Hub ? Player.Get(Base.PreviousOwner.Hub) : null;
             set => Base.PreviousOwner = value?.Footprint ?? Server.Host.Footprint;
         }
 
