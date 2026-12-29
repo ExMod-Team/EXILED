@@ -28,7 +28,7 @@ namespace Exiled.Events.EventArgs.Player
         /// <param name="isAllowed">
         /// <inheritdoc cref="IsAllowed" />
         /// </param>
-        public FailingEscapePocketDimensionEventArgs(PocketDimensionTeleport pocketDimensionTeleport, ReferenceHub hub, bool isAllowed = true)
+        public FailingEscapePocketDimensionEventArgs(PocketDimensionTeleport? pocketDimensionTeleport, ReferenceHub hub, bool isAllowed = true)
         {
             Player = Player.Get(hub);
             Teleporter = pocketDimensionTeleport;
@@ -38,7 +38,7 @@ namespace Exiled.Events.EventArgs.Player
         /// <summary>
         /// Gets the PocketDimensionTeleport the player walked into.
         /// </summary>
-        public PocketDimensionTeleport Teleporter { get; }
+        public PocketDimensionTeleport? Teleporter { get; }
 
         /// <summary>
         /// Gets or sets a value indicating whether the player dies by failing the pocket dimension escape.

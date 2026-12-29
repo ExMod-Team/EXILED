@@ -7,6 +7,7 @@
 
 namespace Exiled.API.Features.Roles
 {
+    using System;
     using System.Collections.Generic;
 
     using Exiled.API.Enums;
@@ -38,7 +39,7 @@ namespace Exiled.API.Features.Roles
             SubroutineModule = baseRole.SubroutineModule;
             HumeShieldModule = baseRole.HumeShieldModule;
             Base = baseRole;
-            MovementModule = FirstPersonController.FpcModule as Scp106MovementModule;
+            MovementModule = FirstPersonController.FpcModule as Scp106MovementModule ?? throw new Exception("Me when base game lies:");
 
             if (!SubroutineModule.TryGetSubroutine(out Scp106VigorAbilityBase scp106VigorAbilityBase))
                 Log.Error("Scp106VigorAbilityBase subroutine not found in Scp106Role::ctor");
@@ -267,8 +268,6 @@ namespace Exiled.API.Features.Roles
         /// <returns>If the player will be capture.</returns>
         public bool CapturePlayer(Player player)
         {
-            if (player is null)
-                return false;
             Attack._targetHub = player.ReferenceHub;
             DamageHandlerBase handler = new ScpDamageHandler(Attack.Owner, AttackDamage, DeathTranslations.PocketDecay);
 

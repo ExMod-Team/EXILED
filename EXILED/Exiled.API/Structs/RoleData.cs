@@ -25,7 +25,7 @@ namespace Exiled.API.Structs
         /// <param name="authority">The authority of the role data.</param>
         /// <param name="unitId">The fake UnitID, if <paramref name="role"/> is an NTF role.</param>
         /// <param name="customData">An action used to write custom data if this role data is used to send a fake role. For 99% of uses, just leave this as null.</param>
-        public RoleData(RoleTypeId role = RoleTypeId.None, Authority authority = Authority.None, byte? unitId = null, Action<NetworkWriter> customData = null)
+        public RoleData(RoleTypeId role = RoleTypeId.None, Authority authority = Authority.None, byte? unitId = null, Action<NetworkWriter>? customData = null)
         {
             Role = role;
             DataAuthority = authority;
@@ -98,7 +98,7 @@ namespace Exiled.API.Structs
         /// Gets or sets custom data written to network writers when fake data is generated.
         /// </summary>
         /// <remarks>Leave this value as null unless you are writing custom role-specific data.</remarks>
-        public Action<NetworkWriter> CustomData { get; set; }
+        public Action<NetworkWriter>? CustomData { get; set; }
 
         /// <summary>
         /// Checks if 2 <see cref="RoleData"/> are equal.
@@ -117,12 +117,12 @@ namespace Exiled.API.Structs
         public static bool operator !=(RoleData left, RoleData right) => !left.Equals(right);
 
         /// <inheritdoc/>
-        public bool Equals(RoleData other) => Role == other.Role && DataAuthority == other.DataAuthority && UnitId == other.UnitId;
+        public readonly bool Equals(RoleData other) => Role == other.Role && DataAuthority == other.DataAuthority && UnitId == other.UnitId;
 
         /// <inheritdoc/>
-        public override bool Equals(object obj) => obj is RoleData other && Equals(other);
+        public readonly override bool Equals(object? obj) => obj is RoleData other && Equals(other);
 
         /// <inheritdoc/>
-        public override int GetHashCode() => HashCode.Combine((int)Role, UnitId, (int)DataAuthority, CustomData);
+        public readonly override int GetHashCode() => HashCode.Combine((int)Role, UnitId, (int)DataAuthority, CustomData);
     }
 }

@@ -95,6 +95,7 @@ namespace Exiled.API.Extensions
         /// <param name="showIndex">Indicates whether the enumerator index should be shown.</param>
         /// <returns>Returns the converted <see cref="IEnumerable{T}"/>.</returns>
         public static string ToString<T>(this IEnumerable<T> enumerable, bool showIndex = true)
+            where T : notnull
         {
             StringBuilder stringBuilder = StringBuilderPool.Pool.Get();
             int index = 0;

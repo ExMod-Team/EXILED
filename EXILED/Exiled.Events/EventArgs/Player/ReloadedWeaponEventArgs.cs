@@ -25,7 +25,7 @@ namespace Exiled.Events.EventArgs.Player
         /// </param>
         public ReloadedWeaponEventArgs(InventorySystem.Items.Firearms.Firearm firearm)
         {
-            Firearm = Item.Get<Firearm>(firearm);
+            Firearm = Item.Get<Firearm>(firearm)!;
             Player = Firearm.Owner;
         }
 

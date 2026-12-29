@@ -58,7 +58,7 @@ namespace Exiled.Events.Handlers
             if (!FinishingRecall.Patched)
                 return;
 
-            FinishingRecallEventArgs exiledEv = new(API.Features.Player.Get(ev.Target?.ReferenceHub), API.Features.Player.Get(ev.Player.ReferenceHub), ev.Ragdoll.Base, ev.IsAllowed);
+            FinishingRecallEventArgs exiledEv = new(ev.Target, ev.Player, ev.Ragdoll.Base, ev.IsAllowed);
             FinishingRecall.InvokeSafely(exiledEv);
 
             ev.IsAllowed = exiledEv.IsAllowed;
@@ -73,7 +73,7 @@ namespace Exiled.Events.Handlers
             if (!StartingRecall.Patched)
                 return;
 
-            StartingRecallEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), API.Features.Ragdoll.Ragdoll.Get(ev.Ragdoll.Base), ev.IsAllowed);
+            StartingRecallEventArgs exiledEv = new(ev.Player, ev.Target, API.Features.Ragdoll.Ragdoll.Get(ev.Ragdoll.Base), ev.IsAllowed);
             StartingRecall.InvokeSafely(exiledEv);
 
             ev.IsAllowed = exiledEv.IsAllowed;
@@ -106,7 +106,7 @@ namespace Exiled.Events.Handlers
             if (!Attacking.Patched)
                 return;
 
-            AttackingEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), API.Features.Player.Get(ev.Target?.ReferenceHub), ev.IsAllowed);
+            AttackingEventArgs exiledEv = new(ev.Player, ev.Target, ev.IsAllowed);
             Attacking.InvokeSafely(exiledEv);
 
             ev.IsAllowed = exiledEv.IsAllowed;

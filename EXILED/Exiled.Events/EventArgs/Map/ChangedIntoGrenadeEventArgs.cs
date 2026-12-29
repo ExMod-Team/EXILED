@@ -25,8 +25,8 @@ namespace Exiled.Events.EventArgs.Map
         /// <param name="projectile">The <see cref="TimeGrenadeProjectile"/>.</param>
         public ChangedIntoGrenadeEventArgs(TimedGrenadePickup pickup, ThrownProjectile projectile)
         {
-            Grenade = Pickup.Get<GrenadePickup>(pickup);
-            Projectile = Pickup.Get<Projectile>(projectile);
+            Grenade = Pickup.Get<GrenadePickup>(pickup)!;
+            Projectile = Pickup.Get<Projectile>(projectile)!;
         }
 
         /// <summary>

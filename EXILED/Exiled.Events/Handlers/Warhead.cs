@@ -75,7 +75,7 @@ namespace Exiled.Events.Handlers
             if (!Starting.Patched)
                 return;
 
-            StartingEventArgs exiledEv = new(API.Features.Player.Get(ev.Player?.ReferenceHub), ev.IsAutomatic, ev.IsAllowed);
+            StartingEventArgs exiledEv = new(ev.Player, ev.IsAutomatic, ev.IsAllowed);
             Starting.InvokeSafely(exiledEv);
 
             ev.IsAutomatic = exiledEv.IsAuto;
@@ -91,7 +91,7 @@ namespace Exiled.Events.Handlers
             if (!ChangingLeverStatus.Patched)
                 return;
 
-            ChangingLeverStatusEventArgs exiledEv = new(API.Features.Player.Get(ev.Player?.ReferenceHub), !ev.Enabled, ev.IsAllowed);
+            ChangingLeverStatusEventArgs exiledEv = new(ev.Player, !ev.Enabled, ev.IsAllowed);
             ChangingLeverStatus.InvokeSafely(exiledEv);
 
             ev.IsAllowed = exiledEv.IsAllowed;

@@ -62,12 +62,12 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets the <see cref="Room"/> the workstation is located in.
         /// </summary>
-        public Room Room => Room.Get(Position);
+        public Room? Room => Room.Get(Position);
 
         /// <summary>
         /// Gets the <see cref="ZoneType"/> of the workstation's room.
         /// </summary>
-        public ZoneType Zone => Room.Zone;
+        public ZoneType Zone => Room?.Zone ?? ZoneType.Unspecified;
 
         /// <summary>
         /// Gets or sets the position of the workstation.

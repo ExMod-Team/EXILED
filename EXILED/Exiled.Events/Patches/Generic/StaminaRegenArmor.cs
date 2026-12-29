@@ -24,7 +24,8 @@ namespace Exiled.Events.Patches.Generic
     {
         private static void Postfix(FpcStateProcessor __instance, ref float __result)
         {
-            if (Player.TryGet(__instance.Hub, out Player player) && player.CurrentArmor is Armor armor)
+            Player player = Player.Get(__instance.Hub);
+            if (player.CurrentArmor is Armor armor)
                 __result *= armor.StaminaRegenMultiplier;
         }
     }

@@ -50,6 +50,12 @@ namespace Exiled.API.Features.Objectives
         /// Fakes player's damage and tries to achieve this objective.
         /// </summary>
         /// <param name="damageHandler">An <see cref="AttackerDamageHandler"/> instance.</param>
-        public void Damage(AttackerDamageHandler damageHandler) => Base.OnPlayerDamaged(damageHandler.Attacker.ReferenceHub, damageHandler.Base);
+        public void Damage(AttackerDamageHandler damageHandler)
+        {
+            if (damageHandler.Attacker is null)
+                return;
+
+            Base.OnPlayerDamaged(damageHandler.Attacker.ReferenceHub, damageHandler.Base);
+        }
     }
 }

@@ -17,6 +17,6 @@ namespace Exiled.Events.EventArgs.Interfaces
         /// <summary>
         /// Gets the <see cref="API.Features.Doors.Door" /> triggering the event.
         /// </summary>
-        public Door Door { get; }
+        public Door? Door { get; }
     }
 }

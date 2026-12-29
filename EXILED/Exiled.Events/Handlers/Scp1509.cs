@@ -43,7 +43,7 @@ namespace Exiled.Events.Handlers
             if (!Resurrecting.Patched || ev.RevivedPlayer == null || ev.RespawnRole == PlayerRoles.RoleTypeId.None)
                 return;
 
-            ResurrectingEventArgs exiledEv = new(API.Features.Player.Get(ev.RevivedPlayer.ReferenceHub), API.Features.Player.Get(ev.KilledPlayer?.ReferenceHub), ev.RespawnRole, ev.Item.Base, ev.IsAllowed);
+            ResurrectingEventArgs exiledEv = new(ev.RevivedPlayer, ev.KilledPlayer, ev.RespawnRole, ev.Item.Base, ev.IsAllowed);
             Resurrecting.InvokeSafely(exiledEv);
 
             ev.RespawnRole = exiledEv.NewRole;

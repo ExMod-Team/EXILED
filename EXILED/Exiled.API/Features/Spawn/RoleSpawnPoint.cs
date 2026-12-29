@@ -42,7 +42,7 @@ namespace Exiled.API.Features.Spawn
         [YamlIgnore]
         public override Vector3 Position
         {
-            get => Role.GetRandomSpawnLocation().Position;
+            get => Role.GetRandomSpawnLocation()?.Position ?? Vector3.zero;
             set => throw new InvalidOperationException("The position of this type of SpawnPoint cannot be changed.");
         }
     }

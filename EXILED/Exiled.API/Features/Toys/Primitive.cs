@@ -34,7 +34,7 @@ namespace Exiled.API.Features.Toys
         /// <summary>
         /// Gets the prefab.
         /// </summary>
-        public static PrimitiveObjectToy Prefab { get; internal set; }
+        public static PrimitiveObjectToy Prefab { get; internal set; } = null!;
 
         /// <summary>
         /// Gets the base <see cref="PrimitiveObjectToy"/>.
@@ -106,7 +106,7 @@ namespace Exiled.API.Features.Toys
         /// <param name="color">The color of the <see cref="Primitive"/>.</param>
         /// <param name="spawn">Whether the <see cref="Primitive"/> should be initially spawned.</param>
         /// <returns>The new <see cref="Primitive"/>.</returns>
-        public static Primitive Create(Transform parent = null, Vector3? position = null, Quaternion? rotation = null, Vector3? scale = null, PrimitiveToyType type = PrimitiveToyType.Sphere, PrimitiveFlags flags = PrimitiveFlags.Visible | PrimitiveFlags.Collidable, Color? color = null, bool spawn = true)
+        public static Primitive Create(Transform? parent = null, Vector3? position = null, Quaternion? rotation = null, Vector3? scale = null, PrimitiveToyType type = PrimitiveToyType.Sphere, PrimitiveFlags flags = PrimitiveFlags.Visible | PrimitiveFlags.Collidable, Color? color = null, bool spawn = true)
         {
             Primitive toy = new(Object.Instantiate(Prefab, parent))
             {

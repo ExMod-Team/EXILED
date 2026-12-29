@@ -26,7 +26,7 @@ namespace Exiled.Events.EventArgs.Item
         /// <param name="oldWearState">The current <see cref="JailbirdWearState"/> the Jailbird is at.</param>
         public JailbirdChangingWearStateEventArgs(InventorySystem.Items.ItemBase jailbird, JailbirdWearState newWearState, JailbirdWearState oldWearState)
         {
-            Jailbird = Item.Get<Jailbird>(jailbird);
+            Jailbird = Item.Get<Jailbird>(jailbird)!;
             Player = Jailbird.Owner;
             NewWearState = newWearState;
             OldWearState = oldWearState;

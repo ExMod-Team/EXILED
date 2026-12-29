@@ -36,7 +36,7 @@ namespace Exiled.API.Features.Items
         /// </summary>
         /// <param name="type"><see cref="ItemType.Flashlight"/> or <see cref="ItemType.Lantern"/>.</param>
         /// <param name="player">The owner of the Flashlight item. Leave <see langword="null"/> for no owner.</param>
-        internal Flashlight(ItemType type, Player player = null)
+        internal Flashlight(ItemType type, Player? player = null)
             : this((ToggleableLightItemBase)(player ?? Server.Host).Inventory.CreateItemInstance(new(type, 0), false))
         {
         }

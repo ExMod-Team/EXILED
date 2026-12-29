@@ -191,7 +191,7 @@ namespace Exiled.Events.Handlers
             if (!ReportingCheater.Patched)
                 return;
 
-            ReportingCheaterEventArgs exiledEv = new(API.Features.Player.Get(ev.Player?.ReferenceHub), API.Features.Player.Get(ev.Target?.ReferenceHub), ServerConsole.PortToReport, ev.Reason, ev.IsAllowed);
+            ReportingCheaterEventArgs exiledEv = new(ev.Player, ev.Target, ServerConsole.PortToReport, ev.Reason, ev.IsAllowed);
             ReportingCheater.InvokeSafely(exiledEv);
 
             ev.Reason = exiledEv.Reason;
@@ -226,7 +226,7 @@ namespace Exiled.Events.Handlers
             if (!LocalReporting.Patched)
                 return;
 
-            LocalReportingEventArgs exiledEv = new(API.Features.Player.Get(ev.Player?.ReferenceHub), API.Features.Player.Get(ev.Target?.ReferenceHub), ev.Reason, ev.IsAllowed);
+            LocalReportingEventArgs exiledEv = new(ev.Player, ev.Target, ev.Reason, ev.IsAllowed);
             LocalReporting.InvokeSafely(exiledEv);
 
             ev.Reason = exiledEv.Reason;

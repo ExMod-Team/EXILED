@@ -58,7 +58,8 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Gets the <see cref="Player"/> this role is referring to.
         /// </summary>
-        public virtual Player Owner { get; }
+        /// <remarks>Can be null if the <see cref="PlayerRoleBase"/> this <see cref="Role"/> comes from is pooled.</remarks>
+        public virtual Player? Owner { get; }
 
         /// <summary>
         /// Gets the <see cref="RoleTypeId"/> of this <see cref="Player"/>.
@@ -129,13 +130,13 @@ namespace Exiled.API.Features.Roles
         /// Gets a random spawn position of this role.
         /// </summary>
         /// <returns>The spawn position.</returns>
-        public virtual SpawnLocation RandomSpawnLocation => Type.GetRandomSpawnLocation();
+        public virtual SpawnLocation? RandomSpawnLocation => Type.GetRandomSpawnLocation();
 
         /// <summary>
         /// Converts a role to its appropriate <see cref="RoleTypeId"/>.
         /// </summary>
         /// <param name="role">The role.</param>
-        public static implicit operator RoleTypeId(Role role) => role?.Type ?? RoleTypeId.None;
+        public static implicit operator RoleTypeId(Role role) => role.Type;
 
         /// <summary>
         /// Returns whether 2 roles are the same.
@@ -143,7 +144,7 @@ namespace Exiled.API.Features.Roles
         /// <param name="left">The role.</param>
         /// <param name="right">The other role.</param>
         /// <returns><see langword="true"/> if the values are equal.</returns>
-        public static bool operator ==(Role left, Role right) => left?.Equals(right) ?? (right is null);
+        public static bool operator ==(Role? left, Role? right) => left?.Equals(right) ?? (right is null);
 
         /// <summary>
         /// Returns whether the two roles are different.
@@ -151,7 +152,7 @@ namespace Exiled.API.Features.Roles
         /// <param name="left">The role.</param>
         /// <param name="right">The other role.</param>
         /// <returns><see langword="true"/> if the values are not equal.</returns>
-        public static bool operator !=(Role left, Role right) => !(left == right);
+        public static bool operator !=(Role? left, Role? right) => !(left == right);
 
         /// <summary>
         /// Returns whether the role has the same RoleTypeId as the given <paramref name="typeId"/>.
@@ -159,7 +160,7 @@ namespace Exiled.API.Features.Roles
         /// <param name="role">The <see cref="Role"/>.</param>
         /// <param name="typeId">The <see cref="RoleTypeId"/>.</param>
         /// <returns><see langword="true"/> if the values are equal.</returns>
-        public static bool operator ==(Role role, RoleTypeId typeId) => role?.Type == typeId;
+        public static bool operator ==(Role? role, RoleTypeId typeId) => role?.Type == typeId;
 
         /// <summary>
         /// Returns whether the role has a different RoleTypeId as the given <paramref name="typeId"/>.
@@ -186,7 +187,7 @@ namespace Exiled.API.Features.Roles
         public static bool operator !=(RoleTypeId type, Role role) => role != type;
 
         /// <inheritdoc/>
-        public override bool Equals(object obj) => base.Equals(obj);
+        public override bool Equals(object? obj) => base.Equals(obj);
 
         /// <summary>
         /// Returns the role in a human-readable format.
@@ -209,7 +210,7 @@ namespace Exiled.API.Features.Roles
         /// </summary>
         /// <param name="newRole">The new <see cref="RoleTypeId"/> to be set.</param>
         /// <param name="spawnFlags">The <see cref="RoleSpawnFlags"/> defining player spawn logic.</param>
-        public virtual void Set(RoleTypeId newRole, RoleSpawnFlags spawnFlags) => Owner.RoleManager.ServerSetRole(newRole, RoleChangeReason.RemoteAdmin, spawnFlags);
+        public virtual void Set(RoleTypeId newRole, RoleSpawnFlags spawnFlags) => Owner?.RoleManager.ServerSetRole(newRole, RoleChangeReason.RemoteAdmin, spawnFlags);
 
         /// <summary>
         /// Sets the player's <see cref="RoleTypeId"/>.
@@ -217,8 +218,7 @@ namespace Exiled.API.Features.Roles
         /// <param name="newRole">The new <see cref="RoleTypeId"/> to be set.</param>
         /// <param name="reason">The <see cref="RoleChangeReason"/> defining why the player's role was changed.</param>
         /// <param name="spawnFlags">The <see cref="RoleSpawnFlags"/> defining player spawn logic.</param>
-        public virtual void Set(RoleTypeId newRole, RoleChangeReason reason, RoleSpawnFlags spawnFlags) =>
-            Owner.RoleManager.ServerSetRole(newRole, reason, spawnFlags);
+        public virtual void Set(RoleTypeId newRole, RoleChangeReason reason, RoleSpawnFlags spawnFlags) => Owner?.RoleManager.ServerSetRole(newRole, reason, spawnFlags);
 
         /// <summary>
         /// Creates a role from <see cref="RoleTypeId"/> and <see cref="Player"/>.
@@ -246,7 +246,7 @@ namespace Exiled.API.Features.Roles
 #pragma warning disable CS0618
             Scp1507GameRole scp1507 => new Scp1507Role(scp1507),
 #pragma warning restore CS0618
-            _ => throw new Exception($"Missing role found in Exiled.API.Features.Roles.Role::Create ({role?.RoleTypeId}). Please contact an Exiled developer."),
+            _ => throw new Exception($"Missing role found in Exiled.API.Features.Roles.Role::Create ({role.RoleTypeId}). Please contact an Exiled developer."),
         };
     }
 }

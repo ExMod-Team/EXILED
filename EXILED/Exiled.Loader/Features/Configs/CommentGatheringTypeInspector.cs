@@ -29,7 +29,7 @@ namespace Exiled.Loader.Features.Configs
             => this.innerTypeDescriptor = innerTypeDescriptor ?? throw new ArgumentNullException(nameof(innerTypeDescriptor));
 
         /// <inheritdoc/>
-        public override IEnumerable<IPropertyDescriptor> GetProperties(Type type, object container)
+        public override IEnumerable<IPropertyDescriptor> GetProperties(Type type, object? container)
         {
             return innerTypeDescriptor
                 .GetProperties(type, container)

@@ -103,7 +103,7 @@ namespace Exiled.Events.Handlers
         /// <param name="ev">The <see cref="Scp096PryingGateEventArgs" /> instance.</param>
         public static void OnStartPryingGate(Scp096PryingGateEventArgs ev)
         {
-            if (!StartPryingGate.Patched || ev.Player?.Role != PlayerRoles.RoleTypeId.Scp096)
+            if (!StartPryingGate.Patched || ev.Player.Role != PlayerRoles.RoleTypeId.Scp096)
                 return;
 
             StartPryingGateEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), ev.Gate.Base, ev.IsAllowed);

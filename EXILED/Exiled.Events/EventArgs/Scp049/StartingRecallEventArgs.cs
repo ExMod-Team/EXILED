@@ -24,17 +24,20 @@ namespace Exiled.Events.EventArgs.Scp049
         /// <param name="player">
         /// <inheritdoc cref="Player"/>
         /// </param>
+        /// <param name="target">
+        /// <inheritdoc cref="Target"/>
+        /// </param>
         /// <param name="ragdoll">
         /// <inheritdoc cref="Ragdoll"/>
         /// </param>
         /// <param name="isAllowed">
         /// <inheritdoc cref="IsAllowed"/>
         /// </param>
-        public StartingRecallEventArgs(Player player, Ragdoll ragdoll, bool isAllowed = true)
+        public StartingRecallEventArgs(Player player, Player? target, Ragdoll ragdoll, bool isAllowed = true)
         {
             Ragdoll = ragdoll;
-            Target = Ragdoll.Owner;
-            Scp049 = player.Role as Scp049Role;
+            Target = target;
+            Scp049 = (player.Role as Scp049Role)!;
             Player = player;
             IsAllowed = isAllowed;
         }
@@ -42,7 +45,7 @@ namespace Exiled.Events.EventArgs.Scp049
         /// <summary>
         /// Gets the player who's getting recalled.
         /// </summary>
-        public Player Target { get; }
+        public Player? Target { get; }
 
         /// <summary>
         /// Gets or sets a value indicating whether the recall can begin.

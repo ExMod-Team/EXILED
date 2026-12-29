@@ -32,7 +32,7 @@ namespace Exiled.API.Features.Toys
         /// <summary>
         /// Gets the prefab.
         /// </summary>
-        public static LightSourceToy Prefab { get; internal set; }
+        public static LightSourceToy Prefab { get; internal set; } = null!;
 
         /// <summary>
         /// Gets the base <see cref="LightSourceToy"/>.
@@ -136,7 +136,7 @@ namespace Exiled.API.Features.Toys
         /// <param name="shadowType">The type of shadows the light casts.</param>
         /// <param name="spawn">Whether the <see cref="Light"/> should be initially spawned.</param>
         /// <returns>The new <see cref="Light"/>.</returns>
-        public static Light Create(Transform parent = null, Vector3? position = null, Quaternion? rotation = null, Vector3? scale = null, Color? color = null, float? intensity = null, float? range = null, float? spotAngle = null, float? innerSpotAngle = null, float? shadowStrength = null, LightType? lightType = null, LightShadows? shadowType = null, bool spawn = true)
+        public static Light Create(Transform? parent = null, Vector3? position = null, Quaternion? rotation = null, Vector3? scale = null, Color? color = null, float? intensity = null, float? range = null, float? spotAngle = null, float? innerSpotAngle = null, float? shadowStrength = null, LightType? lightType = null, LightShadows? shadowType = null, bool spawn = true)
         {
             Light toy = new(Object.Instantiate(Prefab, parent))
             {

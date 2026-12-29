@@ -34,7 +34,7 @@ namespace Exiled.API.Features.Core.UserSettings
         /// <param name="isServerOnly"><inheritdoc cref="SettingBase.IsServerOnly"/></param>
         /// <param name="header"><inheritdoc cref="SettingBase.Header"/></param>
         /// <param name="onChanged"><inheritdoc cref="SettingBase.OnChanged"/></param>
-        public SliderSetting(int id, string label, float minValue, float maxValue, float defaultValue, bool isInteger = false, string stringFormat = "0.##", string displayFormat = "{0}", string hintDescription = null, byte collectionId = byte.MaxValue, bool isServerOnly = false, HeaderSetting header = null, Action<Player, SettingBase> onChanged = null)
+        public SliderSetting(int id, string label, float minValue, float maxValue, float defaultValue, bool isInteger = false, string stringFormat = "0.##", string displayFormat = "{0}", string? hintDescription = null, byte collectionId = byte.MaxValue, bool isServerOnly = false, HeaderSetting? header = null, Action<Player, SettingBase>? onChanged = null)
             : base(new SSSliderSetting(id, label, minValue, maxValue, defaultValue, isInteger, stringFormat, displayFormat, hintDescription, collectionId, isServerOnly), header, onChanged)
         {
             Base = (SSSliderSetting)base.Base;
@@ -127,7 +127,7 @@ namespace Exiled.API.Features.Core.UserSettings
         /// <param name="displayFormat"><inheritdoc cref="DisplayFormat"/></param>
         /// <param name="overrideValue">If false, sends fake values.</param>
         /// <param name="filter">Who to send the update to.</param>
-        public void UpdateSetting(float min, float max, bool isInteger, string stringFormat, string displayFormat, bool overrideValue = true, Predicate<Player> filter = null)
+        public void UpdateSetting(float min, float max, bool isInteger, string stringFormat, string displayFormat, bool overrideValue = true, Predicate<Player>? filter = null)
         {
             filter ??= _ => true;
             Base.SendSliderUpdate(min, max, isInteger, stringFormat, displayFormat, overrideValue, hub => filter(Player.Get(hub)));
@@ -139,7 +139,7 @@ namespace Exiled.API.Features.Core.UserSettings
         /// <param name="value"><inheritdoc cref="SliderValue"/></param>
         /// <param name="overrideValue">If false, sends fake values.</param>
         /// <param name="filter">Who to send the update to.</param>
-        public void UpdateValue(float value, bool overrideValue = true, Predicate<Player> filter = null)
+        public void UpdateValue(float value, bool overrideValue = true, Predicate<Player>? filter = null)
         {
             filter ??= _ => true;
             Base.SendValueUpdate(value, overrideValue, hub => filter(Player.Get(hub)));

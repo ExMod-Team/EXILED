@@ -28,7 +28,7 @@ namespace Exiled.Events.EventArgs.Player
         /// </param>
         public UnloadingWeaponEventArgs(InventorySystem.Items.Firearms.Firearm firearm, bool isAllowed)
         {
-            Firearm = Item.Get<Firearm>(firearm);
+            Firearm = Item.Get<Firearm>(firearm)!;
             Player = Firearm.Owner;
             IsAllowed = isAllowed;
         }

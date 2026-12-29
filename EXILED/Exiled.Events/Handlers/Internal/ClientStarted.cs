@@ -138,63 +138,63 @@ namespace Exiled.Events.Handlers.Internal
                 }
 
                 // Set all admin toy prefab caches and log any missing prefabs
-                CameraToy.EzArmCameraPrefab = PrefabHelper.GetPrefab<Scp079CameraToy>(PrefabType.EzArmCameraToy);
+                CameraToy.EzArmCameraPrefab = PrefabHelper.GetPrefab<Scp079CameraToy>(PrefabType.EzArmCameraToy)!;
                 if (!CameraToy.EzArmCameraPrefab)
                     Log.Warn("EzArmCamera prefab could not be found!");
 
-                CameraToy.EzCameraPrefab = PrefabHelper.GetPrefab<Scp079CameraToy>(PrefabType.EzCameraToy);
+                CameraToy.EzCameraPrefab = PrefabHelper.GetPrefab<Scp079CameraToy>(PrefabType.EzCameraToy)!;
                 if (!CameraToy.EzCameraPrefab)
                     Log.Warn("EzCamera prefab could not be found!");
 
-                CameraToy.HczCameraPrefab = PrefabHelper.GetPrefab<Scp079CameraToy>(PrefabType.HczCameraToy);
+                CameraToy.HczCameraPrefab = PrefabHelper.GetPrefab<Scp079CameraToy>(PrefabType.HczCameraToy)!;
                 if (!CameraToy.HczCameraPrefab)
                     Log.Warn("HczCamera prefab could not be found!");
 
-                CameraToy.LczCameraPrefab = PrefabHelper.GetPrefab<Scp079CameraToy>(PrefabType.LczCameraToy);
+                CameraToy.LczCameraPrefab = PrefabHelper.GetPrefab<Scp079CameraToy>(PrefabType.LczCameraToy)!;
                 if (!CameraToy.LczCameraPrefab)
                     Log.Warn("LczCamera prefab could not be found!");
 
-                CameraToy.SzCameraPrefab = PrefabHelper.GetPrefab<Scp079CameraToy>(PrefabType.SzCameraToy);
+                CameraToy.SzCameraPrefab = PrefabHelper.GetPrefab<Scp079CameraToy>(PrefabType.SzCameraToy)!;
                 if (!CameraToy.SzCameraPrefab)
                     Log.Warn("SzCamera prefab could not be found!");
 
-                Capybara.Prefab = PrefabHelper.GetPrefab<CapybaraToy>(PrefabType.CapybaraToy);
+                Capybara.Prefab = PrefabHelper.GetPrefab<CapybaraToy>(PrefabType.CapybaraToy)!;
                 if (!Capybara.Prefab)
                     Log.Warn("Capybara prefab could not be found!");
 
-                InteractableToy.Prefab = PrefabHelper.GetPrefab<InvisibleInteractableToy>(PrefabType.InvisibleInteractableToy);
+                InteractableToy.Prefab = PrefabHelper.GetPrefab<InvisibleInteractableToy>(PrefabType.InvisibleInteractableToy)!;
                 if (!InteractableToy.Prefab)
                     Log.Warn("InteractableToy prefab could not be found!");
 
-                API.Features.Toys.Light.Prefab = PrefabHelper.GetPrefab<LightSourceToy>(PrefabType.LightSourceToy);
+                API.Features.Toys.Light.Prefab = PrefabHelper.GetPrefab<LightSourceToy>(PrefabType.LightSourceToy)!;
                 if (!API.Features.Toys.Light.Prefab)
                     Log.Warn("Light prefab could not be found!");
 
-                Primitive.Prefab = PrefabHelper.GetPrefab<PrimitiveObjectToy>(PrefabType.PrimitiveObjectToy);
+                Primitive.Prefab = PrefabHelper.GetPrefab<PrimitiveObjectToy>(PrefabType.PrimitiveObjectToy)!;
                 if (!Primitive.Prefab)
                     Log.Warn("Primitive prefab could not be found!");
 
-                ShootingTargetToy.SportShootingTargetPrefab = PrefabHelper.GetPrefab<ShootingTarget>(PrefabType.SportTarget);
+                ShootingTargetToy.SportShootingTargetPrefab = PrefabHelper.GetPrefab<ShootingTarget>(PrefabType.SportTarget)!;
                 if (!ShootingTargetToy.SportShootingTargetPrefab)
                     Log.Warn("SportShootingTarget prefab could not be found!");
 
-                ShootingTargetToy.DboyShootingTargetPrefab = PrefabHelper.GetPrefab<ShootingTarget>(PrefabType.DBoyTarget);
+                ShootingTargetToy.DboyShootingTargetPrefab = PrefabHelper.GetPrefab<ShootingTarget>(PrefabType.DBoyTarget)!;
                 if (!ShootingTargetToy.DboyShootingTargetPrefab)
                     Log.Warn("DboyShootingTarget prefab could not be found!");
 
-                ShootingTargetToy.BinaryShootingTargetPrefab = PrefabHelper.GetPrefab<ShootingTarget>(PrefabType.BinaryTarget);
+                ShootingTargetToy.BinaryShootingTargetPrefab = PrefabHelper.GetPrefab<ShootingTarget>(PrefabType.BinaryTarget)!;
                 if (!ShootingTargetToy.BinaryShootingTargetPrefab)
                     Log.Warn("BinaryShootingTarget prefab could not be found!");
 
-                Speaker.Prefab = PrefabHelper.GetPrefab<SpeakerToy>(PrefabType.SpeakerToy);
+                Speaker.Prefab = PrefabHelper.GetPrefab<SpeakerToy>(PrefabType.SpeakerToy)!;
                 if (!Speaker.Prefab)
                     Log.Warn("Speaker prefab could not be found!");
 
-                Text.Prefab = PrefabHelper.GetPrefab<TextToy>(PrefabType.TextToy);
+                Text.Prefab = PrefabHelper.GetPrefab<TextToy>(PrefabType.TextToy)!;
                 if (!Text.Prefab)
                     Log.Warn("Text prefab could not be found!");
 
-                Waypoint.Prefab = PrefabHelper.GetPrefab<WaypointToy>(PrefabType.WaypointToy);
+                Waypoint.Prefab = PrefabHelper.GetPrefab<WaypointToy>(PrefabType.WaypointToy)!;
                 if (!Waypoint.Prefab)
                     Log.Warn("Waypoint prefab could not be found!");
 

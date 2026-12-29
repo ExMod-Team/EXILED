@@ -25,7 +25,7 @@ namespace Exiled.Events.EventArgs.Item
         /// <param name="isAllowed">Whether the player is allowed to cackle.</param>
         public CacklingEventArgs(MarshmallowItem marshmallow, bool isAllowed = true)
         {
-            Marshmallow = Item.Get<Marshmallow>(marshmallow);
+            Marshmallow = Item.Get<Marshmallow>(marshmallow)!;
             Player = Marshmallow.Owner;
             IsAllowed = isAllowed;
         }

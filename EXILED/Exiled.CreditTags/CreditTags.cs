@@ -23,7 +23,7 @@ namespace Exiled.CreditTags
     {
         private static readonly CreditTags Singleton = new();
 
-        private CreditsHandler handler;
+        private CreditsHandler handler = null!;
 
         private CreditTags()
         {

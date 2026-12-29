@@ -7,7 +7,9 @@
 
 namespace Exiled.API.Features.Roles
 {
+    using System;
     using System.Collections.Generic;
+    using System.Diagnostics.CodeAnalysis;
 
     using PlayerRoles;
     using PlayerRoles.FirstPersonControl;
@@ -57,8 +59,8 @@ namespace Exiled.API.Features.Roles
         /// </summary>
         public RelativePosition RelativePosition
         {
-            get => new(Owner.Position);
-            set => Owner.Position = value.Position;
+            get => Owner is not null ? new(Owner.Position) : throw new InvalidOperationException("FpcRole::RelativePosition cannot be used on pooled roles!");
+            set => Owner?.Position = value.Position;
         }
 
         /// <summary>
@@ -197,7 +199,7 @@ namespace Exiled.API.Features.Roles
             set
             {
                 if (!value)
-                    Owner.ResetStamina();
+                    Owner?.ResetStamina();
                 field = value;
             }
         }
@@ -299,7 +301,7 @@ namespace Exiled.API.Features.Roles
         /// otherwise, <c>null</c>.
         /// </param>
         /// <returns><c>true</c> if the bone transform was found; otherwise, <c>false</c>.</returns>
-        public bool TryGetBoneTransform(HumanBodyBones bone, out Transform boneTransform)
+        public bool TryGetBoneTransform(HumanBodyBones bone, [NotNullWhen(true)] out Transform? boneTransform)
         {
             boneTransform = null;
 
@@ -320,7 +322,7 @@ namespace Exiled.API.Features.Roles
         /// <param name="multipliers">Resets <see cref="StaminaUsageMultiplier"/> and <see cref="StaminaRegenMultiplier"/>.</param>
         public void ResetStamina(bool multipliers = false)
         {
-            Owner.Stamina = Owner.StaminaStat.MaxValue;
+            Owner?.Stamina = Owner.StaminaStat.MaxValue;
 
             if (!multipliers)
                 return;

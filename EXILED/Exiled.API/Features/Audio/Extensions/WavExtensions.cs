@@ -69,7 +69,7 @@ namespace Exiled.API.Features.Audio.Extensions
         /// <returns><c>true</c> if at least one valid path was loaded and started; otherwise, <c>false</c>.</returns>
         public static bool PlayMixedWav(this Speaker speaker, IEnumerable<string> paths, bool clearQueue = true, bool stream = false, bool useCache = false)
         {
-            if (paths == null || !paths.Any())
+            if (!paths.Any())
             {
                 Log.Error("[Speaker] No paths provided for PlayMixedWav!");
                 return false;
@@ -93,9 +93,7 @@ namespace Exiled.API.Features.Audio.Extensions
 
                 try
                 {
-                    IPcmSource source = WavUtility.CreatePcmSource(path, stream, useCache);
-                    if (source != null)
-                        createdSources.Add(source);
+                    createdSources.Add(WavUtility.CreatePcmSource(path, stream, useCache));
                 }
                 catch (Exception ex)
                 {

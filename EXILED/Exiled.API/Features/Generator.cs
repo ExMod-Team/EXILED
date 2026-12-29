@@ -65,7 +65,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets the generator's <see cref="Room"/>.
         /// </summary>
-        public Room Room => field ??= Room.Get(Position);
+        public Room? Room => field ??= Room.Get(Position);
 
         /// <summary>
         /// Gets or sets the generator's state.
@@ -245,9 +245,6 @@ namespace Exiled.API.Features
         /// <returns>A <see cref="Generator"/> or <see langword="null"/> if not found.</returns>
         public static Generator Get(Scp079Generator scp079Generator)
         {
-            if (scp079Generator == null)
-                return null;
-
             if (Scp079GeneratorToGenerator.TryGetValue(scp079Generator, out Generator generator))
                 return generator;
 
@@ -268,18 +265,6 @@ namespace Exiled.API.Features
         /// <param name="predicate">The condition to satisfy.</param>
         /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Generator"/> which contains elements that satisfy the condition.</returns>
         public static IEnumerable<Generator> Get(Func<Generator, bool> predicate) => List.Where(predicate);
-
-        /// <summary>
-        /// Try-get a <see cref="Generator"/> belonging to the <see cref="Scp079Generator"/>, if any.
-        /// </summary>
-        /// <param name="scp079Generator">The <see cref="Scp079Generator"/> instance.</param>
-        /// <param name="generator">A <see cref="Generator"/> or <see langword="null"/> if not found.</param>
-        /// <returns>Whether a generator was found.</returns>
-        public static bool TryGet(Scp079Generator scp079Generator, out Generator generator)
-        {
-            generator = Get(scp079Generator);
-            return generator is not null;
-        }
 
         /// <summary>
         /// Try-get a <see cref="IEnumerable{T}"/> of <see cref="Generator"/> given the specified <see cref="GeneratorState"/>.

@@ -53,9 +53,9 @@ namespace Exiled.Events.EventArgs.Player
             Player = player;
             Amount = damage;
             Distance = distance;
-            ShootingTarget = AdminToy.Get<ShootingTargetToy>(shootingTarget);
-            Item = player?.CurrentItem;
-            DamageHandler = damageHandler as AttackerDamageHandler;
+            ShootingTarget = AdminToy.Get<ShootingTargetToy>(shootingTarget)!;
+            Item = player.CurrentItem;
+            DamageHandler = (damageHandler as AttackerDamageHandler)!;
             HitLocation = hitLocation;
             IsAllowed = isAllowed;
         }
@@ -93,7 +93,7 @@ namespace Exiled.Events.EventArgs.Player
         /// <summary>
         /// Gets the item which is being used to deal the damage.
         /// </summary>
-        public Item Item { get; }
+        public Item? Item { get; }
 
         /// <summary>
         /// Gets the player who's damaging the shooting target.

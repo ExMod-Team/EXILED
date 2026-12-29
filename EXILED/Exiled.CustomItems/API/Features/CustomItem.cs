@@ -198,12 +198,7 @@ namespace Exiled.CustomItems.API.Features
         /// <returns>Returns a value indicating whether the <see cref="Player"/> has a <see cref="CustomItem"/> in their hand.</returns>
         public static bool TryGet(Player player, out CustomItem? customItem)
         {
-            customItem = null;
-            if (player is null)
-                return false;
-
-            customItem = Registered?.FirstOrDefault(tempCustomItem => tempCustomItem.Check(player.CurrentItem));
-
+            customItem = Registered.FirstOrDefault(tempCustomItem => tempCustomItem.Check(player.CurrentItem));
             return customItem is not null;
         }
 
@@ -212,15 +207,10 @@ namespace Exiled.CustomItems.API.Features
         /// </summary>
         /// <param name="player">The <see cref="Player"/> to check.</param>
         /// <param name="customItems">The player's <see cref="IEnumerable{T}"/> of <see cref="CustomItem"/>.</param>
-        /// <returns>Returns a value indicating whether the <see cref="Player"/> has a <see cref="CustomItem"/> in their hand.</returns>
+        /// <returns>Returns a value indicating whether the <see cref="Player"/> has a <see cref="CustomItem"/>.</returns>
         public static bool TryGet(Player player, out IEnumerable<CustomItem>? customItems)
         {
-            customItems = Enumerable.Empty<CustomItem>();
-            if (player is null)
-                return false;
-
             customItems = Registered.Where(tempCustomItem => player.Items.Any(tempCustomItem.Check));
-
             return customItems.Any();
         }
 
@@ -232,7 +222,7 @@ namespace Exiled.CustomItems.API.Features
         /// <returns>True if the item is a custom item.</returns>
         public static bool TryGet(Item item, out CustomItem? customItem)
         {
-            customItem = item == null ? null : Registered?.FirstOrDefault(tempCustomItem => tempCustomItem.TrackedSerials.Contains(item.Serial));
+            customItem = Registered.FirstOrDefault(tempCustomItem => tempCustomItem.TrackedSerials.Contains(item.Serial));
 
             return customItem is not null;
         }
@@ -245,7 +235,7 @@ namespace Exiled.CustomItems.API.Features
         /// <returns>True if the pickup is a custom item.</returns>
         public static bool TryGet(Pickup pickup, out CustomItem? customItem)
         {
-            customItem = pickup == null ? null : Registered?.FirstOrDefault(tempCustomItem => tempCustomItem.TrackedSerials.Contains(pickup.Serial));
+            customItem = Registered.FirstOrDefault(tempCustomItem => tempCustomItem.TrackedSerials.Contains(pickup.Serial));
 
             return customItem is not null;
         }
@@ -556,7 +546,7 @@ namespace Exiled.CustomItems.API.Features
         /// <returns>The <see cref="Pickup"/> of the spawned <see cref="CustomItem"/>.</returns>
         public virtual Pickup? Spawn(Vector3 position, Item item, Player? previousOwner = null)
         {
-            Pickup? pickup = item.CreatePickup(position);
+            Pickup pickup = item.CreatePickup(position);
 
             pickup.Scale = Scale;
             pickup.Weight = Weight;
@@ -593,6 +583,9 @@ namespace Exiled.CustomItems.API.Features
                     {
                         lockerSpawnPoint.GetSpawningInfo(out _, out Chamber? chamber, out Vector3 position);
                         pickup = Spawn(position);
+                        if (pickup is null)
+                            continue;
+
                         chamber?.AddItem(pickup);
                     }
                     catch (Exception e)

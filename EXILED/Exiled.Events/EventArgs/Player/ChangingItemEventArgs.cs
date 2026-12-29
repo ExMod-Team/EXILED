@@ -39,7 +39,7 @@ namespace Exiled.Events.EventArgs.Player
         /// <summary>
         /// Gets or sets the new item.
         /// </summary>
-        public Item Item
+        public Item? Item
         {
             get;
             set

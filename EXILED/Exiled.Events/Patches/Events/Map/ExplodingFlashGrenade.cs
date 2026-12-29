@@ -72,7 +72,7 @@ namespace Exiled.Events.Patches.Events.Map
                 if ((instance.transform.position - player.Position).sqrMagnitude > distance)
                     continue;
 
-                if (!ExiledEvents.Instance.Config.CanFlashbangsAffectThrower && instance.PreviousOwner.CompareLife(player.ReferenceHub))
+                if (!(ExiledEvents.Instance?.Config.CanFlashbangsAffectThrower ?? true) && instance.PreviousOwner.CompareLife(player.ReferenceHub))
                     continue;
 
                 // LifeIdentifier check is needed to fix NW Bug https://git.scpslgame.com/northwood-qa/scpsl-bug-reporting/-/issues/2811

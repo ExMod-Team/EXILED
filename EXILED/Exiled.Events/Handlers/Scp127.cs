@@ -47,7 +47,7 @@ namespace Exiled.Events.Handlers
             if (!Talking.Patched)
                 return;
 
-            TalkingEventArgs eventArgs = new(API.Features.Items.Item.Get<API.Features.Items.Scp127>(ev.Scp127Item.Base), ev.VoiceLine, ev.Priority, ev.IsAllowed);
+            TalkingEventArgs eventArgs = new(API.Features.Items.Item.Get<API.Features.Items.Scp127>(ev.Scp127Item.Base)!, ev.VoiceLine, ev.Priority, ev.IsAllowed);
             Talking.InvokeSafely(eventArgs);
 
             ev.Priority = eventArgs.Priority;
@@ -60,7 +60,7 @@ namespace Exiled.Events.Handlers
         /// </summary>
         /// <param name="ev">The <see cref="Scp127TalkedEventArgs"/> instance.</param>
         public static void OnTalked(Scp127TalkedEventArgs ev)
-            => Talked.InvokeSafely(new(API.Features.Items.Item.Get<API.Features.Items.Scp127>(ev.Scp127Item.Base), ev.VoiceLine, ev.Priority));
+            => Talked.InvokeSafely(new(API.Features.Items.Item.Get<API.Features.Items.Scp127>(ev.Scp127Item.Base)!, ev.VoiceLine, ev.Priority));
 
         /// <summary>
         /// Called before SCP-127 gains experience.
@@ -71,7 +71,7 @@ namespace Exiled.Events.Handlers
             if (!GainingExperience.Patched)
                 return;
 
-            GainingExperienceEventArgs eventArgs = new(API.Features.Items.Item.Get<API.Features.Items.Scp127>(ev.Scp127Item.Base), ev.ExperienceGain, ev.IsAllowed);
+            GainingExperienceEventArgs eventArgs = new(API.Features.Items.Item.Get<API.Features.Items.Scp127>(ev.Scp127Item.Base)!, ev.ExperienceGain, ev.IsAllowed);
             GainingExperience.InvokeSafely(eventArgs);
 
             ev.ExperienceGain = eventArgs.Experience;
@@ -83,6 +83,6 @@ namespace Exiled.Events.Handlers
         /// </summary>
         /// <param name="ev">The <see cref="Scp127GainExperienceEventArgs"/> instance.</param>
         public static void OnGainedExperience(Scp127GainExperienceEventArgs ev) =>
-            GainedExperience.InvokeSafely(new(API.Features.Items.Item.Get<API.Features.Items.Scp127>(ev.Scp127Item.Base), ev.ExperienceGain));
+            GainedExperience.InvokeSafely(new(API.Features.Items.Item.Get<API.Features.Items.Scp127>(ev.Scp127Item.Base)!, ev.ExperienceGain));
     }
 }

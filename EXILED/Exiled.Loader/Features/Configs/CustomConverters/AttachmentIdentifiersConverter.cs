@@ -30,14 +30,17 @@ namespace Exiled.Loader.Features.Configs.CustomConverters
         /// <inheritdoc cref="IYamlTypeConverter" />
         public object ReadYaml(IParser parser, Type type)
         {
+            // I think yaml dot net is acoustic? idk
+#pragma warning disable CS8600
             if (!parser.TryConsume(out Scalar scalar) || !AttachmentIdentifier.TryParse(scalar.Value, out AttachmentName name))
+#pragma warning restore CS8600
                 throw new InvalidDataException($"Invalid AttachmentNameTranslation value: {scalar?.Value}.");
 
             return Enum.Parse(type, name.ToString());
         }
 
         /// <inheritdoc cref="IYamlTypeConverter" />
-        public void WriteYaml(IEmitter emitter, object value, Type type)
+        public void WriteYaml(IEmitter emitter, object? value, Type type)
         {
             AttachmentName name = default;
 

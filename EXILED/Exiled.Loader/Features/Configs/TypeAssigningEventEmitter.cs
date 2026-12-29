@@ -29,7 +29,7 @@ namespace Exiled.Loader.Features.Configs
         /// <inheritdoc/>
         public override void Emit(ScalarEventInfo eventInfo, IEmitter emitter)
         {
-            if (eventInfo.Source.StaticType != typeof(object) && Type.GetTypeCode(eventInfo.Source.StaticType) == TypeCode.String && !UnderscoredNamingConvention.Instance.Properties.Contains(eventInfo.Source.Value))
+            if (eventInfo.Source.StaticType != typeof(object) && Type.GetTypeCode(eventInfo.Source.StaticType) == TypeCode.String && eventInfo.Source.Value is not null && !UnderscoredNamingConvention.Instance.Properties.Contains(eventInfo.Source.Value))
                 eventInfo.Style = eventInfo.Source.Value == null || eventInfo.Source.Value.ToString().IndexOfAny(multiline) is -1 ? ScalarStyle.SingleQuoted : ScalarStyle.Literal;
 
             base.Emit(eventInfo, emitter);

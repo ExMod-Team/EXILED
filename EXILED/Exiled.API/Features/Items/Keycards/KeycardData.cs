@@ -22,7 +22,7 @@ namespace Exiled.API.Features.Items.Keycards
         /// <summary>
         /// Gets or sets the item name of this <see cref="KeycardData"/>.
         /// </summary>
-        public string ItemName { get; set; }
+        public string ItemName { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets the color of this <see cref="KeycardData"/>.

@@ -120,7 +120,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets the phone's <see cref="Room"/>.
         /// </summary>
-        public Room Room => field ??= Room.Get(Base.Position);
+        public Room? Room => field ??= Room.Get(Base.Position);
 
         /// <summary>
         /// Gets the phone's <see cref="PhoneType"/>.

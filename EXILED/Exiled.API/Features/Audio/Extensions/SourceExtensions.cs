@@ -30,12 +30,6 @@ namespace Exiled.API.Features.Audio.Extensions
         /// <returns><c>true</c> if the playback started successfully; otherwise, <c>false</c>.</returns>
         public static bool PlayFromPlayer(this Speaker speaker, Player player, bool blockOriginalVoice = false, bool clearQueue = true)
         {
-            if (player == null)
-            {
-                Log.Error("[Speaker] Source player cannot be null when streaming live microphone!");
-                return false;
-            }
-
             PlayerVoiceSource source;
             try
             {
@@ -61,7 +55,7 @@ namespace Exiled.API.Features.Audio.Extensions
         /// <param name="rate"> Speech rate from -10 (slowest) to 10 (fastest). Defaults to 0 (normal speed).</param>
         /// <param name="clearQueue">If <c>true</c>, clears the upcoming tracks in the playlist before starting playback.</param>
         /// <returns><c>true</c> if the TTS playback started successfully; otherwise, <c>false</c>.</returns>
-        public static bool PlayTts(this Speaker speaker, string text, IEnumerable<string> apiKeys, string language = "en-us", string voice = null, int rate = 0, bool clearQueue = true)
+        public static bool PlayTts(this Speaker speaker, string text, IEnumerable<string> apiKeys, string language = "en-us", string? voice = null, int rate = 0, bool clearQueue = true)
         {
             VoiceRssTtsSource ttsSource;
             try
@@ -86,7 +80,7 @@ namespace Exiled.API.Features.Audio.Extensions
         /// <returns><c>true</c> if at least one source was successfully mixed; otherwise, <c>false</c>.</returns>
         public static bool PlayMixed(this Speaker speaker, IEnumerable<IPcmSource> sources, bool clearQueue = true)
         {
-            if (sources == null || !sources.Any())
+            if (!sources.Any())
             {
                 Log.Error("[Speaker] No sources provided for PlayMixed!");
                 return false;
@@ -117,16 +111,10 @@ namespace Exiled.API.Features.Audio.Extensions
         /// <returns><c>true</c> if the source was successfully mixed or started; otherwise, <c>false</c>.</returns>
         public static bool AddMixed(this Speaker speaker, IPcmSource extraSource)
         {
-            if (extraSource == null)
-            {
-                Log.Error("[Speaker] Provided extra IPcmSource for mixing is null!");
-                return false;
-            }
-
             if (extraSource is ILiveSource)
                 speaker.Pitch = 1.0f;
 
-            IPcmSource currentSource = speaker.CurrentSource;
+            IPcmSource? currentSource = speaker.CurrentSource;
 
             if ((!speaker.IsPlaying && !speaker.IsPaused) || currentSource == null || currentSource.Ended)
                 return speaker.Play(extraSource, false);

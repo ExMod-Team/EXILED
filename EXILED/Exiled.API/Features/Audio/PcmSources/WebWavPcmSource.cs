@@ -25,7 +25,7 @@ namespace Exiled.API.Features.Audio.PcmSources
     /// </summary>
     public sealed class WebWavPcmSource : IPcmSource, IAsyncPcmSource
     {
-        private IPcmSource internalSource;
+        private IPcmSource? internalSource;
         private CancellationTokenSource cts;
         private CoroutineHandle downloadRoutine;
 
@@ -104,7 +104,7 @@ namespace Exiled.API.Features.Audio.PcmSources
             if (downloadRoutine.IsRunning)
                 downloadRoutine.IsRunning = false;
 
-            CancellationTokenSource localCts = Interlocked.Exchange(ref cts, null);
+            CancellationTokenSource? localCts = Interlocked.Exchange(ref cts!, null);
             if (localCts != null)
             {
                 localCts.Cancel();
@@ -118,7 +118,7 @@ namespace Exiled.API.Features.Audio.PcmSources
         private IEnumerator<float> Download(string url)
         {
             CancellationToken token = cts.Token;
-            byte[] rawBytes = null;
+            byte[]? rawBytes;
 
             UnityWebRequest request;
             try

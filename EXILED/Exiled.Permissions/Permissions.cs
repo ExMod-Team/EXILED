@@ -16,7 +16,7 @@ namespace Exiled.Permissions
     /// </summary>
     public sealed class Permissions : Plugin<Config>
     {
-        private static Permissions instance;
+        private static Permissions instance = null!;
 
         /// <summary>
         /// Gets the permissions instance.

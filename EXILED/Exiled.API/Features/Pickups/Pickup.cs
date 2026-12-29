@@ -8,7 +8,6 @@
 namespace Exiled.API.Features.Pickups
 {
     using System.Collections.Generic;
-    using System.Diagnostics.CodeAnalysis;
     using System.Linq;
 
     using Exiled.API.Extensions;
@@ -135,7 +134,7 @@ namespace Exiled.API.Features.Pickups
         /// <summary>
         /// Gets the current <see cref="Room"/> the Pickup is in.
         /// </summary>
-        public Room Room => Room.Get(Position);
+        public Room? Room => Room.Get(Position);
 
         /// <summary>
         /// Gets the pickup's PhysicsModule.
@@ -282,7 +281,7 @@ namespace Exiled.API.Features.Pickups
         /// </summary>
         public RelativePosition RelativePosition
         {
-            get => new(Room.Transform.TransformPoint(Position));
+            get => new(Position);
             set => Position = value.Position;
         }
 
@@ -306,12 +305,8 @@ namespace Exiled.API.Features.Pickups
         /// </summary>
         /// <param name="pickupBase">The <see cref="ItemPickupBase"/> to convert into a <see cref="Pickup"/>.</param>
         /// <returns>The <see cref="Pickup"/> wrapper for the given <see cref="ItemPickupBase"/>.</returns>
-        [return: NotNullIfNotNull(nameof(pickupBase))]
-        public static Pickup? Get(ItemPickupBase? pickupBase)
+        public static Pickup Get(ItemPickupBase pickupBase)
         {
-            if (pickupBase == null)
-                return null;
-
             if (BaseToPickup.TryGetValue(pickupBase, out Pickup pickup))
                 return pickup;
 
@@ -681,13 +676,7 @@ namespace Exiled.API.Features.Pickups
         /// Helper method for saving data between items and pickups.
         /// </summary>
         /// <param name="item"> <see cref="Items.Item"/>-related data to give to the <see cref="Pickup"/>.</param>
-        internal virtual void ReadItemInfo(Items.Item item)
-        {
-            if (item is not null)
-            {
-                Scale = item.Scale;
-            }
-        }
+        internal virtual void ReadItemInfo(Items.Item item) => Scale = item.Scale;
 
         /// <summary>
         /// initialize item properties.

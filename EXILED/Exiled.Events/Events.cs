@@ -26,7 +26,7 @@ namespace Exiled.Events
         /// <summary>
         /// Gets the plugin instance.
         /// </summary>
-        public static Events Instance { get; private set; }
+        public static Events? Instance { get; private set; }
 
         /// <inheritdoc/>
         public override PluginPriority Priority { get; } = PluginPriority.First;
@@ -34,7 +34,7 @@ namespace Exiled.Events
         /// <summary>
         /// Gets the <see cref="Features.Patcher"/> used to employ all patches.
         /// </summary>
-        public Patcher Patcher { get; private set; }
+        public Patcher Patcher { get; private set; } = null!;
 
         /// <inheritdoc/>
         public override void OnEnabled()
@@ -103,7 +103,7 @@ namespace Exiled.Events
         {
             Log.Debug("Unpatching events...");
             Patcher.UnpatchAll();
-            Patcher = null;
+            Patcher = null!;
             Log.Debug("All events have been unpatched complete. Goodbye!");
         }
     }

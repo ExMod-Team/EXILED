@@ -20,6 +20,7 @@ namespace Exiled.Events.EventArgs.Player
     /// <summary>
     /// Contains all information before damage is dealt to a <see cref="BreakableGlass" />.
     /// </summary>
+    // TODO: the hell is the damage handler system (I HAVE to specify a player as a target???)
     public class DamagingWindowEventArgs : IPlayerEvent, IDeniableEvent
     {
         /// <summary>
@@ -35,7 +36,7 @@ namespace Exiled.Events.EventArgs.Player
         public DamagingWindowEventArgs(BreakableGlass window, float damage, DamageHandlerBase handler)
         {
             Window = Window.Get(window);
-            Handler = new DamageHandler(handler is AttackerDamageHandler attackerDamageHandler ? Player.Get(attackerDamageHandler.Attacker.Hub) : null, handler)
+            Handler = new DamageHandler(handler is AttackerDamageHandler attackerDamageHandler ? Player.Get(attackerDamageHandler.Attacker.Hub) : Server.Host, handler)
             {
                 Damage = damage,
             };
@@ -45,7 +46,8 @@ namespace Exiled.Events.EventArgs.Player
         /// <summary>
         /// Gets the <see cref="Window" /> object that is damaged.
         /// </summary>
-        public Window Window { get; }
+        /// <remarks>Can be null if the window was spawned by a plugin.</remarks>
+        public Window? Window { get; }
 
         /// <summary>
         /// Gets or sets the damage handler for this event.
@@ -60,6 +62,6 @@ namespace Exiled.Events.EventArgs.Player
         /// <summary>
         /// Gets the <see cref="API.Features.Player" /> causing the damage.
         /// </summary>
-        public Player Player { get; }
+        public Player? Player { get; }
     }
 }

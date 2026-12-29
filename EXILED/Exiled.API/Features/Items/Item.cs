@@ -86,7 +86,7 @@ namespace Exiled.API.Features.Items
         /// </summary>
         /// <param name="type">The <see cref="ItemType"/> of the item to create.</param>
         /// <param name="player">The owner of the item. Leave <see langword="null"/> for no owner.</param>
-        internal Item(ItemType type, Player player = null)
+        internal Item(ItemType type, Player? player = null)
             : this((player ?? Server.Host).Inventory.CreateItemInstance(new(type, 0), false))
         {
         }
@@ -198,7 +198,7 @@ namespace Exiled.API.Features.Items
         /// <summary>
         /// Gets the <see cref="Player"/> who owns the item.
         /// </summary>
-        public Player Owner => Player.Get(Base.Owner) ?? Server.Host;
+        public Player Owner => !Base.Owner ? Server.Host : Player.Get(Base.Owner);
 
         /// <summary>
         /// Gets the emulator for dummy actions if this item inherits <see cref="AutosyncItem"/>.
@@ -227,9 +227,6 @@ namespace Exiled.API.Features.Items
         /// <returns>The item wrapper for the given <see cref="ItemBase"/>.</returns>
         public static Item Get(ItemBase itemBase)
         {
-            if (itemBase == null)
-                return null;
-
             if (BaseToItem.TryGetValue(itemBase, out Item item))
                 return item;
 
@@ -288,7 +285,7 @@ namespace Exiled.API.Features.Items
         /// <param name="itemBase">The <see cref="ItemBase"/> to convert into an item.</param>
         /// <typeparam name="T">The specified <see cref="Item"/> type.</typeparam>
         /// <returns>The item wrapper for the given <see cref="ItemBase"/>.</returns>
-        public static T Get<T>(ItemBase itemBase)
+        public static T? Get<T>(ItemBase itemBase)
             where T : Item => Get(itemBase) as T;
 
         /// <summary>
@@ -304,7 +301,7 @@ namespace Exiled.API.Features.Items
         /// <param name="serial">The Item serial.</param>
         /// <typeparam name="T">The specified <see cref="Item"/> type.</typeparam>
         /// <returns>Returns the Item found or <see langword="null"/> if not found.</returns>
-        public static T Get<T>(ushort serial)
+        public static T? Get<T>(ushort serial)
             where T : Item => Get(serial) as T;
 
         /// <summary>
@@ -338,7 +335,7 @@ namespace Exiled.API.Features.Items
         /// <param name="type">The <see cref="ItemType"/> of the item to create.</param>
         /// <param name="owner">The <see cref="Player"/> who owns the item by default.</param>
         /// <returns>The <see cref="Item"/> created. This can be cast as a subclass.</returns>
-        public static Item Create(ItemType type, Player owner = null) => type.GetTemplate() switch
+        public static Item Create(ItemType type, Player? owner = null) => type.GetTemplate() switch
         {
             InventorySystem.Items.Firearms.Firearm => type switch
             {
@@ -418,7 +415,7 @@ namespace Exiled.API.Features.Items
         /// <param name="owner">The <see cref="Player"/> who owns the item by default.</param>
         /// <typeparam name="T">The specified <see cref="Item"/> type.</typeparam>
         /// <returns>The <see cref="Item"/> created. This can be cast as a subclass.</returns>
-        public static T Create<T>(ItemType type, Player owner = null)
+        public static T? Create<T>(ItemType type, Player? owner = null)
             where T : Item => Create(type, owner) as T;
 
         /// <summary>
@@ -484,13 +481,7 @@ namespace Exiled.API.Features.Items
         /// </summary>
         /// <param name="oldOwner">Old <see cref="Item"/> owner.</param>
         /// <param name="newOwner">New <see cref="Item"/> owner.</param>
-        public void ChangeItemOwner(Player oldOwner, Player newOwner)
-        {
-            if (oldOwner != null && newOwner != null)
-            {
-                ChangeOwner(oldOwner, newOwner);
-            }
-        }
+        public void ChangeItemOwner(Player oldOwner, Player newOwner) => ChangeOwner(oldOwner, newOwner);
 
         /// <summary>
         /// Change the owner of the <see cref="Item"/>.
@@ -517,13 +508,7 @@ namespace Exiled.API.Features.Items
         /// <see cref="ItemBase.OnAdded(ItemPickupBase)"/>.
         /// </remarks>
         /// <see cref="ReadPickupInfoAfter"/>
-        internal virtual void ReadPickupInfoBefore(Pickup pickup)
-        {
-            if (pickup is not null)
-            {
-                Scale = pickup.GameObject.GetWorldScale();
-            }
-        }
+        internal virtual void ReadPickupInfoBefore(Pickup pickup) => Scale = pickup.GameObject.GetWorldScale();
 
         /// <summary>
         /// Helper method for saving data between items and pickups.

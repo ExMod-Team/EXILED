@@ -17,6 +17,6 @@ namespace Exiled.Events.EventArgs.Interfaces
         /// <summary>
         /// Gets the <see cref="TeslaGate" /> triggering the event.
         /// </summary>
-        public TeslaGate Tesla { get; }
+        public TeslaGate? Tesla { get; }
     }
 }

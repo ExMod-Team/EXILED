@@ -128,7 +128,7 @@ namespace Exiled.CreditTags.Features
         {
             try
             {
-                TagItem[] items = TagItem.FromYaml(data);
+                TagItem[]? items = TagItem.FromYaml(data);
 
                 if (items is null || items.Length == 0)
                 {
@@ -138,6 +138,12 @@ namespace Exiled.CreditTags.Features
 
                 foreach (TagItem item in items)
                 {
+                    if (string.IsNullOrWhiteSpace(item.Id))
+                    {
+                        Log.Error($"Invalid CreditTag ID: {item.Id}");
+                        continue;
+                    }
+
                     Log.Debug($"Processing item: {item.Id} - {item.Type}");
                     RankCache[item.Id] = (RankType)item.Type;
                 }

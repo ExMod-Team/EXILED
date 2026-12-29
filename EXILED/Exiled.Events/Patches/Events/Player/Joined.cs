@@ -31,7 +31,7 @@ namespace Exiled.Events.Patches.Events.Player
 #if DEBUG
                 Log.Debug("Creating new player object");
 #endif
-                player = new Player(hub);
+                player = Player.Get(hub);
 #if DEBUG
                 Log.Debug($"Object exists {player is not null}");
                 Log.Debug($"Creating player object for {hub.nicknameSync.Network_displayName}");
@@ -44,7 +44,7 @@ namespace Exiled.Events.Patches.Events.Player
             catch (Exception exception)
             {
                 Log.Error($"{nameof(CallEvent)}: {exception}\n{exception.StackTrace}");
-                player = null;
+                player = null!;
             }
         }
 

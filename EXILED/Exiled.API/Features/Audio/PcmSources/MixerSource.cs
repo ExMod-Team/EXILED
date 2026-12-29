@@ -37,7 +37,7 @@ namespace Exiled.API.Features.Audio.PcmSources
         /// <param name="initialSources">An array of <see cref="IPcmSource"/> instances to mix.</param>
         public MixerSource(IEnumerable<IPcmSource> initialSources)
         {
-            sources = initialSources?.Where(source => source != null).ToArray() ?? Array.Empty<IPcmSource>();
+            sources = initialSources.Where(source => source != null).ToArray();
             TrackInfo = new TrackData { Path = "Audio Mixer", Duration = 0 };
         }
 
@@ -164,7 +164,7 @@ namespace Exiled.API.Features.Audio.PcmSources
             lock (sourcesLock)
             {
                 foreach (IPcmSource pcmSource in sources)
-                    pcmSource?.Dispose();
+                    pcmSource.Dispose();
 
                 sources = Array.Empty<IPcmSource>();
             }
@@ -176,9 +176,6 @@ namespace Exiled.API.Features.Audio.PcmSources
         /// <param name="source">The audio source to add.</param>
         public void AddSource(IPcmSource source)
         {
-            if (source == null)
-                return;
-
             lock (sourcesLock)
             {
                 List<IPcmSource> newList = ListPool<IPcmSource>.Pool.Get(sources);
@@ -195,9 +192,6 @@ namespace Exiled.API.Features.Audio.PcmSources
         /// <param name="dispose">If <c>true</c>, automatically calls Dispose on the removed source.</param>
         public void RemoveSource(IPcmSource source, bool dispose = true)
         {
-            if (source == null)
-                return;
-
             lock (sourcesLock)
             {
                 List<IPcmSource> newList = ListPool<IPcmSource>.Pool.Get(sources);

@@ -37,9 +37,9 @@ namespace Exiled.Events.EventArgs.Scp939
         public UpdatedCloudStateEventArgs(ReferenceHub hub, Scp939AmnesticCloudInstance.CloudState cloudState, Scp939AmnesticCloudInstance cloud)
         {
             Player = Player.Get(hub);
-            AmnesticCloud = Hazard.Get<AmnesticCloudHazard>(cloud);
+            AmnesticCloud = Hazard.Get<AmnesticCloudHazard>(cloud)!;
             NewState = cloudState;
-            Scp939 = Player.Role as Scp939Role;
+            Scp939 = (Player.Role as Scp939Role)!;
         }
 
         /// <inheritdoc/>

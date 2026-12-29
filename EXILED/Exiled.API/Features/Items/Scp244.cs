@@ -42,7 +42,7 @@ namespace Exiled.API.Features.Items
         /// </summary>
         /// <param name="scp244Type">The type of SCP-244, either <see cref="ItemType.SCP244a"/> or <see cref="ItemType.SCP244b"/>.</param>
         /// <param name="player">The owner of the SCP-244 item. Leave <see langword="null"/> for no owner.</param>
-        internal Scp244(ItemType scp244Type, Player player = null)
+        internal Scp244(ItemType scp244Type, Player? player = null)
             : this((Scp244Item)(player ?? Server.Host).Inventory.CreateItemInstance(new(scp244Type, 0), false))
         {
         }

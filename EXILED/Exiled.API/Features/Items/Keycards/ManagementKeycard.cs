@@ -35,7 +35,7 @@ namespace Exiled.API.Features.Items.Keycards
         /// </summary>
         /// <param name="type">The <see cref="ItemType"/> of the item to create.</param>
         /// <param name="player">The owner of the Keycard item. Leave <see langword="null"/> for no owner.</param>
-        internal ManagementKeycard(ItemType type, Player player = null)
+        internal ManagementKeycard(ItemType type, Player? player = null)
             : base(type, player)
         {
         }
@@ -76,7 +76,7 @@ namespace Exiled.API.Features.Items.Keycards
         /// <returns>The new <see cref="ManagementKeycard"/>.</returns>
         public static ManagementKeycard Create(KeycardLevels keycardLevels, Color permissionsColor, string itemName, Color color, string label, Color labelColor)
         {
-            ManagementKeycard keycard = Create<ManagementKeycard>(ItemType.KeycardCustomManagement);
+            ManagementKeycard keycard = Create<ManagementKeycard>(ItemType.KeycardCustomManagement)!;
             keycard.KeycardLevels = keycardLevels;
             keycard.PermissionsColor = permissionsColor;
             keycard.ItemName = itemName;

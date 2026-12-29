@@ -35,7 +35,7 @@ namespace Exiled.API.Features.Items.Keycards
         /// </summary>
         /// <param name="type">The <see cref="ItemType"/> of the item to create.</param>
         /// <param name="player">The owner of the Keycard item. Leave <see langword="null"/> for no owner.</param>
-        internal MetalKeycard(ItemType type, Player player = null)
+        internal MetalKeycard(ItemType type, Player? player = null)
             : base(type, player)
         {
         }
@@ -113,7 +113,7 @@ namespace Exiled.API.Features.Items.Keycards
         /// <returns>The new <see cref="MetalKeycard"/>.</returns>
         public static MetalKeycard Create(KeycardLevels keycardLevels, Color permissionsColor, string itemName, Color color, string nameTag, string label, Color labelColor, byte wear, string serialNumber)
         {
-            MetalKeycard keycard = Create<MetalKeycard>(ItemType.KeycardCustomMetalCase);
+            MetalKeycard keycard = Create<MetalKeycard>(ItemType.KeycardCustomMetalCase)!;
             keycard.KeycardLevels = keycardLevels;
             keycard.PermissionsColor = permissionsColor;
             keycard.ItemName = itemName;

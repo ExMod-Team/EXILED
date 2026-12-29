@@ -8,6 +8,7 @@
 namespace Exiled.API.Features.Core
 {
     using System;
+    using System.Diagnostics.CodeAnalysis;
     using System.Globalization;
     using System.Linq;
     using System.Text.RegularExpressions;
@@ -44,10 +45,10 @@ namespace Exiled.API.Features.Core
         /// will be separated into:
         /// <code>{ "one", "two three", "four" }</code>
         /// </remarks>
-        public static CommandArgs Parse(ArraySegment<string> arguments, bool useRegex = false, CultureInfo cultureInfo = null)
+        public static CommandArgs Parse(ArraySegment<string> arguments, bool useRegex = false, CultureInfo? cultureInfo = null)
         {
             if (!useRegex)
-                return new CommandArgs(arguments.Array, cultureInfo ?? CultureInfo.CurrentCulture);
+                return new CommandArgs(arguments.Array ?? throw new ArgumentException("arguments array cannot be null!"), cultureInfo ?? CultureInfo.CurrentCulture);
 
             string[] result = Regex.Matches(string.Join(" ", arguments), @"""([^""]*)""|(\S+)")
                 .Select(m => m.Groups[1].Success ? m.Groups[1].Value : m.Value)
@@ -75,14 +76,18 @@ namespace Exiled.API.Features.Core
         /// </summary>
         /// <param name="index">Index of an argument.</param>
         /// <returns>Returned value or <c>null</c>.</returns>
-        public Player GetPlayer(uint index) => Player.Get(GetString(index));
+        public Player? GetPlayer(uint index)
+        {
+            string? arg = GetString(index);
+            return arg is null ? null : Player.Get(arg);
+        }
 
         /// <summary>
         /// Gets a value as a <see cref="string"/> from specified position.
         /// </summary>
         /// <param name="index">Index of an argument.</param>
         /// <returns>Returned value or <c>null</c>.</returns>
-        public string GetString(uint index) => index >= args.Length ? null : args[index];
+        public string? GetString(uint index) => index >= args.Length ? null : args[index];
 
         /// <summary>
         /// Tries to get a value as an <see cref="int"/> from specified position.
@@ -106,7 +111,7 @@ namespace Exiled.API.Features.Core
         /// <param name="index">Index of an argument.</param>
         /// <param name="result">Returned value. May be <c>null</c>.</param>
         /// <returns><c>true</c> if succeeded. Otherwise, <c>false</c>.</returns>
-        public bool TryGetPlayer(uint index, out Player result) => (result = GetPlayer(index)) != null;
+        public bool TryGetPlayer(uint index, [NotNullWhen(true)] out Player? result) => (result = GetPlayer(index)) != null;
 
         /// <summary>
         /// Tries to get a value as an <see cref="string"/> from specified position.
@@ -114,7 +119,7 @@ namespace Exiled.API.Features.Core
         /// <param name="index">Index of an argument.</param>
         /// <param name="result">Returned value. May be <c>null</c>.</param>
         /// <returns><c>true</c> if succeeded. Otherwise, <c>false</c>.</returns>
-        public bool TryGetString(uint index, out string result) => (result = GetString(index)) != null;
+        public bool TryGetString(uint index, [NotNullWhen(true)] out string? result) => (result = GetString(index)) != null;
 
         /// <summary>
         /// Gets a value as a generic type.
@@ -122,10 +127,10 @@ namespace Exiled.API.Features.Core
         /// <param name="index">Index of a value.</param>
         /// <typeparam name="T">Type of object to be cast to.</typeparam>
         /// <returns>Casted value or <c>null</c>.</returns>
-        public T GetValue<T>(uint index)
+        public T? GetValue<T>(uint index)
         {
             if (index >= args.Length)
-                return default(T);
+                return default;
 
             try
             {
@@ -133,7 +138,7 @@ namespace Exiled.API.Features.Core
             }
             catch (InvalidCastException)
             {
-                return default(T);
+                return default;
             }
         }
 
@@ -144,9 +149,9 @@ namespace Exiled.API.Features.Core
         /// <param name="result">Casted value.</param>
         /// <typeparam name="T">Type of object to be cast to.</typeparam>
         /// <returns><c>true</c> if value of specific type was successfully retrieved. Otherwise, <c>false</c>.</returns>
-        public bool TryGetValue<T>(uint index, out T result)
+        public bool TryGetValue<T>(uint index, [NotNullWhen(true)] out T? result)
         {
-            result = default(T);
+            result = default;
 
             if (index >= args.Length)
                 return false;

@@ -38,7 +38,7 @@ namespace Exiled.API.Extensions
         /// <param name="type">The event type.</param>
         /// <param name="eventName">The event name.</param>
         /// <param name="param">The event arguments.</param>
-        public static void InvokeStaticEvent(this Type type, string eventName, object[] param)
+        public static void InvokeStaticEvent(this Type type, string eventName, object?[] param)
         {
             MulticastDelegate eventDelegate = (MulticastDelegate)type.GetField(eventName, AccessTools.all).GetValue(null);
             if (eventDelegate != null)

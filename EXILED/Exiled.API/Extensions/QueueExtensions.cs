@@ -28,9 +28,18 @@ namespace Exiled.API.Extensions
             List<T> toKeep = ListPool<T>.Pool.Get();
             for (int i = 0; i < queue.Count; i++)
             {
-                T item = queue.Dequeue();
-                if (!item.Equals(data))
+                T? item = queue.Dequeue();
+                if (item is null)
+                {
+                    if (data is not null)
+                    {
+                        toKeep.Add(item);
+                    }
+                }
+                else if (!item.Equals(data))
+                {
                     toKeep.Add(item);
+                }
             }
 
             foreach (T item2 in toKeep)

@@ -7,6 +7,8 @@
 
 namespace Exiled.API.Extensions
 {
+    using System;
+
     using Enums;
 
     using Features.Doors;
@@ -58,27 +60,21 @@ namespace Exiled.API.Extensions
             };
 
             if (doorType is not DoorType.UnknownDoor)
-                return Door.Get(doorType)?.Transform;
+                return Door.Get(doorType)?.Transform ?? throw new Exception($"No door for {doorType} found!");
 
             string doorName = location.GetDoorName();
 
-            if (string.IsNullOrEmpty(doorName))
-                return null;
-
-            return DoorNametagExtension.NamedDoors.TryGetValue(doorName, out DoorNametagExtension nametag) ? nametag.transform : null;
+            return DoorNametagExtension.NamedDoors.TryGetValue(doorName, out DoorNametagExtension nametag) ? nametag.transform : throw new InvalidOperationException($"Failed to find door named '{doorName}'! It is missing from NamedDoors!");
         }
 
         /// <summary>
         /// Tries to get the <see cref="Vector3"/> used for a specific <see cref="SpawnLocationType"/>.
         /// </summary>
         /// <param name="location">The <see cref="SpawnLocationType"/> to check.</param>
-        /// <returns>The <see cref="Vector3"/> used for that spawn location. Can be <see cref="Vector3.zero"/>.</returns>
+        /// <returns>The <see cref="Vector3"/> used for that spawn location. Can be <see langword="null"/>.</returns>
         public static Vector3 GetPosition(this SpawnLocationType location)
         {
             Transform transform = location.GetDoor();
-
-            if (transform is null)
-                return default;
 
             // Returns a value that is offset from the door's location.
             // The vector3.up * 1.5 is added to ensure they do not spawn inside the floor and get stuck.
@@ -118,7 +114,7 @@ namespace Exiled.API.Extensions
             SpawnLocationType.Inside939Cryo => "939_CRYO",
             SpawnLocationType.Inside079Armory => "079_ARMORY",
             SpawnLocationType.Inside127Lab => "HCZ_127_LAB",
-            _ => default,
+            _ => throw new ArgumentOutOfRangeException(nameof(spawnLocation), spawnLocation, null),
         };
     }
 }

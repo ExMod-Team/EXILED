@@ -30,7 +30,7 @@ namespace Exiled.Events.EventArgs.Player
         /// </param>
         public AimingDownSightEventArgs(FirearmBase firearm, bool adsIn)
         {
-            Firearm = Item.Get<Firearm>(firearm);
+            Firearm = Item.Get<Firearm>(firearm)!;
             Player = Firearm.Owner;
             AdsIn = adsIn;
         }

@@ -9,6 +9,8 @@ namespace Exiled.Example.Events
 {
     using System.Linq;
 
+    using API.Enums;
+
     using Exiled.API.Features;
     using Exiled.Events.EventArgs.Map;
 
@@ -20,13 +22,14 @@ namespace Exiled.Example.Events
         /// <inheritdoc cref="Exiled.Events.Handlers.Map.OnExplodingGrenade(ExplodingGrenadeEventArgs)"/>
         public void OnExplodingGrenade(ExplodingGrenadeEventArgs ev)
         {
-            Log.Info($"A grenade thrown by {ev.Player.Nickname} is exploding: {ev.Projectile.Type}\n[Targets]\n\n{string.Join("\n", ev.TargetsToAffect.Select(player => $"[{player.Nickname}]"))}");
+            Log.Info($"A grenade thrown by {ev.Player?.Nickname ?? "nobody"} is exploding: {ev.Projectile.Type}\n[Targets]\n\n{string.Join("\n", ev.TargetsToAffect.Select(player => $"[{player.Nickname}]"))}");
         }
 
         /// <inheritdoc cref="Exiled.Events.Handlers.Map.OnGeneratorActivating"/>
         public void OnGeneratorActivated(GeneratorActivatingEventArgs ev)
         {
-            Log.Info($"A generator has been activated in {ev.Generator.Room.Type}!");
+            // Room can be null if the generator was spawned by a plugin.
+            Log.Info($"A generator has been activated in {ev.Generator.Room?.Type ?? RoomType.Unknown}!");
         }
     }
 }

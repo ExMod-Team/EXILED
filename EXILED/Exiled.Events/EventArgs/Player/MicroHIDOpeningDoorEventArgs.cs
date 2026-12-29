@@ -28,7 +28,7 @@ namespace Exiled.Events.EventArgs.Player
         /// <param name="door"><inheritdoc cref="Door"/></param>
         public MicroHIDOpeningDoorEventArgs(MicroHIDItem item, DoorVariant door, bool isAllowed = true)
         {
-            MicroHID = Item.Get<MicroHid>(item);
+            MicroHID = Item.Get<MicroHid>(item)!;
             Player = MicroHID.Owner;
             IsAllowed = !isAllowed;
             Door = Door.Get(door);

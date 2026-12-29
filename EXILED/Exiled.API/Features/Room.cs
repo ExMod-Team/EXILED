@@ -144,7 +144,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets a reference to the <see cref="global::TeslaGate"/> in the room, or <see langword="null"/> if this room does not contain one.
         /// </summary>
-        public TeslaGate TeslaGate { get; internal set; }
+        public TeslaGate? TeslaGate { get; }
 
         /// <summary>
         /// Gets the metal gates in this room.
@@ -244,7 +244,7 @@ namespace Exiled.API.Features
         /// Gets a <see cref="Room"/> from a given <see cref="Identifier"/>.
         /// </summary>
         /// <param name="roomIdentifier">The <see cref="Identifier"/> to search with.</param>
-        /// <returns>The <see cref="Room"/> of the given identified, if any. Can be <see langword="null"/>.</returns>
+        /// <returns>The <see cref="Room"/> corresponding to the given identifier.</returns>
         public static Room Get(RoomIdentifier roomIdentifier) =>
             RoomIdentifierToRoom.TryGetValue(roomIdentifier, out Room room)
                 ? room
@@ -380,7 +380,7 @@ namespace Exiled.API.Features
         /// Returns the Room in a human-readable format.
         /// </summary>
         /// <returns>A string containing Room-related data.</returns>
-        public override string ToString() => $"{Type} ({Zone}) [{Doors?.Count}] *{Cameras?.Count}* |{TeslaGate != null}|";
+        public override string ToString() => $"{Type} ({Zone}) [{Doors.Count}] *{Cameras.Count}* |{TeslaGate != null}|";
 
         private static RoomType FindType(GameObject gameObject)
         {

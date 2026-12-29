@@ -98,9 +98,6 @@ namespace Exiled.API.Features
         /// <returns>The <see cref="Coffee"/> instance.</returns>
         public static Coffee Get(BaseCoffee baseCoffee)
         {
-            if (baseCoffee == null)
-                return null;
-
             if (BaseToWrapper.TryGetValue(baseCoffee, out Coffee coffee))
                 return coffee;
 
@@ -111,6 +108,6 @@ namespace Exiled.API.Features
         /// Interacts with <see cref="Coffee"/>.
         /// </summary>
         /// <param name="player">The player who interacts. If <see langword="null"/>, it will be chosen randomly.</param>
-        public void Interact(Player player = null) => Base.ServerInteract((player ?? Player.Get(x => x.IsHuman).Random()).ReferenceHub, byte.MaxValue);
+        public void Interact(Player? player = null) => Base.ServerInteract((player ?? Player.Get(x => x.IsHuman).Random()).ReferenceHub, byte.MaxValue);
     }
 }

@@ -7,6 +7,8 @@
 
 namespace Exiled.API.Features.Items.FirearmModules
 {
+    using System;
+
     using Exiled.API.Features.Items.FirearmModules.Barrel;
     using Exiled.API.Features.Items.FirearmModules.Primary;
 
@@ -56,9 +58,6 @@ namespace Exiled.API.Features.Items.FirearmModules
         /// <returns>The wrapper for the given <see cref="IAmmoContainerModule"/>.</returns>
         public static Magazine Get(IAmmoContainerModule module)
         {
-            if (module == null)
-                return null;
-
             return module switch
             {
                 AutomaticActionModule actomatic => new AutomaticBarrelMagazine(actomatic),
@@ -71,9 +70,9 @@ namespace Exiled.API.Features.Items.FirearmModules
                         Scp127MagazineModule scp127MagazineModule => new Scp127Magazine(scp127MagazineModule),
                         _ => new NormalMagazine(magazine),
                     },
-                    _ => null,
+                    _ => throw new NotImplementedException($"No Magazine implemented yet for {module}"),
                 },
-                _ => null,
+                _ => throw new NotImplementedException($"No Magazine implemented yet for {module}"),
             };
         }
 

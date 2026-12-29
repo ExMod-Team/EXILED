@@ -37,7 +37,7 @@ namespace Exiled.Events.EventArgs.Player
         /// <param name="response">
         /// <inheritdoc cref="Response" />
         /// </param>
-        public SendingValidCommandEventArgs(Player player, ICommand command, CommandType commandType, string query, string response)
+        public SendingValidCommandEventArgs(Player player, ICommand command, CommandType commandType, string query, string? response)
         {
             Player = player;
             Command = command;
@@ -54,7 +54,7 @@ namespace Exiled.Events.EventArgs.Player
         /// <summary>
         /// Gets or sets the response of the command. If this value is null, the response will stay unchanged.
         /// </summary>
-        public string Response { get; set; }
+        public string? Response { get; set; }
 
         /// <summary>
         /// Gets the player who is sending the command.

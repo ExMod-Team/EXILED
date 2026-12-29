@@ -37,7 +37,7 @@ namespace Exiled.Loader.Features.Configs
         public Type Type => baseDescriptor.Type;
 
         /// <inheritdoc cref="IPropertyDescriptor"/>
-        public Type TypeOverride
+        public Type? TypeOverride
         {
             get => baseDescriptor.TypeOverride;
             set => baseDescriptor.TypeOverride = value;
@@ -57,7 +57,7 @@ namespace Exiled.Loader.Features.Configs
         public bool CanWrite => baseDescriptor.CanWrite;
 
         /// <inheritdoc cref="IPropertyDescriptor"/>
-        public void Write(object target, object value)
+        public void Write(object target, object? value)
         {
             baseDescriptor.Write(target, value);
         }
@@ -69,7 +69,7 @@ namespace Exiled.Loader.Features.Configs
         /// <inheritdoc cref="IPropertyDescriptor"/>
         public IObjectDescriptor Read(object target)
         {
-            DescriptionAttribute description = baseDescriptor.GetCustomAttribute<DescriptionAttribute>();
+            DescriptionAttribute? description = baseDescriptor.GetCustomAttribute<DescriptionAttribute>();
             return description is not null
                 ? new CommentsObjectDescriptor(baseDescriptor.Read(target), description.Description)
                 : baseDescriptor.Read(target);

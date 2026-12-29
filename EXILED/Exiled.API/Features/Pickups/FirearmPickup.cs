@@ -78,7 +78,7 @@ namespace Exiled.API.Features.Pickups
                 if (!AttachmentPreview.TryGetOrAddInstance(Type, out Firearm baseFirearm))
                     return 0;
 
-                Items.Firearm firearm = Items.Item.Get<Items.Firearm>(baseFirearm);
+                Items.Firearm firearm = Items.Item.Get<Items.Firearm>(baseFirearm)!;
 
                 ushort oldSerial = firearm.Serial;
 
@@ -96,7 +96,7 @@ namespace Exiled.API.Features.Pickups
                 if (!AttachmentPreview.TryGetOrAddInstance(Type, out Firearm baseFirearm))
                     return;
 
-                Items.Firearm firearm = Items.Item.Get<Items.Firearm>(baseFirearm);
+                Items.Firearm firearm = Items.Item.Get<Items.Firearm>(baseFirearm)!;
 
                 ushort oldSerial = firearm.Serial;
 

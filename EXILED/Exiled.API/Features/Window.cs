@@ -40,7 +40,7 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="window">The base <see cref="BreakableGlass"/> for this door.</param>
         /// <param name="room">The <see cref="Room"/> for this window.</param>
-        internal Window(BreakableGlass window, Room room)
+        internal Window(BreakableGlass window, Room? room)
         {
             BreakableGlassToWindow.Add(window, this);
             Base = window;
@@ -48,8 +48,8 @@ namespace Exiled.API.Features
             Type = GetGlassType();
             initialHealth = window.Health;
 
-            if (Type is GlassType.Unknown)
-                Log.Warn($"[GLASSTYPE UNKNOWN] Room = ({Room}) BASE = [{Base}] HP = {{{Base?.Health}}}");
+            if (Room is not null && Type is GlassType.Unknown)
+                Log.Warn($"[GLASSTYPE UNKNOWN] Room = ({Room}) BASE = [{Base}] HP = {{{Base.Health}}}");
         }
 
         /// <summary>
@@ -75,17 +75,17 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets the <see cref="Features.Room"/> the window is in.
         /// </summary>
-        public Room Room { get; }
+        public Room? Room { get; internal set; }
 
         /// <summary>
         /// Gets the window's <see cref="GlassType"/>.
         /// </summary>
-        public GlassType Type { get; }
+        public GlassType Type { get; internal set; }
 
         /// <summary>
         /// Gets the window's <see cref="ZoneType"/>.
         /// </summary>
-        public ZoneType Zone => Room.Zone;
+        public ZoneType Zone => Room?.Zone ?? ZoneType.Unspecified;
 
         /// <summary>
         /// Gets or sets the window's position.
@@ -159,10 +159,22 @@ namespace Exiled.API.Features
         public static Window Get(BreakableGlass breakableWindow)
         {
             if (BreakableGlassToWindow.TryGetValue(breakableWindow, out Window window))
-                return window;
+            {
+                if (window.Room is not null)
+                    return window;
+                Room? check = Room.Get(window.Position);
 
-            Room room = Room.Get(breakableWindow.transform.position);
-            return room is null ? null : new Window(breakableWindow, room);
+                if (check is null)
+                    return window;
+
+                window.Room = check;
+                window.Type = window.GetGlassType();
+                check.WindowsValue.Add(window);
+
+                return window;
+            }
+
+            return new Window(breakableWindow, Room.Get(breakableWindow.transform.position));
         }
 
         /// <summary>
@@ -171,18 +183,6 @@ namespace Exiled.API.Features
         /// <param name="predicate">The condition to satisfy.</param>
         /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Window"/> which contains elements that satisfy the condition.</returns>
         public static IEnumerable<Window> Get(Func<Window, bool> predicate) => List.Where(predicate);
-
-        /// <summary>
-        /// Try-get a <see cref="Window"/> belonging to the <see cref="BreakableGlass"/>, if any.
-        /// </summary>
-        /// <param name="breakableWindow">The <see cref="BreakableGlass"/> instance.</param>
-        /// <param name="window">A <see cref="Window"/> or <see langword="null"/> if not found.</param>
-        /// <returns>Whether a window was found.</returns>
-        public static bool TryGet(BreakableGlass breakableWindow, out Window window)
-        {
-            window = Get(breakableWindow);
-            return window is not null;
-        }
 
         /// <summary>
         /// Try-get a <see cref="IEnumerable{T}"/> of <see cref="Window"/> filtered based on a predicate.
@@ -226,7 +226,11 @@ namespace Exiled.API.Features
         /// <returns>A string containing Window-related data.</returns>
         public override string ToString() => $"{Type} ({Health}) [{IsBroken}] *{DisableScpDamage}*";
 
-        private GlassType GetGlassType() => Base.name.GetBefore('_').RemoveBracketsOnEndOfName() switch
+        /// <summary>
+        /// Finds the <see cref="GlassType"/> of this Window.
+        /// </summary>
+        /// <returns>The <see cref="GlassType"/> of this window, or <see cref="GlassType.Unknown"/> if not found.</returns>
+        internal GlassType GetGlassType() => Base.name.GetBefore('_').RemoveBracketsOnEndOfName() switch
         {
             "BreakableGlass" => Room?.Type switch
             {

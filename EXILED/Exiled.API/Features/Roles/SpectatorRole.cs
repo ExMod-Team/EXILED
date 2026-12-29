@@ -57,11 +57,11 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Gets currently spectated <see cref="Player"/> by this <see cref="Player"/>. May be <see langword="null"/>.
         /// </summary>
-        public Player SpectatedPlayer
+        public Player? SpectatedPlayer
         {
             get
             {
-                Player spectatedPlayer = Player.Get(Base.SyncedSpectatedNetId);
+                Player? spectatedPlayer = Player.Get(Base.SyncedSpectatedNetId);
 
                 return spectatedPlayer != Owner ? spectatedPlayer : null;
             }

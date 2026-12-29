@@ -9,6 +9,7 @@ namespace Exiled.API.Features
 {
     using System;
     using System.Collections.Generic;
+    using System.Diagnostics.CodeAnalysis;
     using System.Linq;
 
     using CustomPlayerEffects;
@@ -141,7 +142,7 @@ namespace Exiled.API.Features
         /// <param name="spawnableWaveBases">The <see cref="IEnumerable{T}"/> containing found <see cref="SpawnableWaveBase"/>'s if there are any, otherwise <c>null</c>.</param>
         /// <returns><c>true</c> if <paramref name="spawnableWaveBases"/> was successfully found. Otherwise, <c>false</c>.</returns>
         /// <seealso cref="TryGetWaveBase{T}"/>
-        public static bool TryGetWaveBases(Faction faction, out IEnumerable<SpawnableWaveBase> spawnableWaveBases)
+        public static bool TryGetWaveBases(Faction faction, [NotNullWhen(true)] out IEnumerable<SpawnableWaveBase>? spawnableWaveBases)
         {
             List<SpawnableWaveBase> spawnableWaves = WaveManager.Waves.Where(x => x.TargetFaction == faction).ToList();
 
@@ -227,7 +228,7 @@ namespace Exiled.API.Features
         /// <returns><c>true</c> if tokens were successfully granted to an <see cref="ILimitedWave"/>, otherwise <c>false</c>.</returns>
         public static bool GrantTokens(Faction faction, int amount)
         {
-            if (TryGetWaveBases(faction, out IEnumerable<SpawnableWaveBase> waveBases))
+            if (TryGetWaveBases(faction, out IEnumerable<SpawnableWaveBase>? waveBases))
             {
                 foreach (ILimitedWave limitedWave in waveBases.OfType<ILimitedWave>())
                     limitedWave.RespawnTokens += amount;
@@ -246,7 +247,7 @@ namespace Exiled.API.Features
         /// <returns><c>true</c> if tokens were successfully removed from an <see cref="ILimitedWave"/>, otherwise <c>false</c>.</returns>
         public static bool RemoveTokens(Faction faction, int amount)
         {
-            if (TryGetWaveBases(faction, out IEnumerable<SpawnableWaveBase> waveBases))
+            if (TryGetWaveBases(faction, out IEnumerable<SpawnableWaveBase>? waveBases))
             {
                 foreach (ILimitedWave limitedWave in waveBases.OfType<ILimitedWave>())
                     limitedWave.RespawnTokens = Math.Max(0, limitedWave.RespawnTokens - amount);
@@ -265,7 +266,7 @@ namespace Exiled.API.Features
         /// <returns><c>true</c> if tokens were successfully modified for an <see cref="ILimitedWave"/>, otherwise <c>false</c>.</returns>
         public static bool ModifyTokens(Faction faction, int amount)
         {
-            if (TryGetWaveBases(faction, out IEnumerable<SpawnableWaveBase> waveBases))
+            if (TryGetWaveBases(faction, out IEnumerable<SpawnableWaveBase>? waveBases))
             {
                 foreach (ILimitedWave limitedWave in waveBases.OfType<ILimitedWave>())
                     limitedWave.RespawnTokens = amount;

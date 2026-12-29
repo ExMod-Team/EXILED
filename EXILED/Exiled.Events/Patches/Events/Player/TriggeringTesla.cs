@@ -76,7 +76,8 @@ namespace Exiled.Events.Patches.Events.Player
 
             foreach (ReferenceHub hub in ReferenceHub.AllHubs)
             {
-                if (!Player.TryGet(hub, out Player player) || !teslaGate.CanBeIdle(player))
+                Player player = Player.Get(hub);
+                if (!teslaGate.CanBeIdle(player))
                     continue;
 
                 TriggeringTeslaEventArgs ev = new(player, teslaGate);

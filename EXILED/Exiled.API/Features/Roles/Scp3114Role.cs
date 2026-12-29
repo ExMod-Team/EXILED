@@ -15,6 +15,7 @@ namespace Exiled.API.Features.Roles
     using PlayerRoles.PlayableScps;
     using PlayerRoles.PlayableScps.HumeShield;
     using PlayerRoles.PlayableScps.Scp3114;
+    using PlayerRoles.Ragdolls;
     using PlayerRoles.Subroutines;
 
     using static PlayerRoles.PlayableScps.Scp3114.Scp3114Identity;
@@ -150,7 +151,14 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Gets the current target of SCP-3114's strangle ability. Can be <see langword="null"/>.
         /// </summary>
-        public Player StrangleTarget => Player.Get(Slap._strangle.SyncTarget?.Target);
+        public Player? StrangleTarget
+        {
+            get
+            {
+                ReferenceHub? hub = Slap._strangle.SyncTarget?.Target;
+                return hub is null ? null : Player.Get(hub);
+            }
+        }
 
         /// <summary>
         /// Gets or sets the SCP-3114's Stolen Role.
@@ -171,9 +179,14 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Gets or sets the SCP-3114's Ragdoll used for it's FakeIdentity.
         /// </summary>
-        public Ragdoll.Ragdoll IdentityRagdoll
+        public Ragdoll.Ragdoll? IdentityRagdoll
         {
-            get => Features.Ragdoll.Ragdoll.Get(Identity.CurIdentity.Ragdoll);
+            get
+            {
+                BasicRagdoll? ragdoll = Identity.CurIdentity.Ragdoll;
+                return ragdoll is null ? null : Features.Ragdoll.Ragdoll.Get(ragdoll);
+            }
+
             set
             {
                 Identity.CurIdentity.Ragdoll = value?.Base;

@@ -62,7 +62,7 @@ namespace Exiled.API.Features
         /// Gets the <see cref="Player"/> that is using the intercom.
         /// </summary>
         /// <remarks>Will be <see langword="null"/> if <see cref="InUse"/> is <see langword="false"/>.</remarks>
-        public static Player Speaker => !InUse ? null : Player.Get(GameIntercom._singleton._curSpeaker);
+        public static Player? Speaker => !InUse ? null : Player.Get(GameIntercom._singleton._curSpeaker);
 
         /// <summary>
         /// Gets or sets the remaining cooldown of the intercom.
@@ -94,14 +94,14 @@ namespace Exiled.API.Features
         /// <param name="player">The <see cref="Player"/> whose intercom override state will be changed.</param>
         /// <param name="newState">Indicates whether the player should be given the global intercom override.</param>
         /// <returns><see langword="true"/> if the player was successfully added or removed from the override list; otherwise, <see langword="false"/>.</returns>
-        public static bool TrySetOverride(Player player, bool newState) => GameIntercom.TrySetOverride(player?.ReferenceHub, newState);
+        public static bool TrySetOverride(Player player, bool newState) => GameIntercom.TrySetOverride(player.ReferenceHub, newState);
 
         /// <summary>
         /// Checks whether the player is currently overriding the intercom to speak globally.
         /// </summary>
         /// <param name="player">The <see cref="Player"/> to check for a global intercom override.</param>
         /// <returns><see langword="true"/> if the player has global intercom override; otherwise, <see langword="false"/>.</returns>
-        public static bool HasOverride(Player player) => GameIntercom.HasOverride(player?.ReferenceHub);
+        public static bool HasOverride(Player player) => GameIntercom.HasOverride(player.ReferenceHub);
 
         /// <summary>
         /// Reset the intercom's cooldown.

@@ -30,7 +30,7 @@ namespace Exiled.Events.EventArgs.Player
         /// <param name="ownPos">The audio owner position.</param>
         public SendingGunSoundEventArgs(InventorySystem.Items.Firearms.Firearm firearm, int audioIndex, MixerChannel mixerChannel, float range, float pitch, Vector3 ownPos)
         {
-            Firearm = Item.Get<Firearm>(firearm);
+            Firearm = Item.Get<Firearm>(firearm)!;
             Player = Firearm.Owner;
             Range = range;
             Pitch = pitch;

@@ -7,6 +7,7 @@
 
 namespace Exiled.API.Features.Roles
 {
+    using System;
     using System.Collections.Generic;
     using System.Linq;
 
@@ -149,7 +150,7 @@ namespace Exiled.API.Features.Roles
             get
             {
                 if (Model is not Scp096CharacterModel scp96AnimatedCharacterModel)
-                    return null;
+                    throw new InvalidOperationException();
 
                 return scp96AnimatedCharacterModel.Head;
             }
@@ -244,7 +245,7 @@ namespace Exiled.API.Features.Roles
         /// </summary>
         /// <param name="player">The player to add as a target.</param>
         /// <returns><see langword="true"/> if target was successfully added. Otherwise, <see langword="false"/>.</returns>
-        public bool AddTarget(Player player) => player is not null && TargetsTracker.AddTarget(player.ReferenceHub, false);
+        public bool AddTarget(Player player) => TargetsTracker.AddTarget(player.ReferenceHub, false);
 
         /// <summary>
         /// Adds the specified <paramref name="player"/> as an SCP-096 target.
@@ -252,14 +253,14 @@ namespace Exiled.API.Features.Roles
         /// <param name="player">The player to add as a target.</param>
         /// <param name="isLooking">Is because player look SCP-096.</param>
         /// <returns><see langword="true"/> if target was successfully added. Otherwise, <see langword="false"/>.</returns>
-        public bool AddTarget(Player player, bool isLooking) => player is not null && TargetsTracker.AddTarget(player.ReferenceHub, isLooking);
+        public bool AddTarget(Player player, bool isLooking) => TargetsTracker.AddTarget(player.ReferenceHub, isLooking);
 
         /// <summary>
         /// Removes the specified <paramref name="player"/> from SCP-096's targets.
         /// </summary>
         /// <param name="player">The player to remove as a target.</param>
         /// <returns><see langword="true"/> if target was successfully removed. Otherwise, <see langword="false"/>.</returns>
-        public bool RemoveTarget(Player player) => player is not null && TargetsTracker.RemoveTarget(player.ReferenceHub);
+        public bool RemoveTarget(Player player) => TargetsTracker.RemoveTarget(player.ReferenceHub);
 
         /// <summary>
         /// Enrages SCP-096 for the given amount of times.
@@ -278,14 +279,14 @@ namespace Exiled.API.Features.Roles
         /// </summary>
         /// <param name="player">The player to check.</param>
         /// <returns>Whether the player is a target of SCP-096.</returns>
-        public bool HasTarget(Player player) => player is not null && TargetsTracker.HasTarget(player.ReferenceHub);
+        public bool HasTarget(Player player) => TargetsTracker.HasTarget(player.ReferenceHub);
 
         /// <summary>
         /// Returns whether the provided <paramref name="player"/> is observed by SCP-096.
         /// </summary>
         /// <param name="player">The player to check.</param>
         /// <returns>Whether the player is observed.</returns>
-        public bool IsObserved(Player player) => player is not null && TargetsTracker.IsObservedBy(player.ReferenceHub);
+        public bool IsObserved(Player player) => TargetsTracker.IsObservedBy(player.ReferenceHub);
 
         /// <summary>
         /// Removes all targets from SCP-096's target list.

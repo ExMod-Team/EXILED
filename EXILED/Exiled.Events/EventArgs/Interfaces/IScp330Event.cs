@@ -17,6 +17,6 @@ namespace Exiled.Events.EventArgs.Interfaces
         /// <summary>
         /// Gets the <see cref="API.Features.Items.Scp330" /> triggering the event.
         /// </summary>
-        public Scp330 Scp330 { get; }
+        public Scp330? Scp330 { get; }
     }
 }

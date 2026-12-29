@@ -30,7 +30,7 @@ namespace Exiled.API.Features.Items
         {
             Base = itemBase;
             Base.Projectile.gameObject.SetActive(false);
-            Projectile = Pickup.Get<Projectile>(Object.Instantiate(Base.Projectile));
+            Projectile = Pickup.Get<Projectile>(Object.Instantiate(Base.Projectile))!;
             Base.Projectile.gameObject.SetActive(true);
             Projectile.Serial = Serial;
         }
@@ -41,7 +41,7 @@ namespace Exiled.API.Features.Items
         /// <param name="type">The <see cref="ItemType"/> of the throwable item.</param>
         /// <param name="player">The owner of the Throwable item. Leave <see langword="null"/> for no owner.</param>
         /// <remarks>The player parameter will always need to be defined if this throwable is custom using Exiled.CustomItems.</remarks>
-        internal Throwable(ItemType type, Player player = null)
+        internal Throwable(ItemType type, Player? player = null)
             : this((ThrowableItem)(player ?? Server.Host).Inventory.CreateItemInstance(new(type, 0), true))
         {
         }
@@ -90,7 +90,7 @@ namespace Exiled.API.Features.Items
         {
             ThrowableItem.ProjectileSettings settings = fullForce ? Base.FullThrowSettings : Base.WeakThrowSettings;
 
-            Base.ServerThrow(settings.StartVelocity, settings.UpwardsFactor, settings.StartTorque, ThrowableNetworkHandler.GetLimitedVelocity(Owner?.Velocity ?? Vector3.one));
+            Base.ServerThrow(settings.StartVelocity, settings.UpwardsFactor, settings.StartTorque, ThrowableNetworkHandler.GetLimitedVelocity(Owner.Velocity));
         }
 
         /// <summary>

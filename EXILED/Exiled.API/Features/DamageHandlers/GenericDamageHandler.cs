@@ -54,7 +54,7 @@ namespace Exiled.API.Features.DamageHandlers
         /// <param name="cassieAnnouncement"> Custom cassie announcment. </param>
         /// <param name="damageText"> Text to provide to player death screen. </param>
         /// <param name="overrideCassieForAllRole">Whether to play Cassie for non-SCPs as well.</param>
-        public GenericDamageHandler(Player player, Player attacker, float damage, DamageType damageType, DamageHandlerBase.CassieAnnouncement cassieAnnouncement, string damageText = null, bool overrideCassieForAllRole = false)
+        public GenericDamageHandler(Player player, Player? attacker, float damage, DamageType damageType, DamageHandlerBase.CassieAnnouncement? cassieAnnouncement = null, string? damageText = null, bool overrideCassieForAllRole = false)
             : base(DamageTextDefault)
         {
             this.player = player;
@@ -62,8 +62,6 @@ namespace Exiled.API.Features.DamageHandlers
             this.overrideCassieForAllRole = overrideCassieForAllRole;
             cassieAnnouncement ??= DamageHandlerBase.CassieAnnouncement.Default;
             customCassieAnnouncement = cassieAnnouncement;
-
-            customCassieAnnouncement?.Announcement ??= $"{player.Nickname} killed by {attacker.Nickname} utilizing {damageType}";
 
             Attacker = attacker != null ? attacker.Footprint : Server.Host.Footprint;
             AllowSelfDamage = true;
@@ -135,52 +133,52 @@ namespace Exiled.API.Features.DamageHandlers
                 case DamageType.MicroHidBrokenFire:
                     InventorySystem.Items.MicroHID.MicroHIDItem microHidOwner = new()
                     {
-                        Owner = attacker.ReferenceHub,
+                        Owner = attacker?.ReferenceHub,
                     };
                     Base = new MicroHidDamageHandler(damage, microHidOwner);
                     break;
                 case DamageType.ExplosionGrenade:
-                    Base = new ExplosionDamageHandler(attacker.Footprint, player.Footprint, UnityEngine.Vector3.zero, damage, 0, ExplosionType.Grenade);
+                    Base = new ExplosionDamageHandler(attacker?.Footprint ?? new Footprint(null), player.Footprint, UnityEngine.Vector3.zero, damage, 0, ExplosionType.Grenade);
                     break;
                 case DamageType.Firearm:
                 case DamageType.AK:
-                    GenericFirearm(damage, ItemType.GunAK);
+                    Base = GenericFirearm(damage, ItemType.GunAK);
                     break;
                 case DamageType.Crossvec:
-                    GenericFirearm(damage, ItemType.GunCrossvec);
+                    Base = GenericFirearm(damage, ItemType.GunCrossvec);
                     break;
                 case DamageType.Logicer:
-                    GenericFirearm(damage, ItemType.GunLogicer);
+                    Base = GenericFirearm(damage, ItemType.GunLogicer);
                     break;
                 case DamageType.Revolver:
-                    GenericFirearm(damage, ItemType.GunRevolver);
+                    Base = GenericFirearm(damage, ItemType.GunRevolver);
                     break;
                 case DamageType.Shotgun:
-                    GenericFirearm(damage, ItemType.GunShotgun);
+                    Base = GenericFirearm(damage, ItemType.GunShotgun);
                     break;
                 case DamageType.Com15:
-                    GenericFirearm(damage, ItemType.GunCOM15);
+                    Base = GenericFirearm(damage, ItemType.GunCOM15);
                     break;
                 case DamageType.Com18:
-                    GenericFirearm(damage, ItemType.GunCOM18);
+                    Base = GenericFirearm(damage, ItemType.GunCOM18);
                     break;
                 case DamageType.Fsp9:
-                    GenericFirearm(damage, ItemType.GunFSP9);
+                    Base = GenericFirearm(damage, ItemType.GunFSP9);
                     break;
                 case DamageType.E11Sr:
-                    GenericFirearm(damage, ItemType.GunE11SR);
+                    Base = GenericFirearm(damage, ItemType.GunE11SR);
                     break;
                 case DamageType.Com45:
-                    GenericFirearm(damage, ItemType.GunCom45);
+                    Base = GenericFirearm(damage, ItemType.GunCom45);
                     break;
                 case DamageType.Frmg0:
-                    GenericFirearm(damage, ItemType.GunFRMG0);
+                    Base = GenericFirearm(damage, ItemType.GunFRMG0);
                     break;
                 case DamageType.A7:
-                    GenericFirearm(damage, ItemType.GunA7);
+                    Base = GenericFirearm(damage, ItemType.GunA7);
                     break;
                 case DamageType.Scp127:
-                    GenericFirearm(damage, ItemType.GunSCP127);
+                    Base = GenericFirearm(damage, ItemType.GunSCP127);
                     break;
                 case DamageType.ParticleDisruptorOther:
                 case DamageType.ParticleDisruptorRapidShot:
@@ -195,21 +193,21 @@ namespace Exiled.API.Features.DamageHandlers
                     Base = new DisruptorDamageHandler(new DisruptorShotEvent(default, Attacker, state), Vector3.up, damage);
                     break;
                 case DamageType.Scp096Other:
-                    Scp096Role curr096 = attacker.ReferenceHub.roleManager.CurrentRole as Scp096Role ?? new Scp096Role();
+                    Scp096Role? curr096 = attacker?.ReferenceHub.roleManager.CurrentRole as Scp096Role;
 
-                    curr096?._lastOwner = attacker.ReferenceHub;
+                    curr096?._lastOwner = attacker?.ReferenceHub;
 
                     Base = new Scp096DamageHandler(curr096, damage, Scp096DamageHandler.AttackType.SlapRight);
                     break;
                 case DamageType.Scp939Other:
-                    Scp939Role curr939 = attacker.ReferenceHub.roleManager.CurrentRole as Scp939Role ?? new Scp939Role();
+                    Scp939Role? curr939 = attacker?.ReferenceHub.roleManager.CurrentRole as Scp939Role;
 
-                    curr939?._lastOwner = attacker.ReferenceHub;
+                    curr939?._lastOwner = attacker?.ReferenceHub;
 
                     Base = new Scp939DamageHandler(curr939, damage, Scp939DamageType.LungeTarget);
                     break;
                 case DamageType.Scp: // TODO replace ScpDamageHandler with specific SCP-Role damage handler
-                    Base = new PlayerStatsSystem.ScpDamageHandler(attacker.ReferenceHub, damage, DeathTranslations.Unknown);
+                    Base = new PlayerStatsSystem.ScpDamageHandler(attacker?.ReferenceHub, damage, DeathTranslations.Unknown);
                     break;
                 case DamageType.Scp018:
                     InventorySystem.Items.ThrowableProjectiles.Scp018Projectile dummy018 = new()
@@ -220,37 +218,37 @@ namespace Exiled.API.Features.DamageHandlers
                     Base = new Scp018DamageHandler(dummy018, damage, true);
                     break;
                 case DamageType.Scp207:
-                    Base = new PlayerStatsSystem.ScpDamageHandler(attacker.ReferenceHub, damage, DeathTranslations.Scp207);
+                    Base = new PlayerStatsSystem.ScpDamageHandler(attacker?.ReferenceHub, damage, DeathTranslations.Scp207);
                     break;
                 case DamageType.Scp049:
-                    Base = new PlayerStatsSystem.ScpDamageHandler(attacker.ReferenceHub, damage, DeathTranslations.Scp049);
+                    Base = new PlayerStatsSystem.ScpDamageHandler(attacker?.ReferenceHub, damage, DeathTranslations.Scp049);
                     break;
                 case DamageType.Scp173:
-                    Base = new PlayerStatsSystem.ScpDamageHandler(attacker.ReferenceHub, damage, DeathTranslations.Scp173);
+                    Base = new PlayerStatsSystem.ScpDamageHandler(attacker?.ReferenceHub, damage, DeathTranslations.Scp173);
                     break;
                 case DamageType.Scp0492:
-                    Base = new PlayerStatsSystem.ScpDamageHandler(attacker.ReferenceHub, damage, DeathTranslations.Zombie);
+                    Base = new PlayerStatsSystem.ScpDamageHandler(attacker?.ReferenceHub, damage, DeathTranslations.Zombie);
                     break;
                 case DamageType.Scp106:
-                    Base = new PlayerStatsSystem.ScpDamageHandler(attacker.ReferenceHub, damage, DeathTranslations.PocketDecay);
+                    Base = new PlayerStatsSystem.ScpDamageHandler(attacker?.ReferenceHub, damage, DeathTranslations.PocketDecay);
                     break;
                 case DamageType.CardiacArrest:
-                    Base = new Scp049DamageHandler(attacker.ReferenceHub, damage, Scp049DamageHandler.AttackType.CardiacArrest);
+                    Base = new Scp049DamageHandler(attacker?.ReferenceHub, damage, Scp049DamageHandler.AttackType.CardiacArrest);
                     break;
                 case DamageType.Scp3114:
-                    Base = new Scp3114DamageHandler(attacker.ReferenceHub, damage, Scp3114DamageHandler.HandlerType.Slap);
+                    Base = new Scp3114DamageHandler(attacker?.ReferenceHub, damage, Scp3114DamageHandler.HandlerType.Slap);
                     break;
                 case DamageType.Strangled:
-                    Base = new Scp3114DamageHandler(attacker.ReferenceHub, damage, Scp3114DamageHandler.HandlerType.Strangulation);
+                    Base = new Scp3114DamageHandler(attacker?.ReferenceHub, damage, Scp3114DamageHandler.HandlerType.Strangulation);
                     break;
                 case DamageType.Scp1507:
-                    Base = new Scp1507DamageHandler(attacker.Footprint, damage);
+                    Base = new Scp1507DamageHandler(attacker?.Footprint ?? new Footprint(null), damage);
                     break;
                 case DamageType.Scp956:
                     Base = new Scp956DamageHandler(Vector3.forward);
                     break;
                 case DamageType.SnowBall:
-                    Base = new SnowballDamageHandler(attacker.Footprint, damage, Vector3.forward);
+                    Base = new SnowballDamageHandler(attacker?.Footprint ?? new Footprint(null), damage, Vector3.forward);
                     break;
                 case DamageType.Custom:
                 case DamageType.Unknown:
@@ -297,7 +295,7 @@ namespace Exiled.API.Features.DamageHandlers
             HandlerOutput output = base.ApplyDamage(ply);
             if (output is HandlerOutput.Death)
             {
-                if (customCassieAnnouncement?.Announcement != null && (overrideCassieForAllRole || ply.IsSCP()))
+                if (overrideCassieForAllRole || ply.IsSCP())
                     CASSIE.Message(customCassieAnnouncement.Announcement);
             }
 
@@ -309,7 +307,7 @@ namespace Exiled.API.Features.DamageHandlers
         /// </summary>
         /// <param name="amount"> Damage amount. </param>
         /// <param name="itemType"> ItemType. </param>
-        private void GenericFirearm(float amount, ItemType itemType)
+        private PlayerStatsSystem.FirearmDamageHandler GenericFirearm(float amount, ItemType itemType)
         {
             ItemType ammoType = ItemType.None;
 
@@ -319,7 +317,7 @@ namespace Exiled.API.Features.DamageHandlers
                 ammoType = firearm.AmmoType.GetItemType();
             }
 
-            Base = new PlayerStatsSystem.FirearmDamageHandler
+            return new PlayerStatsSystem.FirearmDamageHandler
             {
                 Damage = amount,
                 Attacker = Attacker,

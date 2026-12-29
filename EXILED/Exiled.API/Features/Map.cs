@@ -348,11 +348,7 @@ namespace Exiled.API.Features
         {
             foreach (RoomLightController controller in RoomLightController.Instances)
             {
-                Room room = Room.Get(controller.Room);
-                if (room == null)
-                    continue;
-
-                if (zoneTypes == ZoneType.Unspecified || room.Zone.HasFlag(zoneTypes))
+                if (zoneTypes == ZoneType.Unspecified || Room.Get(controller.Room).Zone.HasFlag(zoneTypes))
                     controller.ServerFlickerLights(duration);
             }
         }
@@ -498,7 +494,7 @@ namespace Exiled.API.Features
                 return false;
             }
 
-            Firearm firearm = Item.Get<Firearm>(itemBase);
+            Firearm? firearm = Item.Get<Firearm>(itemBase);
             if (firearm == null)
             {
                 Log.Error($"Failed to spawn decal: Could not find a Firearm for {firearmType}.");

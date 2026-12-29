@@ -47,17 +47,17 @@ namespace Exiled.API.Features.Toys
         /// <summary>
         /// Gets the prefab for Sport Shooting Target.
         /// </summary>
-        public static ShootingTarget SportShootingTargetPrefab { get; internal set; }
+        public static ShootingTarget SportShootingTargetPrefab { get; internal set; } = null!;
 
         /// <summary>
         /// Gets the prefab for DBoy Shooting Target.
         /// </summary>
-        public static ShootingTarget DboyShootingTargetPrefab { get; internal set; }
+        public static ShootingTarget DboyShootingTargetPrefab { get; internal set; } = null!;
 
         /// <summary>
         /// Gets the prefab for Binary Shooting Target.
         /// </summary>
-        public static ShootingTarget BinaryShootingTargetPrefab { get; internal set; }
+        public static ShootingTarget BinaryShootingTargetPrefab { get; internal set; } = null!;
 
         /// <summary>
         /// Gets the base-game <see cref="ShootingTarget"/> for this target.
@@ -163,7 +163,7 @@ namespace Exiled.API.Features.Toys
         /// <param name="type">The <see cref="ShootingTargetType"/> of the <see cref="ShootingTargetToy"/>.</param>
         /// <param name="spawn">Whether the <see cref="ShootingTargetToy"/> should be initially spawned.</param>
         /// <returns>The new <see cref="ShootingTargetToy"/>.</returns>
-        public static ShootingTargetToy Create(Transform parent = null, Vector3? position = null, Quaternion? rotation = null, Vector3? scale = null, ShootingTargetType type = ShootingTargetType.Sport, bool spawn = true)
+        public static ShootingTargetToy Create(Transform? parent = null, Vector3? position = null, Quaternion? rotation = null, Vector3? scale = null, ShootingTargetType type = ShootingTargetType.Sport, bool spawn = true)
         {
             ShootingTarget prefab = type switch
             {

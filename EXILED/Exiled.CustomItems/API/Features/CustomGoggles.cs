@@ -189,7 +189,7 @@ namespace Exiled.CustomItems.API.Features
                     player.DisableEffect(EffectType.Scp1344);
 
                 player.DisableEffect(EffectType.Blindness);
-                player.ReferenceHub?.DisableWearables(WearableElements.Scp1344Goggles);
+                player.ReferenceHub.DisableWearables(WearableElements.Scp1344Goggles);
             }
 
             OnRemovedGoggles(player, goggles);
@@ -224,8 +224,7 @@ namespace Exiled.CustomItems.API.Features
 
         private void RemoveSafely(ReferenceHub hub)
         {
-            if (!Player.TryGet(hub, out Player owner))
-                return;
+            Player owner = Player.Get(hub);
 
             foreach (Item item in owner.Items)
             {

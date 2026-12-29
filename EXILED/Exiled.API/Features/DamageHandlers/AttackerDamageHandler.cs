@@ -31,7 +31,7 @@ namespace Exiled.API.Features.DamageHandlers
         /// </summary>
         /// <param name="target">The target to be set.</param>
         /// <param name="baseHandler"><inheritdoc cref="DamageHandlerBase.Base"/></param>
-        protected AttackerDamageHandler(Player target, BaseHandler baseHandler)
+        protected AttackerDamageHandler(Player target, BaseHandler? baseHandler)
             : base(target, baseHandler)
         {
         }

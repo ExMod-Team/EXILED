@@ -30,7 +30,7 @@ namespace Exiled.Events.EventArgs.Player
         /// </param>
         public RotatingRevolverEventArgs(FirearmBase firearm, int rotations)
         {
-            Firearm = Item.Get<Firearm>(firearm);
+            Firearm = Item.Get<Firearm>(firearm)!;
             Player = Firearm.Owner;
             Rotations = rotations;
         }

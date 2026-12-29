@@ -110,7 +110,7 @@ namespace Exiled.API.Extensions
         /// </summary>
         /// <param name="roleType">The <see cref="RoleTypeId"/>.</param>
         /// <returns>The <see cref="PlayerRoleBase"/>.</returns>
-        public static PlayerRoleBase GetRoleBase(this RoleTypeId roleType) => roleType.TryGetRoleBase(out PlayerRoleBase roleBase) ? roleBase : null;
+        public static PlayerRoleBase GetRoleBase(this RoleTypeId roleType) => roleType.TryGetRoleBase(out PlayerRoleBase roleBase) ? roleBase : throw new Exception($"Failed to find PlayerRoleBase for {roleType}, are you using a role that is not available?");
 
         /// <summary>
         /// Tries to get the base <see cref="PlayerRoleBase"/> of the given <see cref="RoleTypeId"/>.
@@ -198,7 +198,7 @@ namespace Exiled.API.Extensions
         /// </summary>
         /// <param name="roleType">The <see cref="RoleTypeId"/> to get the spawn point from.</param>
         /// <returns>Returns a <see cref="SpawnLocation"/> representing the spawn, or <see langword="null"/> if no spawns were found.</returns>
-        public static SpawnLocation GetRandomSpawnLocation(this RoleTypeId roleType)
+        public static SpawnLocation? GetRandomSpawnLocation(this RoleTypeId roleType)
         {
             if (roleType is RoleTypeId.DrivableChaosCar && ChaosCarAnimPlayer.Singleton != null)
             {

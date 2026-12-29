@@ -67,9 +67,9 @@ namespace Exiled.CustomItems.Commands
             {
                 if (sender is PlayerCommandSender playerCommandSender)
                 {
-                    Player player = Player.Get(playerCommandSender.SenderId);
+                    Player? player = Player.Get(playerCommandSender.SenderId);
 
-                    if (!CheckEligible(player))
+                    if (player is null || !CheckEligible(player))
                     {
                         response = "You cannot receive custom items!";
                         return false;

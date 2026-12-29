@@ -36,8 +36,8 @@ namespace Exiled.Events.EventArgs.Scp096
         public StartPryingGateEventArgs(Player player, PryableDoor gate, bool isAllowed = true)
         {
             Player = player;
-            Scp096 = player.Role as Scp096Role;
-            Gate = Door.Get<Gate>(gate);
+            Scp096 = (player.Role as Scp096Role)!;
+            Gate = Door.Get<Gate>(gate)!;
             IsAllowed = isAllowed;
         }
 

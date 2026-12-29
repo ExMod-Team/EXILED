@@ -29,7 +29,7 @@ namespace Exiled.Events.Patches.Events.Player
     [HarmonyPatch(typeof(AudioModule), nameof(AudioModule.ServerSendToNearbyPlayers))]
     public class SendingGunSound
     {
-        private static Type displayClassType;
+        private static Type? displayClassType;
 
         private static bool Prepare()
         {

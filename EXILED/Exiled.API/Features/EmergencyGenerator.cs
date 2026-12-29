@@ -66,7 +66,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets the emergencyGenerator's <see cref="Room"/>.
         /// </summary>
-        public Room Room => field ??= Room.Get(Position);
+        public Room? Room => field ??= Room.Get(Position);
 
         /// <summary>
         /// Gets or sets the emergencyGenerator' state.
@@ -247,9 +247,6 @@ namespace Exiled.API.Features
         /// <returns>A <see cref="EmergencyGenerator"/> or <see langword="null"/> if not found.</returns>
         public static EmergencyGenerator Get(BaseEmergencyGenerator baseEmergencyGenerator)
         {
-            if (baseEmergencyGenerator == null)
-                return null;
-
             if (BaseEmergencyGeneratorToEmergencyGenerator.TryGetValue(baseEmergencyGenerator, out EmergencyGenerator emergencyGenerator))
                 return emergencyGenerator;
 
@@ -270,18 +267,6 @@ namespace Exiled.API.Features
         /// <param name="predicate">The condition to satisfy.</param>
         /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="EmergencyGenerator"/> which contains elements that satisfy the condition.</returns>
         public static IEnumerable<EmergencyGenerator> Get(Func<EmergencyGenerator, bool> predicate) => List.Where(predicate);
-
-        /// <summary>
-        /// Try-get a <see cref="EmergencyGenerator"/> belonging to the <see cref="BaseEmergencyGenerator"/>, if any.
-        /// </summary>
-        /// <param name="baseEmergencyGenerator">The <see cref="BaseEmergencyGenerator"/> instance.</param>
-        /// <param name="emergencyGenerator">A <see cref="EmergencyGenerator"/> or <see langword="null"/> if not found.</param>
-        /// <returns>Whether a emergencyGenerator was found.</returns>
-        public static bool TryGet(BaseEmergencyGenerator baseEmergencyGenerator, out EmergencyGenerator emergencyGenerator)
-        {
-            emergencyGenerator = Get(baseEmergencyGenerator);
-            return emergencyGenerator is not null;
-        }
 
         /// <summary>
         /// Try-get a <see cref="IEnumerable{T}"/> of <see cref="EmergencyGenerator"/> given the specified <see cref="GeneratorState"/>.

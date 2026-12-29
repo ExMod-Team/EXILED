@@ -154,11 +154,8 @@ namespace Exiled.API.Features.Lockers
         /// </summary>
         /// <param name="locker">The <see cref="BaseLocker"/> to get.</param>
         /// <returns>A <see cref="Locker"/> or <see langword="null"/> if not found.</returns>
-        public static Locker? Get(BaseLocker locker)
+        public static Locker Get(BaseLocker locker)
         {
-            if (locker == null)
-                return null;
-
             if (BaseToExiledLockers.TryGetValue(locker, out Locker supply))
                 return supply;
 
@@ -192,7 +189,7 @@ namespace Exiled.API.Features.Lockers
         /// <param name="zone">The <see cref="ZoneType"/> to filter by. If unspecified, all zones are considered.</param>
         /// <param name="lockerType">The <see cref="LockerType"/> to filter by. If unspecified, all locker types are considered.</param>
         /// <returns>A random <see cref="Locker"/> object, or  <see langword="null"/> if no matching locker is found.</returns>
-        public static Locker? Random(ZoneType zone = ZoneType.Unspecified, LockerType lockerType = LockerType.Unknown)
+        public static Locker Random(ZoneType zone = ZoneType.Unspecified, LockerType lockerType = LockerType.Unknown)
         {
             IEnumerable<Locker> filteredLockers = List;
 

@@ -56,7 +56,7 @@ namespace Exiled.Events.Patches.Events.Scp1344
                 __instance.ActivateFinalEffects();
                 __instance.ServerDropItem(__instance);
 
-                DeactivatedEventArgs ev = new(Item.Get(__instance));
+                DeactivatedEventArgs ev = new(Item.Get(__instance!));
                 Handlers.Scp1344.OnDeactivated(ev);
                 return false;
             }

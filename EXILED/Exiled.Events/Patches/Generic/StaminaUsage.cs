@@ -25,12 +25,10 @@ namespace Exiled.Events.Patches.Generic
     {
         private static void Postfix(Inventory __instance, ref float __result)
         {
-            if (Player.TryGet(__instance._hub, out Player player))
-            {
-                if (player.Role is FpcRole fpc)
-                    __result *= fpc.IsUsingStamina ? fpc.StaminaUsageMultiplier : 0;
-                __result *= player.IsUsingStamina ? 1 : 0;
-            }
+            Player player = Player.Get(__instance._hub);
+            if (player.Role is FpcRole fpc)
+                __result *= fpc.IsUsingStamina ? fpc.StaminaUsageMultiplier : 0;
+            __result *= player.IsUsingStamina ? 1 : 0;
         }
     }
 }

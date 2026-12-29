@@ -7,6 +7,7 @@
 
 namespace Exiled.API.Features.Roles
 {
+    using System;
     using System.Collections.Generic;
     using System.Linq;
 
@@ -39,7 +40,7 @@ namespace Exiled.API.Features.Roles
             Base = baseRole;
             SubroutineModule = baseRole.SubroutineModule;
             HumeShieldModule = baseRole.HumeShieldModule;
-            MovementModule = FirstPersonController.FpcModule as Scp173MovementModule;
+            MovementModule = FirstPersonController.FpcModule as Scp173MovementModule ?? throw new Exception("Me when base game lies:");
 
             if (!SubroutineModule.TryGetSubroutine(out Scp173ObserversTracker scp173ObserversTracker))
                 Log.Error("Scp173ObserversTracker not found in Scp173Role::ctor");
@@ -249,8 +250,11 @@ namespace Exiled.API.Features.Roles
         /// <param name="failIfObserved">Whether to place the tantrum if SCP-173 is currently being viewed.</param>
         /// <param name="cooldown">The cooldown until SCP-173 can place a tantrum again. Set to <c>0</c> to not affect the cooldown.</param>
         /// <returns>The <see cref="TantrumHazard"/> instance, or <see langword="null"/> if it cannot be placed.</returns>
-        public TantrumHazard PlaceTantrum(bool failIfObserved = false, float cooldown = 0)
+        public TantrumHazard? PlaceTantrum(bool failIfObserved = false, float cooldown = 0)
         {
+            if (Owner is null)
+                throw new InvalidOperationException("PlaceTantrum cannot be called on pooled Scp173 roles!");
+
             if (failIfObserved && IsObserved)
                 return null;
 

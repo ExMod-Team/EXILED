@@ -22,7 +22,7 @@ namespace Exiled.Events.EventArgs.Scp1344
         public DeactivatedEventArgs(Item item)
         {
             Item = item;
-            Scp1344 = item as Scp1344;
+            Scp1344 = (item as Scp1344)!;
             Player = item.Owner;
         }
 

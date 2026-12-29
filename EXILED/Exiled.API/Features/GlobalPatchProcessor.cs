@@ -68,7 +68,7 @@ namespace Exiled.API.Features
         /// <param name="groupId">The target group to include.</param>
         /// <exception cref="ArgumentNullException">Thrown when the <see cref="PatchGroupAttribute.GroupId"/> is <see langword="null"/> or empty.</exception>
         /// <returns>The <see cref="Harmony"/> instance.</returns>
-        public static Harmony PatchAll(string id = "", string groupId = null)
+        public static Harmony PatchAll(string id = "", string? groupId = null)
         {
             try
             {
@@ -101,9 +101,9 @@ namespace Exiled.API.Features
                 foreach (MethodBase methodBase in harmony.GetPatchedMethods())
                 {
                     if (PatchedGroupMethods.TryGetValue(methodBase, out HashSet<string> ids))
-                        ids.Add(groupId);
+                        ids.Add(groupId!);
                     else
-                        PatchedGroupMethodsValue.Add(methodBase, new HashSet<string> { groupId });
+                        PatchedGroupMethodsValue.Add(methodBase, new HashSet<string> { groupId! });
 
 #if DEBUG
                     Log.Debug($"Target method ({methodBase.Name}) has been successfully patched.");
@@ -122,7 +122,7 @@ namespace Exiled.API.Features
                 Log.Error($"Callee ({callee.DeclaringType.Name}::{callee.Name}) Patching failed!, " + ex);
             }
 
-            return null;
+            return null!;
         }
 
         /// <summary>
@@ -131,7 +131,7 @@ namespace Exiled.API.Features
         /// <param name="id">The Harmony instance id.</param>
         /// <param name="groupId">The target group to include.</param>
         /// <exception cref="ArgumentNullException">Thrown when the <see cref="PatchGroupAttribute.GroupId"/> is <see langword="null"/> or empty.</exception>
-        public static void UnpatchAll(string id = "", string groupId = null)
+        public static void UnpatchAll(string id = "", string? groupId = null)
         {
             Harmony harmony = new(id);
             foreach (MethodBase methodBase in Harmony.GetAllPatchedMethods().ToList())

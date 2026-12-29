@@ -188,7 +188,7 @@ namespace Exiled.Installer
         /// <returns>A task that completes when the installer has finished.</returns>
         public static async Task Parse(string[] args)
         {
-            RootCommand.Handler = CommandHandler.Create<CommandSettings>(async args => await Program.MainSafe(args).ConfigureAwait(false));
+            RootCommand.Handler = CommandHandler.Create<CommandSettings>(Program.MainSafe);
             RootCommand.TreatUnmatchedTokensAsErrors = false;
 
             await RootCommand.InvokeAsync(args).ConfigureAwait(false);

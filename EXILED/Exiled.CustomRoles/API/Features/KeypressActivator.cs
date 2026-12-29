@@ -139,7 +139,7 @@ namespace Exiled.CustomRoles.API.Features
 
             if (type is AbilityKeypressTriggerType.SwitchForward or AbilityKeypressTriggerType.SwitchBackward)
             {
-                List<ActiveAbility> abilities = ListPool<ActiveAbility>.Pool.Get(player.GetActiveAbilities());
+                List<ActiveAbility> abilities = ListPool<ActiveAbility>.Pool.Get(player.GetActiveAbilities()!);
 
                 if (abilities.Count == 0)
                 {

@@ -104,7 +104,7 @@ namespace Exiled.API.Features.Hazards
         /// <summary>
         /// Gets the room where this hazard is located.
         /// </summary>
-        public Room Room => Room.Get(Position);
+        public Room? Room => Room.Get(Position);
 
         /// <summary>
         /// Gets or sets the position.
@@ -138,7 +138,7 @@ namespace Exiled.API.Features.Hazards
         /// <param name="environmentalHazard">The <see cref="EnvironmentalHazard"/> to convert into an hazard.</param>
         /// <typeparam name="T">The specified <see cref="Hazard"/> type.</typeparam>
         /// <returns>The hazard wrapper for the given <see cref="EnvironmentalHazard"/>.</returns>
-        public static T Get<T>(EnvironmentalHazard environmentalHazard)
+        public static T? Get<T>(EnvironmentalHazard environmentalHazard)
             where T : Hazard => Get(environmentalHazard) as T;
 
         /// <summary>
@@ -146,14 +146,18 @@ namespace Exiled.API.Features.Hazards
         /// </summary>
         /// <param name="room">Room.</param>
         /// <returns><see cref="Hazard"/> in given <see cref="Features.Room"/>.</returns>
-        public static Hazard Get(Room room) => Get(x => x.Room == room).FirstOrDefault();
+        public static Hazard? Get(Room room) => Get(x => x.Room == room).FirstOrDefault();
 
         /// <summary>
         /// Gets the hazard by it's <see cref="GameObject"/>.
         /// </summary>
         /// <param name="gameObject">Game object.</param>
         /// <returns><see cref="Hazard"/> with given <see cref="GameObject"/>.</returns>
-        public static Hazard Get(GameObject gameObject) => !gameObject ? null : Get(gameObject.GetComponentInParent<EnvironmentalHazard>(false));
+        public static Hazard? Get(GameObject gameObject)
+        {
+            EnvironmentalHazard? hazard = gameObject.GetComponentInParent<EnvironmentalHazard>(false);
+            return hazard is null ? null : Get(hazard);
+        }
 
         /// <summary>
         /// Gets the <see cref="IEnumerable{T}"/> of <see cref="Hazard"/> based on predicate.

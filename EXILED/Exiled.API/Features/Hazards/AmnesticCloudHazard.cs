@@ -7,6 +7,8 @@
 
 namespace Exiled.API.Features.Hazards
 {
+    using System;
+
     using Exiled.API.Enums;
 
     using PlayerRoles.PlayableScps.Scp939;
@@ -36,7 +38,7 @@ namespace Exiled.API.Features.Hazards
             get
             {
                 if (field == null)
-                    field = PrefabHelper.GetPrefab<Scp939AmnesticCloudInstance>(PrefabType.AmnesticCloudHazard);
+                    field = PrefabHelper.GetPrefab<Scp939AmnesticCloudInstance>(PrefabType.AmnesticCloudHazard) ?? throw new InvalidOperationException("No prefab found for AmnesticCloudHazard!");
 
                 return field;
             }

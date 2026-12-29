@@ -39,7 +39,7 @@ namespace Exiled.API.Features
             Assembly = Assembly.GetCallingAssembly();
             Name = Assembly.GetName().Name;
             Prefix = Name.ToSnakeCase();
-            Author = Assembly.GetCustomAttribute<AssemblyCompanyAttribute>()?.Company;
+            Author = Assembly.GetCustomAttribute<AssemblyCompanyAttribute>()?.Company ?? string.Empty;
             Version = Assembly.GetName().Version;
         }
 
@@ -79,7 +79,7 @@ namespace Exiled.API.Features
         public TConfig Config { get; } = new();
 
         /// <inheritdoc/>
-        public ITranslation InternalTranslation { get; protected set; }
+        public ITranslation? InternalTranslation { get; protected set; }
 
         /// <inheritdoc/>
         public string ConfigPath => Paths.GetConfigPath(Prefix);
@@ -88,11 +88,7 @@ namespace Exiled.API.Features
         public string TranslationPath => Paths.GetTranslationPath(Prefix);
 
         /// <inheritdoc/>
-        public virtual void OnEnabled()
-        {
-            AssemblyInformationalVersionAttribute attribute = Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>();
-            Log.Info($"{Name} v{(Version is not null ? $"{Version.Major}.{Version.Minor}.{Version.Build}" : attribute is not null ? attribute.InformationalVersion : string.Empty)} by {Author} has been enabled!");
-        }
+        public virtual void OnEnabled() => Log.Info($"{Name} v{Version.Major}.{Version.Minor}.{Version.Build} by {Author} has been enabled!");
 
         /// <inheritdoc/>
         public virtual void OnDisabled() => Log.Info($"{Name} has been disabled!");
@@ -172,10 +168,10 @@ namespace Exiled.API.Features
 
             foreach (KeyValuePair<Type, List<ICommand>> kvp in toRegister)
             {
-                ParentCommand parentCommand = GetCommand(kvp.Key) as ParentCommand;
+                ParentCommand? parentCommand = GetCommand(kvp.Key) as ParentCommand;
 
                 foreach (ICommand command in kvp.Value)
-                    parentCommand.RegisterCommand(command);
+                    parentCommand?.RegisterCommand(command);
             }
         }
 
@@ -185,7 +181,7 @@ namespace Exiled.API.Features
         /// <param name="type"><see cref="ICommand"/>'s type.</param>
         /// <param name="commandHandler"><see cref="CommandHandler"/>'s type. Defines in which command handler command is registered.</param>
         /// <returns>A <see cref="ICommand"/>. May be <see langword="null"/> if command is not registered.</returns>
-        public ICommand GetCommand(Type type, Type commandHandler = null)
+        public ICommand? GetCommand(Type type, Type? commandHandler = null)
         {
             if (type.GetInterface("ICommand") != typeof(ICommand))
                 return null;
@@ -246,6 +242,6 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets the plugin translations.
         /// </summary>
-        public TTranslation Translation => (TTranslation)InternalTranslation;
+        public TTranslation Translation => (TTranslation)InternalTranslation!;
     }
 }

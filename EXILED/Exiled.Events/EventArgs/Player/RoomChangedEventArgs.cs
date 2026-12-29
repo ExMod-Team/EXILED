@@ -22,11 +22,11 @@ namespace Exiled.Events.EventArgs.Player
         /// <param name="player">The player whose room has changed.</param>
         /// <param name="oldRoom">The room identifier before the change.</param>
         /// <param name="newRoom">The room identifier after the change.</param>
-        public RoomChangedEventArgs(ReferenceHub player, RoomIdentifier oldRoom, RoomIdentifier newRoom)
+        public RoomChangedEventArgs(ReferenceHub player, RoomIdentifier? oldRoom, RoomIdentifier? newRoom)
         {
             Player = Player.Get(player);
-            OldRoom = Room.Get(oldRoom);
-            NewRoom = Room.Get(newRoom);
+            OldRoom = oldRoom is null ? null : Room.Get(oldRoom);
+            NewRoom = newRoom is null ? null : Room.Get(newRoom);
         }
 
         /// <inheritdoc/>
@@ -35,11 +35,11 @@ namespace Exiled.Events.EventArgs.Player
         /// <summary>
         /// Gets the previous room the player was in.
         /// </summary>
-        public Room OldRoom { get; }
+        public Room? OldRoom { get; }
 
         /// <summary>
         /// Gets the new room the player entered.
         /// </summary>
-        public Room NewRoom { get; }
+        public Room? NewRoom { get; }
     }
 }

@@ -113,12 +113,12 @@ namespace Exiled.API.Features
                 GameObject gameObject = collider.transform.root.gameObject;
                 if (inside914.Add(gameObject))
                 {
-                    Pickup pickup;
+                    Pickup? pickup;
                     if ((pickup = Pickup.Get(gameObject)) is not null && !pickup.IsLocked)
                     {
                         pickups.Add(pickup);
                     }
-                    else if (Player.TryGet(gameObject, out Player player))
+                    else if (Player.TryGet(gameObject, out Player? player))
                     {
                         players.Add(player);
                     }
@@ -141,6 +141,6 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="player"><see cref="Player"/> who interacts with Scp914.</param>
         /// <param name="code"><see cref="Scp914InteractCode"/> Interact code.</param>
-        public static void Start(Player player = null, Scp914InteractCode code = Scp914InteractCode.Activate) => Scp914Controller.ServerInteract((player ?? Server.Host).ReferenceHub, (byte)code);
+        public static void Start(Player? player = null, Scp914InteractCode code = Scp914InteractCode.Activate) => Scp914Controller.ServerInteract((player ?? Server.Host).ReferenceHub, (byte)code);
     }
 }

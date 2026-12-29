@@ -45,7 +45,7 @@ namespace Exiled.API.Features.Items.Keycards
         /// </summary>
         /// <param name="type">The <see cref="ItemType"/> of the item to create.</param>
         /// <param name="player">The owner of the Keycard item. Leave <see langword="null"/> for no owner.</param>
-        internal CustomKeycardItem(ItemType type, Player player = null)
+        internal CustomKeycardItem(ItemType type, Player? player = null)
             : this((KeycardItem)(player ?? Server.Host).Inventory.CreateItemInstance(new(type, 0), false))
         {
         }
@@ -180,7 +180,7 @@ namespace Exiled.API.Features.Items.Keycards
                 _ => throw new ArgumentOutOfRangeException(nameof(Type), Type.ToString()),
             };
 
-            ILabelKeycard label1 = this as ILabelKeycard;
+            ILabelKeycard? label1 = this as ILabelKeycard;
             foreach (ItemType type in toIterate)
             {
                 KeycardItem keycard = type.GetTemplate<KeycardItem>();

@@ -52,6 +52,7 @@ namespace Exiled.Events.EventArgs.Scp079
         /// <summary>
         /// Gets the <see cref="API.Features.TeslaGate" /> that SCP-079 is triggering.
         /// </summary>
+        /// <remarks>Can be null if the tesla gate was spawned by a plugin.</remarks>
         public API.Features.TeslaGate Tesla { get; }
 
         /// <summary>

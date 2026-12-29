@@ -49,10 +49,10 @@ namespace Exiled.Events.EventArgs.Player
             get;
             set
             {
-                if (value is null || field == value)
+                if (field == value)
                     return;
 
-                if (Events.Instance.Config.ShouldLogBans && field is not null)
+                if ((Events.Instance?.Config.ShouldLogBans ?? false) && field is not null)
                     LogBanChange(Assembly.GetCallingAssembly().GetName().Name, $" changed the banned player from user {field.Nickname} ({field.UserId}) to {value.Nickname} ({value.UserId})");
 
                 field = value;
@@ -80,7 +80,7 @@ namespace Exiled.Events.EventArgs.Player
                 if (field == value)
                     return;
 
-                if (Events.Instance.Config.ShouldLogBans)
+                if (Events.Instance?.Config.ShouldLogBans ?? false)
                     LogBanChange(Assembly.GetCallingAssembly().GetName().Name, $" {(value ? "allowed" : "denied")} banning user with ID: {Target.UserId}");
 
                 field = value;
@@ -95,10 +95,10 @@ namespace Exiled.Events.EventArgs.Player
             get;
             set
             {
-                if (value is null || field == value)
+                if (field == value)
                     return;
 
-                if (Events.Instance.Config.ShouldLogBans && field is not null)
+                if ((Events.Instance?.Config.ShouldLogBans ?? false) && field is not null)
                     LogBanChange(Assembly.GetCallingAssembly().GetName().Name, $" changed the ban issuer from user {field.Nickname} ({field.UserId}) to {value.Nickname} ({value.UserId})");
 
                 field = value;
@@ -121,7 +121,7 @@ namespace Exiled.Events.EventArgs.Player
                 if (field == value)
                     return;
 
-                if (Events.Instance.Config.ShouldLogBans)
+                if (Events.Instance?.Config.ShouldLogBans ?? false)
                     LogBanChange(Assembly.GetCallingAssembly().GetName().Name, $" changed Ban duration: {field} to {value} for ID: {Target.UserId}");
 
                 field = value;

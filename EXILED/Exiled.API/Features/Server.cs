@@ -9,6 +9,7 @@ namespace Exiled.API.Features
 {
     using System;
     using System.Collections.Generic;
+    using System.Diagnostics.CodeAnalysis;
     using System.Reflection;
 
     using Achievements;
@@ -41,7 +42,7 @@ namespace Exiled.API.Features
         /// Gets the player's host of the server.
         /// Might be <see langword="null"/> when called when the server isn't loaded.
         /// </summary>
-        public static Player Host { get; internal set; }
+        public static Player Host { get; internal set; } = null!;
 
         /// <summary>
         /// Gets the cached <see cref="global::Broadcast"/> component.
@@ -51,7 +52,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets the cached <see cref="SendSpawnMessage"/> <see cref="MethodInfo"/>.
         /// </summary>
-        public static MethodInfo SendSpawnMessage => field ??= typeof(NetworkServer).GetMethod("SendSpawnMessage", BindingFlags.NonPublic | BindingFlags.Static);
+        public static MethodInfo SendSpawnMessage => field ??= typeof(NetworkServer).GetMethod("SendSpawnMessage", BindingFlags.NonPublic | BindingFlags.Static)!;
 
         /// <summary>
         /// Gets or sets the name of the server.
@@ -349,7 +350,7 @@ namespace Exiled.API.Features
         /// <param name="command">The command to be run.</param>
         /// <param name="sender">The <see cref="CommandSender"/> running the command.</param>
         /// <returns>Command response, if there is one; otherwise, <see langword="null"/>.</returns>
-        public static string ExecuteCommand(string command, CommandSender sender = null) => GameCore.Console.Singleton.TypeCommand(command, sender);
+        public static string ExecuteCommand(string command, CommandSender? sender = null) => GameCore.Console.Singleton.TypeCommand(command, sender);
 
         /// <summary>
         /// Safely gets an <see cref="object"/> from <see cref="SessionVariables"/>, then casts it to <typeparamref name="T"/>.
@@ -358,7 +359,7 @@ namespace Exiled.API.Features
         /// <param name="key">The key of the object to get.</param>
         /// <param name="result">When this method returns, contains the value associated with the specified key, if the key is found; otherwise, the default value for the type of the value parameter is used.</param>
         /// <returns><see langword="true"/> if the SessionVariables contains an element with the specified key; otherwise, <see langword="false"/>.</returns>
-        public static bool TryGetSessionVariable<T>(string key, out T result)
+        public static bool TryGetSessionVariable<T>(string key, [NotNullWhen(true)] out T? result)
         {
             if (SessionVariables.TryGetValue(key, out object value) && value is T type)
             {

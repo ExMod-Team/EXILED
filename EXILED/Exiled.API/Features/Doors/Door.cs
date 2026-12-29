@@ -49,15 +49,12 @@ namespace Exiled.API.Features.Doors
         {
             Base = door;
 
-            if (rooms != null)
-            {
-                DoorVariantToDoor.Add(door, this);
-                RoomsValue = rooms;
-                Rooms = RoomsValue.AsReadOnly();
-            }
+            DoorVariantToDoor.Add(door, this);
+            RoomsValue = rooms;
+            Rooms = RoomsValue.AsReadOnly();
 
             Type = GetDoorType();
-            if (Base != null && Type.IsUnknown())
+            if (Type.IsUnknown())
                 Log.Warn($"[DoorType] Type: {Type} Room: {Room?.Type ?? RoomType.Unknown} Name: {Name} GameObjectName: {GameObject.name}");
         }
 
@@ -89,7 +86,7 @@ namespace Exiled.API.Features.Doors
         /// <summary>
         /// Gets the <see cref="Features.Room"/> that the door is located in.
         /// </summary>
-        public Room Room => Rooms?.FirstOrDefault();
+        public Room? Room => Rooms.FirstOrDefault();
 
         /// <summary>
         /// Gets the <see cref="Features.Room"/>'s that the door is located in.
@@ -163,7 +160,7 @@ namespace Exiled.API.Features.Doors
         /// <summary>
         /// Gets the checkpoint door the door is belonging to, or null if the door doesn't belong to a checkpoint.
         /// </summary>
-        public Checkpoint ParentCheckpointDoor { get; internal set; }
+        public Checkpoint? ParentCheckpointDoor { get; internal set; }
 
         /// <summary>
         /// Gets a value indicating whether this door requires a keycard to open.
@@ -225,7 +222,7 @@ namespace Exiled.API.Features.Doors
         /// <summary>
         /// Gets a nametag of a door.
         /// </summary>
-        public DoorNametagExtension Nametag => Base.GetComponent<DoorNametagExtension>();
+        public DoorNametagExtension? Nametag => Base.GetComponent<DoorNametagExtension>();
 
         /// <summary>
         /// Gets the name of this door.
@@ -300,7 +297,7 @@ namespace Exiled.API.Features.Doors
         /// <summary>
         /// Gets a <see cref="List{T}"/> containing all <see cref="Features.Room"/>'s that are connected with <see cref="Door"/>.
         /// </summary>
-        internal List<Room> RoomsValue { get; } = new();
+        internal List<Room> RoomsValue { get; }
 
         /// <summary>
         /// Gets the door object associated with a specific <see cref="DoorVariant"/>, or creates a new one if there isn't one.
@@ -309,9 +306,6 @@ namespace Exiled.API.Features.Doors
         /// <returns>A <see cref="Door"/> wrapper object.</returns>
         public static Door Get(DoorVariant doorVariant)
         {
-            if (doorVariant == null)
-                return null;
-
             if (doorVariant.Rooms == null)
                 doorVariant.RegisterRooms();
 
@@ -325,7 +319,7 @@ namespace Exiled.API.Features.Doors
         /// <param name="doorVariant">The <see cref="DoorVariant"/> to convert into an door.</param>
         /// <typeparam name="T">The specified <see cref="Door"/> type.</typeparam>
         /// <returns>The door wrapper for the given <see cref="DoorVariant"/>.</returns>
-        public static T Get<T>(DoorVariant doorVariant)
+        public static T? Get<T>(DoorVariant doorVariant)
             where T : Door => Get(doorVariant) as T;
 
         /// <summary>
@@ -333,7 +327,7 @@ namespace Exiled.API.Features.Doors
         /// </summary>
         /// <param name="doorType">The <see cref="DoorType"/> to search for.</param>
         /// <returns>The <see cref="Door"/> with the given <see cref="DoorType"/> or <see langword="null"/> if not found.</returns>
-        public static Door Get(DoorType doorType) => List.FirstOrDefault(x => x.Type == doorType);
+        public static Door? Get(DoorType doorType) => List.FirstOrDefault(x => x.Type == doorType);
 
         /// <summary>
         /// Gets the <see cref="Door"/> by <see cref="DoorVariant"/>.
@@ -341,7 +335,7 @@ namespace Exiled.API.Features.Doors
         /// <param name="doorType">The <see cref="DoorVariant"/> to convert into an door.</param>
         /// <typeparam name="T">The specified <see cref="Door"/> type.</typeparam>
         /// <returns>The door wrapper for the given <see cref="DoorVariant"/>.</returns>
-        public static T Get<T>(DoorType doorType)
+        public static T? Get<T>(DoorType doorType)
             where T : Door => Get(doorType) as T;
 
         /// <summary>
@@ -349,7 +343,7 @@ namespace Exiled.API.Features.Doors
         /// </summary>
         /// <param name="name">The name to search for.</param>
         /// <returns>The <see cref="Door"/> with the given name or <see langword="null"/> if not found.</returns>
-        public static Door Get(string name)
+        public static Door? Get(string name)
         {
             DoorNametagExtension.NamedDoors.TryGetValue(name, out DoorNametagExtension nameExtension);
             return nameExtension is null ? null : Get(nameExtension.TargetDoor);
@@ -361,7 +355,7 @@ namespace Exiled.API.Features.Doors
         /// <param name="name">The name to search for.</param>
         /// <typeparam name="T">The specified <see cref="Door"/> type.</typeparam>
         /// <returns>The door wrapper for the given <see cref="DoorVariant"/>.</returns>
-        public static T Get<T>(string name)
+        public static T? Get<T>(string name)
             where T : Door => Get(name) as T;
 
         /// <summary>
@@ -369,7 +363,11 @@ namespace Exiled.API.Features.Doors
         /// </summary>
         /// <param name="gameObject">The base-game <see cref="UnityEngine.GameObject"/>.</param>
         /// <returns>The <see cref="Door"/> with the given name or <see langword="null"/> if not found.</returns>
-        public static Door Get(GameObject gameObject) => gameObject is null ? null : Get(gameObject.GetComponentInParent<DoorVariant>());
+        public static Door? Get(GameObject gameObject)
+        {
+            DoorVariant? door = gameObject.GetComponentInParent<DoorVariant>();
+            return door is null ? null : Get(door);
+        }
 
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Door"/> containing all doors present in the specified <see cref="ZoneType"/>.
@@ -429,7 +427,7 @@ namespace Exiled.API.Features.Doors
         /// <returns>The door closest to the provided position.</returns>
         public static Door GetClosest(Vector3 position, out float distance)
         {
-            Door closest = null;
+            Door? closest = null;
             float closestSqrDistance = float.PositiveInfinity;
 
             foreach (Door door in List)
@@ -443,7 +441,7 @@ namespace Exiled.API.Features.Doors
             }
 
             distance = Mathf.Sqrt(closestSqrDistance);
-            return closest;
+            return closest ?? throw new InvalidOperationException("Door.List is empty!");
         }
 
         /// <summary>
@@ -612,7 +610,7 @@ namespace Exiled.API.Features.Doors
         /// </summary>
         /// <param name="player">Player to check.</param>
         /// <returns><see langword="true"/> if the specified player can interact with the door. Otherwise, <see langword="false"/>.</returns>
-        public bool IsAllowToInteract(Player player = null) => Base.AllowInteracting(player?.ReferenceHub, 0);
+        public bool IsAllowToInteract(Player? player = null) => Base.AllowInteracting(player?.ReferenceHub, 0);
 
         /// <summary>
         /// Returns the Door in a human-readable format.
@@ -628,9 +626,6 @@ namespace Exiled.API.Features.Doors
         /// <returns>A <see cref="Door"/> wrapper object.</returns>
         internal static Door Create(DoorVariant doorVariant, List<Room> rooms)
         {
-            if (doorVariant == null)
-                return null;
-
             return doorVariant switch
             {
                 Interactables.Interobjects.CheckpointDoor chkpt => new Checkpoint(chkpt, rooms),
@@ -697,7 +692,7 @@ namespace Exiled.API.Features.Doors
                         _ => DoorType.UnknownGate,
                     },
                     "Nuke Elevator Door" => DoorType.ElevatorNuke,
-                    not null when Base is Interactables.Interobjects.ElevatorDoor elevatorGroup => elevatorGroup?.Group.GetElevatorType().GetDoorType() ?? DoorType.UnknownDoor,
+                    not null when Base is Interactables.Interobjects.ElevatorDoor elevatorGroup => elevatorGroup.Group.GetElevatorType().GetDoorType(),
                     "Spawnable Unsecured Pryable GateDoor" => DoorType.SpawnableUnsecuredGate,
                     _ => DoorType.UnknownDoor,
                 };

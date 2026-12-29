@@ -37,7 +37,7 @@ namespace Exiled.API.Features.Items
         /// Initializes a new instance of the <see cref="Radio"/> class, as well as a new Radio item.
         /// </summary>
         /// <param name="player">The owner of the Radio item. Leave <see langword="null"/> for no owner.</param>
-        internal Radio(Player player = null)
+        internal Radio(Player? player = null)
             : this((RadioItem)(player ?? Server.Host).Inventory.CreateItemInstance(new(ItemType.Radio, 0), false))
         {
         }

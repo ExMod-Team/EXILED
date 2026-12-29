@@ -36,10 +36,10 @@ namespace Exiled.Example.Events
         /// <inheritdoc cref="Exiled.Events.Handlers.Player.OnDied(DiedEventArgs)"/>
         public void OnDied(DiedEventArgs ev)
         {
-            if (ev.Player is null)
-                return;
-
-            Log.Info($"{ev.Player.Nickname} ({ev.Player.Role}) died from {ev.DamageHandler.Type}! {ev.Attacker.Nickname} ({ev.Attacker.Role}) killed him!");
+            if (ev.Attacker is null)
+                Log.Info($"{ev.Player.Nickname} ({ev.Player.Role}) died from {ev.DamageHandler.Type}!");
+            else
+                Log.Info($"{ev.Player.Nickname} ({ev.Player.Role}) died from {ev.DamageHandler.Type}! {ev.Attacker.Nickname} ({ev.Attacker.Role}) killed him!");
         }
 
         /// <inheritdoc cref="Exiled.Events.Handlers.Player.OnChangingRole(ChangingRoleEventArgs)"/>
@@ -64,14 +64,15 @@ namespace Exiled.Example.Events
                 2f,
                 () =>
                 {
-                    if (ev.Player?.CurrentItem is Firearm firearm)
+                    if (ev.Player.CurrentItem is Firearm firearm)
                     {
                         Log.Info($"{ev.Player.Nickname} has a firearm!");
                         firearm.Recoil = new RecoilSettings(0, 0, 0, 0, 0);
                     }
                 });
 
-            Log.Info($"{ev.Player.Nickname} is changing his {(ev.Player?.CurrentItem is null ? "NONE" : ev.Player?.CurrentItem?.Type.ToString())} item to {(ev.Item is null ? "NONE" : ev.Item.Type.ToString())}!");
+            Item? current = ev.Player.CurrentItem;
+            Log.Info($"{ev.Player.Nickname} is changing his {(current is null ? "NONE" : current.Type.ToString())} item to {(ev.Item is null ? "NONE" : ev.Item.Type.ToString())}!");
         }
 
         /// <inheritdoc cref="Exiled.Events.Handlers.Scp106.OnTeleporting(TeleportingEventArgs)"/>
@@ -130,7 +131,7 @@ namespace Exiled.Example.Events
         /// <inheritdoc cref="Exiled.Events.Handlers.Player.Dying"/>
         public void OnDying(DyingEventArgs ev)
         {
-            Log.Info($"{ev.Player.Nickname} ({ev.Player.Role}) is getting killed by {ev.Attacker?.Nickname ?? "None"} ({ev.Attacker?.Role?.ToString() ?? "None"})!");
+            Log.Info($"{ev.Player.Nickname} ({ev.Player.Role}) is getting killed by {ev.Attacker?.Nickname ?? "None"} ({ev.Attacker?.Role.ToString() ?? "None"})!");
         }
 
         /// <inheritdoc cref="Exiled.Events.Handlers.Player.PreAuthenticating"/>
@@ -161,7 +162,7 @@ namespace Exiled.Example.Events
         /// <inheritdoc cref="Exiled.Events.Handlers.Player.OnShooting(ShootingEventArgs)"/>
         public void OnShooting(ShootingEventArgs ev)
         {
-            Log.Info($"{ev.Player.Nickname} is shooting a {ev.Player.CurrentItem.Type}! Target Pos: {ev.ClaimedTarget?.Position} Direction: {ev.Direction} Allowed: {ev.IsAllowed}");
+            Log.Info($"{ev.Player.Nickname} is shooting a {ev.Player.CurrentItem!.Type}! Target Pos: {ev.ClaimedTarget?.Position} Direction: {ev.Direction} Allowed: {ev.IsAllowed}");
         }
 
         /// <inheritdoc cref="Exiled.Events.Handlers.Player.OnReloadingWeapon(PlayerReloadingWeaponEventArgs)"/>
@@ -202,7 +203,7 @@ namespace Exiled.Example.Events
         {
             if (ev.Player.Role.Type == RoleTypeId.Scientist)
             {
-                ev.Player.Position = RoleTypeId.Tutorial.GetRandomSpawnLocation().Position;
+                ev.Player.Position = RoleTypeId.Tutorial.GetRandomSpawnLocation()!.Position;
                 ev.Player.ResetInventory(new ItemType[] { ItemType.Jailbird, ItemType.GunSCP127, ItemType.Radio, ItemType.Jailbird });
             }
         }

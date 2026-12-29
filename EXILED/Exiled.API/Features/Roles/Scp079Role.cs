@@ -234,7 +234,7 @@ namespace Exiled.API.Features.Roles
                 if (Base.CurrentCameraSync.TryGetCurrentCamera(out Scp079Camera cam))
                     return Camera.Get(cam);
 
-                return Camera.Get(CameraType.Hcz079ContChamber);
+                return Camera.Get(CameraType.Hcz079ContChamber)!;
             }
 
             set => Base.CurrentCameraSync.SetCurrentCamera(value.Base);
@@ -253,18 +253,18 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Gets the speaker SCP-079 is currently using. Can be <see langword="null"/>.
         /// </summary>
-        public Scp079Speaker Speaker => Scp079Speaker.TryGetSpeaker(Camera.Base, out Scp079Speaker speaker) ? speaker : null;
+        public Scp079Speaker? Speaker => Scp079Speaker.TryGetSpeaker(Camera.Base, out Scp079Speaker speaker) ? speaker : null;
 
         /// <summary>
         /// Gets the phone selected by SCP-079, or <see langword="null"/> if none is selected.
         /// </summary>
         /// <remarks>A phone can remain selected after a call ends.</remarks>
-        public Phone CurrentPhone => Phone.Get(LandlinePhoneAbility.CurPhone);
+        public Phone? CurrentPhone => LandlinePhoneAbility.CurPhone ? Phone.Get(LandlinePhoneAbility.CurPhone) : null;
 
         /// <summary>
         /// Gets the doors SCP-079 has locked. Can be <see langword="null"/>.
         /// </summary>
-        public Door LockedDoor => Door.Get(DoorLockChanger.LockedDoor);
+        public Door? LockedDoor => DoorLockChanger.LockedDoor ? Door.Get(DoorLockChanger.LockedDoor) : null;
 
         /// <summary>
         /// Gets a value indicating whether .
@@ -430,7 +430,7 @@ namespace Exiled.API.Features.Roles
         /// <returns>Whether the signal, phone state and camera allow interaction.</returns>
         public bool CanInteractWithPhone(Phone phone)
         {
-            if (IsLost || phone?.State is not (LandlinePhone.PhoneState.Idle or LandlinePhone.PhoneState.Ringing or LandlinePhone.PhoneState.InCall))
+            if (IsLost || phone.State is not (LandlinePhone.PhoneState.Idle or LandlinePhone.PhoneState.Ringing or LandlinePhone.PhoneState.InCall))
                 return false;
 
             return CurrentCameraSync.TryGetCurrentCamera(out Scp079Camera camera)
@@ -445,6 +445,9 @@ namespace Exiled.API.Features.Roles
         /// <returns>Whether the interaction was sent to the phone. The call state may remain unchanged.</returns>
         public bool TryInteractWithPhone(Phone phone)
         {
+            if (Owner is null)
+                return false;
+
             if (!CanInteractWithPhone(phone))
                 return false;
 
@@ -460,7 +463,7 @@ namespace Exiled.API.Features.Roles
         /// <returns>Whether the selection was cleared. Other users may keep the call active.</returns>
         public bool TryLeavePhone()
         {
-            Phone phone = CurrentPhone;
+            Phone? phone = CurrentPhone;
             if (phone is null)
                 return false;
 
@@ -502,43 +505,30 @@ namespace Exiled.API.Features.Roles
         /// Locks the provided <paramref name="door"/>.
         /// </summary>
         /// <param name="door">The door to lock.</param>
-        /// <returns><see langword="true"/> if the door has been lock; otherwise, <see langword="false"/>.</returns>
-        public bool LockDoor(Door door)
+        public void LockDoor(Door door)
         {
-            if (door is not null)
-            {
-                DoorLockChanger.LockedDoor = door.Base;
-                DoorLockChanger._lockTime = NetworkTime.time;
-                DoorLockChanger.LockedDoor.ServerChangeLock(DoorLockReason.Regular079, true);
-                if (door.Room is not null)
-                    MarkRoom(door.Room);
-                AuxManager.CurrentAux -= DoorLockChanger.GetCostForDoor(DoorAction.Locked, DoorLockChanger.LockedDoor);
-                return true;
-            }
-
-            return false;
+            DoorLockChanger.LockedDoor = door.Base;
+            DoorLockChanger._lockTime = NetworkTime.time;
+            DoorLockChanger.LockedDoor.ServerChangeLock(DoorLockReason.Regular079, true);
+            if (door.Room is not null)
+                MarkRoom(door.Room);
+            AuxManager.CurrentAux -= DoorLockChanger.GetCostForDoor(DoorAction.Locked, DoorLockChanger.LockedDoor);
         }
 
         /// <summary>
         /// Locks the provided <paramref name="door"/>.
         /// </summary>
         /// <param name="door">The door to lock.</param>
-        /// <returns><see langword="true"/> if the door has been lock; otherwise, <see langword="false"/>.</returns>
         /// <param name="consumeEnergy">Indicates if the energy cost should be consumed.</param>
-        public bool LockDoor(Door door, bool consumeEnergy = true)
+        public void LockDoor(Door door, bool consumeEnergy = true)
         {
-            if (door is not null)
-            {
-                DoorLockChanger.LockedDoor = door.Base;
-                DoorLockChanger._lockTime = NetworkTime.time;
-                DoorLockChanger.LockedDoor.ServerChangeLock(DoorLockReason.Regular079, true);
+            DoorLockChanger.LockedDoor = door.Base;
+            DoorLockChanger._lockTime = NetworkTime.time;
+            DoorLockChanger.LockedDoor.ServerChangeLock(DoorLockReason.Regular079, true);
+            if (door.Room is not null)
                 MarkRoom(door.Room);
-                if (consumeEnergy)
-                    AuxManager.CurrentAux -= GetCost(door, DoorAction.Locked);
-                return true;
-            }
-
-            return false;
+            if (consumeEnergy)
+                AuxManager.CurrentAux -= GetCost(door, DoorAction.Locked);
         }
 
         /// <summary>
@@ -552,7 +542,7 @@ namespace Exiled.API.Features.Roles
         /// <param name="door">The door to unlock.</param>
         public void UnlockDoor(Door door)
         {
-            if (door is not null && Door.Get(DoorLockChanger.LockedDoor) == door)
+            if (Door.Get(DoorLockChanger.LockedDoor) == door)
             {
                 door.Unlock();
             }
@@ -562,11 +552,7 @@ namespace Exiled.API.Features.Roles
         /// Marks a room as being modified by SCP-079 (granting experience if a kill happens in the room).
         /// </summary>
         /// <param name="room">The room to mark.</param>
-        public void MarkRoom(Room room)
-        {
-            if (room is not null)
-                RewardManager.MarkRoom(room.Identifier);
-        }
+        public void MarkRoom(Room room) => RewardManager.MarkRoom(room.Identifier);
 
         /// <summary>
         /// Marks a array of rooms as being modified by SCP-079 (granting experience if a kill happens in the room).
@@ -580,7 +566,7 @@ namespace Exiled.API.Features.Roles
         /// <param name="room">The room to remove.</param>
         public void UnmarkRoom(Room room)
         {
-            if (room is not null && RewardManager._markedRooms.ContainsKey(room.Identifier))
+            if (RewardManager._markedRooms.ContainsKey(room.Identifier))
                 RewardManager._markedRooms.Remove(room.Identifier);
         }
 
@@ -594,7 +580,7 @@ namespace Exiled.API.Features.Roles
         /// </summary>
         /// <param name="camera">The camera to get the cost to switch to.</param>
         /// <returns>The cost to switch from the current camera to the new camera.</returns>
-        public int GetSwitchCost(Camera camera) => camera is null ? 0 : CurrentCameraSync.GetSwitchCost(camera.Base);
+        public int GetSwitchCost(Camera camera) => CurrentCameraSync.GetSwitchCost(camera.Base);
 
         /// <summary>
         /// Gets the cost to modify a door.

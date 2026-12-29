@@ -34,9 +34,9 @@ namespace Exiled.Loader.Features.Configs.CustomConverters
         }
 
         /// <inheritdoc cref="IYamlTypeConverter" />
-        public object ReadYaml(IParser parser, Type type)
+        public object? ReadYaml(IParser parser, Type type)
         {
-            Type baseType = Nullable.GetUnderlyingType(type);
+            Type? baseType = Nullable.GetUnderlyingType(type);
 
             bool isNullable = true;
             if (baseType == null)
@@ -45,7 +45,9 @@ namespace Exiled.Loader.Features.Configs.CustomConverters
                 baseType = type;
             }
 
+#pragma warning disable CS8600
             if (parser.TryConsume(out Scalar scalar))
+#pragma warning restore CS8600
             {
                 if (string.IsNullOrEmpty(scalar.Value) || scalar.Value.Equals("null", StringComparison.OrdinalIgnoreCase))
                 {
@@ -72,7 +74,9 @@ namespace Exiled.Loader.Features.Configs.CustomConverters
                     continue;
                 }
 
+#pragma warning disable CS8600
                 if (!parser.TryConsume(out Scalar coordScalar) ||
+#pragma warning restore CS8600
                     !float.TryParse(coordScalar.Value, NumberStyles.Float, CultureInfo.GetCultureInfo("en-US"), out float coordinate))
                 {
                     ListPool<object>.Pool.Return(coordinates);
@@ -94,7 +98,7 @@ namespace Exiled.Loader.Features.Configs.CustomConverters
         }
 
         /// <inheritdoc cref="IYamlTypeConverter" />
-        public void WriteYaml(IEmitter emitter, object value, Type type)
+        public void WriteYaml(IEmitter emitter, object? value, Type type)
         {
             if (value is null)
             {

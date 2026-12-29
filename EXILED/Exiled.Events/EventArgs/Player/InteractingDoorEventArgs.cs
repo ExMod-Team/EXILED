@@ -64,7 +64,7 @@ namespace Exiled.Events.EventArgs.Player
         /// <summary>
         /// Gets the <see cref="InteractableCollider"/> instance that the player interacted with.
         /// </summary>
-        public InteractableCollider Collider { get; }
+        public InteractableCollider? Collider { get; }
 
         /// <summary>
         /// Gets the ColliderId of <see cref="InteractableCollider"/> that the player interacted with.

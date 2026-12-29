@@ -140,7 +140,7 @@ namespace Exiled.Events.Patches.Events.Player
     [HarmonyPatch(typeof(ParentDangerBase), nameof(ParentDangerBase.ProcessChildren))]
     internal class ChangingDangerStateChildrenEnding
     {
-        private static Player GetEncounteredPlayer(ParentDangerBase danger, int index) => danger.ChildDangers[index] is CachedEncounterDanger cachedEncounter ? Player.Get(cachedEncounter.EncounteredHub) : null;
+        private static Player? GetEncounteredPlayer(ParentDangerBase danger, int index) => danger.ChildDangers[index] is CachedEncounterDanger cachedEncounter ? Player.Get(cachedEncounter.EncounteredHub) : null;
 
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator)
         {

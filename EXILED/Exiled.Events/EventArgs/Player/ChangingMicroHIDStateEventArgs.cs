@@ -34,7 +34,7 @@ namespace Exiled.Events.EventArgs.Player
         /// </param>
         public ChangingMicroHIDStateEventArgs(ItemBase microHID, MicroHidPhase newPhase, bool isAllowed = true)
         {
-            MicroHID = Item.Get<MicroHid>(microHID);
+            MicroHID = Item.Get<MicroHid>(microHID)!;
             NewPhase = newPhase;
             IsAllowed = isAllowed;
         }

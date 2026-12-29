@@ -28,7 +28,7 @@ namespace Exiled.Events.EventArgs.Scp049
         public ActivatingSenseEventArgs(Player player, Player target, bool isAllowed = true)
         {
             Player = player;
-            Scp049 = player.Role as Scp049Role;
+            Scp049 = (player.Role as Scp049Role)!;
             Target = target;
             IsAllowed = isAllowed;
             FailedCooldown = Scp049SenseAbility.AttemptFailCooldown;
@@ -46,7 +46,7 @@ namespace Exiled.Events.EventArgs.Scp049
         /// <summary>
         /// Gets or sets the Player who the sense ability is affecting.
         /// </summary>
-        public Player Target { get; set; }
+        public Player? Target { get; set; }
 
         /// <summary>
         /// Gets or sets the cooldown of the ability.

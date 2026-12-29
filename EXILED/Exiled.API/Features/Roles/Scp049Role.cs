@@ -109,7 +109,7 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Gets the player that is currently being revived by SCP-049. Will be <see langword="null"/> if <see cref="IsRecalling"/> is <see langword="false"/>.
         /// </summary>
-        public Player RecallingPlayer => ResurrectAbility.CurRagdoll == null ? null : Player.Get(ResurrectAbility.CurRagdoll.Info.OwnerHub);
+        public Player? RecallingPlayer => ResurrectAbility.CurRagdoll == null ? null : Player.Get(ResurrectAbility.CurRagdoll.Info.OwnerHub);
 
         /// <summary>
         /// Gets the ragdoll that is currently being revived by SCP-049. Will be <see langword="null"/> if <see cref="IsRecalling"/> is <see langword="false"/>.
@@ -119,12 +119,14 @@ namespace Exiled.API.Features.Roles
         /// <summary>
         /// Gets all the dead zombies.
         /// </summary>
-        public IEnumerable<Player> DeadZombies => Scp049ResurrectAbility.DeadZombies.Select(Player.Get);
+        public IEnumerable<Player?> DeadZombies => Scp049ResurrectAbility.DeadZombies.Select(Player.Get);
 
         /// <summary>
         /// Gets all the resurrected players.
         /// </summary>
-        public Dictionary<Player, int> ResurrectedPlayers => Scp049ResurrectAbility.ResurrectedPlayers.ToDictionary(x => Player.Get(x.Key), x => x.Value);
+        public Dictionary<Player, int> ResurrectedPlayers => Scp049ResurrectAbility.ResurrectedPlayers
+            .Where(x => Player.Get(x.Key) is not null)
+            .ToDictionary(x => Player.Get(x.Key), x => x.Value)!;
 
         /// <summary>
         /// Gets a value indicating whether .
@@ -227,30 +229,27 @@ namespace Exiled.API.Features.Roles
         /// <returns>The Resurrected player.</returns>
         public bool Resurrect(Player player)
         {
-            if (player is null)
-                return false;
             player.ReferenceHub.transform.position = ResurrectAbility.CastRole.FpcModule.Position;
 
             HumeShieldModuleBase humeShield = ResurrectAbility.CastRole.HumeShieldModule;
             humeShield.HsCurrent = Mathf.Min(humeShield.HsCurrent + 100f, humeShield.HsMax);
 
-            return Resurrect(Features.Ragdoll.Ragdoll.GetLast(player));
+            Features.Ragdoll.Ragdoll? ragdoll = Features.Ragdoll.Ragdoll.GetLast(player);
+            if (ragdoll is null)
+                return false;
+
+            Resurrect(ragdoll);
+            return true;
         }
 
         /// <summary>
         /// Resurrects a <see cref="Ragdoll"/> owner.
         /// </summary>
         /// <param name="ragdoll">The Ragdoll to resurrect.</param>
-        /// <returns>The Resurrected Ragdoll.</returns>
-        public bool Resurrect(Ragdoll.Ragdoll ragdoll)
+        public void Resurrect(Ragdoll.Ragdoll ragdoll)
         {
-            if (ragdoll is null)
-                return false;
-
             ResurrectAbility.CurRagdoll = ragdoll.Base;
             ResurrectAbility.ServerComplete();
-
-            return true;
         }
 
         /// <summary>
@@ -259,7 +258,7 @@ namespace Exiled.API.Features.Roles
         /// <param name="player">The <see cref="Player"/>to attack.</param>
         public void Attack(Player player)
         {
-            AttackAbility._target = player?.ReferenceHub;
+            AttackAbility._target = player.ReferenceHub;
 
             if (AttackAbility._target is null || !AttackAbility.IsTargetValid(AttackAbility._target))
                 return;
@@ -293,7 +292,7 @@ namespace Exiled.API.Features.Roles
                 return;
 
             SenseAbility.HasTarget = false;
-            SenseAbility.Target = player?.ReferenceHub;
+            SenseAbility.Target = player.ReferenceHub;
 
             if (SenseAbility.Target is null)
             {
@@ -326,21 +325,21 @@ namespace Exiled.API.Features.Roles
         /// </summary>
         /// <param name="player">The <see cref="Player"/>to check.</param>
         /// <returns>The amount of resurrections of the checked player.</returns>
-        public int GetResurrectionCount(Player player) => player is not null ? Scp049ResurrectAbility.GetResurrectionsNumber(player.ReferenceHub) : 0;
+        public int GetResurrectionCount(Player player) => Scp049ResurrectAbility.GetResurrectionsNumber(player.ReferenceHub);
 
         /// <summary>
         /// Returns a <see langword="bool"/> indicating whether the ragdoll can be resurrected by SCP-049.
         /// </summary>
         /// <param name="ragdoll">The ragdoll to check.</param>
         /// <returns><see langword="true"/> if the body can be revived; otherwise, <see langword="false"/>.</returns>
-        public bool CanResurrect(BasicRagdoll ragdoll) => ragdoll != null && ResurrectAbility.CheckRagdoll(ragdoll);
+        public bool CanResurrect(BasicRagdoll ragdoll) => ResurrectAbility.CheckRagdoll(ragdoll);
 
         /// <summary>
         /// Returns a <see langword="bool"/> indicating whether the ragdoll can be resurrected by SCP-049.
         /// </summary>
         /// <param name="ragdoll">The ragdoll to check.</param>
         /// <returns><see langword="true"/> if the body can be revived; otherwise, <see langword="false"/>.</returns>
-        public bool CanResurrect(Ragdoll.Ragdoll ragdoll) => ragdoll is not null && ResurrectAbility.CheckRagdoll(ragdoll.Base);
+        public bool CanResurrect(Ragdoll.Ragdoll ragdoll) => ResurrectAbility.CheckRagdoll(ragdoll.Base);
 
         /// <summary>
         /// Returns a <see langword="bool"/> indicating whether SCP-049 is close enough to a ragdoll to revive it.
@@ -348,7 +347,7 @@ namespace Exiled.API.Features.Roles
         /// <remarks>This method only returns whether SCP-049 is close enough to the body to revive it; the body may have expired. Make sure to check <see cref="CanResurrect(BasicRagdoll)"/> to ensure the body can be revived.</remarks>
         /// <param name="ragdoll">The ragdoll to check.</param>
         /// <returns><see langword="true"/> if close enough to revive the body; otherwise, <see langword="false"/>.</returns>
-        public bool IsInRecallRange(BasicRagdoll ragdoll) => ragdoll != null && ResurrectAbility.IsCloseEnough(Owner.Position, ragdoll.transform.position);
+        public bool IsInRecallRange(BasicRagdoll ragdoll) => Owner is not null && ResurrectAbility.IsCloseEnough(Owner.Position, ragdoll.transform.position);
 
         /// <summary>
         /// Returns a <see langword="bool"/> indicating whether SCP-049 is close enough to a ragdoll to revive it.
@@ -356,7 +355,7 @@ namespace Exiled.API.Features.Roles
         /// <remarks>This method only returns whether SCP-049 is close enough to the body to revive it; the body may have expired. Make sure to check <see cref="CanResurrect(Ragdoll.Ragdoll)"/> to ensure the body can be revived.</remarks>
         /// <param name="ragdoll">The ragdoll to check.</param>
         /// <returns><see langword="true"/> if close enough to revive the body; otherwise, <see langword="false"/>.</returns>
-        public bool IsInRecallRange(Ragdoll.Ragdoll ragdoll) => ragdoll is not null && IsInRecallRange(ragdoll.Base);
+        public bool IsInRecallRange(Ragdoll.Ragdoll ragdoll) => IsInRecallRange(ragdoll.Base);
 
         /// <summary>
         /// Gets the Spawn Chance of SCP-049.

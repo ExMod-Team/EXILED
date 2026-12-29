@@ -33,7 +33,7 @@ namespace Exiled.Events.EventArgs.Scp079
         {
             Player = player;
             Scp079 = player.Role as Scp079Role ?? throw new InvalidOperationException();
-            Room = Room.Get(Scp079.Speaker.Room);
+            Room = Room.Get(Scp079.Speaker?.Room ?? throw new Exception($"Room {Scp079.Camera.Room} has no speakers! ChangingSpeakerStatus event needs a rework to support this!"));
             IsAllowed = isAllowed;
         }
 

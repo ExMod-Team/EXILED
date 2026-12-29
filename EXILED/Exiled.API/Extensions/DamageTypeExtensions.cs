@@ -220,7 +220,7 @@ namespace Exiled.API.Extensions
         /// </summary>
         /// <param name="damageHandlerBase">The DamageHandler to convert.</param>
         /// <returns>The <see cref="DamageType"/> of the <see cref="DamageHandlerBase"/>.</returns>
-        public static DamageType GetDamageType(DamageHandlerBase damageHandlerBase)
+        public static DamageType GetDamageType(DamageHandlerBase? damageHandlerBase)
         {
             switch (damageHandlerBase)
             {
