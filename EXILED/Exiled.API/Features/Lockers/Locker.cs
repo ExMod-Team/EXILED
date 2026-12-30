@@ -165,6 +165,7 @@ namespace Exiled.API.Features.Lockers
             return locker switch
             {
                 PedestalScpLocker pedestal => new PedestalLocker(pedestal),
+                MapGeneration.Distributors.PersonnelLocker personnel => new PersonnelLocker(personnel),
                 _ => new Locker(locker),
             };
         }
