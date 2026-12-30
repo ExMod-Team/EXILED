@@ -33,7 +33,7 @@ namespace Exiled.Events.EventArgs.Map
         public Scp244SpawningEventArgs(RoomIdentifier room, Scp244DeployablePickup scp244Pickup)
         {
             Room = Room.Get(room);
-            Scp244Pickup = Pickup.Get<Scp244Pickup>(scp244Pickup);
+            Scp244Pickup = Pickup.Get<Scp244Pickup>(scp244Pickup)!;
         }
 
         /// <summary>

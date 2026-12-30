@@ -8,6 +8,7 @@
 namespace Exiled.API.Features.Waves
 {
     using System.Collections.Generic;
+    using System.Diagnostics.CodeAnalysis;
     using System.Linq;
 
     using Exiled.API.Enums;
@@ -81,7 +82,7 @@ namespace Exiled.API.Features.Waves
         /// Gets the <see cref="WaveAnnouncementBase"/> for this wave.
         /// </summary>
         /// <remarks>Wave must implement <see cref="IAnnouncedWave"/>.</remarks>
-        public WaveAnnouncementBase Announcement => Base is IAnnouncedWave announcedWave ? announcedWave.Announcement : null;
+        public WaveAnnouncementBase? Announcement => Base is IAnnouncedWave announcedWave ? announcedWave.Announcement : null;
 
         /// <summary>
         /// Get the timed waves for the specified faction.
@@ -95,7 +96,7 @@ namespace Exiled.API.Features.Waves
         /// <returns>
         /// A value indicating whether the wave were found.
         /// </returns>
-        public static bool TryGetTimedWaves(Faction faction, out List<TimedWave> waves)
+        public static bool TryGetTimedWaves(Faction faction, [NotNullWhen(true)] out List<TimedWave>? waves)
         {
             List<SpawnableWaveBase> spawnableWaveBases = WaveManager.Waves.Where(w => w is TimeBasedWave wave && wave.TargetFaction == faction).ToList();
             if (!spawnableWaveBases.Any())
@@ -114,7 +115,7 @@ namespace Exiled.API.Features.Waves
         /// <param name="team">The faction to get the waves for.</param>
         /// <param name="waves">The waves if found.</param>
         /// <returns>A value indicating whether the wave were found.</returns>
-        public static bool TryGetTimedWaves(Team team, out List<TimedWave> waves)
+        public static bool TryGetTimedWaves(Team team, [NotNullWhen(true)] out List<TimedWave>? waves)
         {
             List<SpawnableWaveBase> spawnableWaveBases = WaveManager.Waves.Where(w => w is TimeBasedWave wave && wave.TargetFaction.GetSpawnableTeam() == team).ToList();
             if (!spawnableWaveBases.Any())
@@ -139,7 +140,7 @@ namespace Exiled.API.Features.Waves
         /// <returns>
         /// A value indicating whether the wave was found.
         /// </returns>
-        public static bool TryGetTimedWave<T>(out TimedWave wave)
+        public static bool TryGetTimedWave<T>([NotNullWhen(true)] out TimedWave? wave)
             where T : TimeBasedWave
         {
             foreach (SpawnableWaveBase waveBase in WaveManager.Waves)

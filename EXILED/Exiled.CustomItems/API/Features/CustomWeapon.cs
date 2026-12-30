@@ -78,7 +78,7 @@ namespace Exiled.CustomItems.API.Features
                 return null;
             }
 
-            Firearm firearm = Item.Create<Firearm>(Type);
+            Firearm firearm = Item.Create<Firearm>(Type)!;
 
             if (ClipSize > 0)
                 firearm.MaxMagazineAmmo = ClipSize;
@@ -321,12 +321,6 @@ namespace Exiled.CustomItems.API.Features
                 return;
             }
 
-            if (ev.Player is null)
-            {
-                Log.Debug($"{Name}: {nameof(OnInternalHurting)}: target null");
-                return;
-            }
-
             if (!Check(ev.Attacker.CurrentItem))
             {
                 Log.Debug($"{Name}: {nameof(OnInternalHurting)}: !Check()");
@@ -336,12 +330,6 @@ namespace Exiled.CustomItems.API.Features
             if (ev.Attacker == ev.Player)
             {
                 Log.Debug($"{Name}: {nameof(OnInternalHurting)}: attacker == target");
-                return;
-            }
-
-            if (ev.DamageHandler is null)
-            {
-                Log.Debug($"{Name}: {nameof(OnInternalHurting)}: Handler null");
                 return;
             }
 

@@ -29,7 +29,7 @@ namespace Exiled.Events.Patches.Events.Server
     internal class RoundStarting
     {
 #pragma warning disable SA1600 // Elements should be documented
-        public static Type PrivateType { get; internal set; }
+        public static Type? PrivateType { get; internal set; }
 
         private static MethodInfo TargetMethod()
         {
@@ -37,7 +37,7 @@ namespace Exiled.Events.Patches.Events.Server
                 .FirstOrDefault(currentType => currentType.Name.Contains("Init"));
             if (PrivateType == null)
                 throw new Exception("State machine type for Init not found.");
-            MethodInfo moveNextMethod = PrivateType.GetMethod("MoveNext", all);
+            MethodInfo? moveNextMethod = PrivateType.GetMethod("MoveNext", all);
 
             if (moveNextMethod == null)
                 throw new Exception("MoveNext method not found in the state machine type.");

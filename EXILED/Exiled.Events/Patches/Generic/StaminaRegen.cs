@@ -25,7 +25,8 @@ namespace Exiled.Events.Patches.Generic
     {
         private static void Postfix(FpcStateProcessor __instance, ref float __result)
         {
-            if (Player.TryGet(__instance.Hub, out Player player) && player.Role is FpcRole fpc)
+            Player player = Player.Get(__instance.Hub);
+            if (player.Role is FpcRole fpc)
                 __result *= fpc.StaminaRegenMultiplier;
         }
     }

@@ -139,12 +139,6 @@ namespace Exiled.Events.Patches.Events.Player
             ListPool<CodeInstruction>.Pool.Return(newInstructions);
         }
 
-        private static float SafeGetTime(SearchingPickupEventArgs ev, SearchCoordinator coordinator)
-        {
-            if (ev != null)
-                return ev.SearchTime;
-
-            return coordinator.SessionPipe.Request.Target.SearchTimeForPlayer(coordinator.Hub);
-        }
+        private static float SafeGetTime(SearchingPickupEventArgs? ev, SearchCoordinator coordinator) => ev?.SearchTime ?? coordinator.SessionPipe.Request.Target.SearchTimeForPlayer(coordinator.Hub);
     }
 }

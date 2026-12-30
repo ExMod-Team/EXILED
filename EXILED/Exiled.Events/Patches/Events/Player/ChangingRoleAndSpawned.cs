@@ -188,7 +188,7 @@ namespace Exiled.Events.Patches.Events.Player
             player.Scale = Vector3.one;
         }
 
-        private static void ChangeInventory(ChangingRoleEventArgs ev)
+        private static void ChangeInventory(ChangingRoleEventArgs? ev)
         {
             try
             {

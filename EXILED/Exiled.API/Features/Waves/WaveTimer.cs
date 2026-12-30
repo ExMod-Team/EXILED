@@ -10,7 +10,7 @@ namespace Exiled.API.Features.Waves
     using System;
 
     using System.Collections.Generic;
-
+    using System.Diagnostics.CodeAnalysis;
     using System.Linq;
 
     using PlayerRoles;
@@ -94,9 +94,9 @@ namespace Exiled.API.Features.Waves
         /// <param name="faction">The faction.</param>
         /// <param name="waves">The waves, if any.</param>
         /// <returns>A bool indicating if waves were found.</returns>
-        public static bool TryGetWaveTimers(Faction faction, out List<WaveTimer> waves)
+        public static bool TryGetWaveTimers(Faction faction, [NotNullWhen(true)] out List<WaveTimer>? waves)
         {
-            if (!TimedWave.TryGetTimedWaves(faction, out List<TimedWave> timedWaves))
+            if (!TimedWave.TryGetTimedWaves(faction, out List<TimedWave>? timedWaves))
             {
                 waves = null;
                 return false;
@@ -112,9 +112,9 @@ namespace Exiled.API.Features.Waves
         /// <param name="team">The team.</param>
         /// <param name="waves">The waves, if any.</param>
         /// <returns>A bool indicating if waves were found.</returns>
-        public static bool TryGetWaveTimers(Team team, out List<WaveTimer> waves)
+        public static bool TryGetWaveTimers(Team team, [NotNullWhen(true)] out List<WaveTimer>? waves)
         {
-            if (!TimedWave.TryGetTimedWaves(team, out List<TimedWave> timedWaves))
+            if (!TimedWave.TryGetTimedWaves(team, out List<TimedWave>? timedWaves))
             {
                 waves = null;
                 return false;

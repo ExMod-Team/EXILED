@@ -37,7 +37,7 @@ namespace Exiled.API.Features.Items.FirearmModules.Primary
         public CylinderAmmoModule CylinderModule { get; }
 
         /// <inheritdoc/>
-        public override Firearm Firearm => Item.Get<Firearm>(CylinderModule.Firearm);
+        public override Firearm Firearm => Item.Get<Firearm>(CylinderModule.Firearm)!;
 
         /// <inheritdoc/>
         public override int MaxAmmo

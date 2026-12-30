@@ -34,7 +34,13 @@ namespace Exiled.CustomRoles.Commands
         /// <inheritdoc/>
         public bool Execute(ArraySegment<string> arguments, ICommandSender sender, out string response)
         {
-            Player player = Player.Get((CommandSender)sender);
+            Player? player = Player.Get(sender);
+            if (player is null)
+            {
+                response = "You must be a player to run this command!";
+                return false;
+            }
+
             string abilityName = string.Empty;
             ActiveAbility? ability;
 

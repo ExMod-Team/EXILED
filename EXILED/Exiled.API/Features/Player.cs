@@ -122,19 +122,16 @@ namespace Exiled.API.Features
         /// Initializes a new instance of the <see cref="Player"/> class.
         /// </summary>
         /// <param name="referenceHub">The <see cref="global::ReferenceHub"/> of the player to be encapsulated.</param>
-        public Player(ReferenceHub referenceHub)
+        protected Player(ReferenceHub referenceHub)
         {
-            ReferenceHub = referenceHub;
-            Items = ItemsValue.AsReadOnly();
-        }
+            ReferenceHub = referenceHub ?? throw new NullReferenceException("Player's ReferenceHub cannot be null!");
+            GameObject = referenceHub.gameObject;
+            HintDisplay = referenceHub.hints;
+            Inventory = referenceHub.inventory;
+            CameraTransform = referenceHub.PlayerCameraReference;
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="Player"/> class.
-        /// </summary>
-        /// <param name="gameObject">The <see cref="UnityEngine.GameObject"/> of the player.</param>
-        public Player(GameObject gameObject)
-        {
-            ReferenceHub = ReferenceHub.GetHub(gameObject);
+            CustomHealthStat = (HealthStat)referenceHub.playerStats._dictionarizedTypes[typeof(HealthStat)];
+            referenceHub.playerStats._dictionarizedTypes[typeof(HumeShieldStat)] = referenceHub.playerStats.StatModules[Array.IndexOf(PlayerStats.DefinedModules, typeof(HumeShieldStat))] = CustomHumeShieldStat = new CustomHumeShieldStat { Hub = referenceHub };
             Items = ItemsValue.AsReadOnly();
         }
 
@@ -196,21 +193,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets the encapsulated <see cref="global::ReferenceHub"/>.
         /// </summary>
-        public ReferenceHub ReferenceHub
-        {
-            get;
-            private set
-            {
-                field = value ?? throw new NullReferenceException("Player's ReferenceHub cannot be null!");
-                GameObject = value.gameObject;
-                HintDisplay = value.hints;
-                Inventory = value.inventory;
-                CameraTransform = value.PlayerCameraReference;
-
-                CustomHealthStat = (HealthStat)value.playerStats._dictionarizedTypes[typeof(HealthStat)];
-                value.playerStats._dictionarizedTypes[typeof(HumeShieldStat)] = value.playerStats.StatModules[Array.IndexOf(PlayerStats.DefinedModules, typeof(HumeShieldStat))] = CustomHumeShieldStat = new CustomHumeShieldStat { Hub = value };
-            }
-        }
+        public ReferenceHub ReferenceHub { get; }
 
         /// <summary>
         /// Gets the <see cref="PlayerRoleManager"/>.
@@ -236,7 +219,7 @@ namespace Exiled.API.Features
         /// Gets the hint currently watched by the player.
         /// </summary>
         /// May be <see langword="null"/>.
-        public Hint CurrentHint { get; internal set; }
+        public Hint? CurrentHint { get; internal set; }
 
         /// <summary>
         /// Gets a value indicating whether the player is viewing a hint.
@@ -246,7 +229,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets the <see cref="ReferenceHub"/>'s <see cref="PersonalRadioPlayback"/>, can be null.
         /// </summary>
-        public PersonalRadioPlayback RadioPlayback => Role is Roles.IVoiceRole voiceRole ? voiceRole.VoiceModule is IRadioVoiceModule radioVoiceModule ? radioVoiceModule.RadioPlayback : null : null;
+        public PersonalRadioPlayback? RadioPlayback => Role is Roles.IVoiceRole voiceRole ? voiceRole.VoiceModule is IRadioVoiceModule radioVoiceModule ? radioVoiceModule.RadioPlayback : null : null;
 
         /// <summary>
         /// Gets the <see cref="Hints.HintDisplay"/> of the player.
@@ -284,12 +267,12 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets the player's user id.
         /// </summary>
-        public string UserId => ReferenceHub.authManager.UserId;
+        public string? UserId => ReferenceHub.authManager.UserId;
 
         /// <summary>
         /// Gets the player's user id without the authentication.
         /// </summary>
-        public string RawUserId { get; internal set; }
+        public string? RawUserId { get; internal set; }
 
         /// <summary>
         /// Gets the player's authentication token.
@@ -306,7 +289,7 @@ namespace Exiled.API.Features
                 if (string.IsNullOrEmpty(UserId))
                     return AuthenticationType.Unknown;
 
-                return UserId.Substring(UserId.LastIndexOf('@') + 1) switch
+                return UserId!.Substring(UserId.LastIndexOf('@') + 1) switch
                 {
                     "steam" => AuthenticationType.Steam,
                     "discord" => AuthenticationType.Discord,
@@ -325,6 +308,7 @@ namespace Exiled.API.Features
         /// <remarks>
         /// This is always <see langword="false"/> if <c>online_mode</c> is set to <see langword="false"/>.
         /// </remarks>
+        [MemberNotNullWhen(true, nameof(Nickname), nameof(CustomName), nameof(UserId), nameof(RawUserId))]
         public bool IsVerified { get; internal set; }
 
         /// <summary>
@@ -340,6 +324,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets or sets the player's nickname displayed to other player.
         /// </summary>
+        [AllowNull]
         public string DisplayNickname
         {
             get => ReferenceHub.nicknameSync.DisplayName;
@@ -349,7 +334,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets or sets the player's nickname, if null it sets the original nickname.
         /// </summary>
-        public string CustomName
+        public string? CustomName
         {
             get => ReferenceHub.nicknameSync.Network_displayName ?? Nickname;
             set => ReferenceHub.nicknameSync.Network_displayName = value;
@@ -358,7 +343,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets the player's nickname.
         /// </summary>
-        public string Nickname => ReferenceHub.nicknameSync.Network_myNickSync;
+        public string? Nickname => ReferenceHub.nicknameSync.Network_myNickSync;
 
         /// <summary>
         /// Gets or sets the player's player info area bitmask.
@@ -497,7 +482,7 @@ namespace Exiled.API.Features
         /// This value will be <see langword="null"/> if the player is not cuffed. Setting this value to <see langword="null"/> will uncuff the player if they are cuffed.
         /// </para>
         /// </summary>
-        public Player Cuffer
+        public Player? Cuffer
         {
             get => Get(DisarmedPlayers.Entries.FirstOrDefault(entry => entry.DisarmedPlayer == NetworkIdentity.netId).Disarmer);
             set
@@ -717,31 +702,31 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets a value indicating whether the player is dead.
         /// </summary>
-        public bool IsDead => Role?.IsDead ?? false;
+        public bool IsDead => Role.IsDead;
 
         /// <summary>
         /// Gets a value indicating whether the player's <see cref="RoleTypeId"/> is any Foundation Forces.
         /// Equivalent to checking the player's <see cref="Team"/>.
         /// </summary>
-        public bool IsFoundationForces => Role?.Team is Team.FoundationForces;
+        public bool IsFoundationForces => Role.Team is Team.FoundationForces;
 
         /// <summary>
         /// Gets a value indicating whether the player's <see cref="RoleTypeId"/> is any NTF rank and not a Facility Guard.
         /// Equivalent to checking the player's <see cref="Team"/>.
         /// </summary>
-        public bool IsNTF => Role?.Team is Team.FoundationForces && Role?.Type is not RoleTypeId.FacilityGuard;
+        public bool IsNTF => Role.Team is Team.FoundationForces && Role.Type is not RoleTypeId.FacilityGuard;
 
         /// <summary>
         /// Gets a value indicating whether the player's <see cref="RoleTypeId"/> is any Chaos rank.
         /// Equivalent to checking the player's <see cref="Team"/>.
         /// </summary>
-        public bool IsCHI => Role?.Team is Team.ChaosInsurgency;
+        public bool IsCHI => Role.Team is Team.ChaosInsurgency;
 
         /// <summary>
         /// Gets a value indicating whether the player's <see cref="RoleTypeId"/> is any SCP.
         /// Equivalent to checking the player's <see cref="Team"/>.
         /// </summary>
-        public bool IsScp => Role?.Type.IsScp() ?? false;
+        public bool IsScp => Role.Type.IsScp();
 
         /// <summary>
         /// Gets a value indicating whether the player's <see cref="RoleTypeId"/> is any human rank.
@@ -751,7 +736,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets a value indicating whether the player's <see cref="RoleTypeId"/> is equal to <see cref="RoleTypeId.Tutorial"/>.
         /// </summary>
-        public bool IsTutorial => Role?.Type is RoleTypeId.Tutorial;
+        public bool IsTutorial => Role.Type is RoleTypeId.Tutorial;
 
         /// <summary>
         /// Gets a value indicating whether the player's friendly fire is enabled.
@@ -930,7 +915,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets an array of <see cref="DangerStackBase"/> if the Scp1853 effect is enabled or an empty array if it is not enabled.
         /// </summary>
-        public DangerStackBase[] Dangers => !TryGetEffect(out Scp1853 scp1853Effect) || !scp1853Effect.IsEnabled ? Array.Empty<DangerStackBase>() : scp1853Effect.Dangers;
+        public DangerStackBase[] Dangers => !TryGetEffect(out Scp1853? scp1853Effect) || !scp1853Effect.IsEnabled ? [] : scp1853Effect.Dangers;
 
         /// <summary>
         /// Gets a list of active <see cref="DangerStackBase"/> the player has.
@@ -974,7 +959,7 @@ namespace Exiled.API.Features
                 if (value > MaxArtificialHealth)
                     MaxArtificialHealth = value;
 
-                AhpProcess ahp = ActiveArtificialHealthProcesses.FirstOrDefault();
+                AhpProcess? ahp = ActiveArtificialHealthProcesses.FirstOrDefault();
 
                 ahp?.CurrentAmount = value;
             }
@@ -991,7 +976,7 @@ namespace Exiled.API.Features
                 if (!ActiveArtificialHealthProcesses.Any())
                     AddAhp(value);
 
-                AhpProcess ahp = ActiveArtificialHealthProcesses.FirstOrDefault();
+                AhpProcess? ahp = ActiveArtificialHealthProcesses.FirstOrDefault();
 
                 ahp?.Limit = value;
             }
@@ -1039,7 +1024,7 @@ namespace Exiled.API.Features
         /// Gets or sets the item in the player's hand. Value will be <see langword="null"/> if the player is not holding anything.
         /// </summary>
         /// <seealso cref="DropHeldItem()"/>
-        public Item CurrentItem
+        public Item? CurrentItem
         {
             get => Item.Get(Inventory.CurInstance);
             set
@@ -1068,7 +1053,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets the armor that the player is currently wearing. Value will be <see langword="null"/> if the player is not wearing any armor.
         /// </summary>
-        public Armor CurrentArmor => Inventory.TryGetBodyArmor(out BodyArmor armor) ? Item.Get<Armor>(armor) : null;
+        public Armor? CurrentArmor => Inventory.TryGetBodyArmor(out BodyArmor armor) ? Item.Get<Armor>(armor) : null;
 
         /// <summary>
         /// Gets the <see cref="StaminaStat"/> class.
@@ -1093,16 +1078,16 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets or sets the player's group name.
         /// </summary>
-        public string GroupName
+        public string? GroupName
         {
-            get => ServerStatic.PermissionsHandler.Members.TryGetValue(UserId, out string groupName) ? groupName : null;
+            get => ServerStatic.PermissionsHandler.Members.GetValueOrDefault(UserId);
             set => ServerStatic.PermissionsHandler.Members[UserId] = value;
         }
 
         /// <summary>
         /// Gets the current <see cref="Room"/> the player is in.
         /// </summary>
-        public Room CurrentRoom => Room.Get(Position);
+        public Room? CurrentRoom => Room.Get(Position);
 
         /// <summary>
         /// Gets the current zone the player is in.
@@ -1118,7 +1103,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets the current <see cref="Features.Lift"/> the player is in. Can be <see langword="null"/>.
         /// </summary>
-        public Lift Lift => Lift.Get(Position);
+        public Lift? Lift => Lift.Get(Position);
 
         /// <summary>
         /// Gets all effects from the player, including non active ones.
@@ -1143,7 +1128,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets or sets the player's group.
         /// </summary>
-        public UserGroup Group
+        public UserGroup? Group
         {
             get => ReferenceHub.serverRoles.Group;
             set => ReferenceHub.serverRoles.SetGroup(value, false);
@@ -1152,6 +1137,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets or sets the player's rank color.
         /// </summary>
+        [AllowNull]
         public string RankColor
         {
             get => ReferenceHub.serverRoles.Network_myColor;
@@ -1161,7 +1147,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets or sets the player's rank name.
         /// </summary>
-        public string RankName
+        public string? RankName
         {
             get => ReferenceHub.serverRoles.Network_myText;
             set => ReferenceHub.serverRoles.SetText(value);
@@ -1278,7 +1264,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets a <see cref="Dictionary{TKey, TValue}"/> which contains all player's preferences.
         /// </summary>
-        public Dictionary<FirearmType, AttachmentIdentifier[]> Preferences => Firearm.PlayerPreferences.FirstOrDefault(kvp => kvp.Key == this).Value;
+        public Dictionary<FirearmType, AttachmentIdentifier[]>? Preferences => Firearm.PlayerPreferences.FirstOrDefault(kvp => kvp.Key == this).Value;
 
         /// <summary>
         /// Gets the player's <see cref="Footprinting.Footprint"/>.
@@ -1320,14 +1306,16 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="player">The LabApi player.</param>
         /// <returns>EXILED player.</returns>
-        public static implicit operator Player(LabApi.Features.Wrappers.Player player) => Get(player);
+        [return: NotNullIfNotNull(nameof(player))]
+        public static implicit operator Player?(LabApi.Features.Wrappers.Player? player) => player is null ? null : Get(player);
 
         /// <summary>
         /// Converts LabApi player to EXILED player.
         /// </summary>
         /// <param name="player">The LabApi player.</param>
         /// <returns>EXILED player.</returns>
-        public static implicit operator LabApi.Features.Wrappers.Player(Player player) => LabApi.Features.Wrappers.Player.Get(player?.ReferenceHub);
+        [return: NotNullIfNotNull(nameof(player))]
+        public static implicit operator LabApi.Features.Wrappers.Player?(Player? player) => player is null ? null : LabApi.Features.Wrappers.Player.Get(player.ReferenceHub);
 
         /// <summary>
         /// Gets a <see cref="Player"/> <see cref="IEnumerable{T}"/> filtered by side. Can be empty.
@@ -1362,7 +1350,7 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="sender">The command sender.</param>
         /// <returns>A <see cref="Player"/> or <see langword="null"/> if not found.</returns>
-        public static Player Get(CommandSystem.ICommandSender sender) => Get(sender as CommandSender);
+        public static Player? Get(CommandSystem.ICommandSender sender) => sender is CommandSender casted ? Get(casted) : null;
 
         /// <summary>
         /// Gets the <see cref="Player"/> belonging to the <see cref="Footprinting.Footprint"/>, if any.
@@ -1376,7 +1364,14 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="sender">The command sender.</param>
         /// <returns>A <see cref="Player"/> or <see langword="null"/> if not found.</returns>
-        public static Player Get(CommandSender sender) => sender is null ? null : Get(sender.SenderId);
+        public static Player? Get(CommandSender sender) => Get(sender.SenderId);
+
+        /// <summary>
+        /// Gets the <see cref="Player"/> belonging to the <see cref="PlayerCommandSender"/>, if any.
+        /// </summary>
+        /// <param name="sender">The command sender.</param>
+        /// <returns>The <see cref="Player"/> belonging to this <see cref="PlayerCommandSender"/>.</returns>
+        public static Player Get(PlayerCommandSender sender) => Get(sender.ReferenceHub);
 
         /// <summary>
         /// Gets the <see cref="Player"/> belonging to the <see cref="global::ReferenceHub"/>, if any.
@@ -1385,14 +1380,15 @@ namespace Exiled.API.Features
         /// <returns>A <see cref="Player"/> or <see langword="null"/> if not found.</returns>
         public static Player Get(ReferenceHub referenceHub)
         {
-            try
-            {
-                return referenceHub == null || referenceHub.gameObject == null ? null : Get(referenceHub.gameObject);
-            }
-            catch (Exception)
-            {
-                return null;
-            }
+            GameObject gameObject = referenceHub.gameObject;
+
+            if (Dictionary.TryGetValue(gameObject, out Player player))
+                return player;
+
+            if (UnverifiedPlayers.TryGetValue(gameObject, out player))
+                return player;
+
+            return new Player(referenceHub);
         }
 
         /// <summary>
@@ -1400,42 +1396,42 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="hubs">The reference hubs to retrieve the players from.</param>
         /// <returns>All <see cref="Player"/> instances belonging to the given <see cref="global::ReferenceHub"/> instances.</returns>
-        public static IEnumerable<Player> Get(IEnumerable<ReferenceHub> hubs) => hubs.Select(Get);
+        public static IEnumerable<Player> Get(IEnumerable<ReferenceHub> hubs) => hubs.Select(Get)!;
 
         /// <summary>
         /// Gets the <see cref="Player"/> belonging to the <see cref="Collider"/>, if any.
         /// </summary>
         /// <param name="collider"><see cref="Collider"/>.</param>
         /// <returns>A <see cref="Player"/> or <see langword="null"/> if not found.</returns>
-        public static Player Get(Collider collider) => Get(collider?.gameObject);
+        public static Player? Get(Collider? collider) => Get(collider?.gameObject);
 
         /// <summary>
         /// Gets the <see cref="Player"/> belonging to a specific netId, if any.
         /// </summary>
         /// <param name="netId">The player's <see cref="NetworkIdentity.netId"/>.</param>
         /// <returns>The <see cref="Player"/> owning the netId, or <see langword="null"/> if not found.</returns>
-        public static Player Get(uint netId) => ReferenceHub.TryGetHubNetID(netId, out ReferenceHub hub) ? Get(hub) : null;
+        public static Player? Get(uint netId) => ReferenceHub.TryGetHubNetID(netId, out ReferenceHub hub) ? Get(hub) : null;
 
         /// <summary>
         /// Gets the <see cref="Player"/> belonging to a specific <see cref="Mirror.NetworkIdentity"/>, if any.
         /// </summary>
         /// <param name="netIdentity">The player's <see cref="Mirror.NetworkIdentity"/>.</param>
         /// <returns>The <see cref="Player"/> owning the <see cref="Mirror.NetworkIdentity"/>, or <see langword="null"/> if not found.</returns>
-        public static Player Get(NetworkIdentity netIdentity) => !netIdentity ? null : Get(netIdentity.netId);
+        public static Player? Get(NetworkIdentity? netIdentity) => !netIdentity ? null : Get(netIdentity.netId);
 
         /// <summary>
         /// Gets the <see cref="Player"/> belonging to a specific <see cref="NetworkConnection"/>, if any.
         /// </summary>
         /// <param name="conn">The player's <see cref="NetworkConnection"/>.</param>
         /// <returns>The <see cref="Player"/> owning the <see cref="NetworkConnection"/>, or <see langword="null"/> if not found.</returns>
-        public static Player Get(NetworkConnection conn) => Get(conn?.identity);
+        public static Player? Get(NetworkConnection? conn) => Get(conn?.identity);
 
         /// <summary>
         /// Gets the <see cref="Player"/> belonging to the <see cref="UnityEngine.GameObject"/>, if any.
         /// </summary>
         /// <param name="gameObject">The player's <see cref="UnityEngine.GameObject"/>.</param>
         /// <returns>A <see cref="Player"/> or <see langword="null"/> if not found.</returns>
-        public static Player Get(GameObject gameObject)
+        public static Player? Get(GameObject? gameObject)
         {
             if (gameObject == null)
                 return null;
@@ -1449,7 +1445,8 @@ namespace Exiled.API.Features
             if (ReferenceHub.TryGetHub(gameObject, out ReferenceHub hub))
                 return new(hub);
 
-            if (gameObject.GetComponentInChildren<HitboxIdentity>(false) is HitboxIdentity hitboxIdentity)
+            HitboxIdentity? hitboxIdentity = gameObject.GetComponentInChildren<HitboxIdentity>(false);
+            if (hitboxIdentity)
                 return Get(hitboxIdentity.TargetHub);
 
             return null;
@@ -1460,14 +1457,14 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="id">The player id.</param>
         /// <returns>Returns the player found or <see langword="null"/> if not found.</returns>
-        public static Player Get(int id) => ReferenceHub.TryGetHub(id, out ReferenceHub referenceHub) ? Get(referenceHub) : null;
+        public static Player? Get(int id) => ReferenceHub.TryGetHub(id, out ReferenceHub referenceHub) ? Get(referenceHub) : null;
 
         /// <summary>
         /// Gets the <see cref="Player"/> by identifier.
         /// </summary>
         /// <param name="args">The player's nickname, ID, steamID64 or Discord ID.</param>
         /// <returns>Returns the player found or <see langword="null"/> if not found.</returns>
-        public static Player Get(string args)
+        public static Player? Get(string args)
         {
             try
             {
@@ -1516,7 +1513,7 @@ namespace Exiled.API.Features
                 }
 
                 if (playerFound is not null)
-                    UserIdsCache[playerFound.UserId] = playerFound;
+                    UserIdsCache[playerFound.UserId!] = playerFound;
 
                 return playerFound;
             }
@@ -1540,7 +1537,7 @@ namespace Exiled.API.Features
         /// <param name="sender">The <see cref="CommandSystem.ICommandSender"/>.</param>
         /// <param name="player">The player that matches the given <see cref="CommandSystem.ICommandSender"/>, or <see langword="null"/> if no player is found.</param>
         /// <returns>A boolean indicating whether a player was found.</returns>
-        public static bool TryGet(CommandSystem.ICommandSender sender, out Player player) => (player = Get(sender)) is not null;
+        public static bool TryGet(CommandSystem.ICommandSender sender, [NotNullWhen(true)] out Player? player) => (player = Get(sender)) is not null;
 
         /// <summary>
         /// Try-get a player given a <see cref="Footprinting.Footprint"/>.
@@ -1548,7 +1545,7 @@ namespace Exiled.API.Features
         /// <param name="footprint">The <see cref="Footprinting.Footprint"/>.</param>
         /// <param name="player">The player that matches the given <see cref="Footprinting.Footprint"/>, or <see langword="null"/> if no player is found.</param>
         /// <returns>A boolean indicating whether a player was found.</returns>
-        public static bool TryGet(Footprint footprint, out Player player) => (player = Get(footprint)) is not null;
+        public static bool TryGet(Footprint footprint, [NotNullWhen(true)] out Player? player) => (player = Get(footprint)) is not null;
 
         /// <summary>
         /// Try-get a player given a <see cref="CommandSender"/>.
@@ -1556,15 +1553,7 @@ namespace Exiled.API.Features
         /// <param name="sender">The <see cref="CommandSender"/>.</param>
         /// <param name="player">The player that matches the given <see cref="CommandSender"/>, or <see langword="null"/> if no player is found.</param>
         /// <returns>A boolean indicating whether a player was found.</returns>
-        public static bool TryGet(CommandSender sender, out Player player) => (player = Get(sender)) is not null;
-
-        /// <summary>
-        /// Try-get a player given a <see cref="global::ReferenceHub"/>.
-        /// </summary>
-        /// <param name="referenceHub">The <see cref="global::ReferenceHub"/>.</param>
-        /// <param name="player">The player that matches the given <see cref="global::ReferenceHub"/>, or <see langword="null"/> if no player is found.</param>
-        /// <returns>A boolean indicating whether a player was found.</returns>
-        public static bool TryGet(ReferenceHub referenceHub, out Player player) => (player = Get(referenceHub)) is not null;
+        public static bool TryGet(CommandSender sender, [NotNullWhen(true)] out Player? player) => (player = Get(sender)) is not null;
 
         /// <summary>
         /// Try-get a player given a network ID.
@@ -1572,7 +1561,7 @@ namespace Exiled.API.Features
         /// <param name="netId">The network ID.</param>
         /// <param name="player">The player that matches the given net ID, or <see langword="null"/> if no player is found.</param>
         /// <returns>A boolean indicating whether a player was found.</returns>
-        public static bool TryGet(uint netId, out Player player) => (player = Get(netId)) is not null;
+        public static bool TryGet(uint netId, [NotNullWhen(true)] out Player? player) => (player = Get(netId)) is not null;
 
         /// <summary>
         /// Try-get a player given a <see cref="Mirror.NetworkIdentity"/>.
@@ -1580,7 +1569,7 @@ namespace Exiled.API.Features
         /// <param name="netIdentity">The <see cref="Mirror.NetworkIdentity"/>.</param>
         /// <param name="player">The player that matches the given <see cref="Mirror.NetworkIdentity"/>, or <see langword="null"/> if no player is found.</param>
         /// <returns>A boolean indicating whether a player was found.</returns>
-        public static bool TryGet(NetworkIdentity netIdentity, out Player player) => (player = Get(netIdentity)) is not null;
+        public static bool TryGet(NetworkIdentity netIdentity, [NotNullWhen(true)] out Player? player) => (player = Get(netIdentity)) is not null;
 
         /// <summary>
         /// Try-get a player given a <see cref="NetworkConnection"/>.
@@ -1588,7 +1577,7 @@ namespace Exiled.API.Features
         /// <param name="conn">The <see cref="NetworkConnection"/>.</param>
         /// <param name="player">The player that matches the given <see cref="NetworkConnection"/>, or <see langword="null"/> if no player is found.</param>
         /// <returns>A boolean indicating whether a player was found.</returns>
-        public static bool TryGet(NetworkConnection conn, out Player player) => (player = Get(conn)) is not null;
+        public static bool TryGet(NetworkConnection conn, [NotNullWhen(true)] out Player? player) => (player = Get(conn)) is not null;
 
         /// <summary>
         /// Try-get a player given a <see cref="UnityEngine.GameObject"/>.
@@ -1596,7 +1585,7 @@ namespace Exiled.API.Features
         /// <param name="gameObject">The <see cref="UnityEngine.GameObject"/>.</param>
         /// <param name="player">The player that matches the given <see cref="UnityEngine.GameObject"/>, or <see langword="null"/> if no player is found.</param>
         /// <returns>A boolean indicating whether a player was found.</returns>
-        public static bool TryGet(GameObject gameObject, out Player player) => (player = Get(gameObject)) is not null;
+        public static bool TryGet(GameObject gameObject, [NotNullWhen(true)] out Player? player) => (player = Get(gameObject)) is not null;
 
         /// <summary>
         /// Try-get a player given an ID.
@@ -1604,7 +1593,7 @@ namespace Exiled.API.Features
         /// <param name="id">The user ID.</param>
         /// <param name="player">The player that matches the given ID, or <see langword="null"/> if no player is found.</param>
         /// <returns>A boolean indicating whether a player was found.</returns>
-        public static bool TryGet(int id, out Player player) => (player = Get(id)) is not null;
+        public static bool TryGet(int id, [NotNullWhen(true)] out Player? player) => (player = Get(id)) is not null;
 
         /// <summary>
         /// Try-get a player by identifier.
@@ -1612,15 +1601,7 @@ namespace Exiled.API.Features
         /// <param name="args">The player's nickname, ID, steamID64 or Discord ID.</param>
         /// <param name="player">The player found or <see langword="null"/> if not found.</param>
         /// <returns>A boolean indicating whether a player was found.</returns>
-        public static bool TryGet(string args, out Player player) => (player = Get(args)) is not null;
-
-        /// <summary>
-        /// Try-get the <see cref="Player"/> from LabApi class.
-        /// </summary>
-        /// <param name="apiPlayer">The <see cref="LabApi.Features.Wrappers.Player"/> class.</param>
-        /// <param name="player">The player found or <see langword="null"/> if not found.</param>
-        /// <returns>A boolean indicating whether a player was found.</returns>
-        public static bool TryGet(LabApi.Features.Wrappers.Player apiPlayer, out Player player) => (player = Get(apiPlayer)) is not null;
+        public static bool TryGet(string args, [NotNullWhen(true)] out Player? player) => (player = Get(args)) is not null;
 
         /// <summary>
         /// Try-get player by <see cref="Collider"/>.
@@ -1628,7 +1609,7 @@ namespace Exiled.API.Features
         /// <param name="collider">The <see cref="Collider"/>.</param>
         /// <param name="player">The player found or <see langword="null"/> if not found.</param>
         /// <returns>A boolean indicating whether a player was found.</returns>
-        public static bool TryGet(Collider collider, out Player player) => (player = Get(collider)) is not null;
+        public static bool TryGet(Collider collider, [NotNullWhen(true)] out Player? player) => (player = Get(collider)) is not null;
 
         /// <summary>
         /// Gets an <see cref="IEnumerable{Player}"/> containing all players processed based on the arguments specified.
@@ -1706,7 +1687,7 @@ namespace Exiled.API.Features
         /// <param name="isPermanent"> Whether to add a player's UserId permanently. It will write a player's UserId to UserIDReservedSlots.txt file.</param>
         /// <returns><see langword="true"/> if the slot was successfully added, or <see langword="false"/> if the provided UserId already has a reserved slot.</returns>
         /// <seealso cref="AddReservedSlot(string, bool)"/>
-        public bool GiveReservedSlot(bool isPermanent) => AddReservedSlot(UserId, isPermanent);
+        public bool GiveReservedSlot(bool isPermanent) => IsVerified && AddReservedSlot(UserId, isPermanent);
 
         /// <summary>
         /// Adds a player's UserId to the whitelist.
@@ -1714,7 +1695,7 @@ namespace Exiled.API.Features
         /// <param name="isPermanent"> Whether to add a player's UserId permanently. It will write a player's UserId to UserIDWhitelist.txt file.</param>
         /// <returns><see langword="true"/> if the record was successfully added, or <see langword="false"/> if the provided UserId already is in whitelist.</returns>
         /// <seealso cref="AddToWhitelist(string, bool)"/>
-        public bool GrantWhitelist(bool isPermanent) => AddToWhitelist(UserId, isPermanent);
+        public bool GrantWhitelist(bool isPermanent) => IsVerified && AddToWhitelist(UserId, isPermanent);
 
         /// <summary>
         /// Tries to add <see cref="RoleTypeId"/> to FriendlyFire rules.
@@ -2071,7 +2052,7 @@ namespace Exiled.API.Features
         /// <param name="serial">The unique identifier of the item.</param>
         /// <param name="item">The <see cref="Item"/> found. <see langword="null"/> if it doesn't exist.</param>
         /// <returns><see langword="true"/> if the item is found, <see langword="false"/> otherwise.</returns>
-        public bool TryGetItem(ushort serial, out Item item)
+        public bool TryGetItem(ushort serial, [NotNullWhen(true)] out Item? item)
         {
             item = Inventory.UserInventory.Items.TryGetValue(serial, out ItemBase itemBase) ? Item.Get(itemBase) : null;
 
@@ -2145,7 +2126,7 @@ namespace Exiled.API.Features
         /// <param name="cuffer">The cuffer player.</param>
         public void Handcuff(Player cuffer)
         {
-            if (cuffer is not null && !IsCuffed && MathExtensions.DistanceSquared(cuffer.Position, Position) <= DisarmingHandlers.ServerDisarmingDistanceSqrt)
+            if (!IsCuffed && MathExtensions.DistanceSquared(cuffer.Position, Position) <= DisarmingHandlers.ServerDisarmingDistanceSqrt)
                 Cuffer = cuffer;
         }
 
@@ -2189,19 +2170,14 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="item">The <see cref="Item"/> to be dropped.</param>
         /// <param name="isThrown">Is the item Thrown?.</param>
-        public void DropItem(Item item, bool isThrown = false)
-        {
-            if (item is null)
-                return;
-            Inventory.UserCode_CmdDropItem__UInt16__Boolean(item.Serial, isThrown);
-        }
+        public void DropItem(Item item, bool isThrown = false) => Inventory.UserCode_CmdDropItem__UInt16__Boolean(item.Serial, isThrown);
 
         /// <summary>
         /// Drops an item from the player's inventory.
         /// </summary>
         /// <param name="item">The <see cref="Item"/> to be dropped.</param>
         /// <returns>dropped <see cref="Pickup"/>.</returns>
-        public Pickup DropItem(Item item) => item is not null ? Pickup.Get(Inventory.ServerDropItem(item.Serial)) : null;
+        public Pickup? DropItem(Item item) => Inventory.UserInventory.Items.TryGetValue(item.Serial, out ItemBase? itemBase) ? Pickup.Get(itemBase.ServerDropItem(true)) : null;
 
         /// <summary>
         /// Drops an <see cref="Item"/> from the player's inventory by its <see cref="ItemType"/>.
@@ -2242,7 +2218,12 @@ namespace Exiled.API.Features
             List<Item> itemsToDrop = Items.Where(i => i?.Type == item).Take(amount).ToList();
 
             foreach (Item i in itemsToDrop)
-                pickups.Add(DropItem(i));
+            {
+                Pickup? pickup = DropItem(i);
+                if (pickup is null)
+                    continue;
+                pickups.Add(pickup);
+            }
 
             return pickups;
         }
@@ -2251,16 +2232,23 @@ namespace Exiled.API.Features
         /// Drops the held item. Will not do anything if the player is not holding an item.
         /// </summary>
         /// <param name="isThrown">Is the item Thrown?.</param>
-        public void DropHeldItem(bool isThrown = false) => DropItem(CurrentItem, isThrown);
+        public void DropHeldItem(bool isThrown = false)
+        {
+            Item? item = CurrentItem;
+            if (item is null)
+                return;
+
+            DropItem(item, isThrown);
+        }
 
         /// <summary>
         /// Drops the held item. Will not do anything if the player is not holding an item.
         /// </summary>
         /// <seealso cref="CurrentItem"/>
         /// <returns>Dropped item's <see cref="Pickup"/>.</returns>
-        public Pickup DropHeldItem()
+        public Pickup? DropHeldItem()
         {
-            Item item = CurrentItem;
+            Item? item = CurrentItem;
             return item is null ? null : DropItem(item);
         }
 
@@ -2408,7 +2396,11 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="destroy">Whether to destroy the item.</param>
         /// <returns>Returns a value indicating whether the <see cref="ItemBase"/> was removed.</returns>
-        public bool RemoveHeldItem(bool destroy = true) => RemoveItem(CurrentItem, destroy);
+        public bool RemoveHeldItem(bool destroy = true)
+        {
+            Item? item = CurrentItem;
+            return item is not null && RemoveItem(item, destroy);
+        }
 
         /// <summary>
         /// Sends a console message to the player's console.
@@ -2421,8 +2413,8 @@ namespace Exiled.API.Features
         /// Disconnects the player.
         /// </summary>
         /// <param name="reason">The disconnection reason.</param>
-        public void Disconnect(string reason = null) =>
-            ServerConsole.Disconnect(GameObject, string.IsNullOrEmpty(reason) ? string.Empty : reason);
+        public void Disconnect(string? reason = null) =>
+            ServerConsole.Disconnect(GameObject, reason ?? string.Empty);
 
         /// <summary>
         /// Resets the <see cref="Player"/>'s stamina.
@@ -2488,7 +2480,7 @@ namespace Exiled.API.Features
         /// <param name="amount">The <see langword="float"/> amount of damage to deal.</param>
         /// <param name="damageType">The <see cref="DamageType"/> of the damage dealt.</param>
         /// <param name="cassieAnnouncement">The <see cref="CassieAnnouncement"/> cassie announcement to make if the damage kills the player.</param>
-        public void Hurt(Player attacker, float amount, DamageType damageType = DamageType.Unknown, DamageHandlers.DamageHandlerBase.CassieAnnouncement cassieAnnouncement = null) =>
+        public void Hurt(Player attacker, float amount, DamageType damageType = DamageType.Unknown, DamageHandlers.DamageHandlerBase.CassieAnnouncement? cassieAnnouncement = null) =>
             Hurt(new GenericDamageHandler(this, attacker, amount, damageType, cassieAnnouncement));
 
         /// <summary>
@@ -2571,7 +2563,7 @@ namespace Exiled.API.Features
             switch (usableItem.GetTemplate())
             {
                 case BaseConsumable:
-                    Usable consumable = Item.Create<Usable>(usableItem);
+                    Usable consumable = Item.Create<Usable>(usableItem)!;
                     UseItem(consumable);
                     consumable.Destroy();
                     return true;
@@ -2591,7 +2583,7 @@ namespace Exiled.API.Features
         /// Forces the player to use an item.
         /// </summary>
         /// <param name="usable">The item to be used.</param>
-        public void UseItem(Usable usable) => usable?.Use(this);
+        public void UseItem(Usable usable) => usable.Use(this);
 
         /// <summary>
         /// Forces the player to use an item.
@@ -2644,7 +2636,7 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="attacker">The <see cref="Player"/> attacking player.</param>
         /// <param name="cassieAnnouncement">The cassie announcement to make upon death.</param>
-        public void Vaporize(Player attacker = null, string cassieAnnouncement = "")
+        public void Vaporize(Player? attacker = null, string cassieAnnouncement = "")
         {
             if ((Role.Side != Side.Scp) && !string.IsNullOrEmpty(cassieAnnouncement))
                 CASSIE.Message(cassieAnnouncement);
@@ -2658,8 +2650,8 @@ namespace Exiled.API.Features
         /// <param name="duration">The ban duration, in seconds.</param>
         /// <param name="reason">The ban reason.</param>
         /// <param name="issuer">The ban issuer.</param>
-        public void Ban(int duration, string reason, Player issuer = null)
-            => BanPlayer.BanUser(ReferenceHub, issuer is null || issuer.ReferenceHub == null ? Server.Host.ReferenceHub : issuer.ReferenceHub, reason, duration);
+        public void Ban(int duration, string reason, Player? issuer = null)
+            => BanPlayer.BanUser(ReferenceHub, issuer is null ? Server.Host.ReferenceHub : issuer.ReferenceHub, reason, duration);
 
         /// <summary>
         /// Bans the player.
@@ -2667,14 +2659,14 @@ namespace Exiled.API.Features
         /// <param name="duration">The length of time to ban.</param>
         /// <param name="reason">The ban reason.</param>
         /// <param name="issuer">The ban issuer.</param>
-        public void Ban(TimeSpan duration, string reason, Player issuer = null) => Ban((int)duration.TotalSeconds, reason, issuer);
+        public void Ban(TimeSpan duration, string reason, Player? issuer = null) => Ban((int)duration.TotalSeconds, reason, issuer);
 
         /// <summary>
         /// Kicks the player.
         /// </summary>
         /// <param name="reason">The kick reason.</param>
         /// <param name="issuer">The kick issuer.</param>
-        public void Kick(string reason, Player issuer = null) => Ban(0, reason, issuer);
+        public void Kick(string reason, Player? issuer = null) => Ban(0, reason, issuer);
 
         /// <summary>
         /// Persistently mutes the player. For temporary mutes, see <see cref="IsMuted"/> and <see cref="IsIntercomMuted"/>.
@@ -2709,7 +2701,7 @@ namespace Exiled.API.Features
         /// <param name="message">The message to be sent.</param>
         /// <param name="success">Indicates whether the message should be highlighted as success.</param>
         /// <param name="pluginName">The plugin name.</param>
-        public void RemoteAdminMessage(string message, bool success = true, string pluginName = null) =>
+        public void RemoteAdminMessage(string message, bool success = true, string? pluginName = null) =>
             Sender.RaReply((pluginName ?? Assembly.GetCallingAssembly().GetName().Name) + "#" + message, success, true, string.Empty);
 
         /// <summary>
@@ -3039,7 +3031,7 @@ namespace Exiled.API.Features
         /// <param name="firearmType">The firearm to be added.</param>
         /// <param name="identifiers">The attachments to be added to the item.</param>
         /// <returns>The <see cref="Item"/> given to the player.</returns>
-        public Item AddItem(FirearmType firearmType, IEnumerable<AttachmentIdentifier> identifiers)
+        public Item AddItem(FirearmType firearmType, IEnumerable<AttachmentIdentifier>? identifiers)
         {
             Item item = Item.Create(firearmType.GetItemType(), this);
 
@@ -3149,7 +3141,7 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="item">The item to be added.</param>
         /// <param name="identifiers">The attachments to be added to the item.</param>
-        public void AddItem(Firearm item, IEnumerable<AttachmentIdentifier> identifiers)
+        public void AddItem(Firearm item, IEnumerable<AttachmentIdentifier>? identifiers)
         {
             try
             {
@@ -3178,9 +3170,9 @@ namespace Exiled.API.Features
         /// <param name="pickup">The <see cref="FirearmPickup"/> of the item to be added.</param>
         /// <param name="identifiers">The attachments to be added to <see cref="Pickup"/> of the item.</param>
         /// <returns>The <see cref="Item"/> that was added.</returns>
-        public Item AddItem(FirearmPickup pickup, IEnumerable<AttachmentIdentifier> identifiers)
+        public Item AddItem(FirearmPickup pickup, IEnumerable<AttachmentIdentifier>? identifiers)
         {
-            Firearm firearm = Item.Get<Firearm>(Inventory.ServerAddItem(pickup.Type, ItemAddReason.PickedUp, pickup.Serial, pickup.Base));
+            Firearm firearm = Item.Get<Firearm>(Inventory.ServerAddItem(pickup.Type, ItemAddReason.PickedUp, pickup.Serial, pickup.Base))!;
 
             if (identifiers is not null)
                 firearm.AddAttachment(identifiers);
@@ -3195,7 +3187,7 @@ namespace Exiled.API.Features
         /// <param name="item">The <see cref="Item"/> object of the item.</param>
         /// <param name="addReason">The reason the item was added.</param>
         /// <returns>The <see cref="Item"/> that was added.</returns>
-        public Item AddItem(ItemBase itemBase, Item item = null, ItemAddReason addReason = ItemAddReason.AdminCommand)
+        public Item AddItem(ItemBase itemBase, Item? item = null, ItemAddReason addReason = ItemAddReason.AdminCommand)
         {
             try
             {
@@ -3204,7 +3196,7 @@ namespace Exiled.API.Features
 
                 Inventory.UserInventory.Items[item.Serial] = itemBase;
 
-                typeof(InventoryExtensions).InvokeStaticEvent(nameof(InventoryExtensions.OnItemAdded), new object[] { ReferenceHub, itemBase, null });
+                typeof(InventoryExtensions).InvokeStaticEvent(nameof(InventoryExtensions.OnItemAdded), [ReferenceHub, itemBase, null]);
 
                 item.ChangeOwner(item.Owner, this);
 
@@ -3221,7 +3213,7 @@ namespace Exiled.API.Features
                 Log.Error($"{nameof(Player)}.{nameof(AddItem)}(ItemBase, [Item]): {exception}");
             }
 
-            return null;
+            return null!;
         }
 
         /// <summary>
@@ -3389,7 +3381,7 @@ namespace Exiled.API.Features
         /// <returns>The <see cref="Throwable"/> item that was spawned.</returns>
         public Throwable ThrowGrenade(ProjectileType type, bool fullForce = true)
         {
-            Throwable throwable = Item.Create<Throwable>(type.GetItemType(), this);
+            Throwable throwable = Item.Create<Throwable>(type.GetItemType(), this)!;
 
             ThrowItem(throwable, fullForce);
             throwable.Destroy();
@@ -3431,12 +3423,12 @@ namespace Exiled.API.Features
         /// <param name="hintParameters">The array of hint parameters to use.</param>
         /// <param name="hintEffects">The array of hint effects to apply.</param>
         /// <param name="duration">The duration the hint will be displayed, in seconds.</param>
-        public void ShowHint(string message, HintParameter[] hintParameters, HintEffect[] hintEffects, float duration = 3f)
+        public void ShowHint(string? message, HintParameter[]? hintParameters, HintEffect[]? hintEffects, float duration = 3f)
         {
             message ??= string.Empty;
             HintDisplay.Show(new TextHint(
                 message,
-                (!hintParameters.IsEmpty()) ? hintParameters : new HintParameter[] { new StringHintParameter(message) },
+                hintParameters is null || hintParameters.IsEmpty() ? [new StringHintParameter(message)] : hintParameters,
                 hintEffects,
                 duration));
         }
@@ -3585,7 +3577,7 @@ namespace Exiled.API.Features
         /// <param name="key">The key of the object to get.</param>
         /// <param name="result">When this method returns, contains the value associated with the specified key, if the key is found; otherwise, the default value for the type of the value parameter is used.</param>
         /// <returns><see langword="true"/> if the SessionVariables contains an element with the specified key; otherwise, <see langword="false"/>.</returns>
-        public bool TryGetSessionVariable<T>(string key, out T result)
+        public bool TryGetSessionVariable<T>(string key, [NotNullWhen(true)] out T? result)
         {
             if (SessionVariables.TryGetValue(key, out object value) && value is T type)
             {
@@ -3667,7 +3659,7 @@ namespace Exiled.API.Features
         /// <param name="effect">The <see cref="EffectType"/> to disable.</param>
         public void DisableEffect(EffectType effect)
         {
-            if (TryGetEffect(effect, out StatusEffectBase playerEffect))
+            if (TryGetEffect(effect, out StatusEffectBase? playerEffect))
                 playerEffect.IsEnabled = false;
         }
 
@@ -3722,12 +3714,9 @@ namespace Exiled.API.Features
         /// <returns>A bool indicating whether the effect was valid and successfully enabled.</returns>
         public bool EnableEffect(StatusEffectBase statusEffect, byte intensity, float duration = 0f, bool addDurationIfActive = false)
         {
-            if (statusEffect is null)
-                return false;
-
             statusEffect.ServerSetState(intensity, duration, addDurationIfActive);
 
-            return statusEffect is not null && statusEffect.IsEnabled;
+            return statusEffect.IsEnabled;
         }
 
         /// <summary>
@@ -3769,7 +3758,7 @@ namespace Exiled.API.Features
         /// <param name="addDurationIfActive">If the effect is already active, setting to <see langword="true"/> will add this duration onto the effect.</param>
         /// <returns>A bool indicating whether the effect was valid and successfully enabled.</returns>
         public bool EnableEffect(EffectType type, byte intensity, float duration = 0f, bool addDurationIfActive = false)
-            => TryGetEffect(type, out StatusEffectBase statusEffect) && EnableEffect(statusEffect, intensity, duration, addDurationIfActive);
+            => TryGetEffect(type, out StatusEffectBase? statusEffect) && EnableEffect(statusEffect, intensity, duration, addDurationIfActive);
 
         /// <summary>
         /// Syncs the <see cref="Effect">status effect</see> on the player.
@@ -3819,7 +3808,7 @@ namespace Exiled.API.Features
         {
             foreach (EffectType type in types)
             {
-                if (TryGetEffect(type, out StatusEffectBase statusEffect))
+                if (TryGetEffect(type, out StatusEffectBase? statusEffect))
                     EnableEffect(statusEffect, duration, addDurationIfActive);
             }
         }
@@ -3839,7 +3828,7 @@ namespace Exiled.API.Features
         /// </summary>
         /// <typeparam name="T">The <see cref="StatusEffectBase"/> to get.</typeparam>
         /// <returns>The <see cref="StatusEffectBase"/> found.</returns>
-        public T GetEffect<T>()
+        public T? GetEffect<T>()
             where T : StatusEffectBase => ReferenceHub.playerEffectsController.GetEffect<T>();
 
         /// <summary>
@@ -3847,7 +3836,7 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="effectType">The <see cref="EffectType"/>.</param>
         /// <returns>The <see cref="StatusEffectBase"/>.</returns>
-        public StatusEffectBase GetEffect(EffectType effectType)
+        public StatusEffectBase? GetEffect(EffectType effectType)
         {
             if (!effectType.TryGetType(out Type type))
                 return null;
@@ -3861,7 +3850,7 @@ namespace Exiled.API.Features
         /// <param name="type">The <see cref="EffectType"/>.</param>
         /// <param name="statusEffect">The <see cref="StatusEffectBase"/>.</param>
         /// <returns>A bool indicating whether the <paramref name="statusEffect"/> was successfully gotten.</returns>
-        public bool TryGetEffect(EffectType type, out StatusEffectBase statusEffect)
+        public bool TryGetEffect(EffectType type, [NotNullWhen(true)] out StatusEffectBase? statusEffect)
         {
             statusEffect = GetEffect(type);
 
@@ -3874,7 +3863,7 @@ namespace Exiled.API.Features
         /// <param name="statusEffect">The <see cref="StatusEffectBase"/>.</param>
         /// <typeparam name="T">The <see cref="StatusEffectBase"/> to get.</typeparam>
         /// <returns>A bool indicating whether the <paramref name="statusEffect"/> was successfully gotten.</returns>
-        public bool TryGetEffect<T>(out T statusEffect)
+        public bool TryGetEffect<T>([NotNullWhen(true)] out T? statusEffect)
             where T : StatusEffectBase
             => ReferenceHub.playerEffectsController.TryGetEffect(out statusEffect);
 
@@ -3902,7 +3891,7 @@ namespace Exiled.API.Features
         public void ChangeEffectIntensity<T>(byte intensity, float duration = 0)
             where T : StatusEffectBase
         {
-            if (TryGetEffect(out T statusEffect))
+            if (TryGetEffect(out T? statusEffect))
                 statusEffect.ServerSetState(intensity, duration, false);
         }
 
@@ -3914,7 +3903,7 @@ namespace Exiled.API.Features
         /// <param name="duration">The new duration to add to the effect.</param>
         public void ChangeEffectIntensity(EffectType type, byte intensity, float duration = 0)
         {
-            if (TryGetEffect(type, out StatusEffectBase statusEffect))
+            if (TryGetEffect(type, out StatusEffectBase? statusEffect))
                 statusEffect.ServerSetState(intensity, duration, false);
         }
 
@@ -3928,7 +3917,7 @@ namespace Exiled.API.Features
         public void AddEffectIntensity<T>(byte intensity, float duration = 0, bool addDuration = true)
             where T : StatusEffectBase
         {
-            if (TryGetEffect(out T statusEffect))
+            if (TryGetEffect(out T? statusEffect))
             {
                 intensity = (byte)Mathf.Clamp(statusEffect.Intensity + intensity, byte.MinValue, byte.MaxValue);
                 statusEffect.ServerSetState(intensity, duration, addDuration);
@@ -3944,7 +3933,7 @@ namespace Exiled.API.Features
         /// <param name="addDuration">Whether to add the duration on top.</param>
         public void AddEffectIntensity(EffectType type, byte intensity, float duration = 0, bool addDuration = true)
         {
-            if (TryGetEffect(type, out StatusEffectBase statusEffect))
+            if (TryGetEffect(type, out StatusEffectBase? statusEffect))
             {
                 intensity = (byte)Mathf.Clamp(statusEffect.Intensity + intensity, byte.MinValue, byte.MaxValue);
                 statusEffect.ServerSetState(intensity, duration, addDuration);
@@ -3968,7 +3957,7 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="dangerType">The <see cref="DangerType"/>.</param>
         /// <returns>The <see cref="DangerStackBase"/>.</returns>
-        public DangerStackBase GetDanger(DangerType dangerType) => Dangers.FirstOrDefault(danger => danger.TryGetDangerType(out DangerType type) && dangerType == type);
+        public DangerStackBase? GetDanger(DangerType dangerType) => Dangers.FirstOrDefault(danger => danger.TryGetDangerType(out DangerType type) && dangerType == type);
 
         /// <summary>
         /// Tries to get an instance of <see cref="StatusEffectBase"/> by <see cref="EffectType"/> (does not work if the Scp1853 effect is not enabled).
@@ -3976,7 +3965,7 @@ namespace Exiled.API.Features
         /// <param name="type">The <see cref="EffectType"/>.</param>
         /// <param name="danger">The <see cref="StatusEffectBase"/>.</param>
         /// <returns>A bool indicating whether the <paramref name="danger"/> was successfully gotten.</returns>
-        public bool TryGetDanger(DangerType type, out DangerStackBase danger) => (danger = GetDanger(type)) is not null;
+        public bool TryGetDanger(DangerType type, [NotNullWhen(true)] out DangerStackBase? danger) => (danger = GetDanger(type)) is not null;
 
         /// <summary>
         /// Opens the report window.
@@ -4093,27 +4082,41 @@ namespace Exiled.API.Features
                 case TeslaGate teslaGate:
                     Teleport(
                         teslaGate.Position + offset + Vector3.up +
-                        (teslaGate.Room.Transform.rotation == Quaternion.identity
-                            ? new Vector3(3, 0, 0)
-                            : new Vector3(0, 0, 3)));
+                        (teslaGate.Room is null
+                            ? Vector3.zero
+                            : teslaGate.Room.Transform.rotation == Quaternion.identity
+                                ? new Vector3(3, 0, 0)
+                                : new Vector3(0, 0, 3)));
                     break;
                 case IPosition positionObject:
                     Teleport(positionObject.Position + Vector3.up + offset);
                     break;
                 case DoorType doorType:
-                    Teleport(Door.Get(doorType).Position + Vector3.up + offset);
+                    Door? targetDoor = Door.Get(doorType);
+                    if (targetDoor is null)
+                        break;
+                    Teleport(targetDoor.Position + Vector3.up + offset);
                     break;
                 case SpawnLocationType sp:
                     Teleport(sp.GetPosition() + offset);
                     break;
                 case RoomType roomType:
-                    Teleport(Room.Get(roomType).Position + Vector3.up + offset);
+                    Room? targetRoom = Room.Get(roomType);
+                    if (targetRoom is null)
+                        break;
+                    Teleport(targetRoom.Position + Vector3.up + offset);
                     break;
                 case Enums.CameraType cameraType:
-                    Teleport(Camera.Get(cameraType).Position + offset);
+                    Camera? targetCamera = Camera.Get(cameraType);
+                    if (targetCamera is null)
+                        break;
+                    Teleport(targetCamera.Position + offset);
                     break;
                 case ElevatorType elevatorType:
-                    Teleport(Lift.Get(elevatorType).Position + Vector3.up + offset);
+                    Lift? targetElevator = Lift.Get(elevatorType);
+                    if (targetElevator is null)
+                        break;
+                    Teleport(targetElevator.Position + Vector3.up + offset);
                     break;
                 case Scp914Controller scp914:
                     Teleport(scp914._knobTransform.position + Vector3.up + offset);
@@ -4134,10 +4137,7 @@ namespace Exiled.API.Features
                     Teleport(elevator.transform.position + Vector3.up + offset);
                     break;
                 case Item item:
-                    if (item.Owner is not null)
-                        Teleport(item.Owner.Position + offset);
-                    else
-                        Log.Warn($"{nameof(Teleport)}: {Assembly.GetCallingAssembly().GetName().Name}: Invalid item teleport (item is missing Owner).");
+                    Teleport(item.Owner.Position + offset);
                     break;
 
                 // Unity
@@ -4177,7 +4177,7 @@ namespace Exiled.API.Features
                 nameof(Window) => Window.List.Random(),
                 nameof(Scp914) => Scp914.Scp914Controller,
                 nameof(LockerChamber) => Lockers.Locker.Random().Chambers.Random().Base,
-                _ => null,
+                _ => throw new ArgumentOutOfRangeException(nameof(type), type, null),
             };
 
             Teleport(randomObject);
@@ -4250,15 +4250,14 @@ namespace Exiled.API.Features
         /// <param name="target">Found <see cref="Player"/> or <c>null</c>.</param>
         /// <returns><c>true</c> if <paramref name="target"/> was successfully found. Otherwise, <c>false</c>.</returns>
         /// <seealso cref="TryGetRaycastedHitbox"/>
-        public bool TryGetRaycastedPlayer(float maxDistance, LayerMasks additionalMasks, [MaybeNullWhen(false)] out Player target)
+        public bool TryGetRaycastedPlayer(float maxDistance, LayerMasks additionalMasks, [NotNullWhen(true)] out Player? target)
         {
             target = null;
-
-            if (!TryGetRaycastedHitbox(maxDistance, additionalMasks, out HitboxIdentity hitboxIdentity))
+            if (!TryGetRaycastedHitbox(maxDistance, additionalMasks, out HitboxIdentity? hitboxIdentity))
                 return false;
 
             target = Get(hitboxIdentity.TargetHub);
-            return target != null;
+            return true;
         }
 
         /// <summary>
@@ -4287,7 +4286,7 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="projectileType">The projectile that will create the explosion.</param>
         /// <param name="attacker">The Player that will causing the explosion.</param>
-        public void Explode(ProjectileType projectileType, Player attacker = null) => Map.Explode(Position, projectileType, attacker);
+        public void Explode(ProjectileType projectileType, Player? attacker = null) => Map.Explode(Position, projectileType, attacker);
 
         /// <summary>
         /// Spawn projectile effect on the player.
@@ -4344,7 +4343,7 @@ namespace Exiled.API.Features
         }
 
         /// <inheritdoc />
-        public override bool Equals(object obj) => obj is Player player && ReferenceHub == player.ReferenceHub;
+        public override bool Equals(object? obj) => obj is Player player && ReferenceHub == player.ReferenceHub;
 
         /// <inheritdoc />
         public override int GetHashCode() => base.GetHashCode();
@@ -4356,7 +4355,7 @@ namespace Exiled.API.Features
         /// <param name="player2">The second player instance.</param>
         /// <returns><see langword="true"/> if the values are equal.</returns>
 #pragma warning disable SA1201
-        public static bool operator ==(Player player1, Player player2) => player1?.Equals(player2) ?? (player2 is null);
+        public static bool operator ==(Player? player1, Player? player2) => player1?.Equals(player2) ?? (player2 is null);
 
         /// <summary>
         /// Returns whether the two players are different.
@@ -4364,7 +4363,7 @@ namespace Exiled.API.Features
         /// <param name="player1">The first player instance.</param>
         /// <param name="player2">The second player instance.</param>
         /// <returns><see langword="true"/> if the values are not equal.</returns>
-        public static bool operator !=(Player player1, Player player2) => !(player1 == player2);
+        public static bool operator !=(Player? player1, Player? player2) => !(player1 == player2);
 #pragma warning restore SA1201
 
         /// <summary>

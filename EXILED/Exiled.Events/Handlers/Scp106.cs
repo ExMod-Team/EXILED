@@ -48,7 +48,7 @@ namespace Exiled.Events.Handlers
             if (!Attacking.Patched)
                 return;
 
-            AttackingEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), API.Features.Player.Get(ev.Target?.ReferenceHub), ev.IsAllowed);
+            AttackingEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), API.Features.Player.Get(ev.Target.ReferenceHub), ev.IsAllowed);
             Attacking.InvokeSafely(exiledEv);
 
             ev.IsAllowed = exiledEv.IsAllowed;

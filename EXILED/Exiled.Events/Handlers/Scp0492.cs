@@ -50,7 +50,7 @@ namespace Exiled.Events.Handlers
                 return;
 
             // The game heals by LabAPI's HealAmount right after this event, so ConsumeHeal is written back to it.
-            ConsumedCorpseEventArgs exiledEv = new(ev.Player.ReferenceHub, ev.Ragdoll?.Base) { ConsumeHeal = ev.HealAmount };
+            ConsumedCorpseEventArgs exiledEv = new(ev.Player.ReferenceHub, ev.Ragdoll.Base) { ConsumeHeal = ev.HealAmount };
             ConsumedCorpse.InvokeSafely(exiledEv);
 
             ev.HealAmount = exiledEv.ConsumeHeal;

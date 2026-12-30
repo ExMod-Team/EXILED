@@ -75,7 +75,7 @@ namespace Exiled.API.Features.Pickups.Keycards
         /// <returns>The new <see cref="ManagementKeycardPickup"/>.</returns>
         public static ManagementKeycardPickup Create(KeycardLevels keycardLevels, Color permissionsColor, string itemName, Color color, string label, Color labelColor)
         {
-            ManagementKeycardPickup keycardPickup = Create<ManagementKeycardPickup>(ItemType.KeycardCustomManagement);
+            ManagementKeycardPickup keycardPickup = Create<ManagementKeycardPickup>(ItemType.KeycardCustomManagement)!;
             keycardPickup.KeycardLevels = keycardLevels;
             keycardPickup.PermissionsColor = permissionsColor;
             keycardPickup.ItemName = itemName;

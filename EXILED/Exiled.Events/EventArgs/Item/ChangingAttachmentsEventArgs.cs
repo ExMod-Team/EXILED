@@ -32,7 +32,7 @@ namespace Exiled.Events.EventArgs.Item
         /// </param>
         public ChangingAttachmentsEventArgs(AttachmentsChangeRequest request)
         {
-            Firearm = Item.Get<Firearm>(request.WeaponSerial);
+            Firearm = Item.Get<Firearm>(request.WeaponSerial)!;
             Player = Firearm.Owner;
             NewAttachmentIdentifiers = Firearm.FirearmType.GetAttachmentIdentifiers(request.AttachmentsCode).ToList();
         }

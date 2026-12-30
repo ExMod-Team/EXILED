@@ -17,6 +17,6 @@ namespace Exiled.Events.EventArgs.Interfaces
         /// <summary>
         /// Gets the <see cref="API.Features.Items.Item" /> triggering the event.
         /// </summary>
-        public Item Item { get; }
+        public Item? Item { get; }
     }
 }

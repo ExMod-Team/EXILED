@@ -31,7 +31,7 @@ namespace Exiled.Events.EventArgs.Player
         public UsingItemEventArgs(ReferenceHub hub, UsableItem item)
         {
             Player = Player.Get(hub);
-            Usable = Item.Get(item) is Usable usable ? usable : null;
+            Usable = Item.Get<Usable>(item)!;
         }
 
         /// <summary>

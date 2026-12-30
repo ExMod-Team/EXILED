@@ -17,6 +17,6 @@ namespace Exiled.Events.EventArgs.Interfaces
         /// <summary>
         /// Gets the <see cref="API.Features.Pickups.Pickup" /> triggering the event.
         /// </summary>
-        public Pickup Pickup { get; }
+        public Pickup? Pickup { get; }
     }
 }

@@ -130,9 +130,9 @@ namespace Exiled.API.Features.Audio.PcmSources
         public void Dispose()
         {
             isDisposed = true;
-            stream?.Dispose();
+            stream.Dispose();
 
-            byte[] buf = Interlocked.Exchange(ref internalBuffer, null);
+            byte[]? buf = Interlocked.Exchange(ref internalBuffer!, null);
             if (buf != null)
                 ArrayPool<byte>.Shared.Return(buf);
         }

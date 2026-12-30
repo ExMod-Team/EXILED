@@ -39,7 +39,7 @@ namespace Exiled.Events.EventArgs.Server
         public RespawningTeamEventArgs(List<Player> players, int maxRespawn, SpawnableWaveBase wave)
         {
             Players = players;
-            if (Players.Remove(null))
+            if (Players.Remove(null!))
             {
                 string debug = string.Empty;
                 foreach (ReferenceHub hub in ReferenceHub.AllHubs)

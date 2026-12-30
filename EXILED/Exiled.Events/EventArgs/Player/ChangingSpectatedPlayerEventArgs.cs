@@ -28,22 +28,22 @@ namespace Exiled.Events.EventArgs.Player
         /// <param name="newTarget">
         /// <inheritdoc cref="NewTarget" />
         /// </param>
-        public ChangingSpectatedPlayerEventArgs(ReferenceHub player, uint oldTarget, uint newTarget)
+        public ChangingSpectatedPlayerEventArgs(Player player, Player? oldTarget, Player? newTarget)
         {
-            Player = Player.Get(player);
-            OldTarget = Player.Get(oldTarget);
-            NewTarget = Player.Get(newTarget);
+            Player = player;
+            OldTarget = oldTarget;
+            NewTarget = newTarget;
         }
 
         /// <summary>
         /// Gets player that was being spectated.
         /// </summary>
-        public Player OldTarget { get; }
+        public Player? OldTarget { get; }
 
         /// <summary>
         /// Gets the player who's going to be spectated.
         /// </summary>
-        public Player NewTarget { get; }
+        public Player? NewTarget { get; }
 
         /// <summary>
         /// Gets player that is changing spectated player.

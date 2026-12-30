@@ -25,7 +25,7 @@ namespace Exiled.Events.EventArgs.Scp1509
         /// <param name="isAllowed"><inheritdoc cref="IsAllowed"/></param>
         public TriggeringAttackEventArgs(Scp1509Item scp1509Item, bool isAllowed = true)
         {
-            Scp1509 = Item.Get<Scp1509>(scp1509Item);
+            Scp1509 = Item.Get<Scp1509>(scp1509Item)!;
             Player = Scp1509.Owner;
             IsAllowed = isAllowed;
         }

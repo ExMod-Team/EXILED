@@ -34,7 +34,7 @@ namespace Exiled.Events.EventArgs.Player
             HitregModule = hitregModule;
             RaycastHit = hitInfo;
             Destructible = destructible;
-            Firearm = Item.Get<Firearm>(firearm);
+            Firearm = Item.Get<Firearm>(firearm)!;
             Damage = damage;
 
             Player = Firearm.Owner;
@@ -87,12 +87,12 @@ namespace Exiled.Events.EventArgs.Player
         /// <summary>
         /// Gets the target player. Can be null.
         /// </summary>
-        public Player Target { get; }
+        public Player? Target { get; }
 
         /// <summary>
         /// Gets the <see cref="HitboxIdentity"/> component of the target player that was hit. Can be null.
         /// </summary>
-        public HitboxIdentity Hitbox { get; }
+        public HitboxIdentity? Hitbox { get; }
 
         /// <summary>
         /// Gets the <see cref="IDestructible"/> component of the hit collider. Can be null.

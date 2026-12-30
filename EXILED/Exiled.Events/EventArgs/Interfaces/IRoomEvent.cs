@@ -17,6 +17,6 @@ namespace Exiled.Events.EventArgs.Interfaces
         /// <summary>
         /// Gets the <see cref="API.Features.Room" /> that is a part of the event.
         /// </summary>
-        public Room Room { get; }
+        public Room? Room { get; }
     }
 }

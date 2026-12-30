@@ -239,12 +239,7 @@ namespace Exiled.API.Features.Roles
         /// Removes all recordings of player voices. Provide an optional target to remove all the recordings of a single player.
         /// </summary>
         /// <param name="target">If provided, will only remove recordings of the targeted player.</param>
-        public void ClearRecordings(Player target)
-        {
-            if (target is null)
-                return;
-            MimicryRecorder.RemoveRecordingsOfPlayer(target.ReferenceHub);
-        }
+        public void ClearRecordings(Player target) => MimicryRecorder.RemoveRecordingsOfPlayer(target.ReferenceHub);
 
         /// <summary>
         /// Removes all recordings of player voices.
@@ -263,8 +258,6 @@ namespace Exiled.API.Features.Roles
         /// <param name="playerToSend">The Player to send the Ripple Sound.</param>
         public void PlayRippleSound(UsableRippleType ripple, Vector3 position, Player playerToSend)
         {
-            if (playerToSend is null)
-                return;
             switch (ripple)
             {
                 case UsableRippleType.Footstep:

@@ -31,7 +31,7 @@ namespace Exiled.Events.EventArgs.Item
         /// <seealso cref="EventArgs.Player.InteractingDoorEventArgs"/>
         public KeycardInteractingEventArgs(BaseKeycardPickup pickup, Player player, DoorVariant door, bool isAllowed = true)
         {
-            KeycardPickup = Pickup.Get<KeycardPickup>(pickup);
+            KeycardPickup = Pickup.Get<KeycardPickup>(pickup)!;
             Player = player;
             Door = Door.Get(door);
             IsAllowed = isAllowed;

@@ -33,7 +33,7 @@ namespace Exiled.Events.EventArgs.Player
         /// <param name="damageHandler">
         /// <inheritdoc cref="DamageHandler" />
         /// </param>
-        public DyingEventArgs(Player target, DamageHandlerBase damageHandler)
+        public DyingEventArgs(Player target, DamageHandlerBase? damageHandler)
         {
             DamageHandler = new CustomDamageHandler(target, damageHandler);
             Player = target;
@@ -64,6 +64,6 @@ namespace Exiled.Events.EventArgs.Player
         /// <summary>
         /// Gets the killing player.
         /// </summary>
-        public Player Attacker { get; }
+        public Player? Attacker { get; }
     }
 }

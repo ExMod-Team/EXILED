@@ -57,7 +57,7 @@ namespace Exiled.Loader
         /// <summary>
         /// Gets the updater instance.
         /// </summary>
-        internal static Updater Instance { get; private set; }
+        internal static Updater? Instance { get; private set; }
 
         /// <summary>
         /// Gets a value indicating whether the updater is busy.
@@ -68,13 +68,13 @@ namespace Exiled.Loader
             from Assembly a in AppDomain.CurrentDomain.GetAssemblies()
             let name = a.GetName().Name
             where name.StartsWith("Exiled.", StringComparison.OrdinalIgnoreCase) &&
-            !(config.ExcludeAssemblies?.Contains(name, StringComparison.OrdinalIgnoreCase) ?? false) &&
+            !config.ExcludeAssemblies.Contains(name, StringComparison.OrdinalIgnoreCase) &&
             name != Assembly.GetExecutingAssembly().GetName().Name
             select new ExiledLib(a);
 
         private string Folder => File.Exists(Path.Combine(LabApi.Loader.Features.Paths.PathManager.Plugins.FullName, "global", "Exiled.Loader.dll")) ? "global" : Server.Port.ToString();
 
-        private string InstallerName
+        private string? InstallerName
         {
             get
             {
@@ -165,7 +165,14 @@ namespace Exiled.Loader
                 TaggedRelease[] releases = TagReleases(client.GetReleases(REPOID, new GetReleasesSettings(50, 1)).GetAwaiter().GetResult());
                 if (FindRelease(releases, out Release targetRelease, smallestVersion, forced))
                 {
-                    if (!FindAsset(InstallerName, targetRelease, out ReleaseAsset asset))
+                    string? installerName = InstallerName;
+                    if (installerName is null)
+                    {
+                        newVersion = default;
+                        return false;
+                    }
+
+                    if (!FindAsset(installerName, targetRelease, out ReleaseAsset asset))
                     {
                         // Error: no asset
                         Log.Warn("Couldn't find the asset, the update will not be installed");
@@ -241,7 +248,7 @@ namespace Exiled.Loader
                     StandardOutputEncoding = ProcessEncoding,
                 };
 
-                Process installerProcess = Process.Start(startInfo);
+                Process? installerProcess = Process.Start(startInfo);
                 if (installerProcess is null)
                 {
                     Log.Error("Unable to start installer.");

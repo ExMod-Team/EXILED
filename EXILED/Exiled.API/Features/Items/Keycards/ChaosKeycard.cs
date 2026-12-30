@@ -31,7 +31,7 @@ namespace Exiled.API.Features.Items.Keycards
         /// </summary>
         /// <param name="type">The <see cref="ItemType"/> of the item to create.</param>
         /// <param name="player">The owner of the Keycard item. Leave <see langword="null"/> for no owner.</param>
-        internal ChaosKeycard(ItemType type, Player player = null)
+        internal ChaosKeycard(ItemType type, Player? player = null)
             : this((ChaosKeycardItem)(player ?? Server.Host).Inventory.CreateItemInstance(new(type, 0), false))
         {
         }
@@ -45,7 +45,7 @@ namespace Exiled.API.Features.Items.Keycards
         /// Gets the <see cref="InventorySystem.Items.Keycards.Snake.SnakeEngine"/> this encapsulates.
         /// </summary>
         /// <remarks>Can be null, but shouldn't be during usage.</remarks>
-        public SnakeEngine SnakeEngine => ChaosKeycardItem.SnakeSessions.TryGetValue(Serial, out SnakeEngine engine) ? engine : null;
+        public SnakeEngine? SnakeEngine => ChaosKeycardItem.SnakeSessions.TryGetValue(Serial, out SnakeEngine engine) ? engine : null;
 
         /// <summary>
         /// Returns the Keycard in a human readable format.

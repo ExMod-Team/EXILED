@@ -95,10 +95,7 @@ namespace Exiled.Events.Handlers
             if (!UsingBreakneckSpeeds.Patched)
                 return;
 
-            API.Features.Player player = API.Features.Player.Get(ev.Player?.ReferenceHub);
-
-            if (player == null)
-                return;
+            API.Features.Player player = ev.Player;
 
             // Turning on is allowed only when the ability is off cooldown, as in the removed EXILED patch.
             // Turning off is allowed by default: it also runs from ResetObject while the role changes, when the cached role may already be the new one.
@@ -125,7 +122,7 @@ namespace Exiled.Events.Handlers
             if (!AddingObserver.Patched)
                 return;
 
-            AddingObserverEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), API.Features.Player.Get(ev.Target?.ReferenceHub), ev.IsAllowed);
+            AddingObserverEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), ev.Target, ev.IsAllowed);
             AddingObserver.InvokeSafely(exiledEv);
 
             ev.IsAllowed = exiledEv.IsAllowed;
@@ -140,7 +137,7 @@ namespace Exiled.Events.Handlers
             if (!RemovedObserver.Patched)
                 return;
 
-            RemovedObserver.InvokeSafely(new RemovedObserverEventArgs(API.Features.Player.Get(ev.Player.ReferenceHub), API.Features.Player.Get(ev.Target?.ReferenceHub)));
+            RemovedObserver.InvokeSafely(new RemovedObserverEventArgs(API.Features.Player.Get(ev.Player.ReferenceHub), ev.Target));
         }
     }
 }

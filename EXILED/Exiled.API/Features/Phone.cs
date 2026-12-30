@@ -9,6 +9,7 @@ namespace Exiled.API.Features
 {
     using System;
     using System.Collections.Generic;
+    using System.Diagnostics.CodeAnalysis;
     using System.Linq;
 
     using Enums;
@@ -63,7 +64,7 @@ namespace Exiled.API.Features
             LandlinePhoneToPhone.Add(phone, this);
             Type = GetPhoneType();
 
-            if (Base != null && Type is PhoneType.Unknown)
+            if (Type is PhoneType.Unknown)
                 Log.Warn($"[Phone] Add PhoneType entry for: [Room: {Room?.Type ?? RoomType.Unknown} Name: {Name}]");
         }
 
@@ -119,7 +120,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets the phone's <see cref="Room"/>.
         /// </summary>
-        public Room Room => field ??= Room.Get(Base.Position);
+        public Room? Room => field ??= Room.Get(Base.Position);
 
         /// <summary>
         /// Gets the phone's <see cref="PhoneType"/>.
@@ -148,21 +149,22 @@ namespace Exiled.API.Features
         /// Gets the player currently using this phone.
         /// </summary>
         /// <remarks>Can be <see langword="null"/>.</remarks>
-        public Player CurrentUser => Player.Get(LandlineCallManager.ServerGetPhoneUsers(Base));
+        public Player? CurrentUser => Player.Get(LandlineCallManager.ServerGetPhoneUsers(Base));
 
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Phone"/> which contains all the <see cref="Phone"/> instances given a <see cref="IEnumerable{T}"/> of <see cref="LandlinePhone"/>.
         /// </summary>
         /// <param name="phones">The <see cref="IEnumerable{T}"/> of <see cref="LandlinePhone"/>.</param>
         /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="Phone"/>.</returns>
-        public static IEnumerable<Phone> Get(IEnumerable<LandlinePhone> phones) => phones.Select(Get);
+        public static IEnumerable<Phone> Get(IEnumerable<LandlinePhone> phones) => phones.Select(Get)!;
 
         /// <summary>
         /// Gets the <see cref="Phone"/> belonging to the <see cref="LandlinePhone"/>, if any.
         /// </summary>
         /// <param name="landlinePhone">The base <see cref="LandlinePhone"/>.</param>
         /// <returns>A <see cref="Phone"/> or <see langword="null"/> if not found.</returns>
-        public static Phone Get(LandlinePhone landlinePhone)
+        [return: NotNullIfNotNull(nameof(landlinePhone))]
+        public static Phone? Get(LandlinePhone? landlinePhone)
         {
             if (landlinePhone == null)
                 return null;
@@ -178,21 +180,21 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="gameObject">The base <see cref="UnityEngine.GameObject"/>.</param>
         /// <returns>A <see cref="Phone"/> or <see langword="null"/> if not found.</returns>
-        public static Phone Get(GameObject gameObject) => !gameObject ? null : Get(gameObject.GetComponentInParent<LandlinePhone>(false));
+        public static Phone? Get(GameObject? gameObject) => gameObject ? Get(gameObject.GetComponentInParent<LandlinePhone>(false)) : null;
 
         /// <summary>
         /// Gets a <see cref="Phone"/> given the specified <paramref name="phoneName"/>.
         /// </summary>
         /// <param name="phoneName">The name of the phone.</param>
         /// <returns>The <see cref="Phone"/> or <see langword="null"/> if not found.</returns>
-        public static Phone Get(string phoneName) => List.FirstOrDefault(phone => phone.Name == phoneName);
+        public static Phone? Get(string phoneName) => List.FirstOrDefault(phone => phone.Name == phoneName);
 
         /// <summary>
         /// Gets a <see cref="Phone"/> given the specified <paramref name="phoneType"/>.
         /// </summary>
         /// <param name="phoneType">The <see cref="PhoneType"/> to search for.</param>
         /// <returns>The <see cref="Phone"/> with the given <see cref="PhoneType"/> or <see langword="null"/> if not found.</returns>
-        public static Phone Get(PhoneType phoneType) => List.FirstOrDefault(phone => phone.Type == phoneType);
+        public static Phone? Get(PhoneType phoneType) => List.FirstOrDefault(phone => phone.Type == phoneType);
 
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Phone"/> filtered based on a predicate.
@@ -215,7 +217,7 @@ namespace Exiled.API.Features
         /// <param name="phone">The base <see cref="LandlinePhone"/>.</param>
         /// <param name="result">The instance of <see cref="Phone"/> which <see cref="LandlinePhone"/> base.</param>
         /// <returns><see langword="true"/> if <see cref="Phone"/> is not <see langword="null"/>, or <see langword="false"/> if <see cref="Phone"/> is <see langword="null"/>.</returns>
-        public static bool TryGet(LandlinePhone phone, out Phone result) => (result = Get(phone)) != null;
+        public static bool TryGet(LandlinePhone phone, [NotNullWhen(true)] out Phone? result) => (result = Get(phone)) != null;
 
         /// <summary>
         /// Gets the <see cref="Phone"/> belonging to the <see cref="LandlinePhone"/>, if any.
@@ -223,7 +225,7 @@ namespace Exiled.API.Features
         /// <param name="gameObject">The <see cref="GameObject"/> of the phone.</param>
         /// <param name="result">The instance of <see cref="Phone"/> which <see cref="LandlinePhone"/> base.</param>
         /// <returns><see langword="true"/> if <see cref="Phone"/> is not <see langword="null"/>, or <see langword="false"/> if <see cref="Phone"/> is <see langword="null"/>.</returns>
-        public static bool TryGet(GameObject gameObject, out Phone result) => (result = Get(gameObject)) != null;
+        public static bool TryGet(GameObject gameObject, [NotNullWhen(true)] out Phone? result) => (result = Get(gameObject)) != null;
 
         /// <summary>
         /// Gets a <see cref="Phone"/> given the specified <paramref name="phoneName"/>.
@@ -231,7 +233,7 @@ namespace Exiled.API.Features
         /// <param name="phoneName">The name of the phone.</param>
         /// <param name="result">The <see cref="Phone"/>, if <paramref name="phoneName"/> is valid.</param>
         /// <returns><see langword="true"/> if <see cref="Phone"/> is not <see langword="null"/>, or <see langword="false"/> if <see cref="Phone"/> is <see langword="null"/>.</returns>
-        public static bool TryGet(string phoneName, out Phone result) => (result = Get(phoneName)) != null;
+        public static bool TryGet(string phoneName, [NotNullWhen(true)] out Phone? result) => (result = Get(phoneName)) != null;
 
         /// <summary>
         /// Gets a <see cref="Phone"/> given the specified <paramref name="phoneType"/>.
@@ -239,7 +241,7 @@ namespace Exiled.API.Features
         /// <param name="phoneType">The <see cref="PhoneType"/> to search for.</param>
         /// <param name="result">The <see cref="Phone"/> with the given <see cref="PhoneType"/>.</param>
         /// <returns><see langword="true"/> if <see cref="Phone"/> is not <see langword="null"/>, or <see langword="false"/> if <see cref="Phone"/> is <see langword="null"/>.</returns>
-        public static bool TryGet(PhoneType phoneType, out Phone result) => (result = Get(phoneType)) != null;
+        public static bool TryGet(PhoneType phoneType, [NotNullWhen(true)] out Phone? result) => (result = Get(phoneType)) != null;
 
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Phone"/> filtered based on a predicate.

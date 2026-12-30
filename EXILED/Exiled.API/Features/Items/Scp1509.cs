@@ -37,7 +37,7 @@ namespace Exiled.API.Features.Items
         /// Initializes a new instance of the <see cref="Scp1509"/> class.
         /// </summary>
         /// <param name="player">The owner of the SCP-1509 item. Leave <see langword="null"/> for no owner.</param>
-        internal Scp1509(Player player = null)
+        internal Scp1509(Player? player = null)
             : this((Scp1509Item)(player ?? Server.Host).Inventory.CreateItemInstance(new(ItemType.SCP1509, 0), false))
         {
         }

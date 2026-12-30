@@ -9,6 +9,7 @@ namespace Exiled.API.Extensions
 {
     using System;
     using System.Collections.Generic;
+    using System.Diagnostics.CodeAnalysis;
     using System.Linq;
 
     using Enums;
@@ -123,7 +124,7 @@ namespace Exiled.API.Extensions
         public static ItemBase GetItemBase(this ItemType type)
         {
             if (!InventoryItemLoader.AvailableItems.TryGetValue(type, out ItemBase itemBase))
-                return null;
+                throw new ArgumentException();
 
             return itemBase;
         }
@@ -133,7 +134,7 @@ namespace Exiled.API.Extensions
         /// </summary>
         /// <param name="type">The <see cref="ItemType"/>.</param>
         /// <returns>The <see cref="ItemPickupBase"/>, or <see langword="null"/> if not found.</returns>
-        public static ItemPickupBase GetPickupBase(this ItemType type) => GetItemBase(type)?.PickupDropModel;
+        public static ItemPickupBase GetPickupBase(this ItemType type) => GetItemBase(type).PickupDropModel;
 
         /// <summary>
         /// Given an <see cref="ItemType"/>, returns the matching <see cref="ItemBase"/>, casted to <typeparamref name="T"/>.
@@ -141,7 +142,7 @@ namespace Exiled.API.Extensions
         /// <param name="type">The <see cref="ItemType"/>.</param>
         /// <typeparam name="T">The type to cast the <see cref="ItemBase"/> to.</typeparam>
         /// <returns>The <see cref="ItemBase"/> casted to <typeparamref name="T"/>, or <see langword="null"/> if not found or couldn't be casted.</returns>
-        public static T GetItemBase<T>(this ItemType type)
+        public static T? GetItemBase<T>(this ItemType type)
             where T : ItemBase
         {
             if (!InventoryItemLoader.AvailableItems.TryGetValue(type, out ItemBase itemBase))
@@ -343,7 +344,7 @@ namespace Exiled.API.Extensions
         /// <param name="code">The <see cref="uint"/> value which represents the attachments code to check.</param>
         /// <param name="identifiers">The attachments present on the specified <see cref="FirearmType"/>.</param>
         /// <returns><see langword="true"/> if the specified <see cref="FirearmType"/> is a weapon.</returns>
-        public static bool TryGetAttachments(this FirearmType type, uint code, out IEnumerable<AttachmentIdentifier> identifiers)
+        public static bool TryGetAttachments(this FirearmType type, uint code, [NotNullWhen(true)] out IEnumerable<AttachmentIdentifier>? identifiers)
         {
             identifiers = default;
 

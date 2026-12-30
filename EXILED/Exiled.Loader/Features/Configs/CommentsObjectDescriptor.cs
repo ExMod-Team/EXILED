@@ -36,7 +36,7 @@ namespace Exiled.Loader.Features.Configs
         public string Comment { get; private set; }
 
         /// <inheritdoc cref="IObjectDescriptor" />
-        public object Value => innerDescriptor.Value;
+        public object? Value => innerDescriptor.Value;
 
         /// <inheritdoc cref="IObjectDescriptor" />
         public Type Type => innerDescriptor.Type;

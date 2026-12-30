@@ -29,7 +29,8 @@ namespace Exiled.Events.Patches.Generic
 #pragma warning disable SA1313
         private static void Postfix(ItemCategory category, ReferenceHub player, ref sbyte __result)
         {
-            if (!Player.TryGet(player, out Player ply) || !ply.CustomCategoryLimits.TryGetValue(category, out sbyte limit))
+            Player ply = Player.Get(player);
+            if (!ply.CustomCategoryLimits.TryGetValue(category, out sbyte limit))
                 return;
 
             __result = (sbyte)Mathf.Clamp(limit + __result - InventoryLimits.GetCategoryLimit(null, category), sbyte.MinValue, sbyte.MaxValue);

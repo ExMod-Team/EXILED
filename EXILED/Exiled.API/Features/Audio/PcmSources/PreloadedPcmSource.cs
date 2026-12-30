@@ -25,8 +25,8 @@ namespace Exiled.API.Features.Audio.PcmSources
         private readonly object trackInfoLock = new();
 
         private int pos;
-        private float[] data;
-        private CancellationTokenSource cts;
+        private float[]? data;
+        private CancellationTokenSource? cts;
 
         private volatile bool isReady;
         private volatile bool isFailed;
@@ -129,7 +129,7 @@ namespace Exiled.API.Features.Audio.PcmSources
             isDisposed = true;
             isReady = false;
 
-            CancellationTokenSource localCts = Interlocked.Exchange(ref cts, null);
+            CancellationTokenSource? localCts = Interlocked.Exchange(ref cts, null);
             if (localCts != null)
             {
                 localCts.Cancel();

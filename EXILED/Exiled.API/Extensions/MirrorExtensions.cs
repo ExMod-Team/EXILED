@@ -82,11 +82,11 @@ namespace Exiled.API.Extensions
             {
                 if (WriterExtensionsValue.Count == 0)
                 {
-                    foreach (MethodInfo method in typeof(NetworkWriterExtensions).GetMethods().Where(x => !x.IsGenericMethod && x.GetCustomAttribute(typeof(ObsoleteAttribute)) == null && (x.GetParameters()?.Length == 2)))
+                    foreach (MethodInfo method in typeof(NetworkWriterExtensions).GetMethods().Where(x => !x.IsGenericMethod && x.GetCustomAttribute(typeof(ObsoleteAttribute)) == null && (x.GetParameters().Length == 2)))
                         WriterExtensionsValue.Add(method.GetParameters().First(x => x.ParameterType != typeof(NetworkWriter)).ParameterType, method);
 
                     Type fuckNorthwood = Assembly.GetAssembly(typeof(RoleTypeId)).GetType("Mirror.GeneratedNetworkCode");
-                    foreach (MethodInfo method in fuckNorthwood.GetMethods().Where(x => !x.IsGenericMethod && (x.GetParameters()?.Length == 2) && (x.ReturnType == typeof(void))))
+                    foreach (MethodInfo method in fuckNorthwood.GetMethods().Where(x => !x.IsGenericMethod && (x.GetParameters().Length == 2) && (x.ReturnType == typeof(void))))
                         WriterExtensionsValue.Add(method.GetParameters().First(x => x.ParameterType != typeof(NetworkWriter)).ParameterType, method);
 
                     foreach (Type serializer in typeof(ServerConsole).Assembly.GetTypes().Where(x => x.Name.EndsWith("Serializer")))
@@ -131,7 +131,7 @@ namespace Exiled.API.Extensions
                 {
                     List<CodeInstruction> instructions = PatchProcessor.GetOriginalInstructions(setter);
 
-                    object operand = null;
+                    object? operand = null;
                     ulong bit;
                     try
                     {
@@ -179,7 +179,7 @@ namespace Exiled.API.Extensions
                 {
                     List<CodeInstruction> instructions = PatchProcessor.GetOriginalInstructions(rpc);
 
-                    object operand = null;
+                    object? operand = null;
                     try
                     {
                         operand = instructions.Single(c => c.opcode == OpCodes.Ldstr).operand;
@@ -272,7 +272,7 @@ namespace Exiled.API.Extensions
                 return;
             }
 
-            Firearm firearm = Item.Get<Firearm>(itemBase);
+            Firearm? firearm = Item.Get<Firearm>(itemBase);
             if (firearm == null)
             {
                 Log.Error($"Failed to get Firearm for firearm type {firearmType} when trying to play gun sound.");
@@ -322,12 +322,6 @@ namespace Exiled.API.Extensions
                 return false;
             }
 
-            if (target == null)
-            {
-                Log.Error("Target player is null.");
-                return false;
-            }
-
             if (!range.HasValue)
                 range = audioModule.FinalGunshotRange;
 
@@ -356,12 +350,6 @@ namespace Exiled.API.Extensions
             if (audioModule == null)
             {
                 Log.Error($"Firearm {firearm} doesn't have an audio module.");
-                return false;
-            }
-
-            if (targets == null)
-            {
-                Log.Error("Failed to play sound, targets is null.");
                 return false;
             }
 
@@ -412,7 +400,7 @@ namespace Exiled.API.Extensions
                 return false;
             }
 
-            Firearm firearm = Item.Get<Firearm>(itemBase);
+            Firearm? firearm = Item.Get<Firearm>(itemBase);
             if (firearm == null)
             {
                 Log.Error($"Failed to spawn decal: Could not find a Firearm for {firearmType}.");
@@ -454,7 +442,7 @@ namespace Exiled.API.Extensions
                 return false;
             }
 
-            Firearm firearm = Item.Get<Firearm>(itemBase);
+            Firearm? firearm = Item.Get<Firearm>(itemBase);
             if (firearm == null)
             {
                 Log.Error($"Failed to spawn decal: Could not find a Firearm for {firearmType}.");
@@ -609,7 +597,11 @@ namespace Exiled.API.Extensions
         /// <param name="effectOwner">The player who owns the effect to be resynchronized.</param>
         /// <param name="target">The target player to whom the effect will be resynchronized.</param>
         /// <param name="effect">The type of effect to be resynchronized.</param>
-        public static void ResyncEffectTo(this Player effectOwner, Player target, EffectType effect) => effectOwner.SendFakeEffectTo(target, effect, effectOwner.GetEffect(effect).Intensity);
+        public static void ResyncEffectTo(this Player effectOwner, Player target, EffectType effect)
+        {
+            if (effectOwner.TryGetEffect(effect, out StatusEffectBase? effectBase))
+                effectOwner.SendFakeEffectTo(target, effect, effectBase.Intensity);
+        }
 
         /// <summary>
         /// Resynchronizes a specific effect from the effect owner to the target players.
@@ -617,7 +609,11 @@ namespace Exiled.API.Extensions
         /// <param name="effectOwner">The player who owns the effect to be resynchronized.</param>
         /// <param name="targets">The list of target players to whom the effect will be resynchronized.</param>
         /// <param name="effect">The type of effect to be resynchronized.</param>
-        public static void ResyncEffectTo(this Player effectOwner, IEnumerable<Player> targets, EffectType effect) => effectOwner.SendFakeEffectTo(targets, effect, effectOwner.GetEffect(effect).Intensity);
+        public static void ResyncEffectTo(this Player effectOwner, IEnumerable<Player> targets, EffectType effect)
+        {
+            if (effectOwner.TryGetEffect(effect, out StatusEffectBase? effectBase))
+                effectOwner.SendFakeEffectTo(targets, effect, effectBase.Intensity);
+        }
 
         /// <summary>
         /// Sends a fake effect to a list of target players, simulating the effect as if it originated from the effect owner.
@@ -643,16 +639,18 @@ namespace Exiled.API.Extensions
         /// <param name="intensity">The intensity of the effect.</param>
         public static void SendFakeEffectTo(this Player effectOwner, Player target, EffectType effect, byte intensity)
         {
+            if (!effectOwner.TryGetEffect(effect, out StatusEffectBase? effectBase))
+                return;
+
+            int foundIndex = effectOwner.ReferenceHub.playerEffectsController.AllEffects.IndexOf(effectBase);
+            if (foundIndex == -1)
+            {
+                Log.Error($"Effect {effect} not found in {effectOwner.Nickname}'s effects list.");
+                return;
+            }
+
             SendFakeSyncObject(target, effectOwner.NetworkIdentity, typeof(PlayerEffectsController), (writer) =>
             {
-                StatusEffectBase foundEffect = effectOwner.GetEffect(effect);
-                int foundIndex = effectOwner.ReferenceHub.playerEffectsController.AllEffects.IndexOf(foundEffect);
-                if (foundIndex == -1)
-                {
-                    Log.Error($"Effect {effect} not found in {effectOwner.Nickname}'s effects list.");
-                    return;
-                }
-
                 writer.WriteULong(0b0001);
                 writer.WriteUInt(1);
                 writer.WriteByte((byte)SyncList<byte>.Operation.OP_SET);
@@ -763,7 +761,7 @@ namespace Exiled.API.Extensions
         /// </summary>
         /// <param name="player">The player who should receive the spawn message.</param>
         /// <param name="identity">The <see cref="NetworkIdentity"/> to spawn.</param>
-        public static void SpawnNetworkIdentity(this Player player, NetworkIdentity identity) => SendSpawnMessageMethodInfo?.Invoke(null, new object[] { identity, player.Connection });
+        public static void SpawnNetworkIdentity(this Player player, NetworkIdentity identity) => SendSpawnMessageMethodInfo.Invoke(null, new object[] { identity, player.Connection });
 
         /// <summary>
         /// Sends a destroy message for the specified <see cref="NetworkIdentity"/> to the given <see cref="Player"/>.
@@ -841,11 +839,11 @@ namespace Exiled.API.Extensions
             if (identity == null)
                 return;
 
-            customAction?.Invoke(identity);
+            customAction.Invoke(identity);
 
             player.RespawnNetworkIdentity(identity);
 
-            resetAction?.Invoke(identity);
+            resetAction.Invoke(identity);
         }
 
         /// <summary>
@@ -861,7 +859,7 @@ namespace Exiled.API.Extensions
             using NetworkWriterPooled ownerWriter = NetworkWriterPool.Get();
             using NetworkWriterPooled observersWriter = NetworkWriterPool.Get();
 
-            SerializeServerMethodInfo?.Invoke(identity, new object[] { true, ownerWriter, observersWriter });
+            SerializeServerMethodInfo.Invoke(identity, new object[] { true, ownerWriter, observersWriter });
 
             ArraySegment<byte> ownerPayload = ownerWriter.ToArraySegment();
             ArraySegment<byte> observerPayload = observersWriter.ToArraySegment();
@@ -1030,7 +1028,7 @@ namespace Exiled.API.Extensions
                 }
 
                 targetWriter.WriteULong(SyncVarDirtyBits[$"{targetType.Name}.{propertyName}"]);
-                WriterExtensions[typeof(T)]?.Invoke(null, new object[2] { targetWriter, value });
+                WriterExtensions[typeof(T)]?.Invoke(null, new object?[2] { targetWriter, value });
 
                 if (isAdminToy && isBase)
                 {
@@ -1124,10 +1122,10 @@ namespace Exiled.API.Extensions
         private static int GetComponentIndex(NetworkIdentity identity, Type type) => Array.FindIndex(identity.NetworkBehaviours, (x) => x.GetType() == type);
 
         // Make custom writer(private)
-        private static void MakeCustomSyncWriter(NetworkIdentity behaviorOwner, Type targetType, Action<NetworkWriter> customSyncObject, Action<NetworkWriter> customSyncVar, NetworkWriter owner, NetworkWriter observer)
+        private static void MakeCustomSyncWriter(NetworkIdentity behaviorOwner, Type targetType, Action<NetworkWriter>? customSyncObject, Action<NetworkWriter>? customSyncVar, NetworkWriter owner, NetworkWriter observer)
         {
             ulong value = 0;
-            NetworkBehaviour behaviour = null;
+            NetworkBehaviour? behaviour = null;
 
             // Get NetworkBehaviors index (behaviorDirty use index)
             for (int i = 0; i < behaviorOwner.NetworkBehaviours.Length; i++)

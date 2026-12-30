@@ -38,68 +38,68 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets or sets exiled directory path.
         /// </summary>
-        public static string Exiled { get; set; }
+        public static string Exiled { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets plugins path.
         /// </summary>
-        public static string Plugins { get; set; }
+        public static string Plugins { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets Dependencies directory path.
         /// </summary>
-        public static string Dependencies { get; set; }
+        public static string Dependencies { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets the configuration folder path.
         /// </summary>
-        public static string Configs { get; set; }
+        public static string Configs { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets individual configs directory path.
         /// </summary>
-        public static string IndividualConfigs { get; set; }
+        public static string IndividualConfigs { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets the loader configuration file path.
         /// </summary>
-        public static string LoaderConfig { get; set; }
+        public static string LoaderConfig { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets the configuration file path.
         /// </summary>
-        public static string Config { get; set; }
+        public static string Config { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets the backup configs path.
         /// </summary>
-        public static string BackupConfig { get; set; }
+        public static string BackupConfig { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets translations path.
         /// </summary>
-        public static string Translations { get; set; }
+        public static string Translations { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets individual translations directory path.
         /// </summary>
-        public static string IndividualTranslations { get; set; }
+        public static string IndividualTranslations { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets backup translations path.
         /// </summary>
-        public static string BackupTranslations { get; set; }
+        public static string BackupTranslations { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets logs path.
         /// </summary>
-        public static string Log { get; set; }
+        public static string Log { get; set; } = string.Empty;
 
         /// <summary>
         /// Reloads all paths.
         /// </summary>
         /// <param name="rootDirectory">The new root directory.</param>
-        public static void Reload(string rootDirectory = null)
+        public static void Reload(string? rootDirectory = null)
         {
             rootDirectory ??= Path.Combine(AppData, "EXILED");
 
@@ -108,7 +108,7 @@ namespace Exiled.API.Features
             Dependencies = Path.Combine(Plugins, "dependencies");
             Configs = Path.Combine(Exiled, "Configs");
             IndividualConfigs = Path.Combine(Configs, "Plugins");
-            LoaderConfig = PluginLoader.EnabledPlugins.FirstOrDefault(x => x.Name == "Exiled Loader")?.GetConfigPath("Exiled Loader");
+            LoaderConfig = PluginLoader.EnabledPlugins.FirstOrDefault(x => x.Name == "Exiled Loader")?.GetConfigPath("Exiled Loader") ?? string.Empty;
             Config = Path.Combine(Configs, $"{Server.Port}-config.yml");
             BackupConfig = Path.Combine(Configs, $"{Server.Port}-config.yml.old");
             IndividualTranslations = Path.Combine(Configs, "Translations");

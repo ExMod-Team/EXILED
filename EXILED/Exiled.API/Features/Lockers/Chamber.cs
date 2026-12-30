@@ -302,9 +302,6 @@ namespace Exiled.API.Features.Lockers
         /// <returns><see cref="Chamber"/>.</returns>
         internal static Chamber Get(LockerChamber chamber)
         {
-            if (chamber == null)
-                return null;
-
             if (Chambers.TryGetValue(chamber, out Chamber chmb))
                 return chmb;
 
@@ -312,7 +309,7 @@ namespace Exiled.API.Features.Lockers
             if (locker == null)
             {
                 Log.Error($"Failed to find chamber for {chamber}!");
-                return null;
+                return null!;
             }
 
             return new(chamber, locker);

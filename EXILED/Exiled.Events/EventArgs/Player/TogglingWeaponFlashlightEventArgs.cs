@@ -30,7 +30,7 @@ namespace Exiled.Events.EventArgs.Player
         /// </param>
         public TogglingWeaponFlashlightEventArgs(BaseFirearm firearm, bool oldState)
         {
-            Firearm = Item.Get<Firearm>(firearm);
+            Firearm = Item.Get<Firearm>(firearm)!;
             Player = Firearm.Owner;
             NewState = !oldState;
         }

@@ -34,7 +34,7 @@ namespace Exiled.Events.EventArgs.Player
         public UsedItemEventArgs(ReferenceHub player, UsableItem item, bool causedByHolstering)
         {
             Player = Player.Get(player);
-            Usable = Item.Get(item) as Usable;
+            Usable = Item.Get<Usable>(item)!;
             CausedByHolstering = causedByHolstering;
         }
 

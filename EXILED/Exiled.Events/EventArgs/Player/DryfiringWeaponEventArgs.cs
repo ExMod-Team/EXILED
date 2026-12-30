@@ -27,7 +27,7 @@ namespace Exiled.Events.EventArgs.Player
         /// </param>
         public DryfiringWeaponEventArgs(BaseFirearm firearm)
         {
-            Firearm = Item.Get<Firearm>(firearm);
+            Firearm = Item.Get<Firearm>(firearm)!;
             Player = Firearm.Owner;
         }
 

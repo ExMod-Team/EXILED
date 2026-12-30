@@ -25,7 +25,7 @@ namespace Exiled.Events.EventArgs.Scp1344
         /// <param name="scp1344Status"><inheritdoc cref="InventorySystem.Items.Usables.Scp1344.Scp1344Status"/></param>
         public ChangedStatusEventArgs(ItemBase item, Scp1344Status scp1344Status)
         {
-            Scp1344 = Item.Get<Scp1344>(item);
+            Scp1344 = Item.Get<Scp1344>(item)!;
             Player = Scp1344.Owner;
             Scp1344Status = scp1344Status;
         }

@@ -28,22 +28,14 @@ namespace Exiled.API.Features.Pickups
         /// </summary>
         /// <param name="pickupBase">The base <see cref="BaseKeycard"/> class.</param>
         internal KeycardPickup(BaseKeycard pickupBase)
-            : base(pickupBase)
-        {
-            Base = pickupBase;
-            if (Base is null)
-                Log.Warn($"[KeycardPickup] Base is null: {GetType()}");
-        }
+            : base(pickupBase) => Base = pickupBase;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="KeycardPickup"/> class.
         /// </summary>
         /// <param name="type">The <see cref="ItemType"/> of the pickup.</param>
         internal KeycardPickup(ItemType type)
-            : base(type)
-        {
-            Base = (BaseKeycard)((Pickup)this).Base;
-        }
+            : base(type) => Base = (BaseKeycard)((Pickup)this).Base;
 
         /// <summary>
         /// Gets or sets the <see cref="DoorPermissionFlags"/> of the keycard.

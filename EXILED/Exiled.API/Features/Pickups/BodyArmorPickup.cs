@@ -92,12 +92,12 @@ namespace Exiled.API.Features.Pickups
         /// <summary>
         /// Gets or sets the ammo limit of the wearer when using this armor.
         /// </summary>
-        public IEnumerable<ArmorAmmoLimit> AmmoLimits { get; set; }
+        public IEnumerable<ArmorAmmoLimit> AmmoLimits { get; set; } = null!;
 
         /// <summary>
         /// Gets or sets the item caterory limit of the wearer when using this armor.
         /// </summary>
-        public IEnumerable<BodyArmor.ArmorCategoryLimitModifier> CategoryLimits { get; set; }
+        public IEnumerable<BodyArmor.ArmorCategoryLimitModifier> CategoryLimits { get; set; } = null!;
 
         /// <summary>
         /// Returns the BodyArmorPickup in a human readable format.

@@ -42,7 +42,7 @@ namespace Exiled.Loader
     /// </summary>
     public class Loader
     {
-        private static readonly MethodInfo FilePathSetter = typeof(LabPlugin).GetProperty("FilePath", BindingFlags.Public | BindingFlags.Instance)?.GetSetMethod(true);
+        private static readonly MethodInfo? FilePathSetter = typeof(LabPlugin).GetProperty("FilePath", BindingFlags.Public | BindingFlags.Instance)?.GetSetMethod(true);
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Loader"/> class.
@@ -139,7 +139,7 @@ namespace Exiled.Loader
         /// </summary>
         /// <param name="path">The path to load the assembly from.</param>
         /// <returns>Returns the loaded assembly or <see langword="null"/>.</returns>
-        public static Assembly LoadAssembly(string path)
+        public static Assembly? LoadAssembly(string path)
         {
             try
             {
@@ -162,7 +162,7 @@ namespace Exiled.Loader
         /// </summary>
         /// <param name="assembly">The plugin assembly.</param>
         /// <returns>Returns the created plugin instance or <see langword="null"/>.</returns>
-        public static IPlugin<IConfig> CreatePlugin(Assembly assembly)
+        public static IPlugin<IConfig>? CreatePlugin(Assembly assembly)
         {
             try
             {
@@ -182,9 +182,9 @@ namespace Exiled.Loader
 
                     Log.Debug($"Loading type {type.FullName}");
 
-                    IPlugin<IConfig> plugin = null;
+                    IPlugin<IConfig>? plugin = null;
 
-                    ConstructorInfo constructor = type.GetConstructor(Type.EmptyTypes);
+                    ConstructorInfo? constructor = type.GetConstructor(Type.EmptyTypes);
                     if (constructor is not null)
                     {
                         Log.Debug("Public default constructor found, creating instance...");
@@ -195,7 +195,7 @@ namespace Exiled.Loader
                     {
                         Log.Debug($"Constructor wasn't found, searching for a property with the {type.FullName} type...");
 
-                        object value = Array.Find(type.GetProperties(BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public), property => property.PropertyType == type)?.GetValue(null);
+                        object? value = Array.Find(type.GetProperties(BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public), property => property.PropertyType == type)?.GetValue(null);
 
                         if (value is not null)
                             plugin = value as IPlugin<IConfig>;
@@ -239,7 +239,7 @@ namespace Exiled.Loader
         /// <param name="assembly">The plugin assembly.</param>
         /// <param name="path">The path of the assembly.</param>
         /// <returns>Returns the created plugin instance or <see langword="null"/>.</returns>
-        public static LabPlugin CreateLabAPIPlugin(Assembly assembly, string path)
+        public static LabPlugin? CreateLabAPIPlugin(Assembly assembly, string path)
         {
             try
             {
@@ -255,7 +255,7 @@ namespace Exiled.Loader
                 Log.Error(ex);
             }
 
-            LabPlugin plugin = null;
+            LabPlugin? plugin = null;
 
             if (FilePathSetter is null)
             {
@@ -336,7 +336,7 @@ namespace Exiled.Loader
                 {
                     if (ConfigManager.LoadLabAPIProperties(plugin))
                     {
-                        Properties properties = plugin.Properties;
+                        Properties? properties = plugin.Properties;
                         if (properties is { IsEnabled: true })
                         {
                             try
@@ -429,7 +429,7 @@ namespace Exiled.Loader
         /// </summary>
         /// <param name="args">The name or prefix of the plugin (Using the prefix is recommended).</param>
         /// <returns>The desired plugin, null if not found.</returns>
-        public static IPlugin<IConfig> GetPlugin(string args) => Plugins.FirstOrDefault(x => x.Name == args || x.Prefix == args);
+        public static IPlugin<IConfig>? GetPlugin(string args) => Plugins.FirstOrDefault(x => x.Name == args || x.Prefix == args);
 
         /// <summary>
         /// Gets a LabAPI plugin Exiled loaded by its name.
@@ -437,14 +437,14 @@ namespace Exiled.Loader
         /// <param name="args">The name of the plugin.</param>
         /// <returns>The desired plugin, null if not found.</returns>
         /// <remarks>This method does not check LabAPI's loaded plugins, only LabAPI plugins EXILED loaded.</remarks>
-        public static LabPlugin GetLabAPIPlugin(string args) => LabAPIPlugins.Keys.FirstOrDefault(x => x.Name == args);
+        public static LabPlugin? GetLabAPIPlugin(string args) => LabAPIPlugins.Keys.FirstOrDefault(x => x.Name == args);
 
         /// <summary>
         /// Runs the plugin manager, by loading all dependencies, plugins, configs and then enables all plugins.
         /// </summary>
         /// <param name="dependencies">The dependencies that could have been loaded by Exiled.Bootstrap.</param>
         /// <returns>A MEC <see cref="IEnumerator{T}"/>.</returns>
-        public IEnumerator<float> Run(Assembly[] dependencies = null)
+        public IEnumerator<float> Run(Assembly[]? dependencies = null)
         {
             if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? CheckUAC() : geteuid() == 0)
             {
@@ -518,7 +518,7 @@ namespace Exiled.Loader
         /// </summary>
         /// <param name="type">Type.</param>
         /// <returns><see langword="true"/> if passed type is derived from <see cref="Plugin{TConfig}"/> or <see cref="Plugin{TConfig, TTranslation}"/>, otherwise <see langword="false"/>.</returns>
-        private static bool IsDerivedFromPlugin(Type type)
+        private static bool IsDerivedFromPlugin(Type? type)
         {
             while (type is not null)
             {
@@ -575,7 +575,7 @@ namespace Exiled.Loader
         /// Load every plugin inside the given directory, if null it's default EXILED one (global).
         /// </summary>
         /// <param name="dir">The sub-directory of the plugin - if null the default EXILED one will be used.</param>
-        private static void LoadPluginsFromDirectory(string dir = null)
+        private static void LoadPluginsFromDirectory(string? dir = null)
         {
             string path = Paths.Plugins;
             if (dir != null)
@@ -586,7 +586,7 @@ namespace Exiled.Loader
 
             foreach (string assemblyPath in Directory.GetFiles(path, "*.dll"))
             {
-                Assembly assembly = LoadAssembly(assemblyPath);
+                Assembly? assembly = LoadAssembly(assemblyPath);
 
                 if (assembly == null)
                     continue;
@@ -600,7 +600,7 @@ namespace Exiled.Loader
                 if (Locations[assembly].Contains("dependencies"))
                     continue;
 
-                IPlugin<IConfig> plugin = CreatePlugin(assembly);
+                IPlugin<IConfig>? plugin = CreatePlugin(assembly);
 
                 if (plugin == null)
                 {
@@ -611,9 +611,7 @@ namespace Exiled.Loader
                 if (Plugins.Any(p => p.Name == plugin.Name))
                     continue;
 
-                AssemblyInformationalVersionAttribute attribute = plugin.Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>();
-
-                Log.Info($"Loaded plugin {plugin.Name}@{(attribute is not null ? attribute.InformationalVersion : plugin.Version is not null ? $"{plugin.Version.Major}.{plugin.Version.Minor}.{plugin.Version.Build}" : string.Empty)}");
+                Log.Info($"Loaded plugin {plugin.Name}@{plugin.Version.Major}.{plugin.Version.Minor}.{plugin.Version.Build}");
 
                 Server.PluginAssemblies.Add(assembly, plugin);
                 Plugins.Add(plugin);
@@ -622,7 +620,7 @@ namespace Exiled.Loader
             // Inefficient enumeration (could be forced inside earlier foreach), but a lot easier to read.
             foreach (Assembly attempt in failed)
             {
-                LabPlugin plugin = CreateLabAPIPlugin(attempt, Locations[attempt]);
+                LabPlugin? plugin = CreateLabAPIPlugin(attempt, Locations[attempt]);
 
                 if (plugin == null)
                     continue;
@@ -662,7 +660,7 @@ namespace Exiled.Loader
 
                         Log.Debug($"Loading resource {name}");
 
-                        Stream dataStream = target.GetManifestResourceStream(name);
+                        Stream? dataStream = target.GetManifestResourceStream(name);
 
                         if (dataStream == null)
                         {
@@ -678,7 +676,7 @@ namespace Exiled.Loader
                     }
                     else if (name.EndsWith(".dll.compressed", StringComparison.OrdinalIgnoreCase))
                     {
-                        Stream dataStream = target.GetManifestResourceStream(name);
+                        Stream? dataStream = target.GetManifestResourceStream(name);
 
                         if (dataStream == null)
                         {
@@ -795,7 +793,7 @@ namespace Exiled.Loader
 
                 foreach (string dependency in Directory.GetFiles(Paths.Dependencies, "*.dll"))
                 {
-                    Assembly assembly = LoadAssembly(dependency);
+                    Assembly? assembly = LoadAssembly(dependency);
 
                     if (assembly is null)
                         continue;

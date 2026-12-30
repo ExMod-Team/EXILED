@@ -9,6 +9,7 @@ namespace Exiled.API.Features
 {
     using System;
     using System.Collections.Generic;
+    using System.Diagnostics.CodeAnalysis;
     using System.Linq;
 
     using Enums;
@@ -223,7 +224,7 @@ namespace Exiled.API.Features
             Camera079ToCamera.Add(camera079, this);
             Type = GetCameraType();
 
-            if (Base != null && Type is CameraType.Unknown)
+            if (Type is CameraType.Unknown)
             {
                 if (Base.IsToy)
                 {
@@ -279,7 +280,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets the camera's <see cref="ZoneType"/>.
         /// </summary>
-        public ZoneType Zone => Room?.Zone ?? ZoneType.Unspecified;
+        public ZoneType Zone => Room.Zone;
 
         /// <summary>
         /// Gets the camera's <see cref="CameraType"/>.
@@ -328,9 +329,6 @@ namespace Exiled.API.Features
         /// <returns>A <see cref="Camera"/> or <see langword="null"/> if not found.</returns>
         public static Camera Get(Scp079Camera camera079)
         {
-            if (camera079 == null)
-                return null;
-
             if (Camera079ToCamera.TryGetValue(camera079, out Camera camera))
                 return camera;
 
@@ -342,14 +340,18 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="gameObject">The base <see cref="UnityEngine.GameObject"/>.</param>
         /// <returns>A <see cref="Camera"/> or <see langword="null"/> if not found.</returns>
-        public static Camera Get(GameObject gameObject) => !gameObject ? null : Get(gameObject.GetComponentInParent<Scp079Camera>(false));
+        public static Camera? Get(GameObject gameObject)
+        {
+            Scp079Camera? camera = gameObject.GetComponentInParent<Scp079Camera>(false);
+            return camera is null ? null : Get(camera);
+        }
 
         /// <summary>
         /// Gets the <see cref="Camera"/> near this <see cref="Generator"/>, if any.
         /// </summary>
         /// <param name="generator">The camera where gene <see cref="Generator"/>.</param>
         /// <returns>A <see cref="Camera"/> or <see langword="null"/> if not found.</returns>
-        public static Camera Get(Generator generator) => generator == null ? null : Get(Scp079GeneratorNotification.GetGeneratorCamera(generator.Base));
+        public static Camera? Get(Generator generator) => Get(Scp079GeneratorNotification.GetGeneratorCamera(generator.Base));
 
         /// <summary>
         /// Gets the <see cref="Camera"/> the best camera nearest and same room <see cref="Vector3"/>, if any.
@@ -363,21 +365,21 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="cameraId">The camera id to be searched for.</param>
         /// <returns>The <see cref="Camera"/> with the given id or <see langword="null"/> if not found.</returns>
-        public static Camera Get(ushort cameraId) => Scp079InteractableBase.TryGetInteractable(cameraId, out Scp079InteractableBase scp079) ? Get(scp079.gameObject) : null;
+        public static Camera? Get(ushort cameraId) => Scp079InteractableBase.TryGetInteractable(cameraId, out Scp079InteractableBase scp079) ? Get(scp079.gameObject) : null;
 
         /// <summary>
         /// Gets a <see cref="Camera"/> given the specified <paramref name="cameraName"/>.
         /// </summary>
         /// <param name="cameraName">The name of the camera.</param>
         /// <returns>The <see cref="Camera"/> or <see langword="null"/> if not found.</returns>
-        public static Camera Get(string cameraName) => List.FirstOrDefault(camera => camera.Name == cameraName);
+        public static Camera? Get(string cameraName) => List.FirstOrDefault(camera => camera.Name == cameraName);
 
         /// <summary>
         /// Gets a <see cref="Camera"/> given the specified <paramref name="cameraType"/>.
         /// </summary>
         /// <param name="cameraType">The <see cref="CameraType"/> to search for.</param>
         /// <returns>The <see cref="Camera"/> with the given <see cref="CameraType"/> or <see langword="null"/> if not found.</returns>
-        public static Camera Get(CameraType cameraType) => List.FirstOrDefault(camera => camera.Type == cameraType);
+        public static Camera? Get(CameraType cameraType) => List.FirstOrDefault(camera => camera.Type == cameraType);
 
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Camera"/> filtered based on a predicate.
@@ -397,18 +399,10 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets the <see cref="Camera"/> belonging to the <see cref="Scp079Camera"/>, if any.
         /// </summary>
-        /// <param name="camera">The base <see cref="Scp079Camera"/>.</param>
-        /// <param name="result">The instance of <see cref="Camera"/> which <see cref="Scp079Camera"/> base.</param>
-        /// <returns><see langword="true"/> if <see cref="Camera"/> is not <see langword="null"/>, or <see langword="false"/> if <see cref="Camera"/> is <see langword="null"/>.</returns>
-        public static bool TryGet(Scp079Camera camera, out Camera result) => (result = Get(camera)) != null;
-
-        /// <summary>
-        /// Gets the <see cref="Camera"/> belonging to the <see cref="Scp079Camera"/>, if any.
-        /// </summary>
         /// <param name="gameObject">The <see cref="GameObject"/> of the camera.</param>
         /// <param name="result">The instance of <see cref="Camera"/> which <see cref="Scp079Camera"/> base.</param>
         /// <returns><see langword="true"/> if <see cref="Camera"/> is not <see langword="null"/>, or <see langword="false"/> if <see cref="Camera"/> is <see langword="null"/>.</returns>
-        public static bool TryGet(GameObject gameObject, out Camera result) => (result = Get(gameObject)) != null;
+        public static bool TryGet(GameObject gameObject, [NotNullWhen(true)] out Camera? result) => (result = Get(gameObject)) != null;
 
         /// <summary>
         /// Gets a <see cref="Camera"/> given the specified <paramref name="cameraId"/>.
@@ -416,7 +410,7 @@ namespace Exiled.API.Features
         /// <param name="cameraId">The id camera to be shearch.</param>
         /// <param name="result">the result of <see cref="Camera"/>, if <paramref name="cameraId"/> is valid.</param>
         /// <returns><see langword="true"/> if <see cref="Camera"/> is not <see langword="null"/>, or <see langword="false"/> if <see cref="Camera"/> is <see langword="null"/>.</returns>
-        public static bool TryGet(ushort cameraId, out Camera result) => (result = Get(cameraId)) != null;
+        public static bool TryGet(ushort cameraId, [NotNullWhen(true)] out Camera? result) => (result = Get(cameraId)) != null;
 
         /// <summary>
         /// Gets a <see cref="Camera"/> given the specified <paramref name="cameraName"/>.
@@ -424,7 +418,7 @@ namespace Exiled.API.Features
         /// <param name="cameraName">The name of the camera.</param>
         /// <param name="result">The <see cref="Camera"/>, if <paramref name="cameraName"/> is valid.</param>
         /// <returns><see langword="true"/> if <see cref="Camera"/> is not <see langword="null"/>, or <see langword="false"/> if <see cref="Camera"/> is <see langword="null"/>.</returns>
-        public static bool TryGet(string cameraName, out Camera result) => (result = Get(cameraName)) != null;
+        public static bool TryGet(string cameraName, [NotNullWhen(true)] out Camera? result) => (result = Get(cameraName)) != null;
 
         /// <summary>
         /// Gets a <see cref="Camera"/> given the specified <paramref name="cameraType"/>.
@@ -432,7 +426,7 @@ namespace Exiled.API.Features
         /// <param name="cameraType">The <see cref="CameraType"/> to search for.</param>
         /// <param name="result">The <see cref="Camera"/> with the given <see cref="CameraType"/>.</param>
         /// <returns><see langword="true"/> if <see cref="Camera"/> is not <see langword="null"/>, or <see langword="false"/> if <see cref="Camera"/> is <see langword="null"/>.</returns>
-        public static bool TryGet(CameraType cameraType, out Camera result) => (result = Get(cameraType)) != null;
+        public static bool TryGet(CameraType cameraType, [NotNullWhen(true)] out Camera? result) => (result = Get(cameraType)) != null;
 
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Camera"/> filtered based on a predicate.

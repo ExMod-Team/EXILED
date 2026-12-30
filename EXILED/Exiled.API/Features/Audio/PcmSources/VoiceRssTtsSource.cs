@@ -32,7 +32,7 @@ namespace Exiled.API.Features.Audio.PcmSources
 
         private static readonly ConcurrentDictionary<string, DateTime> BlacklistKeys = new();
 
-        private IPcmSource internalSource;
+        private IPcmSource? internalSource;
         private CancellationTokenSource cts;
         private CoroutineHandle downloadRoutine;
 
@@ -48,7 +48,7 @@ namespace Exiled.API.Features.Audio.PcmSources
         /// <param name="language"> The language and locale code for the TTS voice. See <see href="https://www.voicerss.org/api/"/> for all supported language codes.</param>
         /// <param name="voice"> Optional specific voice name for the selected language.(See <see href="https://www.voicerss.org/api/"/> for available voices per language.)</param>
         /// <param name="rate"> Speech rate from -10 (slowest) to 10 (fastest). Defaults to 0 (normal speed).</param>
-        public VoiceRssTtsSource(string text, string apiKey, string language = "en-us", string voice = null, int rate = 0)
+        public VoiceRssTtsSource(string text, string apiKey, string language = "en-us", string? voice = null, int rate = 0)
             : this(text, new[] { apiKey }, language, voice, rate)
         {
         }
@@ -61,7 +61,7 @@ namespace Exiled.API.Features.Audio.PcmSources
         /// <param name="language"> The language and locale code for the TTS voice. See <see href="https://www.voicerss.org/api/"/> for all supported language codes.</param>
         /// <param name="voice"> Optional specific voice name for the selected language.(See <see href="https://www.voicerss.org/api/"/> for available voices per language.)</param>
         /// <param name="rate"> Speech rate from -10 (slowest) to 10 (fastest). Defaults to 0 (normal speed).</param>
-        public VoiceRssTtsSource(string text, IEnumerable<string> apiKeys, string language = "en-us", string voice = null, int rate = 0)
+        public VoiceRssTtsSource(string text, IEnumerable<string> apiKeys, string language = "en-us", string? voice = null, int rate = 0)
         {
             if (string.IsNullOrEmpty(text))
             {
@@ -70,7 +70,7 @@ namespace Exiled.API.Features.Audio.PcmSources
                 throw new ArgumentException("Text cannot be null or empty.", nameof(text));
             }
 
-            if (apiKeys == null || !apiKeys.Any())
+            if (!apiKeys.Any())
             {
                 isFailed = true;
                 Log.Error("[VoiceRssTtsSource] At least one API key must be provided.");
@@ -142,7 +142,7 @@ namespace Exiled.API.Features.Audio.PcmSources
             if (downloadRoutine.IsRunning)
                 downloadRoutine.IsRunning = false;
 
-            CancellationTokenSource localCts = Interlocked.Exchange(ref cts, null);
+            CancellationTokenSource? localCts = Interlocked.Exchange(ref cts!, null);
             if (localCts != null)
             {
                 localCts.Cancel();
@@ -153,7 +153,7 @@ namespace Exiled.API.Features.Audio.PcmSources
             internalSource = null;
         }
 
-        private IEnumerator<float> DownloadRoutine(string text, IEnumerable<string> apiKeys, string language, string voice, int rate)
+        private IEnumerator<float> DownloadRoutine(string text, IEnumerable<string> apiKeys, string language, string? voice, int rate)
         {
             CancellationToken token = cts.Token;
             string clampedRate = Math.Clamp(rate, -10, 10).ToString();
@@ -162,7 +162,7 @@ namespace Exiled.API.Features.Audio.PcmSources
             string voiceEscaped = string.IsNullOrEmpty(voice) ? string.Empty : $"&v={Uri.EscapeDataString(voice)}";
 
             bool successfulDownload = false;
-            byte[] rawBytes = null;
+            byte[]? rawBytes = null;
 
             foreach (string apiKey in apiKeys)
             {
@@ -234,7 +234,7 @@ namespace Exiled.API.Features.Audio.PcmSources
             if (isDisposed || token.IsCancellationRequested)
                 yield break;
 
-            Task<AudioData> toPcmTask = Task.Run(() => WavUtility.WavToPcm(rawBytes), token);
+            Task<AudioData> toPcmTask = Task.Run(() => WavUtility.WavToPcm(rawBytes!), token);
 
             yield return Timing.WaitUntilTrue(() => toPcmTask.IsCompleted || isDisposed || token.IsCancellationRequested);
 

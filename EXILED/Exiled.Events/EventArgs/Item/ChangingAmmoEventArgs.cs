@@ -7,6 +7,8 @@
 
 namespace Exiled.Events.EventArgs.Item
 {
+    using System;
+
     using Exiled.API.Features;
     using Exiled.API.Features.Items;
     using Exiled.Events.EventArgs.Interfaces;
@@ -28,7 +30,7 @@ namespace Exiled.Events.EventArgs.Item
             Item item = Item.Get(firearm);
 
             if (item is not Firearm firearmItem)
-                return;
+                throw new ArgumentException();
 
             Player = firearmItem.Owner;
             Firearm = firearmItem;

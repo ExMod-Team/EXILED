@@ -31,7 +31,7 @@ namespace Exiled.Events.Patches.Fixes
             if (Room.Get(__result.Position) != null)
                 return;
 
-            Room room = Room.Get(DefaultRoomType);
+            Room room = Room.Get(DefaultRoomType)!;
             __result = new RelativePosition(room.Position);
         }
     }

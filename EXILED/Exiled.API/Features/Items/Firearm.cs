@@ -8,6 +8,7 @@
 namespace Exiled.API.Features.Items
 {
     using System.Collections.Generic;
+    using System.Diagnostics.CodeAnalysis;
     using System.Linq;
 
     using AudioPooling;
@@ -74,7 +75,7 @@ namespace Exiled.API.Features.Items
                         break;
 
                     case IAmmoContainerModule ammoModule:
-                        BarrelMagazine ??= (BarrelMagazine)Magazine.Get(ammoModule);
+                        BarrelMagazine ??= (BarrelMagazine?)Magazine.Get(ammoModule);
                         if (module is AutomaticActionModule automaticActionModule)
                             AutomaticActionModule = automaticActionModule;
                         break;
@@ -106,10 +107,10 @@ namespace Exiled.API.Features.Items
         /// </summary>
         /// <param name="type">The <see cref="ItemType"/> of the firearm.</param>
         /// <param name="player">The owner of the Firearm item. Leave <see langword="null"/> for no owner.</param>
-        internal Firearm(ItemType type, Player player = null)
+        internal Firearm(ItemType type, Player? player = null)
             : this((BaseFirearm)(player ?? Server.Host).Inventory.CreateItemInstance(new(type, 0), false))
         {
-            FlashlightAttachment flashlight = Attachments.OfType<FlashlightAttachment>().FirstOrDefault();
+            FlashlightAttachment? flashlight = Attachments.OfType<FlashlightAttachment>().FirstOrDefault();
 
             if (flashlight != null && flashlight.IsEnabled)
                 flashlight.ServerSendStatus(true);
@@ -152,7 +153,7 @@ namespace Exiled.API.Features.Items
         /// <summary>
         /// Gets a primaty magazine for current firearm.
         /// </summary>
-        public PrimaryMagazine PrimaryMagazine { get; }
+        public PrimaryMagazine PrimaryMagazine { get; } = null!;
 
         /// <summary>
         /// Gets a barrel magazine for current firearm.
@@ -160,32 +161,32 @@ namespace Exiled.API.Features.Items
         /// <remarks>
         /// <see langword="null"/> for Revolver and ParticleDisruptor.
         /// </remarks>
-        public BarrelMagazine BarrelMagazine { get; }
+        public BarrelMagazine? BarrelMagazine { get; }
 
         /// <summary>
         /// Gets a hitreg module for current firearm.
         /// </summary>
-        public HitscanHitregModuleBase HitscanHitregModule { get; }
+        public HitscanHitregModuleBase HitscanHitregModule { get; } = null!;
 
         /// <summary>
         /// Gets an animator reloader module for the current firearm.
         /// </summary>
-        public AnimatorReloaderModuleBase AnimatorReloaderModule { get; }
+        public AnimatorReloaderModuleBase AnimatorReloaderModule { get; } = null!;
 
         /// <summary>
         /// Gets an impact effects module for the current firearm.
         /// </summary>
-        public ImpactEffectsModule ImpactEffectsModule { get; }
+        public ImpactEffectsModule ImpactEffectsModule { get; } = null!;
 
         /// <summary>
         /// Gets an automatic action module for the current firearm.
         /// </summary>
-        public AutomaticActionModule AutomaticActionModule { get; }
+        public AutomaticActionModule AutomaticActionModule { get; } = null!;
 
         /// <summary>
         /// Gets an audio module for the current firearm.
         /// </summary>
-        public AudioModule AudioModule { get; }
+        public AudioModule AudioModule { get; } = null!;
 
         /// <summary>
         /// Gets or sets the amount of ammo in the firearm magazine.
@@ -396,7 +397,7 @@ namespace Exiled.API.Features.Items
         /// </summary>
         /// <param name="type">The type of firearm to create.</param>
         /// <returns>The newly created firearm.</returns>
-        public static Firearm Create(FirearmType type)
+        public static Firearm? Create(FirearmType type)
             => type is not FirearmType.None ? Create<Firearm>(type.GetItemType()) : null;
 
         /// <summary>
@@ -498,7 +499,7 @@ namespace Exiled.API.Features.Items
         /// <param name="attachmentSlot">The <see cref="AttachmentSlot"/> to remove.</param>
         public void RemoveAttachment(AttachmentSlot attachmentSlot)
         {
-            Attachment firearmAttachment = Attachments.FirstOrDefault(att => (att.Slot == attachmentSlot) && att.IsEnabled);
+            Attachment? firearmAttachment = Attachments.FirstOrDefault(att => (att.Slot == attachmentSlot) && att.IsEnabled);
 
             if (firearmAttachment is null)
                 return;
@@ -552,7 +553,7 @@ namespace Exiled.API.Features.Items
         /// </summary>
         /// <param name="identifier">The <see cref="AttachmentIdentifier"/> to check.</param>
         /// <returns>The corresponding <see cref="Attachment"/>.</returns>
-        public Attachment GetAttachment(AttachmentIdentifier identifier) => Attachments.FirstOrDefault(attachment => attachment == identifier);
+        public Attachment? GetAttachment(AttachmentIdentifier identifier) => Attachments.FirstOrDefault(attachment => attachment == identifier);
 
         /// <summary>
         /// Tries to get a <see cref="Attachment"/> of the specified <see cref="AttachmentIdentifier"/>.
@@ -560,7 +561,7 @@ namespace Exiled.API.Features.Items
         /// <param name="identifier">The <see cref="AttachmentIdentifier"/> to check.</param>
         /// <param name="firearmAttachment">The corresponding <see cref="Attachment"/>.</param>
         /// <returns>A value indicating whether the firearm has the specified <see cref="Attachment"/>.</returns>
-        public bool TryGetAttachment(AttachmentIdentifier identifier, out Attachment firearmAttachment)
+        public bool TryGetAttachment(AttachmentIdentifier identifier, [NotNullWhen(true)] out Attachment? firearmAttachment)
         {
             firearmAttachment = default;
 
@@ -568,6 +569,9 @@ namespace Exiled.API.Features.Items
                 return false;
 
             firearmAttachment = GetAttachment(identifier);
+
+            if (firearmAttachment is null)
+                return false;
 
             return true;
         }
@@ -578,7 +582,7 @@ namespace Exiled.API.Features.Items
         /// <param name="attachmentName">The <see cref="AttachmentName"/> to check.</param>
         /// <param name="firearmAttachment">The corresponding <see cref="Attachment"/>.</param>
         /// <returns>A value indicating whether the firearm has the specified <see cref="Attachment"/>.</returns>
-        public bool TryGetAttachment(AttachmentName attachmentName, out Attachment firearmAttachment)
+        public bool TryGetAttachment(AttachmentName attachmentName, [NotNullWhen(true)] out Attachment? firearmAttachment)
         {
             firearmAttachment = default;
 
@@ -586,6 +590,9 @@ namespace Exiled.API.Features.Items
                 return false;
 
             firearmAttachment = GetAttachment(AttachmentIdentifier.Get(FirearmType, attachmentName));
+
+            if (firearmAttachment is null)
+                return false;
 
             return true;
         }
@@ -832,6 +839,8 @@ namespace Exiled.API.Features.Items
         {
             PlaySound(soundIndex, MixerChannel.Weapons, AudioModule.FinalGunshotRange, AudioModule.RandomPitch);
 
+            // TODO: investigate by hand
+            // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
             if (AutomaticActionModule?.gameObject != null)
             {
                 AutomaticActionModule.SendRpc(

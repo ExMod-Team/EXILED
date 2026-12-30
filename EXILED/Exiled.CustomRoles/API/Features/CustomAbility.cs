@@ -64,14 +64,14 @@ namespace Exiled.CustomRoles.API.Features
         /// </summary>
         /// <param name="name">The name of the ability to get.</param>
         /// <returns>The ability, or <see langword="null"/> if it doesn't exist.</returns>
-        public static CustomAbility? Get(string name) => Registered?.FirstOrDefault(r => r.Name == name);
+        public static CustomAbility? Get(string name) => Registered.FirstOrDefault(r => r.Name == name);
 
         /// <summary>
         /// Gets a <see cref="CustomAbility"/> by type.
         /// </summary>
         /// <param name="type">The type of the ability to get.</param>
         /// <returns>The type, or <see langword="null"/> if it doesn't exist.</returns>
-        public static CustomAbility? Get(Type type) => Registered?.FirstOrDefault(r => r.GetType() == type);
+        public static CustomAbility? Get(Type type) => Registered.FirstOrDefault(r => r.GetType() == type);
 
         /// <summary>
         /// Tries to get a <see cref="CustomAbility"/> by type.
@@ -269,7 +269,7 @@ namespace Exiled.CustomRoles.API.Features
         /// </summary>
         /// <param name="player">The <see cref="Player"/> to check.</param>
         /// <returns>True if the player has this ability.</returns>
-        public virtual bool Check(Player player) => player is not null && Players.Contains(player);
+        public virtual bool Check(Player player) => Players.Contains(player);
 
         /// <summary>
         /// Adds this ability to the player.

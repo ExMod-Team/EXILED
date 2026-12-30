@@ -9,6 +9,7 @@ namespace Exiled.CustomItems.API
 {
     using System;
     using System.Collections.Generic;
+    using System.Linq;
 
     using Exiled.API.Features;
     using Exiled.API.Features.Items;
@@ -87,5 +88,12 @@ namespace Exiled.CustomItems.API
         /// </summary>
         /// <param name="item">The <see cref="CustomItem"/> to be unregistered.</param>
         public static void Unregister(this CustomItem item) => item.TryUnregister();
+
+        /// <summary>
+        /// Determines whether an item is a custom item of any kind.
+        /// </summary>
+        /// <param name="item">The item to check.</param>
+        /// <returns>Whether the item is a custom item.</returns>
+        public static bool IsCustom(this Item item) => CustomItem.Registered.Any(customItem => customItem.TrackedSerials.Contains(item.Serial));
     }
 }

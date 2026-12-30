@@ -33,7 +33,7 @@ namespace Exiled.Events.EventArgs.Player
         /// </param>
         public UsingMicroHIDEnergyEventArgs(MicroHIDItem microHIDitem, float newEnergy, bool isAllowed = true)
         {
-            MicroHID = Item.Get<MicroHid>(microHIDitem);
+            MicroHID = Item.Get<MicroHid>(microHIDitem)!;
             Drain = MicroHID.Energy - newEnergy;
             IsAllowed = isAllowed;
         }

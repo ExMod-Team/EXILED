@@ -102,9 +102,9 @@ namespace Exiled.Events.Patches.Generic
                 return HitboxIdentity.IsDamageable(attackerFootprint.Role, victimHub.roleManager.CurrentRole.RoleTypeId);
 
             // Check if attackerFootprint.Hub or victimHub is null and log debug information
-            if (attackerFootprint.Hub is null || victimHub is null)
+            if (attackerFootprint.Hub is null)
             {
-                Log.Debug($"CheckFriendlyFirePlayerRules, Attacker hub null: {attackerFootprint.Hub is null}, Victim hub null: {victimHub is null}");
+                Log.Debug($"CheckFriendlyFirePlayerRules, Attacker hub null: {attackerFootprint.Hub is null}");
                 return true;
             }
 
@@ -112,12 +112,6 @@ namespace Exiled.Events.Patches.Generic
             {
                 Player attacker = Player.Get(attackerFootprint.Hub);
                 Player victim = Player.Get(victimHub);
-
-                if (attacker is null || victim is null)
-                {
-                    Log.Debug($"CheckFriendlyFirePlayerRules, Attacker null: {attacker is null}, Victim null: {victim is null}");
-                    return true;
-                }
 
                 if (attacker == victim)
                 {

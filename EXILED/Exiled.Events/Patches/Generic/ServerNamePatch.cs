@@ -19,7 +19,7 @@ namespace Exiled.Events.Patches.Generic
     {
         private static void Postfix()
         {
-            if (!Instance.Config.IsNameTrackingEnabled)
+            if (Instance is null || !Instance.Config.IsNameTrackingEnabled)
                 return;
 
             ServerConsole.ServerName += $"<color=#00000000><size=1>Exiled {Instance.Version.ToString(3)}</size></color>";

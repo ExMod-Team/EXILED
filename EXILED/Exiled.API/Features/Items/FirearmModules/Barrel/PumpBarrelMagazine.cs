@@ -32,7 +32,7 @@ namespace Exiled.API.Features.Items.FirearmModules.Barrel
         public PumpActionModule PumpBarrel { get; }
 
         /// <inheritdoc/>
-        public override Firearm Firearm => Item.Get<Firearm>(PumpBarrel.Firearm);
+        public override Firearm Firearm => Item.Get<Firearm>(PumpBarrel.Firearm)!;
 
         /// <inheritdoc/>
         public override int Ammo

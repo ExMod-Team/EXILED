@@ -18,13 +18,13 @@ namespace Exiled.Example
     {
         private static readonly Example Singleton = new();
 
-        private ServerHandler serverHandler;
-        private PlayerHandler playerHandler;
-        private WarheadHandler warheadHandler;
-        private MapHandler mapHandler;
-        private ItemHandler itemHandler;
-        private Scp914Handler scp914Handler;
-        private Scp096Handler scp096Handler;
+        private ServerHandler serverHandler = null!;
+        private PlayerHandler playerHandler = null!;
+        private WarheadHandler warheadHandler = null!;
+        private MapHandler mapHandler = null!;
+        private ItemHandler itemHandler = null!;
+        private Scp914Handler scp914Handler = null!;
+        private Scp096Handler scp096Handler = null!;
 
         private Example()
         {
@@ -153,13 +153,13 @@ namespace Exiled.Example
 
             Exiled.Events.Handlers.Scp096.AddingTarget -= scp096Handler.OnAddingTarget;
 
-            serverHandler = null;
-            playerHandler = null;
-            warheadHandler = null;
-            mapHandler = null;
-            itemHandler = null;
-            scp914Handler = null;
-            scp096Handler = null;
+            serverHandler = null!;
+            playerHandler = null!;
+            warheadHandler = null!;
+            mapHandler = null!;
+            itemHandler = null!;
+            scp914Handler = null!;
+            scp096Handler = null!;
         }
     }
 }

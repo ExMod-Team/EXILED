@@ -50,7 +50,7 @@ namespace Exiled.Events.Patches.Generic
                 try
                 {
                     logMessage =
-                        $"[{DateTime.Now}] {(player == Server.Host ? "Server Console" : $"{player?.Nickname} ({player?.UserId}) {player?.IPAddress}")}" +
+                        $"[{DateTime.Now}] {(player == Server.Host ? "Server Console" : $"{player.Nickname} ({player?.UserId}) {player?.IPAddress}")}" +
                         $" has run the command {query}.\n";
                 }
                 catch (Exception exception)
@@ -75,7 +75,7 @@ namespace Exiled.Events.Patches.Generic
             }
             catch (Exception exception)
             {
-                Log.Error($"{nameof(CommandLogging)}: Unable to log a command.\n{string.IsNullOrEmpty(query)} - {sender is null}\n{exception}");
+                Log.Error($"{nameof(CommandLogging)}: Unable to log a command.\n{string.IsNullOrEmpty(query)}\n{exception}");
             }
         }
 

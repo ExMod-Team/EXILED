@@ -30,7 +30,7 @@ namespace Exiled.Events.EventArgs.Player
         public CancellingItemUseEventArgs(ReferenceHub hub, UsableItem item)
         {
             Player = Player.Get(hub);
-            Usable = Item.Get<Usable>(item);
+            Usable = Item.Get<Usable>(item)!;
         }
 
         /// <summary>

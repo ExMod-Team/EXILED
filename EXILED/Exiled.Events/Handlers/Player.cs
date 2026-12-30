@@ -49,7 +49,7 @@ namespace Exiled.Events.Handlers
     {
         private static readonly List<API.Features.Player> AffectedPlayersCache = new(32);
 
-        private static API.Features.Roles.Role escapingRole;
+        private static API.Features.Roles.Role? escapingRole;
 
         /// <summary>
         /// Invoked after a player triggers the attack as an SCP.
@@ -900,7 +900,7 @@ namespace Exiled.Events.Handlers
             if (!ActivatingWarheadPanel.Patched)
                 return;
 
-            ActivatingWarheadPanelEventArgs exiledEv = new(API.Features.Player.Get(ev.Player?.ReferenceHub), ev.CanOpen);
+            ActivatingWarheadPanelEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), ev.CanOpen);
             ActivatingWarheadPanel.InvokeSafely(exiledEv);
 
             ev.CanOpen = exiledEv.IsAllowed;
@@ -974,7 +974,7 @@ namespace Exiled.Events.Handlers
             if (!DroppedItem.Patched)
                 return;
 
-            DroppedItemEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), ev.Pickup?.Base, ev.Throw);
+            DroppedItemEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), ev.Pickup.Base, ev.Throw);
             DroppedItem.InvokeSafely(exiledEv);
 
             ev.Throw = exiledEv.WasThrown;
@@ -996,25 +996,25 @@ namespace Exiled.Events.Handlers
         /// Called before a <see cref="API.Features.Player"/> picks up an item.
         /// </summary>
         /// <param name="ev">The <see cref="PlayerPickingUpItemEventArgs"/> instance.</param>
-        public static void OnPickingUpItem(PlayerPickingUpItemEventArgs ev) => RaisePickingUpItem(ev, ev.Player, ev.Pickup?.Base);
+        public static void OnPickingUpItem(PlayerPickingUpItemEventArgs ev) => RaisePickingUpItem(ev, ev.Player, ev.Pickup.Base);
 
         /// <summary>
         /// Called before a <see cref="API.Features.Player"/> picks up ammo. Raises <see cref="PickingUpItem"/>.
         /// </summary>
         /// <param name="ev">The <see cref="PlayerPickingUpAmmoEventArgs"/> instance.</param>
-        public static void OnPickingUpAmmo(PlayerPickingUpAmmoEventArgs ev) => RaisePickingUpItem(ev, ev.Player, ev.AmmoPickup?.Base);
+        public static void OnPickingUpAmmo(PlayerPickingUpAmmoEventArgs ev) => RaisePickingUpItem(ev, ev.Player, ev.AmmoPickup.Base);
 
         /// <summary>
         /// Called before a <see cref="API.Features.Player"/> picks up body armor. Raises <see cref="PickingUpItem"/>.
         /// </summary>
         /// <param name="ev">The <see cref="PlayerPickingUpArmorEventArgs"/> instance.</param>
-        public static void OnPickingUpArmor(PlayerPickingUpArmorEventArgs ev) => RaisePickingUpItem(ev, ev.Player, ev.BodyArmorPickup?.Base);
+        public static void OnPickingUpArmor(PlayerPickingUpArmorEventArgs ev) => RaisePickingUpItem(ev, ev.Player, ev.BodyArmorPickup.Base);
 
         /// <summary>
         /// Called before a <see cref="API.Features.Player"/> picks up an SCP-330 bag. Raises <see cref="PickingUpItem"/>.
         /// </summary>
         /// <param name="ev">The <see cref="PlayerPickingUpScp330EventArgs"/> instance.</param>
-        public static void OnPickingUpScp330(PlayerPickingUpScp330EventArgs ev) => RaisePickingUpItem(ev, ev.Player, ev.CandyPickup?.Base);
+        public static void OnPickingUpScp330(PlayerPickingUpScp330EventArgs ev) => RaisePickingUpItem(ev, ev.Player, ev.CandyPickup.Base);
 
         /// <summary>
         /// Called before handcuffing a <see cref="API.Features.Player"/>.
@@ -1025,7 +1025,7 @@ namespace Exiled.Events.Handlers
             if (!Handcuffing.Patched)
                 return;
 
-            HandcuffingEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), API.Features.Player.Get(ev.Target?.ReferenceHub), ev.IsAllowed);
+            HandcuffingEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), API.Features.Player.Get(ev.Target.ReferenceHub), ev.IsAllowed);
             Handcuffing.InvokeSafely(exiledEv);
 
             ev.IsAllowed = exiledEv.IsAllowed;
@@ -1046,7 +1046,7 @@ namespace Exiled.Events.Handlers
             if (!RemovingHandcuffs.Patched)
                 return;
 
-            RemovingHandcuffsEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), API.Features.Player.Get(ev.Target?.ReferenceHub), UncuffReason.Player, ev.IsAllowed && ev.CanUnDetainAsScp);
+            RemovingHandcuffsEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), API.Features.Player.Get(ev.Target.ReferenceHub), UncuffReason.Player, ev.IsAllowed && ev.CanUnDetainAsScp);
             RemovingHandcuffs.InvokeSafely(exiledEv);
 
             ev.IsAllowed = exiledEv.IsAllowed;
@@ -1067,7 +1067,7 @@ namespace Exiled.Events.Handlers
             if (!RemovedHandcuffs.Patched)
                 return;
 
-            RemovedHandcuffs.InvokeSafely(new RemovedHandcuffsEventArgs(API.Features.Player.Get(ev.Player.ReferenceHub), API.Features.Player.Get(ev.Target?.ReferenceHub), UncuffReason.Player));
+            RemovedHandcuffs.InvokeSafely(new RemovedHandcuffsEventArgs(API.Features.Player.Get(ev.Player.ReferenceHub), API.Features.Player.Get(ev.Target.ReferenceHub), UncuffReason.Player));
         }
 
         /// <summary>
@@ -1105,7 +1105,7 @@ namespace Exiled.Events.Handlers
         public static void OnEscaping(PlayerEscapingEventArgs ev)
         {
             // The game changes the role before LabAPI's escaped event, so keep the role the player escapes from for Escaped.
-            escapingRole = Escaped.Patched ? API.Features.Player.Get(ev.Player.ReferenceHub)?.Role : null;
+            escapingRole = Escaped.Patched ? API.Features.Player.Get(ev.Player.ReferenceHub).Role : null;
 
             if (!Escaping.Patched)
                 return;
@@ -1128,7 +1128,7 @@ namespace Exiled.Events.Handlers
         /// <param name="ev">The <see cref="PlayerEscapedEventArgs"/> instance.</param>
         public static void OnEscaped(PlayerEscapedEventArgs ev)
         {
-            API.Features.Roles.Role oldRole = escapingRole;
+            API.Features.Roles.Role? oldRole = escapingRole;
             escapingRole = null;
 
             if (!Escaped.Patched)
@@ -1137,7 +1137,7 @@ namespace Exiled.Events.Handlers
             API.Features.Player player = API.Features.Player.Get(ev.Player.ReferenceHub);
 
             // Only missing if another escape ran inside this one's role change.
-            if (player is null || oldRole?.Owner != player)
+            if (oldRole?.Owner != player)
                 return;
 
             Escaped.InvokeSafely(new EscapedEventArgs(player, (EscapeScenario)ev.EscapeScenarioType, oldRole));
@@ -1292,7 +1292,7 @@ namespace Exiled.Events.Handlers
             if (!ChangingGroup.Patched)
                 return;
 
-            ChangingGroupEventArgs exiledEv = new(API.Features.Player.Get(ev.Player?.ReferenceHub), ev.Group, ev.IsAllowed);
+            ChangingGroupEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), ev.Group, ev.IsAllowed);
             ChangingGroup.InvokeSafely(exiledEv);
 
             ev.Group = exiledEv.NewGroup;
@@ -1311,10 +1311,10 @@ namespace Exiled.Events.Handlers
         /// <param name="ev">The <see cref="PlayerInteractingLockerEventArgs"/> instance.</param>
         public static void OnInteractingLocker(PlayerInteractingLockerEventArgs ev)
         {
-            if (!InteractingLocker.Patched || ev.Locker?.Base is not { } locker)
+            if (!InteractingLocker.Patched || ev.Locker.Base is not { } locker)
                 return;
 
-            byte colliderId = (byte)Array.IndexOf(locker.Chambers, ev.Chamber?.Base);
+            byte colliderId = (byte)Array.IndexOf(locker.Chambers, ev.Chamber.Base);
 
             if (colliderId < 0)
                 return;
@@ -1575,10 +1575,10 @@ namespace Exiled.Events.Handlers
             if (!ChangingSpectatedPlayer.Patched)
                 return;
 
-            uint oldTarget = ev.OldTarget?.ReferenceHub.netId ?? 0;
-            uint newTarget = ev.NewTarget?.ReferenceHub.netId ?? 0;
+            API.Features.Player? oldTarget = ev.OldTarget;
+            API.Features.Player? newTarget = ev.NewTarget;
 
-            ChangingSpectatedPlayer.InvokeSafely(new ChangingSpectatedPlayerEventArgs(ev.Player.ReferenceHub, oldTarget, newTarget));
+            ChangingSpectatedPlayer.InvokeSafely(new ChangingSpectatedPlayerEventArgs(ev.Player, oldTarget, newTarget));
         }
 
         /// <summary>
@@ -1640,7 +1640,7 @@ namespace Exiled.Events.Handlers
             if (exiledEv.Message == ev.Message)
                 return;
 
-            if (string.IsNullOrWhiteSpace(exiledEv.Message?.Replace("@", string.Empty)))
+            if (string.IsNullOrWhiteSpace(exiledEv.Message.Replace("@", string.Empty)))
             {
                 ev.IsAllowed = false;
                 return;
@@ -1704,10 +1704,10 @@ namespace Exiled.Events.Handlers
         /// <param name="ev">The <see cref="PlayersStayingInHazardEventArgs"/> instance.</param>
         public static void OnStayingOnEnvironmentalHazard(PlayersStayingInHazardEventArgs ev)
         {
-            if (!StayingOnEnvironmentalHazard.Patched || ev.Hazard?.Base is not EnvironmentalHazard hazard)
+            if (!StayingOnEnvironmentalHazard.Patched || ev.Hazard.Base is not EnvironmentalHazard hazard)
                 return;
 
-            if (ev.AffectedPlayers is null || ev.AffectedPlayers.Count == 0)
+            if (ev.AffectedPlayers.Count == 0)
                 return;
 
             AffectedPlayersCache.Clear();
@@ -1755,7 +1755,7 @@ namespace Exiled.Events.Handlers
         public static void OnUnlockingGenerator(PlayerUnlockingGeneratorEventArgs ev)
         {
             // LabAPI also fires for the emergency generator, which EXILED's generator wrapper does not cover.
-            if (!UnlockingGenerator.Patched || ev.Generator?.Base is not Scp079Generator generator)
+            if (!UnlockingGenerator.Patched || ev.Generator.Base is not Scp079Generator generator)
                 return;
 
             UnlockingGeneratorEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), generator, ev.CanOpen);
@@ -1771,7 +1771,7 @@ namespace Exiled.Events.Handlers
         public static void OnOpeningGenerator(PlayerOpeningGeneratorEventArgs ev)
         {
             // LabAPI also fires for the emergency generator, which EXILED's generator wrapper does not cover.
-            if (!OpeningGenerator.Patched || ev.Generator?.Base is not Scp079Generator generator)
+            if (!OpeningGenerator.Patched || ev.Generator.Base is not Scp079Generator generator)
                 return;
 
             OpeningGeneratorEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), generator) { IsAllowed = ev.IsAllowed };
@@ -1787,7 +1787,7 @@ namespace Exiled.Events.Handlers
         public static void OnClosingGenerator(PlayerClosingGeneratorEventArgs ev)
         {
             // LabAPI also fires for the emergency generator, which EXILED's generator wrapper does not cover.
-            if (!ClosingGenerator.Patched || ev.Generator?.Base is not Scp079Generator generator)
+            if (!ClosingGenerator.Patched || ev.Generator.Base is not Scp079Generator generator)
                 return;
 
             ClosingGeneratorEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), generator) { IsAllowed = ev.IsAllowed };
@@ -1803,7 +1803,7 @@ namespace Exiled.Events.Handlers
         public static void OnActivatingGenerator(PlayerActivatingGeneratorEventArgs ev)
         {
             // LabAPI also fires for the emergency generator, which EXILED's generator wrapper does not cover.
-            if (!ActivatingGenerator.Patched || ev.Generator?.Base is not Scp079Generator generator)
+            if (!ActivatingGenerator.Patched || ev.Generator.Base is not Scp079Generator generator)
                 return;
 
             ActivatingGeneratorEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), generator) { IsAllowed = ev.IsAllowed };
@@ -1819,7 +1819,7 @@ namespace Exiled.Events.Handlers
         public static void OnStoppingGenerator(PlayerDeactivatingGeneratorEventArgs ev)
         {
             // LabAPI also fires for the emergency generator, which EXILED's generator wrapper does not cover.
-            if (!StoppingGenerator.Patched || ev.Generator?.Base is not Scp079Generator generator)
+            if (!StoppingGenerator.Patched || ev.Generator.Base is not Scp079Generator generator)
                 return;
 
             StoppingGeneratorEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), generator) { IsAllowed = ev.IsAllowed };
@@ -1885,7 +1885,7 @@ namespace Exiled.Events.Handlers
             if (!Hurting.Patched)
                 return;
 
-            HurtingEventArgs exiledEv = new(API.Features.Player.Get(ev.Player?.ReferenceHub), ev.DamageHandler) { IsAllowed = ev.IsAllowed };
+            HurtingEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), ev.DamageHandler) { IsAllowed = ev.IsAllowed };
             Hurting.InvokeSafely(exiledEv);
 
             ev.IsAllowed = exiledEv.IsAllowed;
@@ -1924,12 +1924,7 @@ namespace Exiled.Events.Handlers
             if (!Dying.Patched)
                 return;
 
-            API.Features.Player player = API.Features.Player.Get(ev.Player?.ReferenceHub);
-
-            if (player == null)
-                return;
-
-            DyingEventArgs exiledEv = new(player, ev.DamageHandler) { IsAllowed = ev.IsAllowed };
+            DyingEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), ev.DamageHandler) { IsAllowed = ev.IsAllowed };
 
             Dying.InvokeSafely(exiledEv);
 
@@ -1963,12 +1958,7 @@ namespace Exiled.Events.Handlers
             if (!ChangingNickname.Patched)
                 return;
 
-            API.Features.Player player = API.Features.Player.Get(ev.Player?.ReferenceHub);
-
-            if (player == null)
-                return;
-
-            ChangingNicknameEventArgs exiledEv = new(player, ev.NewNickname) { IsAllowed = ev.IsAllowed };
+            ChangingNicknameEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), ev.NewNickname) { IsAllowed = ev.IsAllowed };
 
             ChangingNickname.InvokeSafely(exiledEv);
 

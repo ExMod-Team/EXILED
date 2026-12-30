@@ -28,7 +28,7 @@ namespace Exiled.Events.EventArgs.Player
         /// <param name="isAllowed">
         /// <inheritdoc cref="IsAllowed" />
         /// </param>
-        public ChangingGroupEventArgs(Player player, UserGroup newGroup, bool isAllowed = true)
+        public ChangingGroupEventArgs(Player player, UserGroup? newGroup, bool isAllowed = true)
         {
             Player = player;
             NewGroup = newGroup;
@@ -38,7 +38,7 @@ namespace Exiled.Events.EventArgs.Player
         /// <summary>
         /// Gets or sets the player's new group.
         /// </summary>
-        public UserGroup NewGroup { get; set; }
+        public UserGroup? NewGroup { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether the player can change groups.

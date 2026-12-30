@@ -37,7 +37,7 @@ namespace Exiled.API.Features.DamageHandlers
         /// </summary>
         /// <param name="target">The target to be set.</param>
         /// <param name="baseHandler">The base <see cref="BaseHandler"/>.</param>
-        public CustomDamageHandler(Player target, BaseHandler baseHandler)
+        public CustomDamageHandler(Player target, BaseHandler? baseHandler)
             : base(target, baseHandler)
         {
             if (Attacker is not null)
@@ -48,7 +48,7 @@ namespace Exiled.API.Features.DamageHandlers
                 }
                 else
                 {
-                    Item item = Attacker.CurrentItem;
+                    Item? item = Attacker.CurrentItem;
                     if (item is not null && item.Type.IsWeapon() && baseHandler is BaseFirearmHandler)
                         CustomBase = new FirearmDamageHandler(item, target, baseHandler);
                     else

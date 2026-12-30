@@ -53,7 +53,7 @@ namespace Exiled.API.Features.Audio.PcmSources
         /// <param name="pcm">The raw PCM audio samples (float array).</param>
         public CachedPcmSource(string name, float[] pcm)
         {
-            if (string.IsNullOrEmpty(name) || pcm == null || pcm.Length == 0)
+            if (string.IsNullOrEmpty(name) || pcm.Length == 0)
             {
                 Log.Error($"[CachedPcmSource] Cannot initialize CachedPcmSource. Invalid name or empty PCM data for '{name}'.");
                 throw new ArgumentException("Name or PCM data cannot be null.");

@@ -9,6 +9,7 @@ namespace Exiled.API.Features
 {
     using System;
     using System.Collections.Generic;
+    using System.Diagnostics.CodeAnalysis;
     using System.Linq;
     using System.Reflection;
 
@@ -59,7 +60,7 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="prefabType">The <see cref="PrefabType"/>.</param>
         /// <returns>Returns the <see cref="GameObject"/>.</returns>
-        public static GameObject GetPrefab(PrefabType prefabType)
+        public static GameObject? GetPrefab(PrefabType prefabType)
         {
             if (Prefabs.TryGetValue(prefabType, out (GameObject, Component) prefab))
                 return prefab.Item1;
@@ -73,7 +74,7 @@ namespace Exiled.API.Features
         /// <param name="prefabType">The <see cref="PrefabType"/>.</param>
         /// <param name="gameObject">The <see cref="GameObject"/> of the .</param>
         /// <returns>Returns true if the <see cref="GameObject"/> was found.</returns>
-        public static bool TryGetPrefab(PrefabType prefabType, out GameObject gameObject)
+        public static bool TryGetPrefab(PrefabType prefabType, [NotNullWhen(true)] out GameObject? gameObject)
         {
             gameObject = GetPrefab(prefabType);
             return gameObject is not null;
@@ -85,11 +86,11 @@ namespace Exiled.API.Features
         /// <param name="prefabType">The <see cref="PrefabType"/>.</param>
         /// <typeparam name="T">The <see cref="Component"/> type.</typeparam>
         /// <returns>Returns the <see cref="Component"/>.</returns>
-        public static T GetPrefab<T>(PrefabType prefabType)
+        public static T? GetPrefab<T>(PrefabType prefabType)
             where T : Component
         {
             if (Prefabs.TryGetValue(prefabType, out (GameObject, Component) prefab))
-                return (T)prefab.Item2;
+                return (T?)prefab.Item2;
 
             return null;
         }
@@ -102,9 +103,9 @@ namespace Exiled.API.Features
         /// <param name="rotation">The <see cref="Quaternion"/> rotation of the <see cref="GameObject"/>.</param>
         /// <param name="spawn">Whether the <see cref="PrefabType"/> should be initially spawned.</param>
         /// <returns>Returns the <see cref="GameObject"/> instantied.</returns>
-        public static GameObject Spawn(PrefabType prefabType, Vector3 position = default, Quaternion? rotation = null, bool spawn = true)
+        public static GameObject? Spawn(PrefabType prefabType, Vector3 position = default, Quaternion? rotation = null, bool spawn = true)
         {
-            if (!TryGetPrefab(prefabType, out GameObject gameObject))
+            if (!TryGetPrefab(prefabType, out GameObject? gameObject))
                 return null;
 
             rotation ??= Quaternion.identity;
@@ -126,7 +127,7 @@ namespace Exiled.API.Features
         /// <param name="spawn">Whether the <see cref="PrefabType"/> should be initially spawned.</param>
         /// <typeparam name="T">The <see cref="Component"/> type.</typeparam>
         /// <returns>Returns the <see cref="Component"/> of the <see cref="GameObject"/>.</returns>
-        public static T Spawn<T>(PrefabType prefabType, Vector3 position = default, Quaternion? rotation = null, bool spawn = true)
+        public static T? Spawn<T>(PrefabType prefabType, Vector3 position = default, Quaternion? rotation = null, bool spawn = true)
             where T : Component
             => Spawn(prefabType, position, rotation, spawn)?.GetComponent<T>();
 
@@ -142,8 +143,8 @@ namespace Exiled.API.Features
         /// <remarks>Spawned with <see cref="Spawn(PrefabType, Vector3, Quaternion?, bool)"/> instead, the door gets walls where the game finds no room behind it.</remarks>
         public static GameObject SpawnHczDoor(Vector3 position = default, Quaternion? rotation = null, bool frontWall = false, bool backWall = false, bool spawn = true)
         {
-            if (!TryGetPrefab(PrefabType.HCZBreakableDoor, out GameObject prefab))
-                return null;
+            if (!TryGetPrefab(PrefabType.HCZBreakableDoor, out GameObject? prefab))
+                throw new InvalidOperationException("Prefab HCZBreakableDoor not found!");
 
             GameObject door = UnityEngine.Object.Instantiate(prefab, position, rotation ?? Quaternion.identity);
             WallableSmallNodeRoomConnector connector = door.GetComponent<WallableSmallNodeRoomConnector>();

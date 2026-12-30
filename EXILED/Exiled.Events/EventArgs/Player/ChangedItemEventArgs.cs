@@ -28,22 +28,22 @@ namespace Exiled.Events.EventArgs.Player
         /// <param name="oldItem">
         /// <inheritdoc cref="OldItem" />
         /// </param>
-        public ChangedItemEventArgs(Player player, ItemBase oldItem)
+        public ChangedItemEventArgs(Player player, ItemBase? oldItem)
         {
             Player = player;
             Item = Player.CurrentItem;
-            OldItem = Item.Get(oldItem);
+            OldItem = oldItem is null ? null : Item.Get(oldItem);
         }
 
         /// <summary>
         /// Gets the previous item.
         /// </summary>
-        public Item OldItem { get; }
+        public Item? OldItem { get; }
 
         /// <summary>
         /// Gets the new item.
         /// </summary>
-        public Item Item { get; }
+        public Item? Item { get; }
 
         /// <summary>
         /// Gets the player who's changed the item.

@@ -208,7 +208,7 @@ namespace Exiled.CustomRoles.API.Features
         public static CustomRole? Get(uint id)
         {
             if (!idLookupTable.ContainsKey(id))
-                idLookupTable.Add(id, Registered?.FirstOrDefault(r => r.Id == id));
+                idLookupTable.Add(id, Registered.FirstOrDefault(r => r.Id == id));
             return idLookupTable[id];
         }
 
@@ -220,7 +220,7 @@ namespace Exiled.CustomRoles.API.Features
         public static CustomRole? Get(Type t)
         {
             if (!typeLookupTable.ContainsKey(t))
-                typeLookupTable.Add(t, Registered?.FirstOrDefault(r => r.GetType() == t));
+                typeLookupTable.Add(t, Registered.FirstOrDefault(r => r.GetType() == t));
             return typeLookupTable[t];
         }
 
@@ -232,7 +232,7 @@ namespace Exiled.CustomRoles.API.Features
         public static CustomRole? Get(string name)
         {
             if (!stringLookupTable.ContainsKey(name))
-                stringLookupTable.Add(name, Registered?.FirstOrDefault(r => r.Name == name));
+                stringLookupTable.Add(name, Registered.FirstOrDefault(r => r.Name == name));
             return stringLookupTable[name];
         }
 
@@ -292,7 +292,7 @@ namespace Exiled.CustomRoles.API.Features
             if (player is null)
                 throw new ArgumentNullException(nameof(player));
 
-            List<CustomRole> roles = Registered?.Where(customRole => customRole.Check(player)).ToList() ?? new();
+            List<CustomRole> roles = Registered.Where(customRole => customRole.Check(player)).ToList() ?? new();
             customRoles = roles.AsReadOnly();
 
             return customRoles.Count > 0;
@@ -338,9 +338,6 @@ namespace Exiled.CustomRoles.API.Features
         public static IEnumerable<CustomRole> RegisterRolesFromSource(object source, IEnumerable<CustomRole>? ignoredRoles = null)
         {
             List<CustomRole> roles = new();
-
-            if (source == null)
-                return roles;
 
             HashSet<Type>? ignoredTypes = ignoredRoles?.Select(x => x.GetType()).ToHashSet();
 
@@ -536,9 +533,6 @@ namespace Exiled.CustomRoles.API.Features
         public static IEnumerable<CustomRole> UnregisterFromSource(object source, IEnumerable<CustomRole>? ignoredRoles = null)
         {
             List<CustomRole> roles = new();
-
-            if (source == null)
-                return roles;
 
             HashSet<Type>? ignoredTypes = ignoredRoles?.Select(x => x.GetType()).ToHashSet();
 
@@ -968,7 +962,7 @@ namespace Exiled.CustomRoles.API.Features
         /// <returns>The chosen spawn location.</returns>
         protected Vector3 GetSpawnPosition()
         {
-            if (SpawnProperties is null || SpawnProperties.Count() == 0)
+            if (SpawnProperties.Count() == 0)
             {
                 return Vector3.zero;
             }

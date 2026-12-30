@@ -38,7 +38,7 @@ namespace Exiled.API.Features.Items
         /// Initializes a new instance of the <see cref="MicroHid"/> class, as well as a new Micro HID item.
         /// </summary>
         /// <param name="player">The owner of the MicroHid item. Leave <see langword="null"/> for no owner.</param>
-        internal MicroHid(Player player = null)
+        internal MicroHid(Player? player = null)
             : this((MicroHIDItem)(player ?? Server.Host).Inventory.CreateItemInstance(new(ItemType.MicroHID, 0), false))
         {
         }

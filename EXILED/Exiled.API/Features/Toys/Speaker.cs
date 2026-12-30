@@ -87,14 +87,14 @@ namespace Exiled.API.Features.Toys
 
         private readonly object opusLock = new();
 
-        private OpusEncoder encoder;
+        private OpusEncoder? encoder;
         private CoroutineHandle fadeRoutine;
         private CoroutineHandle playBackRoutine;
-        private CancellationTokenSource processCts;
+        private CancellationTokenSource? processCts;
 
-        private volatile IPcmSource currentSource;
-        private volatile IAudioFilter activeFilter;
-        private volatile BlockingCollection<(byte[] Data, int Length)> packetQueue;
+        private volatile IPcmSource? currentSource;
+        private volatile IAudioFilter? activeFilter;
+        private volatile BlockingCollection<(byte[] Data, int Length)>? packetQueue;
 
         private int nextScheduledEventIndex;
         private int idChangeFrame;
@@ -119,44 +119,44 @@ namespace Exiled.API.Features.Toys
         /// <summary>
         /// Invoked when the audio playback starts.
         /// </summary>
-        public event Action OnPlaybackStarted;
+        public event Action? OnPlaybackStarted;
 
         /// <summary>
         /// Invoked when the audio playback is paused.
         /// </summary>
-        public event Action OnPlaybackPaused;
+        public event Action? OnPlaybackPaused;
 
         /// <summary>
         /// Invoked when the audio playback is resumed from a paused state.
         /// </summary>
-        public event Action OnPlaybackResumed;
+        public event Action? OnPlaybackResumed;
 
         /// <summary>
         /// Invoked when the audio playback loops back to the beginning.
         /// </summary>
-        public event Action OnPlaybackLooped;
+        public event Action? OnPlaybackLooped;
 
         /// <summary>
         /// Invoked when the audio track finishes playing.
         /// If looping is enabled, this triggers every time the track finished.
         /// </summary>
-        public event Action OnPlaybackFinished;
+        public event Action? OnPlaybackFinished;
 
         /// <summary>
         /// Invoked when the audio playback stops completely (either manually or end of file).
         /// </summary>
-        public event Action OnPlaybackStopped;
+        public event Action? OnPlaybackStopped;
 
         /// <summary>
         /// Invoked just before the speaker switches to the next track in the queue.
         /// Passes the upcoming <see cref="QueuedTrack"/> as an argument.
         /// </summary>
-        public event Action<QueuedTrack> OnTrackSwitching;
+        public event Action<QueuedTrack>? OnTrackSwitching;
 
         /// <summary>
         /// Gets the prefab.
         /// </summary>
-        public static SpeakerToy Prefab { get; internal set; }
+        public static SpeakerToy Prefab { get; internal set; } = null!;
 
         /// <summary>
         /// Gets the base <see cref="SpeakerToy"/>.
@@ -196,18 +196,18 @@ namespace Exiled.API.Features.Toys
         /// <summary>
         /// Gets or sets the target player who will hear the audio played by this speaker when <see cref="PlayMode"/> is set to <see cref="SpeakerPlayMode.Player"/>.
         /// </summary>
-        public Player TargetPlayer { get; set; }
+        public Player? TargetPlayer { get; set; }
 
         /// <summary>
         /// Gets or sets the list of target players who will hear the audio played by this speaker when <see cref="PlayMode"/> is set to <see cref="SpeakerPlayMode.PlayerList"/>.
         /// </summary>
-        public HashSet<Player> TargetPlayers { get; set; }
+        public HashSet<Player>? TargetPlayers { get; set; }
 
         /// <summary>
         /// Gets or sets the predicate used to determine which players will hear the audio when <see cref="PlayMode"/> is set to <see cref="SpeakerPlayMode.Predicate"/>.
         /// The predicate should return <c>true</c> for players who should receive the audio.
         /// </summary>
-        public Func<Player, bool> Predicate { get; set; }
+        public Func<Player, bool>? Predicate { get; set; }
 
         /// <summary>
         /// Gets a value indicating whether a sound is currently playing on this speaker.
@@ -307,7 +307,7 @@ namespace Exiled.API.Features.Toys
         /// Gets or sets the currently playing audio source.
         /// <para>Pre-made sources are available in the <see cref="Audio.PcmSources"/> namespace.</para>
         /// </summary>
-        public IPcmSource CurrentSource
+        public IPcmSource? CurrentSource
         {
             get => currentSource;
             set => currentSource = value;
@@ -322,7 +322,7 @@ namespace Exiled.API.Features.Toys
         /// Gets or sets the custom audio filter applied to the PCM data right before encoding.
         /// <para>Pre-made filters are available in the <see cref="Audio.Filters"/> namespace.</para>
         /// </summary>
-        public IAudioFilter Filter
+        public IAudioFilter? Filter
         {
             get => activeFilter;
             set => activeFilter = value;
@@ -490,7 +490,7 @@ namespace Exiled.API.Features.Toys
         /// <param name="controllerId">The specific controller ID to assign. If null, the next available ID is used.</param>
         /// <param name="spawn">Whether the <see cref="Speaker"/> should be initially spawned.</param>
         /// <returns>The new <see cref="Speaker"/>.</returns>
-        public static Speaker Create(Transform parent = null, Vector3? position = null, float volume = DefaultVolume, bool isSpatial = DefaultSpatial, float minDistance = DefaultMinDistance, float maxDistance = DefaultMaxDistance, byte? controllerId = null, bool spawn = true)
+        public static Speaker Create(Transform? parent = null, Vector3? position = null, float volume = DefaultVolume, bool isSpatial = DefaultSpatial, float minDistance = DefaultMinDistance, float maxDistance = DefaultMaxDistance, byte? controllerId = null, bool spawn = true)
         {
             Speaker speaker = new(Object.Instantiate(Prefab, parent))
             {
@@ -514,9 +514,9 @@ namespace Exiled.API.Features.Toys
         /// <param name="parent">The parent transform to attach the <see cref="Speaker"/> to.</param>
         /// <param name="position">The local position of the <see cref="Speaker"/>.</param>
         /// <returns>A clean <see cref="Speaker"/> instance ready for use.</returns>
-        public static Speaker Rent(Transform parent = null, Vector3? position = null)
+        public static Speaker Rent(Transform? parent = null, Vector3? position = null)
         {
-            Speaker speaker = null;
+            Speaker? speaker = null;
 
             while (Pool.Count > 0)
             {
@@ -556,14 +556,8 @@ namespace Exiled.API.Features.Toys
         /// <param name="position">The local position of the speaker.</param>
         /// <param name="settings">The optional audio and network settings. If null, default settings are used.</param>
         /// <returns><c>true</c> if the source is valid and playback started; otherwise, <c>false</c>.</returns>
-        public static bool PlayFromPool(IPcmSource source, Transform parent = null, Vector3? position = null, in PlaybackSettings? settings = null)
+        public static bool PlayFromPool(IPcmSource source, Transform? parent = null, Vector3? position = null, in PlaybackSettings? settings = null)
         {
-            if (source == null)
-            {
-                Log.Error("[Speaker] Provided custom IPcmSource is null for PlayFromPool!");
-                return false;
-            }
-
             Speaker speaker = Rent(parent, position);
 
             PlaybackSettings settingsFull = settings ?? new PlaybackSettings();
@@ -600,7 +594,7 @@ namespace Exiled.API.Features.Toys
         /// <param name="position">The local position of the speaker.</param>
         /// <param name="settings">The optional audio and network settings. If null, default settings are used.</param>
         /// <returns><c>true</c> if the audio file was successfully found, loaded, and playback started; otherwise, <c>false</c>.</returns>
-        public static bool PlayWavFromPool(string path, Transform parent = null, Vector3? position = null, in PlaybackSettings? settings = null)
+        public static bool PlayWavFromPool(string path, Transform? parent = null, Vector3? position = null, in PlaybackSettings? settings = null)
         {
             if (string.IsNullOrEmpty(path))
             {
@@ -641,12 +635,6 @@ namespace Exiled.API.Features.Toys
             if (IsPooled)
             {
                 Log.Warn("[Speaker] Cannot play audio on a speaker that is currently in the pool!");
-                return false;
-            }
-
-            if (customSource == null)
-            {
-                Log.Error("[Speaker] Provided custom IPcmSource is null!");
                 return false;
             }
 
@@ -701,7 +689,7 @@ namespace Exiled.API.Features.Toys
         /// <param name="duration">The time in seconds the fading process should take to complete.</param>
         /// <param name="linear">If <c>true</c>, uses linear interpolation; if <c>false</c>, uses natural easing (ease-in for fade-in, ease-out for fade-out).</param>
         /// <param name="onComplete">An optional action to invoke when the fade process is fully finished.</param>
-        public void FadeVolume(float startVolume, float targetVolume, float duration = 3, bool linear = false, Action onComplete = null)
+        public void FadeVolume(float startVolume, float targetVolume, float duration = 3, bool linear = false, Action? onComplete = null)
         {
             if (IsPooled)
             {
@@ -841,7 +829,7 @@ namespace Exiled.API.Features.Toys
         /// <param name="action">The action to invoke when the specified time is reached.</param>
         /// <param name="id">An optional unique string identifier for this event. If not provided, a random GUID will be assigned.</param>
         /// <returns>The unique string ID of the created time event, which can be used to remove it later via <see cref="RemoveScheduledEvent"/>.</returns>
-        public string AddScheduledEvent(double timeInSeconds, Action action, string id = null)
+        public string? AddScheduledEvent(double timeInSeconds, Action action, string? id = null)
         {
             if (IsPooled)
             {
@@ -940,7 +928,7 @@ namespace Exiled.API.Features.Toys
                     break;
 
                 case SpeakerPlayMode.Player:
-                    TargetPlayer?.Connection?.Send(audioMessage, Channel);
+                    TargetPlayer?.Connection.Send(audioMessage, Channel);
                     break;
 
                 case SpeakerPlayMode.PlayerList:
@@ -955,7 +943,7 @@ namespace Exiled.API.Features.Toys
 
                         foreach (Player ply in TargetPlayers)
                         {
-                            ply?.Connection?.Send(segment, Channel);
+                            ply?.Connection.Send(segment, Channel);
                         }
                     }
 
@@ -973,7 +961,7 @@ namespace Exiled.API.Features.Toys
                         foreach (Player ply in Player.List)
                         {
                             if (Predicate(ply))
-                                ply.Connection?.Send(segment, Channel);
+                                ply.Connection.Send(segment, Channel);
                         }
                     }
 
@@ -1074,7 +1062,7 @@ namespace Exiled.API.Features.Toys
                 {
                     try
                     {
-                        ScheduledEvents[nextScheduledEventIndex].Action?.Invoke();
+                        ScheduledEvents[nextScheduledEventIndex].Action.Invoke();
                     }
                     catch (Exception ex)
                     {
@@ -1117,7 +1105,7 @@ namespace Exiled.API.Features.Toys
             {
                 while (!token.IsCancellationRequested)
                 {
-                    IPcmSource source = currentSource;
+                    IPcmSource? source = currentSource;
                     if (source == null || source.Ended)
                         break;
 
@@ -1164,7 +1152,7 @@ namespace Exiled.API.Features.Toys
 
         private void StopProccesThread()
         {
-            CancellationTokenSource localCts = Interlocked.Exchange(ref processCts, null);
+            CancellationTokenSource? localCts = Interlocked.Exchange(ref processCts, null);
             if (localCts != null)
             {
                 localCts.Cancel();
@@ -1265,7 +1253,7 @@ namespace Exiled.API.Features.Toys
             }
         }
 
-        private IEnumerator<float> FadeCoroutine(float startVolume, float targetVolume, float duration, bool linear, Action onComplete)
+        private IEnumerator<float> FadeCoroutine(float startVolume, float targetVolume, float duration, bool linear, Action? onComplete)
         {
             float timePassed = 0f;
             bool isFadeOut = startVolume > targetVolume;

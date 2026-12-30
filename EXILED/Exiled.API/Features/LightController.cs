@@ -33,7 +33,7 @@ namespace Exiled.API.Features
         {
             Base = baseRoomLightController;
             RoomLightControllerToLightController.Add(baseRoomLightController, this);
-            Room.LightControllersValue.Add(this);
+            Room!.LightControllersValue.Add(this);
         }
 
         /// <summary>
@@ -106,9 +106,6 @@ namespace Exiled.API.Features
         /// <returns>A <see cref="LightController"/> or <see langword="null"/> if not found.</returns>
         public static LightController Get(RoomLightController roomLightController)
         {
-            if (roomLightController == null)
-                return null;
-
             if (RoomLightControllerToLightController.TryGetValue(roomLightController, out LightController lightController))
                 return lightController;
 
@@ -120,16 +117,18 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="position">The <see cref="Vector3"/> position.</param>
         /// <returns>A <see cref="LightController"/> or <see langword="null"/> if not found.</returns>
-        public static LightController Get(Vector3 position)
+        public static LightController? Get(Vector3 position)
         {
-            Room room = Room.Get(position);
+            Room? room = Room.Get(position);
+            if (room is null)
+                return null;
             if (room.LightControllers.Count == 0)
                 return null;
             if (room.LightControllers.Count == 1)
                 return room.LightControllers.ElementAt(0);
 
             float num = float.MaxValue;
-            LightController roomLightController = null;
+            LightController? roomLightController = null;
 
             foreach (LightController roomLightController2 in room.LightControllers)
             {
@@ -150,18 +149,6 @@ namespace Exiled.API.Features
         /// <param name="predicate">The condition to satisfy.</param>
         /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="LightController"/> which contains elements that satisfy the condition.</returns>
         public static IEnumerable<LightController> Get(Func<LightController, bool> predicate) => List.Where(predicate);
-
-        /// <summary>
-        /// Try-get a <see cref="LightController"/> belonging to the <see cref="RoomLightController"/>, if any.
-        /// </summary>
-        /// <param name="roomLightController">The <see cref="RoomLightController"/> instance.</param>
-        /// <param name="lightController">A <see cref="LightController"/> or <see langword="null"/> if not found.</param>
-        /// <returns>Whether a lightController was found.</returns>
-        public static bool TryGet(RoomLightController roomLightController, out LightController lightController)
-        {
-            lightController = Get(roomLightController);
-            return lightController is not null;
-        }
 
         /// <summary>
         /// Try-get a <see cref="IEnumerable{T}"/> of <see cref="LightController"/> filtered based on a predicate.

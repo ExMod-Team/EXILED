@@ -6,10 +6,7 @@
         <AssemblyName>Exiled.CreditTags</AssemblyName>
         <Authors>Babyboucher20 &amp; iRebbok &amp; Exiled Team</Authors>
         <BaseProperties>false</BaseProperties>
-        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <NoWarn>$(NoWarn);CS1591;SA1600</NoWarn>
-        <Configurations>Debug;Release;Installer</Configurations>
-        <Platforms>AnyCPU</Platforms>
     </PropertyGroup>
 
     <Import Project="../EXILED.props" />

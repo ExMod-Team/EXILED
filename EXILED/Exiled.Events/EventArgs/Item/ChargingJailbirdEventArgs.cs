@@ -25,7 +25,7 @@ namespace Exiled.Events.EventArgs.Item
         public ChargingJailbirdEventArgs(ReferenceHub player, InventorySystem.Items.ItemBase jailbird, bool isAllowed = true)
         {
             Player = Player.Get(player);
-            Jailbird = Item.Get<Jailbird>(jailbird);
+            Jailbird = Item.Get<Jailbird>(jailbird)!;
             IsAllowed = isAllowed;
         }
 

@@ -33,7 +33,7 @@ namespace Exiled.Events.EventArgs.Player
         /// </param>
         public UsingRadioBatteryEventArgs(RadioItem radio, float drain, bool isAllowed = true)
         {
-            Radio = Item.Get<Radio>(radio);
+            Radio = Item.Get<Radio>(radio)!;
             Player = Radio.Owner;
             Drain = drain;
             IsAllowed = isAllowed;

@@ -20,7 +20,7 @@ namespace Exiled.Events.EventArgs.Player
         /// </summary>
         /// <param name="player">The <see cref="Player"/> who's name is being changed.</param>
         /// <param name="newName">The new name to be used.</param>
-        public ChangingNicknameEventArgs(Player player, string newName)
+        public ChangingNicknameEventArgs(Player player, string? newName)
         {
             Player = player;
             OldName = player.CustomName;
@@ -30,12 +30,12 @@ namespace Exiled.Events.EventArgs.Player
         /// <summary>
         /// Gets the <see cref="Player"/>'s old name.
         /// </summary>
-        public string OldName { get; }
+        public string? OldName { get; }
 
         /// <summary>
         /// Gets or sets the <see cref="Player"/>'s new name.
         /// </summary>
-        public string NewName { get; set; }
+        public string? NewName { get; set; }
 
         /// <summary>
         /// Gets the <see cref="API.Features.Player"/> who's name is being changed.

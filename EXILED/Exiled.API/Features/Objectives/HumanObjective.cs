@@ -35,7 +35,7 @@ namespace Exiled.API.Features.Objectives
         /// Gets or sets the objective footprint.
         /// </summary>
         /// <remarks>Can be <c>null</c>. It's being set by game only before achieving.</remarks>
-        public T ObjectiveFootprint
+        public T? ObjectiveFootprint
         {
             get => (T)Base.ObjectiveFootprint;
             set => Base.ObjectiveFootprint = value;
@@ -82,13 +82,13 @@ namespace Exiled.API.Features.Objectives
         /// Can be <c>null</c> if <see cref="ObjectiveFootprint"/> is <c>null</c>.
         /// Setter affects only client notification.
         /// </remarks>
-        public Player Achiever
+        public Player? Achiever
         {
             get => ObjectiveFootprint == null ? null : Player.Get(ObjectiveFootprint.AchievingPlayer.Nickname);
             set
             {
                 ObjectiveFootprint ??= new T();
-                ObjectiveFootprint.AchievingPlayer = new(value.Footprint);
+                ObjectiveFootprint.AchievingPlayer = new(value?.Footprint ?? default);
             }
         }
 

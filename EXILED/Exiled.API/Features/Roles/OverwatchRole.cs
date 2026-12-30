@@ -38,6 +38,6 @@ namespace Exiled.API.Features.Roles
         /// Gets the Overwatch role for a player.
         /// </summary>
         /// <returns>The overwatch RoleType.</returns>
-        public RoleTypeId GetObfuscatedRole() => Base.GetRoleForUser(Owner.ReferenceHub);
+        public RoleTypeId GetObfuscatedRole() => Owner is null ? Type : Base.GetRoleForUser(Owner.ReferenceHub);
     }
 }

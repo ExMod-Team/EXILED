@@ -33,8 +33,8 @@ namespace Exiled.Events.EventArgs.Scp939
         public PlacedAmnesticCloudEventArgs(ReferenceHub hub, Scp939AmnesticCloudInstance cloud)
         {
             Player = Player.Get(hub);
-            AmnesticCloud = Hazard.Get<AmnesticCloudHazard>(cloud);
-            Scp939 = Player.Role as Scp939Role;
+            AmnesticCloud = Hazard.Get<AmnesticCloudHazard>(cloud)!;
+            Scp939 = (Player.Role as Scp939Role)!;
         }
 
         /// <summary>

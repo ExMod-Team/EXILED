@@ -25,12 +25,12 @@ namespace Exiled.API.Features.Components
         /// <summary>
         /// Gets the thrower of the grenade.
         /// </summary>
-        public GameObject Owner { get; private set; }
+        public GameObject Owner { get; private set; } = null!;
 
         /// <summary>
         /// Gets the grenade itself.
         /// </summary>
-        public EffectGrenade Grenade { get; private set; }
+        public EffectGrenade Grenade { get; private set; } = null!;
 
         /// <summary>
         /// Inits the <see cref="CollisionHandler"/> object.
@@ -52,9 +52,9 @@ namespace Exiled.API.Features.Components
                     return;
                 if (Owner == null || Grenade == null)
                     return;
-                if (collision?.collider?.gameObject == Owner)
+                if (collision.collider?.gameObject == Owner)
                     return;
-                if (collision.collider.gameObject.TryGetComponent<EffectGrenade>(out _))
+                if (collision.collider!.gameObject.TryGetComponent<EffectGrenade>(out _))
                     return;
 
                 Grenade.TargetTime = 0.1f;

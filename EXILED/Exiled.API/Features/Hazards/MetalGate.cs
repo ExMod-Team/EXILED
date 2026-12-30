@@ -89,7 +89,7 @@ namespace Exiled.API.Features.Hazards
         /// <summary>
         /// Gets the room at the gate's current position, or <see langword="null"/> if none is found.
         /// </summary>
-        public Room Room => Room.Get(Position);
+        public Room? Room => Room.Get(Position);
 
         /// <summary>
         /// Gets or sets the teams that trigger the alarm regardless of their inventory.
@@ -122,25 +122,22 @@ namespace Exiled.API.Features.Hazards
         /// <summary>
         /// Gets or sets the callback for manual alarms requested for a player.
         /// </summary>
-        internal static Func<MetalGate, Player, bool> PlayerAlarmRequested { get; set; }
+        internal static Func<MetalGate, Player, bool>? PlayerAlarmRequested { get; set; }
 
         /// <summary>
         /// Gets or sets the callback for manual alarms requested for a pickup.
         /// </summary>
-        internal static Func<MetalGate, Pickup, bool> PickupAlarmRequested { get; set; }
+        internal static Func<MetalGate, Pickup, bool>? PickupAlarmRequested { get; set; }
 
         /// <summary>
         /// Gets the wrapper for a <see cref="MetalGateHazard"/>.
         /// </summary>
         /// <param name="hazard">The base-game gate.</param>
         /// <returns>The corresponding <see cref="MetalGate"/>, or <see langword="null"/> if the gate does not exist.</returns>
-        public static MetalGate Get(MetalGateHazard hazard)
-        {
-            if (hazard == null)
-                return null;
-
-            return MetalGateHazardToMetalGate.TryGetValue(hazard, out MetalGate gate) ? gate : new MetalGate(hazard);
-        }
+        public static MetalGate Get(MetalGateHazard hazard) =>
+            MetalGateHazardToMetalGate.TryGetValue(hazard, out MetalGate gate)
+                ? gate
+                : new MetalGate(hazard);
 
         /// <summary>
         /// Gets the metal gates that match a predicate.
@@ -148,14 +145,6 @@ namespace Exiled.API.Features.Hazards
         /// <param name="predicate">The condition each gate must satisfy.</param>
         /// <returns>The matching metal gates.</returns>
         public static IEnumerable<MetalGate> Get(Func<MetalGate, bool> predicate) => List.Where(predicate);
-
-        /// <summary>
-        /// Tries to get the wrapper for a <see cref="MetalGateHazard"/>.
-        /// </summary>
-        /// <param name="hazard">The base-game gate.</param>
-        /// <param name="gate">The corresponding <see cref="MetalGate"/>, or <see langword="null"/> if the gate does not exist.</param>
-        /// <returns>Whether the metal gate was found.</returns>
-        public static bool TryGet(MetalGateHazard hazard, out MetalGate gate) => (gate = Get(hazard)) is not null;
 
         /// <summary>
         /// Tries to get the metal gates that match a predicate.

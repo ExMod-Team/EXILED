@@ -7,6 +7,8 @@
 
 namespace Exiled.CustomItems.Events
 {
+    using API;
+
     using Exiled.API.Extensions;
     using Exiled.API.Features;
     using Exiled.CustomItems.API.Features;
@@ -22,17 +24,13 @@ namespace Exiled.CustomItems.Events
         {
             if (!ev.IsAllowed)
                 return;
-            if (CustomItem.TryGet(ev.Item, out CustomItem? newItem) && (newItem?.ShouldMessageOnGban ?? false))
-            {
+            if (ev.Item is not null && CustomItem.TryGet(ev.Item, out CustomItem? newItem) && (newItem?.ShouldMessageOnGban ?? false))
                 SpectatorCustomNickname(ev.Player, $"{ev.Player.CustomName} (CustomItem: {newItem.Name})");
-            }
-            else if (ev.Player != null && CustomItem.TryGet(ev.Player.CurrentItem, out _))
-            {
+            else if (ev.Player.CurrentItem is not null && ev.Player.CurrentItem.IsCustom())
                 SpectatorCustomNickname(ev.Player, ev.Player.HasCustomName ? ev.Player.CustomName : string.Empty);
-            }
         }
 
-        private void SpectatorCustomNickname(Player player, string itemName)
+        private void SpectatorCustomNickname(Player player, string? itemName)
         {
             foreach (Player spectator in Player.List)
                 spectator.SendFakeSyncVar(player.NetworkIdentity, typeof(NicknameSync), nameof(NicknameSync.Network_displayName), itemName);

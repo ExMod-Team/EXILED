@@ -27,7 +27,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets the base <see cref="Scp079Recontainer"/>.
         /// </summary>
-        public static Scp079Recontainer Base { get; internal set; }
+        public static Scp079Recontainer Base { get; internal set; } = null!;
 
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Door"/> which contains all the <see cref="Door"/> instances used for the containment zone.
@@ -83,7 +83,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets the activator's window.
         /// </summary>
-        public static Window ActivatorWindow => Window.Get(Base._activatorGlass);
+        public static Window? ActivatorWindow => Window.Get(Base._activatorGlass);
 
         /// <summary>
         /// Gets the activator's position.
@@ -224,6 +224,6 @@ namespace Exiled.API.Features
         /// <summary>
         /// Breaks the glass protecting the activator button.
         /// </summary>
-        public static void BreakGlass() => ActivatorWindow.BreakWindow();
+        public static void BreakGlass() => ActivatorWindow?.BreakWindow();
     }
 }

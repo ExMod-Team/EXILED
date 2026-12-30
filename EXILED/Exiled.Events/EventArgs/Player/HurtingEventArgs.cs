@@ -45,7 +45,7 @@ namespace Exiled.Events.EventArgs.Player
         public Player Player { get; }
 
         /// <inheritdoc/>
-        public Player Attacker { get; }
+        public Player? Attacker { get; }
 
         /// <summary>
         /// Gets or sets the amount of inflicted damage.

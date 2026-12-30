@@ -55,7 +55,7 @@ namespace Exiled.Permissions.Extensions
         /// <summary>
         /// Gets the default group.
         /// </summary>
-        public static Group DefaultGroup
+        public static Group? DefaultGroup
         {
             get
             {
@@ -165,7 +165,10 @@ namespace Exiled.Permissions.Extensions
         /// <param name="sender">The sender to be checked.</param>
         /// <param name="permission">The permission to be checked.</param>
         /// <returns>Returns a value indicating whether the user has the permission.</returns>
-        public static bool CheckPermission(this ICommandSender sender, string permission) => CheckPermission(sender as CommandSender, permission);
+        public static bool CheckPermission(this ICommandSender sender, string permission)
+            => sender is not CommandSender commandSender
+                ? throw new ArgumentException("CheckPermissions can only be called on command senders!")
+                : commandSender.CheckPermission(permission);
 
         /// <summary>
         /// Checks a sender's permission.
@@ -204,16 +207,16 @@ namespace Exiled.Permissions.Extensions
             if (Server.Host == player)
                 return true;
 
-            if (player is null || player.GameObject == null || Groups is null || Groups.Count == 0)
+            if (!player.IsConnected || Groups.Count == 0)
                 return false;
 
             Log.Debug($"UserID: {player.UserId} | PlayerId: {player.Id}");
             Log.Debug($"Permission string: {permission}");
 
-            string plyGroupKey = player.Group is not null ? ServerStatic.PermissionsHandler.Groups.FirstOrDefault(g => g.Value.EqualsTo(player.Group)).Key : null;
+            string? plyGroupKey = player.Group is not null ? ServerStatic.PermissionsHandler.Groups.FirstOrDefault(g => g.Value.EqualsTo(player.Group)).Key : null;
             Log.Debug($"GroupKey: {plyGroupKey ?? "(null)"}");
 
-            if (plyGroupKey is null || !Groups.TryGetValue(plyGroupKey, out Group group))
+            if (plyGroupKey is null || !Groups.TryGetValue(plyGroupKey, out Group? group))
             {
                 Log.Debug("The source group is null, the default group is used");
                 group = DefaultGroup;

@@ -17,7 +17,7 @@ namespace Exiled.CreditTags.Features
         /// <summary>
         /// Gets or sets the SHA256 hashed user id.
         /// </summary>
-        public string Id { get; set; }
+        public string Id { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets the type of rank based on <see cref="Enums.RankType"/>.
@@ -29,6 +29,6 @@ namespace Exiled.CreditTags.Features
         /// </summary>
         /// <param name="yaml">The yaml string.</param>
         /// <returns>Returns an array of <see cref="TagItem"/>.</returns>
-        public static TagItem[] FromYaml(string yaml) => YamlParser.Deserializer.Deserialize<TagItem[]>(yaml);
+        public static TagItem[]? FromYaml(string yaml) => YamlParser.Deserializer.Deserialize<TagItem[]>(yaml);
     }
 }

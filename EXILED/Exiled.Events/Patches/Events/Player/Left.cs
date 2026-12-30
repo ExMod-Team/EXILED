@@ -56,7 +56,7 @@ namespace Exiled.Events.Patches.Events.Player
 
             Player player = Player.Get(referenceHub);
 
-            if (player == null || player == Server.Host)
+            if (player == Server.Host)
                 return;
 
             Log.SendRaw($"Player {player.Nickname} disconnected", ConsoleColor.Green);

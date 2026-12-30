@@ -9,6 +9,7 @@ namespace Exiled.API.Features.Ragdoll
 {
     using System;
     using System.Collections.Generic;
+    using System.Diagnostics.CodeAnalysis;
     using System.Linq;
 
     using DeathAnimations;
@@ -223,12 +224,12 @@ namespace Exiled.API.Features.Ragdoll
         /// <summary>
         /// Gets the <see cref="Features.Room"/> the ragdoll is located in.
         /// </summary>
-        public Room Room => Room.Get(Position);
+        public Room? Room => Room.Get(Position);
 
         /// <summary>
         /// Gets the <see cref="ZoneType"/> the ragdoll is in.
         /// </summary>
-        public ZoneType Zone => Room.Zone;
+        public ZoneType Zone => Room?.Zone ?? ZoneType.Unspecified;
 
         /// <summary>
         /// Gets or sets the ragdoll's position.
@@ -311,7 +312,7 @@ namespace Exiled.API.Features.Ragdoll
         /// </summary>
         /// <param name="player">The player to get the last ragdoll.</param>
         /// <returns>The Last Ragdoll.</returns>
-        public static Ragdoll GetLast(Player player) => Get(player).LastOrDefault();
+        public static Ragdoll? GetLast(Player player) => Get(player).LastOrDefault();
 
         /// <summary>
         /// Creates a new ragdoll.
@@ -319,7 +320,7 @@ namespace Exiled.API.Features.Ragdoll
         /// <param name="networkInfo">The data associated with the ragdoll.</param>
         /// <param name="ragdoll">Created ragdoll. Will be <see langword="null"/> if method retunred <see langword="false"/>.</param>
         /// <returns><see langword="true"/> if ragdoll was successfully created. Otherwise, false.</returns>
-        public static bool TryCreate(RagdollData networkInfo, out Ragdoll ragdoll)
+        public static bool TryCreate(RagdollData networkInfo, [NotNullWhen(true)] out Ragdoll? ragdoll)
         {
             ragdoll = null;
 
@@ -353,7 +354,7 @@ namespace Exiled.API.Features.Ragdoll
         /// <param name="ragdoll">Created ragdoll. Will be <see langword="null"/> if method retunred <see langword="false"/>.</param>
         /// <param name="owner">The optional owner of the ragdoll.</param>
         /// <returns>The ragdoll.</returns>
-        public static bool TryCreate(RoleTypeId roleType, string name, DamageHandlerBase damageHandler, out Ragdoll ragdoll, Player owner = null)
+        public static bool TryCreate(RoleTypeId roleType, string name, DamageHandlerBase damageHandler, [NotNullWhen(true)] out Ragdoll? ragdoll, Player? owner = null)
             => TryCreate(new(owner?.ReferenceHub ?? Server.Host.ReferenceHub, damageHandler, roleType, default, default, name, NetworkTime.time), out ragdoll);
 
         /// <summary>
@@ -365,7 +366,7 @@ namespace Exiled.API.Features.Ragdoll
         /// <param name="ragdoll">Created ragdoll. Will be <see langword="null"/> if method retunred <see langword="false"/>.</param>
         /// <param name="owner">The optional owner of the ragdoll.</param>
         /// <returns>The ragdoll.</returns>
-        public static bool TryCreate(RoleTypeId roleType, string name, string deathReason, out Ragdoll ragdoll, Player owner = null)
+        public static bool TryCreate(RoleTypeId roleType, string name, string deathReason, [NotNullWhen(true)] out Ragdoll? ragdoll, Player? owner = null)
             => TryCreate(roleType: roleType, name: name, damageHandler: new CustomReasonDamageHandler(deathReason), out ragdoll, owner);
 
         /// <summary>
@@ -373,9 +374,9 @@ namespace Exiled.API.Features.Ragdoll
         /// </summary>
         /// <param name="networkInfo">The data associated with the ragdoll.</param>
         /// <returns>The ragdoll.</returns>
-        public static Ragdoll CreateAndSpawn(RagdollData networkInfo)
+        public static Ragdoll? CreateAndSpawn(RagdollData networkInfo)
         {
-            if (!TryCreate(networkInfo, out Ragdoll doll))
+            if (!TryCreate(networkInfo, out Ragdoll? doll))
                 return null;
 
             doll.Spawn();
@@ -393,7 +394,7 @@ namespace Exiled.API.Features.Ragdoll
         /// <param name="rotation">The rotation of the ragdoll.</param>
         /// <param name="owner">The optional owner of the ragdoll.</param>
         /// <returns>The ragdoll.</returns>
-        public static Ragdoll CreateAndSpawn(RoleTypeId roleType, string name, DamageHandlerBase damageHandler, Vector3 position, Quaternion? rotation = null, Player owner = null)
+        public static Ragdoll? CreateAndSpawn(RoleTypeId roleType, string name, DamageHandlerBase damageHandler, Vector3 position, Quaternion? rotation = null, Player? owner = null)
         {
             RelativePosition relPos = new(position);
             Quaternion relRot = WaypointBase.GetRelativeRotation(relPos.WaypointId, rotation ?? Quaternion.identity);
@@ -410,7 +411,7 @@ namespace Exiled.API.Features.Ragdoll
         /// <param name="rotation">The rotation of the ragdoll.</param>
         /// <param name="owner">The optional owner of the ragdoll.</param>
         /// <returns>The ragdoll.</returns>
-        public static Ragdoll CreateAndSpawn(RoleTypeId roleType, string name, string deathReason, Vector3 position, Quaternion? rotation = null, Player owner = null)
+        public static Ragdoll? CreateAndSpawn(RoleTypeId roleType, string name, string deathReason, Vector3 position, Quaternion? rotation = null, Player? owner = null)
             => CreateAndSpawn(roleType, name, new CustomReasonDamageHandler(deathReason), position, rotation, owner);
 
         /// <summary>
@@ -420,9 +421,6 @@ namespace Exiled.API.Features.Ragdoll
         /// <returns>A <see cref="Ragdoll"/> or <see langword="null"/> if not found.</returns>
         public static Ragdoll Get(BasicRagdoll ragdoll)
         {
-            if (ragdoll == null)
-                return null;
-
             if (BasicRagdollToRagdoll.TryGetValue(ragdoll, out Ragdoll doll))
                 return doll;
 

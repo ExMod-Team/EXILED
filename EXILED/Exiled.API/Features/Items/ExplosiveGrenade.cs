@@ -42,7 +42,7 @@ namespace Exiled.API.Features.Items
         /// <param name="type">The <see cref="ItemType"/> of the grenade.</param>
         /// <param name="player">The owner of the Explosive Grenade item. Leave <see langword="null"/> for no owner.</param>
         /// <remarks>The player parameter will always need to be defined if this grenade is custom using Exiled.CustomItems.</remarks>
-        internal ExplosiveGrenade(ItemType type, Player player = null)
+        internal ExplosiveGrenade(ItemType type, Player? player = null)
             : this((ThrowableItem)(player ?? Server.Host).Inventory.CreateItemInstance(new(type, 0), true))
         {
         }
@@ -112,7 +112,7 @@ namespace Exiled.API.Features.Items
         /// <param name="position">The location to spawn the grenade.</param>
         /// <param name="owner">Optional: The <see cref="Player"/> owner of the grenade.</param>
         /// <returns>Spawned <see cref="ExplosionGrenadeProjectile">grenade</see>.</returns>
-        public ExplosionGrenadeProjectile SpawnActive(Vector3 position, Player owner = null)
+        public ExplosionGrenadeProjectile SpawnActive(Vector3 position, Player? owner = null)
         {
 #if DEBUG
             Log.Debug($"Spawning active grenade: {FuseTime}");
@@ -121,7 +121,7 @@ namespace Exiled.API.Features.Items
 
             ipb.Info = new PickupSyncInfo(Type, Weight, ItemSerialGenerator.GenerateNext());
 
-            ExplosionGrenadeProjectile grenade = Pickup.Get<ExplosionGrenadeProjectile>(ipb);
+            ExplosionGrenadeProjectile grenade = Pickup.Get<ExplosionGrenadeProjectile>(ipb)!;
 
             grenade.Base.gameObject.SetActive(true);
 

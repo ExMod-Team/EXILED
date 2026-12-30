@@ -37,7 +37,7 @@ namespace Exiled.Events.EventArgs.Map
         public ExplodingGrenadeEventArgs(Footprint thrower, Vector3 position, ExplosionGrenade grenade, Collider[] targets, ExplosionType explosionType)
         {
             Player = Player.Get(thrower.Hub);
-            Projectile = Pickup.Get<EffectGrenadeProjectile>(grenade);
+            Projectile = Pickup.Get<EffectGrenadeProjectile>(grenade)!;
             Position = position;
             TargetsToAffect = new();
             ExplosionType = explosionType;
@@ -51,8 +51,6 @@ namespace Exiled.Events.EventArgs.Map
                     continue;
 
                 Player player = Player.Get(hub);
-                if (player is null)
-                    continue;
 
                 switch (Player is null)
                 {
@@ -93,13 +91,13 @@ namespace Exiled.Events.EventArgs.Map
         /// <param name="isAllowed">
         /// <inheritdoc cref="IsAllowed" />
         /// </param>
-        public ExplodingGrenadeEventArgs(Player thrower, EffectGrenade grenade, HashSet<Player> targetsToAffect, bool isAllowed = true)
+        public ExplodingGrenadeEventArgs(Player? thrower, EffectGrenade grenade, HashSet<Player> targetsToAffect, bool isAllowed = true)
         {
             Player = thrower ?? Server.Host;
-            Projectile = Pickup.Get<EffectGrenadeProjectile>(grenade);
+            Projectile = Pickup.Get<EffectGrenadeProjectile>(grenade)!;
             Position = Projectile.Position;
             ExplosionType = ExplosionType.Custom;
-            TargetsToAffect = targetsToAffect is null ? new() : new(targetsToAffect);
+            TargetsToAffect = new(targetsToAffect);
             IsAllowed = isAllowed;
         }
 
@@ -136,7 +134,7 @@ namespace Exiled.Events.EventArgs.Map
         /// <summary>
         /// Gets the player who thrown the grenade.
         /// </summary>
-        public Player Player { get; }
+        public Player? Player { get; }
 
         /// <inheritdoc/>
         Pickup IPickupEvent.Pickup => Projectile;

@@ -41,7 +41,7 @@ namespace Exiled.API.Extensions
         /// <typeparam name="T">Type of <see cref="IEnumerable{T}"/> elements.</typeparam>
         /// <returns>A random item from the <see cref="IEnumerable{T}"/>.</returns>
         public static T Random<T>(this IEnumerable<T> enumerable) =>
-            (enumerable as IList<T> ?? enumerable?.ToArray()) is { Count: > 0 } arr ? arr[UnityEngine.Random.Range(0, arr.Count)] : default;
+            (enumerable as IList<T> ?? enumerable.ToArray()) is { Count: > 0 } arr ? arr[UnityEngine.Random.Range(0, arr.Count)] : throw new InvalidOperationException("The provided IEnumerable must contain at least 1 element!");
 
         /// <summary>
         /// Gets a random item from an <see cref="IEnumerable{T}"/> given a condition.
@@ -51,7 +51,7 @@ namespace Exiled.API.Extensions
         /// <param name="predicate">The specified condition.</param>
         /// <returns>A random item from the <see cref="IEnumerable{T}"/> matching the given condition.</returns>
         public static T Random<T>(this IEnumerable<T> enumerable, Func<T, bool> predicate) =>
-            enumerable != null ? enumerable.Where(predicate).Random() : default;
+            enumerable.Where(predicate).Random();
 
         /// <summary>
         /// Shuffles an <see cref="IEnumerable{T}"/>.

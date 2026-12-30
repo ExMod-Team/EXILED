@@ -71,7 +71,7 @@ namespace Exiled.API.Features.Audio.PcmSources
         }
 
         /// <inheritdoc/>
-        public bool Ended => sourcePlayer?.GameObject == null;
+        public bool Ended => sourcePlayer.GameObject == null;
 
         /// <inheritdoc/>
         public int Read(float[] buffer, int offset, int count)
@@ -99,7 +99,7 @@ namespace Exiled.API.Features.Audio.PcmSources
         public void Dispose()
         {
             PlayerEvents.SendingVoiceMessage -= OnVoiceChatting;
-            decoder?.Dispose();
+            decoder.Dispose();
         }
 
         private void OnVoiceChatting(PlayerSendingVoiceMessageEventArgs ev)

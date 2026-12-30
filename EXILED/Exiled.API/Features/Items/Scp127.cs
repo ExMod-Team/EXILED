@@ -50,13 +50,20 @@ namespace Exiled.API.Features.Items
                         break;
                 }
             }
+
+            if (!HumeModule)
+                Log.Error("Failed to find Scp127HumeModule for Scp127!");
+            if (!TierManagerModule)
+                Log.Error("Failed to find Scp127TierManagerModule for Scp127!");
+            if (!VoiceLineManagerModule)
+                Log.Error("Failed to find Scp127VoiceLineManagerModule for Scp127!");
         }
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Scp127"/> class.
         /// </summary>
         /// <param name="player">The owner of the SCP-127 item. Leave <see langword="null"/> for no owner.</param>
-        internal Scp127(Player player = null)
+        internal Scp127(Player? player = null)
             : this((InventorySystem.Items.Firearms.Firearm)(player ?? Server.Host).Inventory.CreateItemInstance(new(ItemType.GunSCP127, 0), false))
         {
         }
@@ -69,17 +76,17 @@ namespace Exiled.API.Features.Items
         /// <summary>
         /// Gets the <see cref="Scp127HumeModule"/> instance.
         /// </summary>
-        public Scp127HumeModule HumeModule { get; }
+        public Scp127HumeModule HumeModule { get; } = null!;
 
         /// <summary>
         /// Gets the <see cref="Scp127TierManagerModule"/> instance.
         /// </summary>
-        public Scp127TierManagerModule TierManagerModule { get; }
+        public Scp127TierManagerModule TierManagerModule { get; } = null!;
 
         /// <summary>
         /// Gets the <see cref="Scp127VoiceLineManagerModule"/> instance.
         /// </summary>
-        public Scp127VoiceLineManagerModule VoiceLineManagerModule { get; }
+        public Scp127VoiceLineManagerModule VoiceLineManagerModule { get; } = null!;
 
         /// <summary>
         /// Gets or sets the maximum amount of HS.
@@ -212,7 +219,7 @@ namespace Exiled.API.Features.Items
         /// <summary>
         /// Gets a collection of players that are friends with this SCP-127.
         /// </summary>
-        public IEnumerable<Player> Friends
+        public IEnumerable<Player?>? Friends
         {
             get
             {

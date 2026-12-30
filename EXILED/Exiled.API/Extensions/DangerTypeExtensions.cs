@@ -74,7 +74,7 @@ namespace Exiled.API.Extensions
         /// <returns>Whether the danger has been found.</returns>
         public static bool TryGetDangerType(this DangerStackBase dangerStackBase, out DangerType danger)
         {
-            if (dangerStackBase == null || !TypeToDangerType.TryGetValue(dangerStackBase.GetType(), out danger))
+            if (!TypeToDangerType.TryGetValue(dangerStackBase.GetType(), out danger))
             {
                 danger = DangerType.None;
                 return false;

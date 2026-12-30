@@ -44,7 +44,7 @@ namespace Exiled.Events.Patches.Events.Player
                 Player.Dictionary[hub.gameObject] = player;
 
             player.IsVerified = true;
-            player.RawUserId = player.UserId.GetRawUserId();
+            player.RawUserId = player.UserId!.GetRawUserId();
 
             Log.SendRaw($"Player {player.Nickname} ({player.UserId}) ({player.Id}) connected with the IP: {player.IPAddress}", ConsoleColor.Green);
 

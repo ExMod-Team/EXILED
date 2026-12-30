@@ -22,7 +22,7 @@ namespace Exiled.Events.Patches.Generic
     {
         private static void Postfix(Scp127HumeModule __instance, ref float __result)
         {
-            Scp127 item = Item.Get<Scp127>(__instance.ItemSerial);
+            Scp127? item = Item.Get<Scp127>(__instance.ItemSerial);
 
             if (item == null || !item.CustomHsMax.HasValue)
                 return;

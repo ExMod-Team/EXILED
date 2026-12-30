@@ -69,6 +69,9 @@ namespace Exiled.Events.Patches.Generic
 
         private static bool HelpMethod(Scp173ObserversTracker instance, ReferenceHub targetHub)
         {
+            if (ExiledEvents.Instance is null)
+                return false;
+
             return Player.Get(targetHub) is Player player && ((player.Role.Type == RoleTypeId.Tutorial && !ExiledEvents.Instance.Config.CanTutorialBlockScp173) || Scp173Role.TurnedPlayers.Contains(player)) && instance.IsObservedBy(targetHub, Scp173ObserversTracker.WidthMultiplier);
         }
     }

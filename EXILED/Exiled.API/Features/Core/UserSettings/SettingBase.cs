@@ -10,6 +10,7 @@ namespace Exiled.API.Features.Core.UserSettings
     using System;
     using System.Collections.Generic;
     using System.Collections.ObjectModel;
+    using System.Diagnostics.CodeAnalysis;
     using System.Linq;
 
     using Exiled.API.Features.Pools;
@@ -38,7 +39,7 @@ namespace Exiled.API.Features.Core.UserSettings
         /// <param name="settingBase">A <see cref="ServerSpecificSettingBase"/> instance.</param>
         /// <param name="header"><inheritdoc cref="Header"/></param>
         /// <param name="onChanged"><inheritdoc cref="OnChanged"/></param>
-        internal SettingBase(ServerSpecificSettingBase settingBase, HeaderSetting header, Action<Player, SettingBase> onChanged)
+        internal SettingBase(ServerSpecificSettingBase settingBase, HeaderSetting? header, Action<Player, SettingBase>? onChanged)
         {
             Base = settingBase;
 
@@ -77,7 +78,7 @@ namespace Exiled.API.Features.Core.UserSettings
         /// <summary>
         /// Gets or sets the predicate for syncing this setting when a player joins.
         /// </summary>
-        public static Predicate<Player> SyncOnJoin { get; set; }
+        public static Predicate<Player>? SyncOnJoin { get; set; }
 
         /// <inheritdoc/>
         public ServerSpecificSettingBase Base { get; }
@@ -145,18 +146,18 @@ namespace Exiled.API.Features.Core.UserSettings
         /// Gets the setting that was sent to players.
         /// </summary>
         /// <remarks>Can be <c>null</c> if this <see cref="SettingBase"/> is a prefab.</remarks>
-        public SettingBase OriginalDefinition => Settings.Find(x => x.Id == Id);
+        public SettingBase? OriginalDefinition => Settings.Find(x => x.Id == Id);
 
         /// <summary>
         /// Gets or sets the header of this setting.
         /// </summary>
         /// <remarks>Can be <c>null</c>.</remarks>
-        public HeaderSetting Header { get; set; }
+        public HeaderSetting? Header { get; set; }
 
         /// <summary>
         /// Gets or sets the action to be executed when this setting is changed.
         /// </summary>
-        public Action<Player, SettingBase> OnChanged { get; set; }
+        public Action<Player, SettingBase>? OnChanged { get; set; }
 
         /// <summary>
         /// Tries to get the setting with the specified id.
@@ -166,7 +167,7 @@ namespace Exiled.API.Features.Core.UserSettings
         /// <param name="setting">A <see cref="SettingBase"/> instance if found. Otherwise, <c>null</c>.</param>
         /// <typeparam name="T">Type of the setting.</typeparam>
         /// <returns><c>true</c> if the setting was found, <c>false</c> otherwise.</returns>
-        public static bool TryGetSetting<T>(Player player, int id, out T setting)
+        public static bool TryGetSetting<T>(Player player, int id, [NotNullWhen(true)] out T? setting)
             where T : SettingBase
         {
             setting = null;
@@ -174,7 +175,7 @@ namespace Exiled.API.Features.Core.UserSettings
             if (!ReceivedSettings.TryGetValue(player, out List<SettingBase> list))
                 return false;
 
-            setting = (T)list.FirstOrDefault(x => x.Id == id);
+            setting = (T?)list.FirstOrDefault(x => x.Id == id);
             return setting != null;
         }
 
@@ -185,7 +186,7 @@ namespace Exiled.API.Features.Core.UserSettings
         /// <param name="id">Id of the setting.</param>
         /// <param name="setting">A <see cref="SettingBase"/> instance if found. Otherwise, <c>null</c>.</param>
         /// <returns><c>true</c> if the setting was found, <c>false</c> otherwise.</returns>
-        public static bool TryGetSetting(Player player, int id, out SettingBase setting) => TryGetSetting<SettingBase>(player, id, out setting);
+        public static bool TryGetSetting(Player player, int id, [NotNullWhen(true)] out SettingBase? setting) => TryGetSetting<SettingBase>(player, id, out setting);
 
         /// <summary>
         /// Creates a new instance of this setting.
@@ -219,7 +220,7 @@ namespace Exiled.API.Features.Core.UserSettings
         /// This method is used only to create a new instance of <see cref="SettingBase"/> from an existing <see cref="ServerSpecificSettingBase"/> instance.
         /// New setting won't be synced with players.
         /// </remarks>
-        public static T Create<T>(ServerSpecificSettingBase settingBase)
+        public static T? Create<T>(ServerSpecificSettingBase settingBase)
             where T : SettingBase => Create(settingBase) as T;
 
         /// <summary>
@@ -261,14 +262,14 @@ namespace Exiled.API.Features.Core.UserSettings
         /// <param name="predicate">A requirement to meet when sending settings to players.</param>
         /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="SettingBase"/> instances that were successfully registered.</returns>
         /// <remarks>This method is used to sync new settings with players.</remarks>
-        public static IEnumerable<SettingBase> Register(IEnumerable<SettingBase> settings, Func<Player, bool> predicate = null)
+        public static IEnumerable<SettingBase> Register(IEnumerable<SettingBase> settings, Func<Player, bool>? predicate = null)
         {
-            IEnumerable<IGrouping<HeaderSetting, SettingBase>> grouped = settings.Where(s => s != null).GroupBy(s => s.Header);
+            IEnumerable<IGrouping<HeaderSetting?, SettingBase>> grouped = settings.Where(s => s != null).GroupBy(s => s.Header);
 
             List<SettingBase> result = new();
 
             // Group settings by headers
-            foreach (IGrouping<HeaderSetting, SettingBase> grouping in grouped)
+            foreach (IGrouping<HeaderSetting?, SettingBase> grouping in grouped)
             {
                 if (grouping.Key != null)
                     result.Add(grouping.Key);
@@ -296,12 +297,12 @@ namespace Exiled.API.Features.Core.UserSettings
         /// <remarks>This method is used to sync new settings with players.</remarks>
         public static IEnumerable<SettingBase> Register(Player player, IEnumerable<SettingBase> settings)
         {
-            IEnumerable<IGrouping<HeaderSetting, SettingBase>> grouped = settings.Where(s => s != null).GroupBy(s => s.Header);
+            IEnumerable<IGrouping<HeaderSetting?, SettingBase>> grouped = settings.Where(s => s != null).GroupBy(s => s.Header);
 
             List<SettingBase> result = new();
 
             // Group settings by headers
-            foreach (IGrouping<HeaderSetting, SettingBase> grouping in grouped)
+            foreach (IGrouping<HeaderSetting?, SettingBase> grouping in grouped)
             {
                 if (grouping.Key != null)
                     result.Add(grouping.Key);
@@ -324,7 +325,7 @@ namespace Exiled.API.Features.Core.UserSettings
         /// <param name="settings">Settings to remove. If <c>null</c>, all settings will be removed.</param>
         /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="SettingBase"/> instances that were successfully removed.</returns>
         /// <remarks>This method is used to unsync settings from players. Using it with <see cref="Register(IEnumerable{SettingBase},Func{Player,bool})"/> provides an opportunity to update synced settings.</remarks>
-        public static IEnumerable<SettingBase> Unregister(Func<Player, bool> predicate = null, IEnumerable<SettingBase> settings = null)
+        public static IEnumerable<SettingBase> Unregister(Func<Player, bool>? predicate = null, IEnumerable<SettingBase>? settings = null)
         {
             List<ServerSpecificSettingBase> list = ListPool<ServerSpecificSettingBase>.Pool.Get(ServerSpecificSettingsSync.DefinedSettings);
             List<SettingBase> list2 = new((settings ?? Settings).Where(setting => list.Remove(setting.Base)));
@@ -348,7 +349,7 @@ namespace Exiled.API.Features.Core.UserSettings
         /// <param name="settings">Settings to remove. If <c>null</c>, all settings will be removed.</param>
         /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="SettingBase"/> instances that were successfully removed.</returns>
         /// <remarks>This method is used to unsync settings from players. Using it with <see cref="Register(Player,IEnumerable{SettingBase})"/> provides an opportunity to update synced settings.</remarks>
-        public static IEnumerable<SettingBase> Unregister(Player player, IEnumerable<SettingBase> settings = null)
+        public static IEnumerable<SettingBase> Unregister(Player player, IEnumerable<SettingBase>? settings = null)
         {
             List<ServerSpecificSettingBase> list = ListPool<ServerSpecificSettingBase>.Pool.Get(ServerSpecificSettingsSync.DefinedSettings);
             List<SettingBase> list2 = new((settings ?? Settings).Where(setting => list.Remove(setting.Base)));
@@ -369,7 +370,7 @@ namespace Exiled.API.Features.Core.UserSettings
         /// <param name="hint"><inheritdoc cref="Hint"/></param>
         /// <param name="overrideValue">If false, sends fake values.</param>
         /// <param name="filter">Who to send the update to.</param>
-        public void UpdateLabelAndHint(string label, string hint, bool overrideValue = true, Predicate<Player> filter = null)
+        public void UpdateLabelAndHint(string label, string hint, bool overrideValue = true, Predicate<Player>? filter = null)
         {
             filter ??= _ => true;
             Base.SendUpdate(label, hint, overrideValue, hub => filter(Player.Get(hub)));
@@ -388,7 +389,8 @@ namespace Exiled.API.Features.Core.UserSettings
         /// <param name="settingBase">A new updated setting.</param>
         internal static void OnSettingUpdated(ReferenceHub hub, ServerSpecificSettingBase settingBase)
         {
-            if (!Player.TryGet(hub, out Player player) || hub.IsHost)
+            Player player = Player.Get(hub);
+            if (hub.IsHost)
                 return;
 
             SettingBase setting;

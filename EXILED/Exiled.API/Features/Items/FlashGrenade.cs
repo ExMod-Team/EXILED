@@ -40,7 +40,7 @@ namespace Exiled.API.Features.Items
         /// </summary>
         /// <param name="player">The owner of the Flash Grenade. Leave <see langword="null"/> for no owner.</param>
         /// <remarks>The player parameter will always need to be defined if this grenade is custom using Exiled.CustomItems.</remarks>
-        internal FlashGrenade(Player player = null)
+        internal FlashGrenade(Player? player = null)
             : this((ThrowableItem)(player ?? Server.Host).Inventory.CreateItemInstance(new(ItemType.GrenadeFlash, 0), true))
         {
         }
@@ -92,7 +92,7 @@ namespace Exiled.API.Features.Items
         /// <param name="position">The location to spawn the grenade.</param>
         /// <param name="owner">Optional: The <see cref="Player"/> owner of the grenade.</param>
         /// <returns>Spawned <see cref="FlashbangProjectile">grenade</see>.</returns>
-        public FlashbangProjectile SpawnActive(Vector3 position, Player owner = null)
+        public FlashbangProjectile SpawnActive(Vector3 position, Player? owner = null)
         {
 #if DEBUG
             Log.Debug($"Spawning active grenade: {FuseTime}");
@@ -101,7 +101,7 @@ namespace Exiled.API.Features.Items
 
             ipb.Info = new PickupSyncInfo(Type, Weight, ItemSerialGenerator.GenerateNext());
 
-            FlashbangProjectile grenade = Pickup.Get<FlashbangProjectile>(ipb);
+            FlashbangProjectile grenade = Pickup.Get<FlashbangProjectile>(ipb)!;
 
             grenade.Base.gameObject.SetActive(true);
 

@@ -89,7 +89,7 @@ namespace Exiled.API.Features.Pickups.Keycards
         /// <returns>The new <see cref="TaskForceKeycardPickup"/>.</returns>
         public static TaskForceKeycardPickup Create(KeycardLevels keycardLevels, Color permissionsColor, string itemName, Color color, string nameTag, string serialNumber, byte rank)
         {
-            TaskForceKeycardPickup keycardPickup = Create<TaskForceKeycardPickup>(ItemType.KeycardCustomTaskForce);
+            TaskForceKeycardPickup keycardPickup = Create<TaskForceKeycardPickup>(ItemType.KeycardCustomTaskForce)!;
             keycardPickup.KeycardLevels = keycardLevels;
             keycardPickup.PermissionsColor = permissionsColor;
             keycardPickup.ItemName = itemName;

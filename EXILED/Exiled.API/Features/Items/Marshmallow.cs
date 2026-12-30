@@ -39,8 +39,8 @@ namespace Exiled.API.Features.Items
         /// </summary>
         /// <param name="type">The <see cref="ItemType"/> of the marshmallow item.</param>
         /// <param name="player">The owner of the Marshmallow item. Leave <see langword="null"/> for no owner.</param>
-        internal Marshmallow(ItemType type, Player player = null)
-            : base((MarshmallowItem)(player ?? Server.Host).Inventory.CreateItemInstance(new(type, 0), false))
+        internal Marshmallow(ItemType type, Player? player = null)
+            : this((MarshmallowItem)(player ?? Server.Host).Inventory.CreateItemInstance(new(type, 0), false))
         {
         }
 
@@ -58,7 +58,7 @@ namespace Exiled.API.Features.Items
         /// <summary>
         /// Gets or sets the <see cref="AhpProcess"/> of the marshmallow man that would be used if he was evil.
         /// </summary>
-        public AhpProcess EvilAhpProcess
+        public AhpProcess? EvilAhpProcess
         {
             get => Base.EvilAHPProcess;
             set
@@ -97,7 +97,7 @@ namespace Exiled.API.Features.Items
         /// Makes the owner of this marshmallow evil. You CANNOT undo this without resetting the player.
         /// </summary>
         /// <param name="evilProcess">The <see cref="AhpProcess"/> of the new evil player.</param>
-        public void MakeEvil(AhpProcess evilProcess = null)
+        public void MakeEvil(AhpProcess? evilProcess = null)
         {
             if (Evil)
                 return;

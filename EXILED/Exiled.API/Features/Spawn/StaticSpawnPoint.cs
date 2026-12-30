@@ -15,7 +15,7 @@ namespace Exiled.API.Features.Spawn
     public class StaticSpawnPoint : SpawnPoint
     {
         /// <inheritdoc/>
-        public override string Name { get; set; }
+        public override string Name { get; set; } = string.Empty;
 
         /// <inheritdoc/>
         public override float Chance { get; set; }

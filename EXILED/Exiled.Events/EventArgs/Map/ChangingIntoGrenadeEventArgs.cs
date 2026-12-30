@@ -7,7 +7,6 @@
 
 namespace Exiled.Events.EventArgs.Map
 {
-    using Exiled.API.Features;
     using Exiled.API.Features.Pickups;
     using Exiled.Events.EventArgs.Interfaces;
 
@@ -25,9 +24,6 @@ namespace Exiled.Events.EventArgs.Map
         /// <param name="pickup">The <see cref="API.Features.Pickups.Pickup"/> being changed.</param>
         public ChangingIntoGrenadeEventArgs(TimedGrenadePickup pickup)
         {
-            if (pickup is null)
-                Log.Error($"{nameof(ChangingIntoGrenadeEventArgs)}: Pickup is null!");
-
             Pickup = Pickup.Get(pickup);
             Type = Pickup.Type;
         }

@@ -7,6 +7,8 @@
 
 namespace Exiled.API.Features.Pickups
 {
+    using System.Diagnostics.CodeAnalysis;
+
     using Exiled.API.Interfaces;
 
     using InventorySystem.Items;
@@ -94,15 +96,15 @@ namespace Exiled.API.Features.Pickups
             switch (firingMode)
             {
                 case MicroHidFiringMode.PrimaryFire:
-                    if (TryGetFireController(MicroHidFiringMode.PrimaryFire, out PrimaryFireModeModule primaryFireModeModule))
+                    if (TryGetFireController(MicroHidFiringMode.PrimaryFire, out PrimaryFireModeModule? primaryFireModeModule))
                         primaryFireModeModule.ServerFire();
                     break;
                 case MicroHidFiringMode.ChargeFire:
-                    if (TryGetFireController(MicroHidFiringMode.ChargeFire, out ChargeFireModeModule chargeFireModeModule))
+                    if (TryGetFireController(MicroHidFiringMode.ChargeFire, out ChargeFireModeModule? chargeFireModeModule))
                         chargeFireModeModule.ServerFire();
                     break;
                 default:
-                    if (TryGetFireController(MicroHidFiringMode.BrokenFire, out BrokenFireModeModule brokenFireModeModule))
+                    if (TryGetFireController(MicroHidFiringMode.BrokenFire, out BrokenFireModeModule? brokenFireModeModule))
                         brokenFireModeModule.ServerFire();
                     break;
             }
@@ -113,7 +115,7 @@ namespace Exiled.API.Features.Pickups
         /// </summary>
         public void Explode()
         {
-            if (TryGetFireController(MicroHidFiringMode.ChargeFire, out ChargeFireModeModule module))
+            if (TryGetFireController(MicroHidFiringMode.ChargeFire, out ChargeFireModeModule? module))
                 module.ServerExplode();
         }
 
@@ -124,7 +126,7 @@ namespace Exiled.API.Features.Pickups
         /// <param name="module">Found module or <c>null</c>.</param>
         /// <typeparam name="T">Type of module.</typeparam>
         /// <returns><c>true</c> if module was found, <c>false</c> otherwise.</returns>
-        public bool TryGetFireController<T>(MicroHidFiringMode firingMode, out T module)
+        public bool TryGetFireController<T>(MicroHidFiringMode firingMode, [NotNullWhen(true)] out T? module)
             where T : FiringModeControllerModule
         {
             if (CycleController._firingModeControllers.Count == 0)
@@ -142,7 +144,7 @@ namespace Exiled.API.Features.Pickups
         /// </summary>
         /// <param name="module">Found module or <c>null</c>.</param>
         /// <returns><c>true</c> if module was found, <c>false</c> otherwise.</returns>
-        public bool TryGetLastFireController(out FiringModeControllerModule module) => TryGetFireController(LastFiringMode, out module);
+        public bool TryGetLastFireController([NotNullWhen(true)] out FiringModeControllerModule? module) => TryGetFireController(LastFiringMode, out module);
 
         /// <summary>
         /// Returns the MicroHIDPickup in a human readable format.

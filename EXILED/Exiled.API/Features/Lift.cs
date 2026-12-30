@@ -81,7 +81,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets a value of the internal doors list.
         /// </summary>
-        public IReadOnlyCollection<Doors.ElevatorDoor> Doors => internalDoorsList.Select(Door.Get<Doors.ElevatorDoor>).ToList();
+        public IReadOnlyCollection<Doors.ElevatorDoor> Doors => internalDoorsList.Select(Door.Get<Doors.ElevatorDoor>).ToList()!;
 
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Player"/> in the <see cref="Room"/>.
@@ -201,7 +201,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets the <see cref="CurrentDestination"/>.
         /// </summary>
-        public Doors.ElevatorDoor CurrentDestination => Door.Get<Doors.ElevatorDoor>(Base.DestinationDoor);
+        public Doors.ElevatorDoor CurrentDestination => Door.Get<Doors.ElevatorDoor>(Base.DestinationDoor)!;
 
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Lift"/> which contains all the <see cref="Lift"/> instances from the specified <see cref="Status"/>.
@@ -217,9 +217,6 @@ namespace Exiled.API.Features
         /// <returns>A <see cref="Lift"/> or <see langword="null"/> if not found.</returns>
         public static Lift Get(ElevatorChamber elevator)
         {
-            if (elevator == null)
-                return null;
-
             if (ElevatorChamberToLift.TryGetValue(elevator, out Lift lift))
                 return lift;
 
@@ -231,14 +228,14 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="type">The <see cref="ElevatorType"/>.</param>
         /// <returns>A <see cref="Lift"/> or <see langword="null"/> if not found.</returns>
-        public static Lift Get(ElevatorType type) => Get(lift => lift.Type == type).FirstOrDefault();
+        public static Lift? Get(ElevatorType type) => Get(lift => lift.Type == type).FirstOrDefault();
 
         /// <summary>
         /// Gets the <see cref="Lift"/> corresponding to the specified <see cref="ElevatorGroup"/>, if any.
         /// </summary>
         /// <param name="type">The <see cref="ElevatorGroup"/>.</param>
         /// <returns>A <see cref="Lift"/> or <see langword="null"/> if not found.</returns>
-        public static Lift Get(ElevatorGroup type) => Get(lift => lift.Group == type).FirstOrDefault();
+        public static Lift? Get(ElevatorGroup type) => Get(lift => lift.Group == type).FirstOrDefault();
 
         /// <summary>
         /// Gets all lifts corresponding to the specified types, if any.
@@ -252,21 +249,25 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="name">The lift's name.</param>
         /// <returns>A <see cref="Lift"/> or <see langword="null"/> if not found.</returns>
-        public static Lift Get(string name) => Get(lift => lift.Name == name).FirstOrDefault();
+        public static Lift? Get(string name) => Get(lift => lift.Name == name).FirstOrDefault();
 
         /// <summary>
         /// Gets the <see cref="Lift"/> belonging to the <see cref="UnityEngine.GameObject"/>, if any.
         /// </summary>
         /// <param name="gameObject">The <see cref="UnityEngine.GameObject"/>.</param>
         /// <returns>A <see cref="Lift"/> or <see langword="null"/> if not found.</returns>
-        public static Lift Get(GameObject gameObject) => !gameObject ? null : Get(gameObject.GetComponentInParent<ElevatorChamber>(false));
+        public static Lift? Get(GameObject gameObject)
+        {
+            ElevatorChamber chamber = gameObject.GetComponentInParent<ElevatorChamber>(false);
+            return chamber ? Get(chamber) : null;
+        }
 
         /// <summary>
         /// Gets the <see cref="Lift"/> belonging to the <see cref="Vector3"/>, if any.
         /// </summary>
         /// <param name="position">The <see cref="Vector3"/>.</param>
         /// <returns>A <see cref="Lift"/> or <see langword="null"/> if not found.</returns>
-        public static Lift Get(Vector3 position) => Get(lift => lift.RelativeBounds.Contains(position)).FirstOrDefault();
+        public static Lift? Get(Vector3 position) => Get(lift => lift.RelativeBounds.Contains(position)).FirstOrDefault();
 
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Lift"/> filtered based on a predicate.

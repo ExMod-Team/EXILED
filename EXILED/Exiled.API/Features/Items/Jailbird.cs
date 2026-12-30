@@ -42,7 +42,7 @@ namespace Exiled.API.Features.Items
         /// Initializes a new instance of the <see cref="Jailbird"/> class, as well as a new Jailbird item.
         /// </summary>
         /// <param name="player">The owner of the Jailbird item. Leave <see langword="null"/> for no owner.</param>
-        internal Jailbird(Player player = null)
+        internal Jailbird(Player? player = null)
             : this((JailbirdItem)(player ?? Server.Host).Inventory.CreateItemInstance(new(ItemType.Jailbird, 0), false))
         {
         }

@@ -7,6 +7,8 @@
 
 namespace Exiled.API.Features.Hazards
 {
+    using System;
+
     using Exiled.API.Enums;
 
     using global::Hazards;
@@ -16,6 +18,8 @@ namespace Exiled.API.Features.Hazards
     using RelativePositioning;
 
     using UnityEngine;
+
+    using Object = UnityEngine.Object;
 
     /// <summary>
     /// A wrapper for <see cref="TantrumEnvironmentalHazard"/>.
@@ -40,7 +44,7 @@ namespace Exiled.API.Features.Hazards
             get
             {
                 if (field == null)
-                    field = PrefabHelper.GetPrefab<TantrumEnvironmentalHazard>(PrefabType.TantrumObj);
+                    field = PrefabHelper.GetPrefab<TantrumEnvironmentalHazard>(PrefabType.TantrumObj) ?? throw new InvalidOperationException("No prefab found for TantrumHazard!");
 
                 return field;
             }
@@ -101,7 +105,7 @@ namespace Exiled.API.Features.Hazards
 
             NetworkServer.Spawn(tantrum.gameObject);
 
-            return Get<TantrumHazard>(tantrum);
+            return Get<TantrumHazard>(tantrum)!;
         }
     }
 }

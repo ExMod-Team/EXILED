@@ -7,6 +7,7 @@
 
 namespace Exiled.API.Features.Pickups.Projectiles
 {
+    using System;
     using System.Reflection;
 
     using Exiled.API.Interfaces;
@@ -23,8 +24,8 @@ namespace Exiled.API.Features.Pickups.Projectiles
     /// </summary>
     public class Scp018Projectile : TimeGrenadeProjectile, IWrapper<BaseScp018Projectile>
     {
-        private static FieldInfo maxVelocityField;
-        private static FieldInfo velocityPerBounceField;
+        private static FieldInfo? maxVelocityField;
+        private static FieldInfo? velocityPerBounceField;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Scp018Projectile"/> class.
@@ -53,14 +54,14 @@ namespace Exiled.API.Features.Pickups.Projectiles
         /// <summary>
         /// Gets the pickup's PhysicsModule.
         /// </summary>
-        public new Scp018Physics PhysicsModule => Base.PhysicsModule as Scp018Physics;
+        public new Scp018Physics? PhysicsModule => Base.PhysicsModule as Scp018Physics;
 
         /// <summary>
         /// Gets or sets the pickup's max velocity.
         /// </summary>
         public float MaxVelocity
         {
-            get => PhysicsModule._maxVel;
+            get => PhysicsModule?._maxVel ?? throw new InvalidOperationException("This projectile has not been initialized!");
             set
             {
                 maxVelocityField ??= AccessTools.Field(typeof(Scp018Physics), nameof(Scp018Physics._maxVel));
@@ -73,7 +74,7 @@ namespace Exiled.API.Features.Pickups.Projectiles
         /// </summary>
         public float VelocityPerBounce
         {
-            get => PhysicsModule._maxVel;
+            get => PhysicsModule?._velPerBounce ?? throw new InvalidOperationException("This projectile has not been initialized!");
             set
             {
                 velocityPerBounceField ??= AccessTools.Field(typeof(Scp018Physics), nameof(Scp018Physics._velPerBounce));

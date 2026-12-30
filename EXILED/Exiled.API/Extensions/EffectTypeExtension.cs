@@ -10,6 +10,7 @@ namespace Exiled.API.Extensions
     using System;
     using System.Collections.Generic;
     using System.Collections.ObjectModel;
+    using System.Diagnostics.CodeAnalysis;
     using System.Linq;
 
     using CustomPlayerEffects;
@@ -204,7 +205,7 @@ namespace Exiled.API.Extensions
         /// <param name="effect">The <see cref="EffectType"/>.</param>
         /// <returns>Whether the effect is a negative effect.</returns>
         /// <seealso cref="IsHarmful(EffectType)"/>
-        public static bool IsNegative(this EffectType effect) => IsHarmful(effect) || GetEffectBase(effect)?.Classification == StatusEffectBase.EffectClassification.Negative;
+        public static bool IsNegative(this EffectType effect) => IsHarmful(effect) || GetEffectBase(effect).Classification == StatusEffectBase.EffectClassification.Negative;
 
         /// <summary>
         /// Returns whether the provided <paramref name="effect"/> is a positive effect.
@@ -212,7 +213,7 @@ namespace Exiled.API.Extensions
         /// <param name="effect">The <see cref="EffectType"/>.</param>
         /// <returns>Whether the effect is a positive effect.</returns>
         /// <seealso cref="IsHealing(EffectType)"/>
-        public static bool IsPositive(this EffectType effect) => GetEffectBase(effect)?.Classification == StatusEffectBase.EffectClassification.Positive;
+        public static bool IsPositive(this EffectType effect) => GetEffectBase(effect).Classification == StatusEffectBase.EffectClassification.Positive;
 
         /// <summary>
         /// Returns whether the provided <paramref name="effect"/> affects the player's movement speed.
@@ -233,7 +234,7 @@ namespace Exiled.API.Extensions
         /// </summary>
         /// <param name="effect">The <see cref="EffectType"/>.</param>
         /// <returns>The <see cref="StatusEffectBase"/> of the <see cref="EffectType"/>.</returns>
-        public static StatusEffectBase GetEffectBase(this EffectType effect) => TryGetEffectBase(effect, out StatusEffectBase effectBase) ? effectBase : null;
+        public static StatusEffectBase GetEffectBase(this EffectType effect) => effect.TryGetEffectBase(out StatusEffectBase? effectBase) ? effectBase : throw new ArgumentException($"EffectType '{effect}' not found!");
 
         /// <summary>
         /// Tries to get an instance of <see cref="StatusEffectBase"/> of the given <see cref="EffectType"/>.
@@ -241,7 +242,7 @@ namespace Exiled.API.Extensions
         /// <param name="effect">The <see cref="EffectType"/>.</param>
         /// <param name="effectBase">The <see cref="StatusEffectBase"/> to return.</param>
         /// <returns><see langword="true"/> if a <see cref="StatusEffectBase"/> is found; otherwise, <see langword="false"/>.</returns>
-        public static bool TryGetEffectBase(this EffectType effect, out StatusEffectBase effectBase) => Server.Host.TryGetEffect(effect, out effectBase);
+        public static bool TryGetEffectBase(this EffectType effect, [NotNullWhen(true)] out StatusEffectBase? effectBase) => Server.Host.TryGetEffect(effect, out effectBase);
 
         /// <summary>
         /// Tries to get an instance of <see cref="StatusEffectBase"/> of the given type <see cref="StatusEffectBase"/>.
@@ -249,7 +250,7 @@ namespace Exiled.API.Extensions
         /// <param name="effectBase">The <see cref="StatusEffectBase"/>.</param>
         /// <typeparam name="T">The <see cref="StatusEffectBase"/> to get.</typeparam>
         /// <returns><see langword="true"/> if a <see cref="StatusEffectBase"/> is found; otherwise, <see langword="false"/>.</returns>
-        public static bool TryGetEffectBase<T>(out T effectBase)
+        public static bool TryGetEffectBase<T>([NotNullWhen(true)] out T? effectBase)
             where T : StatusEffectBase => Server.Host.TryGetEffect(out effectBase);
 
         /// <summary>

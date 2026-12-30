@@ -21,37 +21,37 @@ namespace Exiled.API.Features.Audio
         /// <summary>
         /// Invoked when a speaker starts playing an audio track.
         /// </summary>
-        public static event Action<Speaker> PlaybackStarted;
+        public static event Action<Speaker>? PlaybackStarted;
 
         /// <summary>
         /// Invoked when the audio playback of a speaker is paused.
         /// </summary>
-        public static event Action<Speaker> PlaybackPaused;
+        public static event Action<Speaker>? PlaybackPaused;
 
         /// <summary>
         /// Invoked when the audio playback of a speaker is resumed from a paused state.
         /// </summary>
-        public static event Action<Speaker> PlaybackResumed;
+        public static event Action<Speaker>? PlaybackResumed;
 
         /// <summary>
         /// Invoked when the audio playback of a speaker loops back to the beginning.
         /// </summary>
-        public static event Action<Speaker> PlaybackLooped;
+        public static event Action<Speaker>? PlaybackLooped;
 
         /// <summary>
         /// Invoked just before the speaker switches to the next track in the queue.
         /// </summary>
-        public static event Action<Speaker, QueuedTrack> TrackSwitching;
+        public static event Action<Speaker, QueuedTrack>? TrackSwitching;
 
         /// <summary>
         /// Invoked when a speaker finishes playing its current audio track.
         /// </summary>
-        public static event Action<Speaker> PlaybackFinished;
+        public static event Action<Speaker>? PlaybackFinished;
 
         /// <summary>
         /// Invoked when a speaker's audio playback is completely stopped.
         /// </summary>
-        public static event Action<Speaker> PlaybackStopped;
+        public static event Action<Speaker>? PlaybackStopped;
 
         /// <summary>
         /// Called when a speaker starts playing an audio track.

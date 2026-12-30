@@ -76,21 +76,21 @@ namespace Exiled.API.Features.Audio
         /// <summary>
         /// Gets or sets the target player (used when <see cref="PlayMode"/> is <see cref="SpeakerPlayMode.Player"/>).
         /// </summary>
-        public Player TargetPlayer { get; set; } = null;
+        public Player? TargetPlayer { get; set; } = null;
 
         /// <summary>
         /// Gets or sets the list of target players (used when <see cref="PlayMode"/> is <see cref="SpeakerPlayMode.PlayerList"/>).
         /// </summary>
-        public HashSet<Player> TargetPlayers { get; set; } = null;
+        public HashSet<Player>? TargetPlayers { get; set; } = null;
 
         /// <summary>
         /// Gets or sets the condition used to determine which players hear the audio (used when <see cref="PlayMode"/> is <see cref="SpeakerPlayMode.Predicate"/>).
         /// </summary>
-        public Func<Player, bool> Predicate { get; set; } = null;
+        public Func<Player, bool>? Predicate { get; set; } = null;
 
         /// <summary>
         /// Gets or sets an optional custom audio filter to apply to the PCM data.
         /// </summary>
-        public IAudioFilter Filter { get; set; } = null;
+        public IAudioFilter? Filter { get; set; } = null;
     }
 }

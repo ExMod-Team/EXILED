@@ -7,6 +7,7 @@
 
 namespace Exiled.API.Features.Objectives
 {
+    using System;
     using System.Collections.Generic;
     using System.Linq;
 
@@ -62,15 +63,21 @@ namespace Exiled.API.Features.Objectives
         /// </summary>
         /// <param name="type">Type of objective.</param>
         /// <returns>An <see cref="Objective"/> instance if found, <c>null</c> otherwise.</returns>
-        public static Objective Get(ObjectiveType type) => Get(type switch
+        public static Objective? Get(ObjectiveType type)
         {
-            ObjectiveType.ScpItemPickup => FactionInfluenceManager.Objectives.OfType<BaseScpPickupObjective>().First(),
-            ObjectiveType.GeneratorActivation => FactionInfluenceManager.Objectives.OfType<BaseGeneratorObjective>().First(),
-            ObjectiveType.HumanDamage => FactionInfluenceManager.Objectives.OfType<BaseHumanDamageObjective>().First(),
-            ObjectiveType.HumanKill => FactionInfluenceManager.Objectives.OfType<BaseHumanKillObjective>().First(),
-            ObjectiveType.Escape => FactionInfluenceManager.Objectives.OfType<BaseEscapeObjective>().First(),
-            _ => null,
-        });
+            if (type is ObjectiveType.None)
+                return null;
+
+            return Get(type switch
+            {
+                ObjectiveType.ScpItemPickup => FactionInfluenceManager.Objectives.OfType<BaseScpPickupObjective>().First(),
+                ObjectiveType.GeneratorActivation => FactionInfluenceManager.Objectives.OfType<BaseGeneratorObjective>().First(),
+                ObjectiveType.HumanDamage => FactionInfluenceManager.Objectives.OfType<BaseHumanDamageObjective>().First(),
+                ObjectiveType.HumanKill => FactionInfluenceManager.Objectives.OfType<BaseHumanKillObjective>().First(),
+                ObjectiveType.Escape => FactionInfluenceManager.Objectives.OfType<BaseEscapeObjective>().First(),
+                _ => throw new ArgumentOutOfRangeException(nameof(type), type, null),
+            });
+        }
 
         /// <summary>
         /// Gets the objective by its base.

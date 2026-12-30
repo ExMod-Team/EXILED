@@ -33,7 +33,7 @@ namespace Exiled.Events.EventArgs.Item
         /// </param>
         public ChangingMicroHIDPickupStateEventArgs(ItemPickupBase microHID, MicroHidPhase newPhase, bool isAllowed = true)
         {
-            MicroHID = Pickup.Get<MicroHIDPickup>(microHID);
+            MicroHID = Pickup.Get<MicroHIDPickup>(microHID)!;
             NewPhase = newPhase;
             IsAllowed = isAllowed;
         }

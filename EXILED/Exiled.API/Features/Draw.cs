@@ -36,7 +36,7 @@ namespace Exiled.API.Features
         /// <param name="color">The color of the lines.</param>
         /// <param name="duration"> How long the line should remain visible.<para><warning><b>Warning:</b> Avoid using <see cref="float.PositiveInfinity"/> or extremely large values, as these lines cannot be removed from the client once sent.</warning></para></param>
         /// <param name="players">A collection of <see cref="Player"/>s to show the line to.</param>
-        public static void Line(Vector3 start, Vector3 end, Color color, float duration, IEnumerable<Player> players = null)
+        public static void Line(Vector3 start, Vector3 end, Color color, float duration, IEnumerable<Player>? players = null)
         {
             ArrayNonAlloc[0] = start;
             ArrayNonAlloc[1] = end;
@@ -51,7 +51,7 @@ namespace Exiled.API.Features
         /// <param name="color">The color of the lines.</param>
         /// <param name="duration"> How long the line should remain visible.<para><warning><b>Warning:</b> Avoid using <see cref="float.PositiveInfinity"/> or extremely large values, as these lines cannot be removed from the client once sent.</warning></para></param>
         /// <param name="players">A collection of <see cref="Player"/>s to show the path to.</param>
-        public static void Path(Vector3[] points, Color color, float duration, IEnumerable<Player> players = null)
+        public static void Path(Vector3[] points, Color color, float duration, IEnumerable<Player>? players = null)
             => Send(players, duration, color, points, points.Length);
 
         /// <summary>
@@ -65,7 +65,7 @@ namespace Exiled.API.Features
         /// <param name="players">A collection of <see cref="Player"/>s to show the circle to.</param>
         /// <param name="horizontal">Indicates whether the circle should be drawn on the horizontal plane (XZ) or vertical plane (XY).</param>
         /// <param name="segments">The number of line segments used to draw the circle. Higher values result in a smoother circle.</param>
-        public static void Circle(Vector3 origin, Quaternion rotation, Vector3 scale, Color color, float duration, IEnumerable<Player> players = null, bool horizontal = true, int segments = 16)
+        public static void Circle(Vector3 origin, Quaternion rotation, Vector3 scale, Color color, float duration, IEnumerable<Player>? players = null, bool horizontal = true, int segments = 16)
             => Send(players, duration, color, GetCirclePoints(origin, rotation, scale, ref segments, horizontal), segments);
 
         /// <summary>
@@ -78,9 +78,9 @@ namespace Exiled.API.Features
         /// <param name="duration"> How long the line should remain visible.<para><warning><b>Warning:</b> Avoid using <see cref="float.PositiveInfinity"/> or extremely large values, as these lines cannot be removed from the client once sent.</warning></para></param>
         /// <param name="players">A collection of <see cref="Player"/>s to show the sphere to.</param>
         /// <param name="segments">The number of segments for the circles. Higher values result in a smoother sphere.</param>
-        public static void Sphere(Vector3 origin, Quaternion rotation, Vector3 scale, Color color, float duration, IEnumerable<Player> players = null, int segments = 16)
+        public static void Sphere(Vector3 origin, Quaternion rotation, Vector3 scale, Color color, float duration, IEnumerable<Player>? players = null, int segments = 16)
         {
-            List<Player> list = players is null ? null : ListPool<Player>.Pool.Get(players);
+            List<Player>? list = players is null ? null : ListPool<Player>.Pool.Get(players);
 
             Vector3[] array = GetCirclePoints(origin, rotation, scale, ref segments, true);
             Send(list, duration, color, array, segments);
@@ -99,7 +99,7 @@ namespace Exiled.API.Features
         /// <param name="color">The color of the lines.</param>
         /// <param name="duration"> How long the line should remain visible.<para><warning><b>Warning:</b> Avoid using <see cref="float.PositiveInfinity"/> or extremely large values, as these lines cannot be removed from the client once sent.</warning></para></param>
         /// <param name="players">A collection of <see cref="Player"/>s to show the bounds to.</param>
-        public static void Bounds(Bounds bounds, Color color, float duration, IEnumerable<Player> players = null)
+        public static void Bounds(Bounds bounds, Color color, float duration, IEnumerable<Player>? players = null)
             => Box(bounds.center, bounds.size, Quaternion.identity, color, duration, players);
 
         /// <summary>
@@ -109,7 +109,7 @@ namespace Exiled.API.Features
         /// <param name="color">The color of the lines.</param>
         /// <param name="duration"> How long the line should remain visible.<para><warning><b>Warning:</b> Avoid using <see cref="float.PositiveInfinity"/> or extremely large values, as these lines cannot be removed from the client once sent.</warning></para></param>
         /// <param name="players">A collection of <see cref="Player"/>s to show the bounds to.</param>
-        public static void RelativeBounds(RelativeBounds relativeBounds, Color color, float duration, IEnumerable<Player> players = null)
+        public static void RelativeBounds(RelativeBounds relativeBounds, Color color, float duration, IEnumerable<Player>? players = null)
             => Box(relativeBounds.Origin, relativeBounds.Bounds.size, relativeBounds.Rotation, color, duration, players);
 
         /// <summary>
@@ -119,7 +119,7 @@ namespace Exiled.API.Features
         /// <param name="color">The color of the lines.</param>
         /// <param name="duration"> How long the line should remain visible.<para><warning><b>Warning:</b> Avoid using <see cref="float.PositiveInfinity"/> or extremely large values, as these lines cannot be removed from the client once sent.</warning></para></param>
         /// <param name="players">A collection of <see cref="Player"/>s to show the bounds to.</param>
-        public static void Collider(Collider collider, Color color, float duration, IEnumerable<Player> players = null)
+        public static void Collider(Collider collider, Color color, float duration, IEnumerable<Player>? players = null)
         {
             switch (collider)
             {
@@ -184,7 +184,7 @@ namespace Exiled.API.Features
         /// <param name="color">The color of the lines.</param>
         /// <param name="duration"> How long the line should remain visible.<para><warning><b>Warning:</b> Avoid using <see cref="float.PositiveInfinity"/> or extremely large values, as these lines cannot be removed from the client once sent.</warning></para></param>
         /// <param name="players">A collection of <see cref="Player"/>s to show the capsule to.</param>
-        public static void Capsule(Vector3 center, Quaternion rotation, float height, float radius, Vector3 scale, Color color, float duration, IEnumerable<Player> players = null)
+        public static void Capsule(Vector3 center, Quaternion rotation, float height, float radius, Vector3 scale, Color color, float duration, IEnumerable<Player>? players = null)
         {
             float sX = Mathf.Abs(scale.x);
             float sY = Mathf.Abs(scale.y);
@@ -204,7 +204,7 @@ namespace Exiled.API.Features
 
             Vector3 ringScale = new(radius * sX, 1f, radius * sZ);
 
-            List<Player> list = players is null ? null : ListPool<Player>.Pool.Get(players);
+            List<Player>? list = players is null ? null : ListPool<Player>.Pool.Get(players);
 
             Circle(topCenter, rotation, ringScale, color, duration, list);
             Circle(bottomCenter, rotation, ringScale, color, duration, list);
@@ -238,12 +238,12 @@ namespace Exiled.API.Features
         /// <param name="color">The color of the lines.</param>
         /// <param name="duration"> How long the line should remain visible.<para><warning><b>Warning:</b> Avoid using <see cref="float.PositiveInfinity"/> or extremely large values, as these lines cannot be removed from the client once sent.</warning></para></param>
         /// <param name="players">A collection of <see cref="Player"/>s to show the capsule to.</param>
-        public static void Mesh(Mesh mesh, Transform transform, Color color, float duration, IEnumerable<Player> players = null)
+        public static void Mesh(Mesh mesh, Transform transform, Color color, float duration, IEnumerable<Player>? players = null)
         {
             int[] triangles = mesh.triangles;
             Vector3[] vertices = mesh.vertices;
 
-            List<Player> list = players is null ? null : ListPool<Player>.Pool.Get(players);
+            List<Player>? list = players is null ? null : ListPool<Player>.Pool.Get(players);
 
             for (int i = 0; i < triangles.Length; i += 3)
             {
@@ -268,7 +268,7 @@ namespace Exiled.API.Features
         /// <param name="color">The color of the lines.</param>
         /// <param name="duration"> How long the line should remain visible.<para><warning><b>Warning:</b> Avoid using <see cref="float.PositiveInfinity"/> or extremely large values, as these lines cannot be removed from the client once sent.</warning></para></param>
         /// <param name="players">A collection of <see cref="Player"/>s to show the sphere to.</param>
-        public static void Box(Vector3 center, Vector3 size, Quaternion rotation, Color color, float duration, IEnumerable<Player> players = null)
+        public static void Box(Vector3 center, Vector3 size, Quaternion rotation, Color color, float duration, IEnumerable<Player>? players = null)
         {
             Vector3 extents = size * 0.5f;
 
@@ -289,7 +289,7 @@ namespace Exiled.API.Features
             ArrayNonAlloc[9] = ArrayNonAlloc[5];
 
             // reduce enumeration
-            List<Player> list = players is null ? null : ListPool<Player>.Pool.Get(players);
+            List<Player>? list = players is null ? null : ListPool<Player>.Pool.Get(players);
 
             Send(list, duration, color, ArrayNonAlloc, 5);
             Send(list, duration, color, ArrayNonAlloc, 5, 5);
@@ -346,9 +346,9 @@ namespace Exiled.API.Features
             return array;
         }
 
-        private static void Send(IEnumerable<Player> players, float duration, Color color, Vector3[] points, int count, int offset = 0)
+        private static void Send(IEnumerable<Player>? players, float duration, Color color, Vector3[] points, int count, int offset = 0)
         {
-            if (points == null || offset < 0 || count < 2 || points.Length - offset < count)
+            if (offset < 0 || count < 2 || points.Length - offset < count)
                 return;
 
             using NetworkWriterPooled writer = NetworkWriterPool.Get();

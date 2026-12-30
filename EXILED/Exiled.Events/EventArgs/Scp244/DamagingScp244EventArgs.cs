@@ -38,7 +38,7 @@ namespace Exiled.Events.EventArgs.Scp244
         {
             IsAllowed = handler is ExplosionDamageHandler;
             Pickup = (Scp244Pickup)API.Features.Pickups.Pickup.Get(scp244);
-            Handler = new(handler is AttackerDamageHandler attackerDamageHandler ? Player.Get(attackerDamageHandler.Attacker.Hub) : null, handler)
+            Handler = new(handler is AttackerDamageHandler attackerDamageHandler ? Player.Get(attackerDamageHandler.Attacker.Hub) : Server.Host, handler)
             {
                 Damage = damage,
             };

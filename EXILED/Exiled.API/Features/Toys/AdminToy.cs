@@ -183,9 +183,6 @@ namespace Exiled.API.Features.Toys
         /// <returns>The corresponding <see cref="AdminToy"/> instance.</returns>
         public static AdminToy Get(AdminToyBase adminToyBase)
         {
-            if (adminToyBase == null)
-                return null;
-
             if (BaseToAdminToy.TryGetValue(adminToyBase, out AdminToy adminToy))
                 return adminToy;
 
@@ -210,7 +207,7 @@ namespace Exiled.API.Features.Toys
         /// <param name="adminToyBase">The <see cref="AdminToys.AdminToyBase"/> to convert into an AdminToy.</param>
         /// <typeparam name="T">The specified <see cref="AdminToy"/> type.</typeparam>
         /// <returns>The AdminToy wrapper for the given <see cref="AdminToys.AdminToyBase"/>.</returns>
-        public static T Get<T>(AdminToyBase adminToyBase)
+        public static T? Get<T>(AdminToyBase adminToyBase)
             where T : AdminToy => Get(adminToyBase) as T;
 
         /// <summary>
@@ -219,7 +216,7 @@ namespace Exiled.API.Features.Toys
         /// <param name="gameObject">The <see cref="GameObject"/> to convert into AdminToy.</param>
         /// <typeparam name="T">The specified <see cref="AdminToy"/> type.</typeparam>
         /// <returns>The AdminToy wrapper for the given <see cref="AdminToys.AdminToyBase"/>.</returns>
-        public static T Get<T>(GameObject gameObject)
+        public static T? Get<T>(GameObject gameObject)
             where T : AdminToy
             => Get(gameObject.GetComponent<AdminToyBase>()) as T;
 

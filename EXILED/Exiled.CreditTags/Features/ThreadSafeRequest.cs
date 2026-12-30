@@ -25,7 +25,7 @@ namespace Exiled.CreditTags.Features
         /// <summary>
         /// Gets the result.
         /// </summary>
-        public string Result { get; private set; }
+        public string Result { get; private set; } = string.Empty;
 
         /// <summary>
         /// Gets a value indicating whether it was successful.
@@ -88,7 +88,7 @@ namespace Exiled.CreditTags.Features
             {
                 request.Success = false;
                 request.Code = webRequest.responseCode;
-                Log.Debug($"{nameof(MakeRequest)}: Response: {request.Result} Code: {request.Code}");
+                Log.Debug($"{nameof(MakeRequest)}: Code: {request.Code}");
             }
 
             request.done = true;

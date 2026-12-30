@@ -41,7 +41,7 @@ namespace Exiled.API.Features.Items
         /// </summary>
         /// <param name="type">The <see cref="ItemType"/> of the usable item.</param>
         /// <param name="player">The owner of the Usable item. Leave <see langword="null"/> for no owner.</param>
-        internal Usable(ItemType type, Player player = null)
+        internal Usable(ItemType type, Player? player = null)
             : this((UsableItem)(player ?? Server.Host).Inventory.CreateItemInstance(new(type, 0), false))
         {
         }
@@ -141,10 +141,9 @@ namespace Exiled.API.Features.Items
         /// Uses the item.
         /// </summary>
         /// <param name="owner">Target <see cref="Player"/> to use an <see cref="Usable"/>.</param>
-        public virtual void Use(Player owner = null)
+        public virtual void Use(Player owner)
         {
             Player oldOwner = Owner;
-            owner ??= Owner;
 
             Base.Owner = owner.ReferenceHub;
             Base.ServerOnUsingCompleted();

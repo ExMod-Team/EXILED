@@ -28,12 +28,12 @@ namespace Exiled.Events.EventArgs.Scp1509
         /// <param name="newRole"><inheritdoc cref="NewRole"/></param>
         /// <param name="scp1509"><inheritdoc cref="Scp1509"/></param>
         /// <param name="isAllowed"><inheritdoc cref="IsAllowed"/></param>
-        public ResurrectingEventArgs(Player target, Player victim, RoleTypeId newRole, Scp1509Item scp1509, bool isAllowed = true)
+        public ResurrectingEventArgs(Player? target, Player victim, RoleTypeId newRole, Scp1509Item scp1509, bool isAllowed = true)
         {
             Target = target;
             Victim = victim;
             NewRole = newRole;
-            Scp1509 = Item.Get<Scp1509>(scp1509);
+            Scp1509 = Item.Get<Scp1509>(scp1509)!;
             Player = Scp1509.Owner;
             IsAllowed = isAllowed;
         }
@@ -46,7 +46,7 @@ namespace Exiled.Events.EventArgs.Scp1509
         /// <summary>
         /// Gets the target of resurrection.
         /// </summary>
-        public Player Target { get; }
+        public Player? Target { get; }
 
         /// <inheritdoc/>
         public Player Player { get; }

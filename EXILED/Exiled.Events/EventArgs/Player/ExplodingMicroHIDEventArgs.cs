@@ -24,7 +24,7 @@ namespace Exiled.Events.EventArgs.Player
         /// <param name="isAllowed">Whether the Micro HID can explode the player.</param>
         public ExplodingMicroHIDEventArgs(MicroHIDItem item, bool isAllowed = true)
         {
-            MicroHID = Item.Get<MicroHid>(item);
+            MicroHID = Item.Get<MicroHid>(item)!;
             Player = MicroHID.Owner;
             IsAllowed = isAllowed;
         }

@@ -50,14 +50,8 @@ namespace Exiled.API.Features
         public const float SpawnSetRoleDelay = 0.5f;
 
         /// <inheritdoc cref="Player" />
-        public Npc(ReferenceHub referenceHub)
+        private Npc(ReferenceHub referenceHub)
             : base(referenceHub)
-        {
-        }
-
-        /// <inheritdoc cref="Player" />
-        public Npc(GameObject gameObject)
-            : base(gameObject)
         {
         }
 
@@ -349,6 +343,10 @@ namespace Exiled.API.Features
             try
             {
                 Round.IgnoredPlayers.Remove(this);
+
+                if (!ReferenceHub)
+                    return;
+
                 Dictionary.Remove(ReferenceHub.gameObject);
                 NetworkServer.Destroy(ReferenceHub.gameObject);
             }
@@ -362,7 +360,7 @@ namespace Exiled.API.Features
         /// Schedules the destruction of the NPC after a delay.
         /// </summary>
         /// <param name="time">The delay in seconds before the NPC is destroyed.</param>
-        public void LateDestroy(float time) => Timing.CallDelayed(time, () => this?.Destroy());
+        public void LateDestroy(float time) => Timing.CallDelayed(time, Destroy);
 
         /// <summary>
         /// Moves this Npc by a direction relative to where they are looking.
@@ -501,44 +499,61 @@ namespace Exiled.API.Features
         /// <see cref="Inventory.PopulateDummyAction"/>.
         /// </summary>
         /// <param name="item">The <see cref="Item"/> to equip.</param>
-        public void EquipItem(Item item) => Inventory?.ServerSelectItem(item.Serial);
+        public void EquipItem(Item item) => Inventory.ServerSelectItem(item.Serial);
 
         /// <summary>
         /// Equips nothing.
         /// <see cref="Inventory.PopulateDummyAction"/>.
         /// </summary>
-        public void HolsterItem() => Inventory?.ServerSelectItem(0);
+        public void HolsterItem() => Inventory.ServerSelectItem(0);
 
         /// <summary>
         /// Forces the Npc to stop using item.
         /// </summary>
         /// <param name="item">The <see cref="Item"/> to cancel usage of.</param>
-        public void CancelUseItem(Item item) =>
-            UsableItemsController.ServerEmulateMessage(item.Serial, StatusMessage.StatusType.Cancel);
+        public void CancelUseItem(Item item) => UsableItemsController.ServerEmulateMessage(item.Serial, StatusMessage.StatusType.Cancel);
 
         /// <summary>
         /// Forces the Npc to shoot.
         /// </summary>
         /// <param name="hold">Specifies if the shooting is to be held.</param>
         /// <returns>True if successful.</returns>
-        public bool TryShoot(bool hold) =>
+        public bool TryShoot(bool hold)
+        {
+            if (CurrentItem is null)
+                return false;
+
             TryRunItemAction(CurrentItem, ActionName.Shoot, hold);
+            return true;
+        }
 
         /// <summary>
         /// Forces the Npc to reload.
         /// </summary>
         /// <param name="hold">Specifies if the reloading is to be held.</param>
         /// <returns>True if successful.</returns>
-        public bool TryReload(bool hold) =>
+        public bool TryReload(bool hold)
+        {
+            if (CurrentItem is null)
+                return false;
+
             TryRunItemAction(CurrentItem, ActionName.Reload, hold);
+            return true;
+        }
 
         /// <summary>
         /// Forces the Npc to zoom.
         /// </summary>
         /// <param name="hold">Specifies if the zooming is to be held.</param>
         /// <returns>True if successful.</returns>
-        public bool TryZoom(bool hold) =>
+        public bool TryZoom(bool hold)
+        {
+            if (CurrentItem is null)
+                return false;
+
             TryRunItemAction(CurrentItem, ActionName.Zoom, hold);
+            return true;
+        }
 
         /// <summary>
         /// Forces the Npc to run generic action with item.
@@ -547,8 +562,7 @@ namespace Exiled.API.Features
         /// <param name="name">The name of action to force.</param>
         /// <param name="hold">Specifies if the action is to be held.</param>
         /// <returns>True if successful.</returns>
-        public bool TryRunItemAction(Item item, ActionName name, bool hold = true) =>
-            TryRunAction(item?.DummyEmulator, name, hold);
+        public bool TryRunItemAction(Item item, ActionName name, bool hold = true) => TryRunAction(item.DummyEmulator, name, hold);
 
         /// <summary>
         /// Forces the Npc to stop generic action with item.
@@ -556,8 +570,7 @@ namespace Exiled.API.Features
         /// <param name="item">The <see cref="Item"/> to stop action for.</param>
         /// <param name="name">The name of action to stop.</param>
         /// <returns>True if successful.</returns>
-        public bool TryStopItemAction(Item item, ActionName name) =>
-            TryStopAction(item?.DummyEmulator, name);
+        public bool TryStopItemAction(Item item, ActionName name) => TryStopAction(item.DummyEmulator, name);
 
         /// <summary>
         /// Checks if certain action is currently active.
@@ -565,8 +578,7 @@ namespace Exiled.API.Features
         /// <param name="item">The <see cref="Item"/> to check action for.</param>
         /// <param name="name">The name of action to check.</param>
         /// <returns>True if action is actively executed and emulator is not null.</returns>
-        public bool IsBeingDone(Item item, ActionName name) =>
-            IsBeingDone(item?.DummyEmulator, name);
+        public bool IsBeingDone(Item item, ActionName name) => IsBeingDone(item.DummyEmulator, name);
 
         /// <summary>
         /// Forces the Npc to run generic action with subroutine.
@@ -578,7 +590,7 @@ namespace Exiled.API.Features
         /// <returns>True if successful.</returns>
         public bool TryRunSubroutineAction<T>(T subroutine, ActionName name, bool hold = true)
             where T : SubroutineBase =>
-            TryRunAction(subroutine?.DummyEmulator, name, hold);
+            TryRunAction(subroutine.DummyEmulator, name, hold);
 
         /// <summary>
         /// Forces the Npc to stop generic action with subroutine.
@@ -589,7 +601,7 @@ namespace Exiled.API.Features
         /// <returns>True if successful.</returns>
         public bool TryStopSubroutineAction<T>(T subroutine, ActionName name)
             where T : SubroutineBase =>
-            TryStopAction(subroutine?.DummyEmulator, name);
+            TryStopAction(subroutine.DummyEmulator, name);
 
         /// <summary>
         /// Checks if certain action is currently active.
@@ -599,8 +611,7 @@ namespace Exiled.API.Features
         /// <typeparam name="T"><see cref="SubroutineBase"/>.</typeparam>
         /// <returns>True if action is actively executed and emulator is not null.</returns>
         public bool IsBeingDone<T>(T subroutine, ActionName name)
-            where T : SubroutineBase =>
-            IsBeingDone(subroutine?.DummyEmulator, name);
+            where T : SubroutineBase => IsBeingDone(subroutine.DummyEmulator, name);
 
         /// <summary>
         /// Forces the Npc to run generic action with emulator.
@@ -639,7 +650,6 @@ namespace Exiled.API.Features
         /// <param name="emulator">The <see cref="DummyKeyEmulator"/> to check action for.</param>
         /// <param name="name">The name of action to check.</param>
         /// <returns>True if action is actively executed and emulator is not null.</returns>
-        public bool IsBeingDone(DummyKeyEmulator? emulator, ActionName name)
-            => emulator?.GetAction(name, false) ?? false;
+        public bool IsBeingDone(DummyKeyEmulator? emulator, ActionName name) => emulator?.GetAction(name, false) ?? false;
     }
 }

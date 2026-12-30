@@ -25,7 +25,7 @@ namespace Exiled.Events.Patches.Events.Server
             if (!__instance.isLocalPlayer)
                 return;
 
-            Server.Host = new Player(__instance);
+            Server.Host = Player.Get(__instance);
             Handlers.Server.OnWaitingForPlayers();
         }
     }

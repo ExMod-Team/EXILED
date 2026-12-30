@@ -34,7 +34,7 @@ namespace Exiled.Events.EventArgs.Player
         public ReceivingGunSoundEventArgs(ReferenceHub hub, InventorySystem.Items.Firearms.Firearm firearm, int audioIndex, MixerChannel mixerChannel, float range, float pitch, Vector3 ownPos, bool isSenderVisible)
         {
             Player = Player.Get(hub);
-            Firearm = Item.Get<Firearm>(firearm);
+            Firearm = Item.Get<Firearm>(firearm)!;
             Sender = Firearm.Owner;
             Range = range;
             Pitch = pitch;

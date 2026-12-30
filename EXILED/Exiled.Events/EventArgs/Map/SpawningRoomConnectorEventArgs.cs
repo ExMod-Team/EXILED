@@ -28,7 +28,7 @@ namespace Exiled.Events.EventArgs.Map
             RoomConnectorSpawnpoint = roomConnectorSpawnpointBase;
             ConnectorType = connectorType;
             RoomForward = Room.Get(RoomConnectorSpawnpoint._parentRoom);
-            RoomBackward = Room.Get(RoomConnectorSpawnpoint.transform.position + (RoomConnectorSpawnpoint.transform.forward * -1));
+            RoomBackward = Room.Get(RoomConnectorSpawnpoint.transform.position + (RoomConnectorSpawnpoint.transform.forward * -1))!;
         }
 
         /// <summary>

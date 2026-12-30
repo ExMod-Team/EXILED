@@ -42,12 +42,6 @@ namespace Exiled.API.Features.Audio
         /// <returns><c>true</c> if successfully added; otherwise, <c>false</c>.</returns>
         public static bool Add(string name, float[] pcm)
         {
-            if (pcm == null)
-            {
-                Log.Error($"[AudioDataStorage] Cannot store null array for key '{name}'.");
-                return false;
-            }
-
             TrackData trackInfo = new()
             {
                 Title = name,

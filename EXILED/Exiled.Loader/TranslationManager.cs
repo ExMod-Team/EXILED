@@ -63,7 +63,7 @@ namespace Exiled.Loader
             {
                 Log.Error($"An error has occurred while loading translations!\n{exception}");
 
-                return null;
+                return null!;
             }
         }
 
@@ -73,7 +73,7 @@ namespace Exiled.Loader
         /// <param name="plugin">The plugin which its translation has to be loaded.</param>
         /// <param name="rawTranslations">The raw translations to check whether the plugin already has a translation config.</param>
         /// <returns>The <see cref="ITranslation"/> of the desired plugin.</returns>
-        public static ITranslation LoadTranslation(this IPlugin<IConfig> plugin, Dictionary<string, object> rawTranslations = null) => LoaderPlugin.Config.ConfigType switch
+        public static ITranslation LoadTranslation(this IPlugin<IConfig> plugin, Dictionary<string, object>? rawTranslations = null) => LoaderPlugin.Config.ConfigType switch
         {
             ConfigType.Separated => plugin.LoadSeparatedTranslation(),
             _ => plugin.LoadDefaultTranslation(rawTranslations),
@@ -90,7 +90,7 @@ namespace Exiled.Loader
         /// </summary>
         /// <param name="translations">The translations to be saved, already serialized in yaml format.</param>
         /// <returns>Returns a value indicating whether the translations have been saved successfully.</returns>
-        public static bool SaveDefaultTranslation(string translations)
+        public static bool SaveDefaultTranslation(string? translations)
         {
             try
             {
@@ -140,7 +140,7 @@ namespace Exiled.Loader
         {
             try
             {
-                if (translations is null || translations.Count == 0)
+                if (translations.Count == 0)
                     return false;
 
                 if (LoaderPlugin.Config.ConfigType == ConfigType.Default)
@@ -209,27 +209,27 @@ namespace Exiled.Loader
         /// <param name="plugin">The plugin which its translation has to be loaded.</param>
         /// <param name="rawTranslations">The raw translations to check whether the plugin already has a translation config.</param>
         /// <returns>The <see cref="ITranslation"/> of the desired plugin.</returns>
-        private static ITranslation LoadDefaultTranslation(this IPlugin<IConfig> plugin, Dictionary<string, object> rawTranslations)
+        private static ITranslation LoadDefaultTranslation(this IPlugin<IConfig> plugin, Dictionary<string, object>? rawTranslations)
         {
             rawTranslations ??= Loader.Deserializer.Deserialize<Dictionary<string, object>>(Read()) ?? new();
 
             if (!rawTranslations.TryGetValue(plugin.Prefix, out object rawDeserializedTranslation))
             {
                 Log.Warn($"{plugin.Name} doesn't have default translations, generating...");
-                return plugin.InternalTranslation;
+                return plugin.InternalTranslation!;
             }
 
             ITranslation translation;
 
             try
             {
-                translation = (ITranslation)Loader.Deserializer.Deserialize(Loader.Serializer.Serialize(rawDeserializedTranslation), plugin.InternalTranslation.GetType());
+                translation = (ITranslation?)Loader.Deserializer.Deserialize(Loader.Serializer.Serialize(rawDeserializedTranslation), plugin.InternalTranslation!.GetType()) ?? throw new InvalidCastException("Failed to cast plugin translation to ITranslation");
                 plugin.InternalTranslation.CopyProperties(translation);
             }
             catch (YamlException yamlException)
             {
                 Log.Error($"{plugin.Name} translations could not be loaded, some of them are in a wrong format, default translations will be loaded instead!\n{yamlException}");
-                translation = plugin.InternalTranslation;
+                translation = plugin.InternalTranslation!;
             }
 
             return translation;
@@ -245,20 +245,20 @@ namespace Exiled.Loader
             if (!File.Exists(plugin.TranslationPath))
             {
                 Log.Warn($"{plugin.Name} doesn't have default translations, generating...");
-                return plugin.InternalTranslation;
+                return plugin.InternalTranslation!;
             }
 
             ITranslation translation;
 
             try
             {
-                translation = (ITranslation)Loader.Deserializer.Deserialize(File.ReadAllText(plugin.TranslationPath), plugin.InternalTranslation.GetType());
+                translation = (ITranslation?)Loader.Deserializer.Deserialize(File.ReadAllText(plugin.TranslationPath), plugin.InternalTranslation!.GetType()) ?? throw new InvalidCastException("Failed to cast plugin translation to ITranslation");
                 plugin.InternalTranslation.CopyProperties(translation);
             }
             catch (YamlException yamlException)
             {
                 Log.Error($"{plugin.Name} translations could not be loaded, some of them are in a wrong format, default translations will be loaded instead!\n{yamlException}");
-                translation = plugin.InternalTranslation;
+                translation = plugin.InternalTranslation!;
             }
 
             return translation;

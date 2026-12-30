@@ -30,8 +30,8 @@ namespace Exiled.Events.Patches.Events.Player
     [HarmonyPatch]
     public class ReceivingGunSound
     {
-        private static Type displayClassType;
-        private static Type displayClassTypeForeach;
+        private static Type? displayClassType;
+        private static Type? displayClassTypeForeach;
 
         private static MethodBase TargetMethod()
         {

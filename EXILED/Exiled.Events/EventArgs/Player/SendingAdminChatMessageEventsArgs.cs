@@ -27,7 +27,7 @@ namespace Exiled.Events.EventArgs.Player
         /// <param name="isAllowed">
         /// <inheritdoc cref="IsAllowed" />
         /// </param>
-        public SendingAdminChatMessageEventsArgs(Player player, string message, bool isAllowed)
+        public SendingAdminChatMessageEventsArgs(Player? player, string message, bool isAllowed)
         {
             Player = player;
             Message = message;
@@ -47,6 +47,6 @@ namespace Exiled.Events.EventArgs.Player
         /// <summary>
         /// Gets the player who's sending the message.
         /// </summary>
-        public Player Player { get; }
+        public Player? Player { get; }
     }
 }

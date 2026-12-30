@@ -78,10 +78,7 @@ namespace Exiled.API.Features.Doors
         /// <returns>Instance of <see cref="AirlockController"/>.</returns>
         public static AirlockController Get(BaseController controller)
         {
-            if (controller == null)
-                return null;
-
-            if (!BaseToExiledControllers.TryGetValue(controller, out AirlockController airlockController))
+            if (BaseToExiledControllers.TryGetValue(controller, out AirlockController? airlockController))
                 return airlockController;
 
             return new AirlockController(controller);
@@ -92,7 +89,7 @@ namespace Exiled.API.Features.Doors
         /// </summary>
         /// <param name="door">Subdoor.</param>
         /// <returns>Instance of <see cref="AirlockController"/>.</returns>
-        public static AirlockController Get(Door door) => BaseToExiledControllers.Values.FirstOrDefault(x => x.DoorA == door || x.DoorB == door);
+        public static AirlockController? Get(Door door) => BaseToExiledControllers.Values.FirstOrDefault(x => x.DoorA == door || x.DoorB == door);
 
         /// <summary>
         /// Toggles airlock.

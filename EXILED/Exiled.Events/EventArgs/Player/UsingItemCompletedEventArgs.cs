@@ -29,7 +29,7 @@ namespace Exiled.Events.EventArgs.Player
         public UsingItemCompletedEventArgs(Player player, UsableItem item)
         {
             Player = player;
-            Usable = Item.Get(item) is Usable usable ? usable : null;
+            Usable = Item.Get<Usable>(item)!;
         }
 
         /// <summary>

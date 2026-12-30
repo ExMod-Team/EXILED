@@ -17,6 +17,6 @@ namespace Exiled.Events.EventArgs.Interfaces
         /// <summary>
         /// Gets the <see cref="API.Features.Player" /> triggering the event.
         /// </summary>
-        public Player Player { get; }
+        public Player? Player { get; }
     }
 }

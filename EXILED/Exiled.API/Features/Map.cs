@@ -173,7 +173,7 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="message">The message to send.</param>
         /// <param name="player">The player to send message as, null will use Server Host.</param>
-        public static void StaffMessage(string message, Player player = null)
+        public static void StaffMessage(string message, Player? player = null)
         {
             player ??= Server.Host;
             foreach (Player target in Player.List)
@@ -348,11 +348,7 @@ namespace Exiled.API.Features
         {
             foreach (RoomLightController controller in RoomLightController.Instances)
             {
-                Room room = Room.Get(controller.Room);
-                if (room == null)
-                    continue;
-
-                if (zoneTypes == ZoneType.Unspecified || room.Zone.HasFlag(zoneTypes))
+                if (zoneTypes == ZoneType.Unspecified || Room.Get(controller.Room).Zone.HasFlag(zoneTypes))
                     controller.ServerFlickerLights(duration);
             }
         }
@@ -498,7 +494,7 @@ namespace Exiled.API.Features
                 return false;
             }
 
-            Firearm firearm = Item.Get<Firearm>(itemBase);
+            Firearm? firearm = Item.Get<Firearm>(itemBase);
             if (firearm == null)
             {
                 Log.Error($"Failed to spawn decal: Could not find a Firearm for {firearmType}.");
@@ -538,7 +534,7 @@ namespace Exiled.API.Features
         /// <param name="position">The position where explosion will be created.</param>
         /// <param name="projectileType">The projectile that will create the explosion.</param>
         /// <param name="attacker">The player who create the explosion.</param>
-        public static void Explode(Vector3 position, ProjectileType projectileType, Player attacker = null)
+        public static void Explode(Vector3 position, ProjectileType projectileType, Player? attacker = null)
         {
             ItemType item;
             if ((item = projectileType.GetItemType()) is ItemType.None)

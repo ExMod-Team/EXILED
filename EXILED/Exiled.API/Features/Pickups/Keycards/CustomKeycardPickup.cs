@@ -9,7 +9,6 @@ namespace Exiled.API.Features.Pickups.Keycards
 {
     using System;
     using System.Collections.Generic;
-    using System.Diagnostics;
 
     using Exiled.API.Extensions;
     using Exiled.API.Features.Items.Keycards;
@@ -144,7 +143,7 @@ namespace Exiled.API.Features.Pickups.Keycards
                 _ => throw new ArgumentOutOfRangeException(nameof(Type), Type.ToString()),
             };
 
-            ILabelKeycard label1 = this as ILabelKeycard;
+            ILabelKeycard? label1 = this as ILabelKeycard;
             foreach (ItemType type in toIterate)
             {
                 KeycardItem keycard = type.GetTemplate<KeycardItem>();
@@ -209,9 +208,6 @@ namespace Exiled.API.Features.Pickups.Keycards
 
             if (this is IRankKeycard rank)
                 CustomRankDetail._index = rank.Rank;
-
-            if (Base is null)
-                Log.Error($"Base of CustomKeycardPickup was null! See StackTrace to fix problem.\n{GetType()}\n{new StackTrace()}");
 
             MirrorExtensions.ResyncKeycardPickup(this);
         }

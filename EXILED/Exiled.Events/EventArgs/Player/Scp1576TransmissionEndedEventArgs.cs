@@ -27,7 +27,7 @@ namespace Exiled.Events.EventArgs.Player
         public Scp1576TransmissionEndedEventArgs(Player player, Scp1576Item scp1576Item)
         {
             Player = player;
-            Scp1576 = Item.Get<Scp1576>(scp1576Item);
+            Scp1576 = Item.Get<Scp1576>(scp1576Item)!;
         }
 
         /// <summary>

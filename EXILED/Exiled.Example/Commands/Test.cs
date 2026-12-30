@@ -32,7 +32,14 @@ namespace Exiled.Example.Commands
         /// <inheritdoc/>
         public bool Execute(ArraySegment<string> arguments, ICommandSender sender, out string response)
         {
-            Player player = Player.Get(sender);
+            Player? player = Player.Get(sender);
+
+            // if this command is run through the LocalAdmin, player will be null.
+            if (player is null)
+            {
+                response = "You must be a player to run this command!";
+                return false;
+            }
 
             Log.Warn($"{player.Items.Count} -- {player.Inventory.UserInventory.Items.Count}");
 

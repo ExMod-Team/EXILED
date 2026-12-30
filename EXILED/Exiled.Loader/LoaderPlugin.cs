@@ -28,12 +28,12 @@ namespace Exiled.Loader
         /// <summary>
         /// The config for the EXILED Loader.
         /// </summary>
-        public static new Config Config;
+        public static new Config Config = null!;
 
         /// <summary>
         /// The config for the EXILED Loader.
         /// </summary>
-        public static LoaderPlugin Instance;
+        public static LoaderPlugin Instance = null!;
 #pragma warning restore SA1401
 
         /// <summary>
@@ -73,12 +73,6 @@ namespace Exiled.Loader
         {
             Instance = this;
             Config = base.Config;
-
-            if (Config == null)
-            {
-                Log.Error("Detected null config, EXILED will not be loaded.");
-                return;
-            }
 
             if (!Config.IsEnabled)
             {

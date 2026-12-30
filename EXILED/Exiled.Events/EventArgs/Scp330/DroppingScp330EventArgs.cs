@@ -30,7 +30,7 @@ namespace Exiled.Events.EventArgs.Scp330
         /// </param>
         public DroppingScp330EventArgs(Scp330Bag scp330, CandyKindID candy)
         {
-            Scp330 = Item.Get<Scp330>(scp330);
+            Scp330 = Item.Get<Scp330>(scp330)!;
             Player = Scp330.Owner;
             Candy = candy;
         }

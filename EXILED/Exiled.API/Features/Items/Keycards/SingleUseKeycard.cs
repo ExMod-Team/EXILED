@@ -37,7 +37,7 @@ namespace Exiled.API.Features.Items.Keycards
         /// </summary>
         /// <param name="type">The <see cref="ItemType"/> of the item to create.</param>
         /// <param name="player">The owner of the Keycard item. Leave <see langword="null"/> for no owner.</param>
-        internal SingleUseKeycard(ItemType type, Player player = null)
+        internal SingleUseKeycard(ItemType type, Player? player = null)
             : this((SingleUseKeycardItem)(player ?? Server.Host).Inventory.CreateItemInstance(new(type, 0), false))
         {
         }

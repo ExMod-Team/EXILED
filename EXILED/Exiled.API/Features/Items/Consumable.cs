@@ -33,7 +33,7 @@ namespace Exiled.API.Features.Items
         /// </summary>
         /// <param name="type">The <see cref="ItemType"/> of the usable item.</param>
         /// <param name="player">The owner of the Consumable item. Leave <see langword="null"/> for no owner.</param>
-        internal Consumable(ItemType type, Player player = null)
+        internal Consumable(ItemType type, Player? player = null)
             : this((BaseConsumable)(player ?? Server.Host).Inventory.CreateItemInstance(new(type, 0), false))
         {
         }

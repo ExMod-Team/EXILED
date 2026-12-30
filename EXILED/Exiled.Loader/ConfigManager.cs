@@ -32,7 +32,7 @@ namespace Exiled.Loader
     /// </summary>
     public static class ConfigManager
     {
-        private static readonly MethodInfo PropertiesSetter = typeof(LabPlugin).GetProperty("Properties", BindingFlags.Public | BindingFlags.Instance)?.GetSetMethod(true);
+        private static readonly MethodInfo? PropertiesSetter = typeof(LabPlugin).GetProperty("Properties", BindingFlags.Public | BindingFlags.Instance)?.GetSetMethod(true);
 
         /// <summary>
         /// Loads all the plugin configs.
@@ -69,7 +69,7 @@ namespace Exiled.Loader
             {
                 Log.Error($"An error has occurred while loading configs! {exception}");
 
-                return null;
+                return null!;
             }
         }
 
@@ -152,7 +152,7 @@ namespace Exiled.Loader
 
             foreach (PropertyInfo property in propertyInfo.PropertyType.GetProperties().Where(x => x.GetMethod != null && x.SetMethod != null))
             {
-                ConstructorInfo ctor = property.PropertyType.GetConstructor(Type.EmptyTypes);
+                ConstructorInfo? ctor = property.PropertyType.GetConstructor(Type.EmptyTypes);
                 if (ctor is null)
                     continue;
 
@@ -166,7 +166,7 @@ namespace Exiled.Loader
         /// <param name="plugin">The plugin which config will be loaded.</param>
         /// <param name="rawConfigs">The raw configs to detect if the plugin already has generated configs.</param>
         /// <returns>The <see cref="IConfig"/> of the plugin.</returns>
-        public static IConfig LoadConfig(this IPlugin<IConfig> plugin, Dictionary<string, object> rawConfigs = null) => LoaderPlugin.Config.ConfigType switch
+        public static IConfig LoadConfig(this IPlugin<IConfig> plugin, Dictionary<string, object>? rawConfigs = null) => LoaderPlugin.Config.ConfigType switch
         {
             ConfigType.Separated => LoadSeparatedConfig(plugin),
             _ => LoadDefaultConfig(plugin, rawConfigs),
@@ -178,7 +178,7 @@ namespace Exiled.Loader
         /// <param name="plugin">The plugin which config will be loaded.</param>
         /// <param name="rawConfigs">The raw configs to detect if the plugin already has generated configs.</param>
         /// <returns>The <see cref="IConfig"/> of the plugin.</returns>
-        public static IConfig LoadDefaultConfig(this IPlugin<IConfig> plugin, Dictionary<string, object> rawConfigs)
+        public static IConfig LoadDefaultConfig(this IPlugin<IConfig> plugin, Dictionary<string, object>? rawConfigs)
         {
             rawConfigs ??= Loader.Deserializer.Deserialize<Dictionary<string, object>>(Read()) ?? new Dictionary<string, object>();
 
@@ -194,7 +194,7 @@ namespace Exiled.Loader
             try
             {
                 string rawConfigString = Loader.Serializer.Serialize(rawDeserializedConfig);
-                config = ValidateConfig(plugin, (IConfig)Loader.Deserializer.Deserialize(rawConfigString, plugin.Config.GetType()));
+                config = ValidateConfig(plugin, (IConfig?)Loader.Deserializer.Deserialize(rawConfigString, plugin.Config.GetType()) ?? throw new InvalidCastException("Failed to cast deserialized plugin config to IConfig!"));
                 plugin.Config.CopyProperties(config);
             }
             catch (YamlException yamlException)
@@ -223,7 +223,7 @@ namespace Exiled.Loader
 
             try
             {
-                config = ValidateConfig(plugin, (IConfig)Loader.Deserializer.Deserialize(File.ReadAllText(plugin.ConfigPath), plugin.Config.GetType()));
+                config = ValidateConfig(plugin, (IConfig?)Loader.Deserializer.Deserialize(File.ReadAllText(plugin.ConfigPath), plugin.Config.GetType()) ?? throw new InvalidCastException("Failed to cast deserialized plugin config to IConfig!"));
                 plugin.Config.CopyProperties(config);
             }
             catch (YamlException yamlException)
@@ -250,7 +250,7 @@ namespace Exiled.Loader
         {
             try
             {
-                File.WriteAllText(Paths.Config, configs ?? string.Empty);
+                File.WriteAllText(Paths.Config, configs);
 
                 return true;
             }
@@ -275,7 +275,7 @@ namespace Exiled.Loader
             try
             {
                 Directory.CreateDirectory(Path.Combine(Paths.IndividualConfigs, pluginPrefix));
-                File.WriteAllText(configPath, configs ?? string.Empty);
+                File.WriteAllText(configPath, configs);
 
                 return true;
             }
@@ -296,7 +296,7 @@ namespace Exiled.Loader
         {
             try
             {
-                if (configs is null || configs.Count == 0)
+                if (configs.Count == 0)
                     return false;
 
                 if (LoaderPlugin.Config.ConfigType == ConfigType.Default)
@@ -405,7 +405,7 @@ namespace Exiled.Loader
         public static void LoadLabAPIConfig(LabPlugin plugin)
         {
             Type pluginType = plugin.GetType();
-            Type type = pluginType;
+            Type? type = pluginType;
             while (type is not null)
             {
                 type = type.BaseType;
@@ -422,14 +422,14 @@ namespace Exiled.Loader
             if (type is null)
                 return;
 
-            Type configType = type.GetGenericArguments().FirstOrDefault();
+            Type? configType = type.GetGenericArguments().FirstOrDefault();
             if (configType is null)
             {
                 Log.Error($"Failed to load config for LabAPI plugin {plugin.Name}, could not get the generic of TConfig!");
                 return;
             }
 
-            ConstructorInfo parameterless = configType.GetConstructors().FirstOrDefault(ctor => ctor.GetParameters().Length == 0);
+            ConstructorInfo? parameterless = configType.GetConstructors().FirstOrDefault(ctor => ctor.GetParameters().Length == 0);
 
             if (parameterless is null)
             {
@@ -437,7 +437,7 @@ namespace Exiled.Loader
                 return;
             }
 
-            MethodInfo configSetter = pluginType.GetProperty("Config")?.GetSetMethod();
+            MethodInfo? configSetter = pluginType.GetProperty("Config")?.GetSetMethod();
             if (configSetter is null)
             {
                 Log.Error($"Failed to load config for LabAPI plugin {plugin.Name}, no setter for property \"Config\" was found!");
@@ -480,7 +480,7 @@ namespace Exiled.Loader
         public static void SaveLabAPIConfig(LabPlugin plugin)
         {
             Type pluginType = plugin.GetType();
-            Type type = pluginType;
+            Type? type = pluginType;
             while (type is not null)
             {
                 type = type.BaseType;
@@ -497,7 +497,7 @@ namespace Exiled.Loader
             if (type is null)
                 return;
 
-            MethodInfo configGetter = pluginType.GetProperty("Config")?.GetGetMethod();
+            MethodInfo? configGetter = pluginType.GetProperty("Config")?.GetGetMethod();
             if (configGetter is null)
             {
                 Log.Error($"Failed to save config for LabAPI plugin {plugin.Name}, no getter for property \"Config\" was found!");
@@ -543,7 +543,7 @@ namespace Exiled.Loader
             {
                 Log.Warn($"LabAPI Plugin {plugin.Name} doesn't have default properties, generating...");
                 PropertiesSetter.Invoke(plugin, new object[] { Properties.CreateDefault() });
-                File.WriteAllText(configPath, serializer.Serialize(plugin.Properties));
+                File.WriteAllText(configPath, serializer.Serialize(plugin.Properties!));
                 return true;
             }
 
@@ -555,7 +555,7 @@ namespace Exiled.Loader
             {
                 Log.Error($"{plugin.Name} properties could not be loaded, default properties will be loaded instead!\n{yamlException}");
                 PropertiesSetter.Invoke(plugin, new object[] { Properties.CreateDefault() });
-                File.WriteAllText(configPath, serializer.Serialize(plugin.Properties));
+                File.WriteAllText(configPath, serializer.Serialize(plugin.Properties!));
             }
 
             return true;

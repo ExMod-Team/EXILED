@@ -4,9 +4,6 @@
     <PropertyGroup>
         <OutputType>Library</OutputType>
         <AssemblyName>Exiled.Loader</AssemblyName>
-        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-        <Configurations>Debug;Release;Installer</Configurations>
-        <Platforms>AnyCPU</Platforms>
     </PropertyGroup>
 
     <Import Project="../EXILED.props" />

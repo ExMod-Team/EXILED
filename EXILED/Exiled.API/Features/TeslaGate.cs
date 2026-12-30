@@ -43,7 +43,7 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="baseTeslaGate">The <see cref="BaseTeslaGate"/> instance.</param>
         /// <param name="room">The <see cref="Features.Room"/> for this tesla.</param>
-        internal TeslaGate(BaseTeslaGate baseTeslaGate, Room room)
+        internal TeslaGate(BaseTeslaGate baseTeslaGate, Room? room)
         {
             Base = baseTeslaGate;
             BaseTeslaGateToTeslaGate.Add(baseTeslaGate, this);
@@ -98,7 +98,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets the tesla gate's <see cref="Features.Room"/> which is located in.
         /// </summary>
-        public Room Room { get; }
+        public Room? Room { get; }
 
         /// <summary>
         /// Gets a value indicating whether the tesla gate's shock burst is in progess.
@@ -187,7 +187,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets a <see cref="List{T}"/> of <see cref="TantrumHazard"/> which contains all the tantrums to destroy.
         /// </summary>
-        public IEnumerable<TantrumHazard> TantrumsToDestroy => Base.TantrumsToBeDestroyed.Select(Hazard.Get<TantrumHazard>);
+        public IEnumerable<TantrumHazard> TantrumsToDestroy => Base.TantrumsToBeDestroyed.Select(Hazard.Get<TantrumHazard>)!;
 
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Player"/> which contains all the players inside the hurt range.
@@ -209,9 +209,13 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="baseTeslaGate">The <see cref="BaseTeslaGate"/> instance.</param>
         /// <returns>The corresponding <see cref="TeslaGate"/> instance.</returns>
-        public static TeslaGate Get(BaseTeslaGate baseTeslaGate) => BaseTeslaGateToTeslaGate.TryGetValue(baseTeslaGate, out TeslaGate teslagate)
-            ? teslagate
-            : new TeslaGate(baseTeslaGate, Room.Get(baseTeslaGate.Position));
+        public static TeslaGate Get(BaseTeslaGate baseTeslaGate)
+        {
+            if (BaseTeslaGateToTeslaGate.TryGetValue(baseTeslaGate, out TeslaGate? teslaGate))
+                return teslaGate;
+
+            return new TeslaGate(baseTeslaGate, Room.Get(baseTeslaGate.Room));
+        }
 
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="TeslaGate"/> filtered based on a predicate.
@@ -219,18 +223,6 @@ namespace Exiled.API.Features
         /// <param name="predicate">The condition to satisfy.</param>
         /// <returns>A <see cref="IEnumerable{T}"/> of <see cref="TeslaGate"/> which contains elements that satisfy the condition.</returns>
         public static IEnumerable<TeslaGate> Get(Func<TeslaGate, bool> predicate) => List.Where(predicate);
-
-        /// <summary>
-        /// Try-get a <see cref="TeslaGate"/> belonging to the <see cref="BaseTeslaGate"/>, if any.
-        /// </summary>
-        /// <param name="baseTeslaGate">The <see cref="BaseTeslaGate"/> instance.</param>
-        /// <param name="gate">A <see cref="TeslaGate"/> or <see langword="null"/> if not found.</param>
-        /// <returns>Whether the tesla gate was found.</returns>
-        public static bool TryGet(BaseTeslaGate baseTeslaGate, out TeslaGate gate)
-        {
-            gate = Get(baseTeslaGate);
-            return gate is not null;
-        }
 
         /// <summary>
         /// Try-get a <see cref="IEnumerable{T}"/> of <see cref="TeslaGate"/> filtered based on a predicate.
@@ -270,28 +262,28 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="player">The <see cref="Player"/> to check.</param>
         /// <returns><see langword="true"/> if the given <see cref="Player"/> is in the hurt range of the tesla gate; otherwise, <see langword="false"/>.</returns>
-        public bool IsPlayerInHurtRange(Player player) => player is not null && Base.killers.Any(x => new Bounds(x.transform.position, Base.sizeOfKiller).Contains(player.Position));
+        public bool IsPlayerInHurtRange(Player player) => Base.killers.Any(x => new Bounds(x.transform.position, Base.sizeOfKiller).Contains(player.Position));
 
         /// <summary>
         /// Gets a value indicating whether the <see cref="Player"/> is in the idle range of a specific tesla gate.
         /// </summary>
         /// <param name="player">The <see cref="Player"/> to check.</param>
         /// <returns><see langword="true"/> if the given <see cref="Player"/> is in the idle range of the tesla gate; otherwise, <see langword="false"/>.</returns>
-        public bool IsPlayerInIdleRange(Player player) => player is not null && Base.IsInIdleRange(player.ReferenceHub);
+        public bool IsPlayerInIdleRange(Player player) => Base.IsInIdleRange(player.ReferenceHub);
 
         /// <summary>
         /// Gets a value indicating whether the <see cref="Player"/> is in the trigger range of a specific tesla gate.
         /// </summary>
         /// <param name="player">The <see cref="Player"/> to check.</param>
         /// <returns><see langword="true"/> if the given <see cref="Player"/> is in the trigger range of the tesla gate; otherwise, <see langword="false"/>.</returns>
-        public bool IsPlayerInTriggerRange(Player player) => player is not null && Base.PlayerInRange(player.ReferenceHub);
+        public bool IsPlayerInTriggerRange(Player player) => Base.PlayerInRange(player.ReferenceHub);
 
         /// <summary>
         /// Gets a value indicating whether the tesla gate can be idle by a specific <see cref="Player"/>.
         /// </summary>
         /// <param name="player">The <see cref="Player"/> to check.</param>
         /// <returns><see langword="true"/> if the given <see cref="Player"/> can idle the tesla gate; otherwise, <see langword="false"/>.</returns>
-        public bool CanBeIdle(Player player) => player is not null && player.IsAlive && !IgnoredPlayers.Contains(player) && !IgnoredRoles.Contains(player.Role) &&
+        public bool CanBeIdle(Player player) => player.IsAlive && !IgnoredPlayers.Contains(player) && !IgnoredRoles.Contains(player.Role) &&
                                                 !IgnoredTeams.Contains(player.Role.Team) && IsPlayerInIdleRange(player);
 
         /// <summary>
@@ -299,7 +291,7 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="player">The <see cref="Player"/> to check.</param>
         /// <returns><see langword="true"/> if the given <see cref="Player"/> can trigger the tesla gate; otherwise, <see langword="false"/>.</returns>
-        public bool CanBeTriggered(Player player) => player is not null && player.IsAlive && !IgnoredPlayers.Contains(player) && !IgnoredRoles.Contains(player.Role) &&
+        public bool CanBeTriggered(Player player) => player.IsAlive && !IgnoredPlayers.Contains(player) && !IgnoredRoles.Contains(player.Role) &&
                                                      !IgnoredTeams.Contains(player.Role.Team) && IsPlayerInTriggerRange(player);
     }
 }

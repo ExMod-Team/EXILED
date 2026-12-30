@@ -26,7 +26,7 @@ namespace Exiled.Events.EventArgs.Scp1344
         public DeactivatingEventArgs(Item item, bool isAllowed = true)
         {
             Item = item;
-            Scp1344 = item as Scp1344;
+            Scp1344 = (item as Scp1344)!;
             Player = item.Owner;
             IsAllowed = isAllowed;
         }

@@ -33,11 +33,13 @@ namespace Exiled.Events.EventArgs.Scp096
         public TryingNotToCryEventArgs(Player player, bool isAllowed = true)
         {
             Player = player;
-            Scp096 = player.Role as Scp096Role;
+            Scp096 = (player.Role as Scp096Role)!;
             GameObject = Physics.Raycast(player.CameraTransform.position, player.CameraTransform.forward, out RaycastHit hit, 1f)
                 ? hit.collider.gameObject
                 : null;
-            Door = Door.Get(GameObject);
+
+            if (GameObject is not null)
+                Door = Door.Get(GameObject);
             IsAllowed = isAllowed;
         }
 
@@ -53,12 +55,12 @@ namespace Exiled.Events.EventArgs.Scp096
         /// Gets the <see cref="API.Features.Doors.Door" /> to be cried on.
         /// <remarks>the value can be null</remarks>
         /// </summary>
-        public Door Door { get; }
+        public Door? Door { get; }
 
         /// <summary>
         /// Gets the <see cref="UnityEngine.GameObject" /> to be cried on.
         /// </summary>
-        public GameObject GameObject { get; }
+        public GameObject? GameObject { get; }
 
         /// <summary>
         /// Gets or sets a value indicating whether SCP-096 can try not to cry.

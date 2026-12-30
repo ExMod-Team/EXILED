@@ -28,7 +28,7 @@ namespace Exiled.Events.Patches.Generic
     internal class RoundTargetCount
     {
 #pragma warning disable SA1600 // Elements should be documented
-        public static Type PrivateType { get; internal set; }
+        public static Type? PrivateType { get; internal set; }
 
         private static MethodInfo TargetMethod()
         {
@@ -36,7 +36,7 @@ namespace Exiled.Events.Patches.Generic
                 .FirstOrDefault(currentType => currentType.Name is "<>c");
             if (PrivateType == null)
                 throw new Exception("State machine type for <>c not found.");
-            MethodInfo updateTargetCountFunction = PrivateType.GetMethods(all).FirstOrDefault(x => x.Name.Contains("UpdateTargetCount"));
+            MethodInfo? updateTargetCountFunction = PrivateType.GetMethods(all).FirstOrDefault(x => x.Name.Contains("UpdateTargetCount"));
 
             if (updateTargetCountFunction == null)
                 throw new Exception("UpdateTargetCount method not found in the state machine type.");

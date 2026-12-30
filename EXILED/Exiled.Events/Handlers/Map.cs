@@ -330,7 +330,7 @@ namespace Exiled.Events.Handlers
             if (!SpawningGrenadeEffect.Patched)
                 return;
 
-            SpawningGrenadeEffectEventArgs exiledEv = new(Pickup.Get<TimeGrenadeProjectile>(ev.TimedGrenade.Base), ev.IsAllowed);
+            SpawningGrenadeEffectEventArgs exiledEv = new(Pickup.Get<TimeGrenadeProjectile>(ev.TimedGrenade.Base)!, ev.IsAllowed);
             SpawningGrenadeEffect.InvokeSafely(exiledEv);
 
             ev.Position = exiledEv.Position;

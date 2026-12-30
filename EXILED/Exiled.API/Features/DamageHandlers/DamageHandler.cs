@@ -25,20 +25,13 @@ namespace Exiled.API.Features.DamageHandlers
         /// <summary>
         /// Initializes a new instance of the <see cref="DamageHandler"/> class.
         /// </summary>
-        public DamageHandler()
-        {
-        }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="DamageHandler"/> class.
-        /// </summary>
         /// <param name="target">The target to be set.</param>
         /// <param name="attacker">The attacker to be set.</param>
         public DamageHandler(Player target, Player attacker)
         {
             Target = target;
             Attacker = attacker;
-            TargetFootprint = target?.Footprint ?? default;
+            TargetFootprint = target.Footprint;
             AttackerFootprint = Attacker?.Footprint ?? default;
         }
 
@@ -47,11 +40,11 @@ namespace Exiled.API.Features.DamageHandlers
         /// </summary>
         /// <param name="target">The target to be set.</param>
         /// <param name="baseHandler"><inheritdoc cref="DamageHandlerBase.Base"/></param>
-        public DamageHandler(Player target, BaseHandler baseHandler)
+        public DamageHandler(Player target, BaseHandler? baseHandler)
             : base(baseHandler)
         {
             Target = target;
-            TargetFootprint = target?.Footprint ?? default;
+            TargetFootprint = target.Footprint;
 
             switch (baseHandler)
             {
@@ -86,7 +79,7 @@ namespace Exiled.API.Features.DamageHandlers
         /// <summary>
         /// Gets or sets the <see cref="Player"/> attacker. CAN BE NULL!.
         /// </summary>
-        public Player Attacker { get; set; }
+        public Player? Attacker { get; set; }
 
         /// <summary>
         /// Gets or sets the target's <see cref="Footprint"/>.

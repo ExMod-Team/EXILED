@@ -46,6 +46,9 @@ namespace Exiled.Events.EventArgs.Scp330
             ShouldPlaySound = shouldPlaySound;
             IsAllowed = Player.IsHuman;
             Candy = candy;
+
+            if (Scp330Bag.TryGetBag(referenceHub, out Scp330Bag bag))
+                Scp330 = Item.Get<Scp330>(bag);
         }
 
         /// <summary>
@@ -80,9 +83,9 @@ namespace Exiled.Events.EventArgs.Scp330
         public Player Player { get; }
 
         /// <inheritdoc/>
-        public Scp330 Scp330 { get; }
+        public Scp330? Scp330 { get; }
 
         /// <inheritdoc/>
-        public Item Item => Scp330;
+        public Item? Item => Scp330;
     }
 }

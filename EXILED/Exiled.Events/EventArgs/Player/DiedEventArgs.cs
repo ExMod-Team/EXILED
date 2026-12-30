@@ -64,7 +64,7 @@ namespace Exiled.Events.EventArgs.Player
         /// <summary>
         /// Gets the attacker.
         /// </summary>
-        public Player Attacker { get; }
+        public Player? Attacker { get; }
 
         /// <summary>
         /// Gets ragdoll of the dead player.

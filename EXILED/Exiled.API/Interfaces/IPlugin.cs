@@ -79,7 +79,7 @@ namespace Exiled.API.Interfaces
         /// <summary>
         /// Gets the internally used translations. Plugins should implement <see cref="Plugin{TConfig, TTranslation}"/> and use <see cref="Plugin{TConfig, TTranslation}.Translation"/>.
         /// </summary>
-        ITranslation InternalTranslation { get; }
+        ITranslation? InternalTranslation { get; }
 
         /// <summary>
         /// Gets the plugin config path.

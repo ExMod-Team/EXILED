@@ -49,7 +49,7 @@ namespace Exiled.Events.EventArgs.Player
         /// Gets the target that client claims it hit.
         /// </summary>
         /// <remarks>This value is controlled by the shooting player and should not be trusted. Can be null.</remarks>
-        public Player ClaimedTarget => ShotBacktrackData.HasPrimaryTarget ? Player.Get(ShotBacktrackData.PrimaryTargetHub) : null;
+        public Player? ClaimedTarget => ShotBacktrackData.HasPrimaryTarget ? Player.Get(ShotBacktrackData.PrimaryTargetHub) : null;
 
         /// <summary>
         /// Gets the <see cref="ShotBacktrackData" />. This object contains the data sent by the client to the server.

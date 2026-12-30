@@ -35,7 +35,7 @@ namespace Exiled.API.Features.Items.Keycards
         /// </summary>
         /// <param name="type">The <see cref="ItemType"/> of the item to create.</param>
         /// <param name="player">The owner of the Keycard item. Leave <see langword="null"/> for no owner.</param>
-        internal Site02Keycard(ItemType type, Player player = null)
+        internal Site02Keycard(ItemType type, Player? player = null)
             : base(type, player)
         {
         }
@@ -100,7 +100,7 @@ namespace Exiled.API.Features.Items.Keycards
         /// <returns>The new <see cref="Site02Keycard"/>.</returns>
         public static Site02Keycard Create(KeycardLevels keycardLevels, Color permissionsColor, string itemName, Color color, string nameTag, string label, Color labelColor, byte wear)
         {
-            Site02Keycard keycard = Create<Site02Keycard>(ItemType.KeycardCustomSite02);
+            Site02Keycard keycard = Create<Site02Keycard>(ItemType.KeycardCustomSite02)!;
             keycard.KeycardLevels = keycardLevels;
             keycard.PermissionsColor = permissionsColor;
             keycard.ItemName = itemName;

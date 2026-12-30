@@ -36,7 +36,7 @@ namespace Exiled.API.Features.DamageHandlers
         /// Initializes a new instance of the <see cref="DamageHandlerBase"/> class.
         /// </summary>
         /// <param name="baseHandler">The base <see cref="BaseHandler"/>.</param>
-        protected DamageHandlerBase(BaseHandler baseHandler)
+        protected DamageHandlerBase(BaseHandler? baseHandler)
         {
             Base = baseHandler;
         }
@@ -65,21 +65,30 @@ namespace Exiled.API.Features.DamageHandlers
         /// <summary>
         /// Gets or sets the base <see cref="BaseHandler"/>.
         /// </summary>
-        public BaseHandler Base { get; protected set; }
+        public BaseHandler? Base { get; protected set; }
 
         /// <summary>
         /// Gets or sets the <see cref="CassieAnnouncement"/> belonging to this <see cref="DamageHandler"/> instance.
         /// </summary>
-        public virtual CassieAnnouncement CassieDeathAnnouncement
+        public virtual CassieAnnouncement? CassieDeathAnnouncement
         {
-            get => field ?? Base.CassieDeathAnnouncement;
+            get
+            {
+                if (field is not null)
+                    return field;
+
+                if (Base?.CassieDeathAnnouncement is null)
+                    return null;
+
+                return Base.CassieDeathAnnouncement;
+            }
             protected set;
         }
 
         /// <summary>
         /// Gets the text to show in the server logs.
         /// </summary>
-        public virtual string ServerLogsText => Base.ServerLogsText;
+        public virtual string ServerLogsText => Base?.ServerLogsText ?? "Unknown";
 
         /// <summary>
         /// Gets or sets the <see cref="DamageType"/> for the damage handler.
@@ -113,7 +122,7 @@ namespace Exiled.API.Features.DamageHandlers
         /// Implicitly converts the given <see cref="DamageHandlerBase"/> instance to a <see cref="BaseHandler"/> object.
         /// </summary>
         /// <param name="damageHandlerBase">The <see cref="DamageHandlerBase"/> instance.</param>
-        public static implicit operator BaseHandler(DamageHandlerBase damageHandlerBase) => damageHandlerBase.Base;
+        public static implicit operator BaseHandler?(DamageHandlerBase damageHandlerBase) => damageHandlerBase.Base;
 
         /// <summary>
         /// Applies the damage to the specified <see cref="Player"/>.
@@ -142,6 +151,7 @@ namespace Exiled.API.Features.DamageHandlers
             public CassieAnnouncement(string announcement)
             {
                 Announcement = announcement;
+                SubtitleParts = [];
             }
 
             /// <summary>
@@ -178,7 +188,7 @@ namespace Exiled.API.Features.DamageHandlers
                 new()
                 {
                     Announcement = cassieAnnouncement.Announcement,
-                    SubtitleParts = cassieAnnouncement.SubtitleParts?.ToArray() ?? Array.Empty<Subtitles.SubtitlePart>(),
+                    SubtitleParts = cassieAnnouncement.SubtitleParts.ToArray(),
                 };
 
             /// <summary>

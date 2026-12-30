@@ -24,7 +24,7 @@ namespace Exiled.Events.EventArgs.Player
         /// <param name="newRoom">The new room the player entered.</param>
         /// <param name="oldZone">The previous zone the player was in.</param>
         /// <param name="newZone">The new zone the player entered.</param>
-        public ZoneChangedEventArgs(Player player, Room oldRoom, Room newRoom, ZoneType oldZone, ZoneType newZone)
+        public ZoneChangedEventArgs(Player player, Room? oldRoom, Room? newRoom, ZoneType oldZone, ZoneType newZone)
         {
             Player = player;
             OldRoom = oldRoom;
@@ -49,11 +49,11 @@ namespace Exiled.Events.EventArgs.Player
         /// <summary>
         /// Gets the previous room the player was in.
         /// </summary>
-        public Room OldRoom { get; }
+        public Room? OldRoom { get; }
 
         /// <summary>
         /// Gets the new room the player entered.
         /// </summary>
-        public Room NewRoom { get; }
+        public Room? NewRoom { get; }
     }
 }

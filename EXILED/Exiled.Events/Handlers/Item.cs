@@ -171,7 +171,7 @@ namespace Exiled.Events.Handlers
             if (!ReceivingPreference.Patched)
                 return;
 
-            ReceivingPreferenceEventArgs exiledEv = new(API.Features.Player.Get(ev.Player?.ReferenceHub), ev.FirearmType, ev.OldAttachments, ev.NewAttachments, ev.IsAllowed);
+            ReceivingPreferenceEventArgs exiledEv = new(ev.Player, ev.FirearmType, ev.OldAttachments, ev.NewAttachments, ev.IsAllowed);
             ReceivingPreference.InvokeSafely(exiledEv);
 
             ev.NewAttachments = exiledEv.NewCode;
@@ -196,7 +196,7 @@ namespace Exiled.Events.Handlers
         /// <param name="ev">The <see cref="PlayerProcessingJailbirdMessageEventArgs"/> instance.</param>
         public static void OnProcessingJailbirdMessage(PlayerProcessingJailbirdMessageEventArgs ev)
         {
-            if (ev.JailbirdItem?.Base is not JailbirdItem jailbird)
+            if (ev.JailbirdItem.Base is not JailbirdItem jailbird)
                 return;
 
             switch (ev.Message)
