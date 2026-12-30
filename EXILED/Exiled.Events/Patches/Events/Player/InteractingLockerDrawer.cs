@@ -18,6 +18,8 @@ namespace Exiled.Events.Patches.Events.Player
 
     using MapGeneration.Distributors;
 
+    using UnityEngine;
+
     using Locker = API.Features.Lockers.Locker;
 
     /// <summary>
@@ -28,25 +30,25 @@ namespace Exiled.Events.Patches.Events.Player
     [HarmonyPatch(typeof(PedestalScpLocker), nameof(PedestalScpLocker.ServerInteract))]
     internal static class InteractingLockerDrawer
     {
-        private static bool Prefix(PedestalScpLocker __instance, ReferenceHub ply, byte colliderId, out InteractingLockerDrawerEventArgs __state)
+        private static bool Prefix(PedestalScpLocker __instance, ReferenceHub ply, byte colliderId)
         {
-            __state = null;
-            if (colliderId != (byte)PedestalScpLocker.ColliderId.Drawer)
+            if (colliderId != (byte)PedestalScpLocker.ColliderId.Drawer || Locker.Get(__instance) is not PedestalLocker locker)
                 return true;
 
-            if (Locker.Get(__instance) is not PedestalLocker locker || !locker.CanInteractWithDrawer)
-                return true;
+            if (!locker.CanInteractWithDrawer)
+                return false;
 
-            __state = new(Player.Get(ply), locker, !locker.IsDrawerOpen);
-            Handlers.Player.OnInteractingLockerDrawer(__state);
+            InteractingLockerDrawerEventArgs ev = new(Player.Get(ply), locker, !locker.IsDrawerOpen);
+            Handlers.Player.OnInteractingLockerDrawer(ev);
 
-            return __state.IsAllowed;
-        }
+            if (!ev.IsAllowed)
+                return false;
 
-        private static void Postfix(bool __runOriginal, InteractingLockerDrawerEventArgs __state)
-        {
-            if (__runOriginal && __state is not null && __state.Locker.IsDrawerOpen == __state.IsOpening)
-                Handlers.Player.OnInteractedLockerDrawer(new InteractedLockerDrawerEventArgs(__state.Player, __state.Locker, __state.IsOpening));
+            __instance._lastDrawerInteractionTime = Time.time;
+            locker.IsDrawerOpen = ev.IsOpening;
+
+            Handlers.Player.OnInteractedLockerDrawer(new InteractedLockerDrawerEventArgs(ev.Player, locker, locker.IsDrawerOpen));
+            return false;
         }
     }
 }
