@@ -162,7 +162,11 @@ namespace Exiled.API.Features.Lockers
             if (BaseToExiledLockers.TryGetValue(locker, out Locker supply))
                 return supply;
 
-            return new Locker(locker);
+            return locker switch
+            {
+                PedestalScpLocker pedestal => new PedestalLocker(pedestal),
+                _ => new Locker(locker),
+            };
         }
 
         /// <summary>

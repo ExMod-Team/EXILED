@@ -400,6 +400,16 @@ namespace Exiled.Events.Handlers
         public static Event<InteractingLockerEventArgs> InteractingLocker { get; set; } = new();
 
         /// <summary>
+        /// Invoked before a player opens or closes an SCP pedestal drawer.
+        /// </summary>
+        public static Event<InteractingLockerDrawerEventArgs> InteractingLockerDrawer { get; set; } = new();
+
+        /// <summary>
+        /// Invoked after a player opens or closes an SCP pedestal drawer.
+        /// </summary>
+        public static Event<InteractedLockerDrawerEventArgs> InteractedLockerDrawer { get; set; } = new();
+
+        /// <summary>
         /// Invoked when a metal gate checks a player or an alarm is requested for that player.
         /// </summary>
         public static Event<TriggeringMetalGateEventArgs> TriggeringMetalGate { get; set; } = new();
@@ -1324,6 +1334,18 @@ namespace Exiled.Events.Handlers
 
             ev.CanOpen = exiledEv.IsAllowed;
         }
+
+        /// <summary>
+        /// Called before a player opens or closes an SCP pedestal drawer.
+        /// </summary>
+        /// <param name="ev">The <see cref="InteractingLockerDrawerEventArgs"/> instance.</param>
+        public static void OnInteractingLockerDrawer(InteractingLockerDrawerEventArgs ev) => InteractingLockerDrawer.InvokeSafely(ev);
+
+        /// <summary>
+        /// Called after a player opens or closes an SCP pedestal drawer.
+        /// </summary>
+        /// <param name="ev">The <see cref="InteractedLockerDrawerEventArgs"/> instance.</param>
+        public static void OnInteractedLockerDrawer(InteractedLockerDrawerEventArgs ev) => InteractedLockerDrawer.InvokeSafely(ev);
 
         /// <summary>
         /// Called when a metal gate checks a player or an alarm is requested for that player.
