@@ -25,7 +25,7 @@ namespace Exiled.API.Enums
         /// <summary>
         /// A plugin requested a manual change.
         /// </summary>
-        Plugin,
+        Custom,
 
         /// <summary>
         /// Neither a civilian nor the Chaos car requires the arm to stay open.

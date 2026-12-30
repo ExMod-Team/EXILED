@@ -7,7 +7,6 @@
 
 namespace Exiled.Events.Patches.Generic
 {
-    using System;
     using System.Collections.Generic;
     using System.Reflection.Emit;
 
@@ -30,13 +29,9 @@ namespace Exiled.Events.Patches.Generic
         {
             List<CodeInstruction> newInstructions = ListPool<CodeInstruction>.Pool.Get(instructions);
 
+            // if (openMask != this._barrierOpenBitmask)
             int offset = -2;
             int index = newInstructions.FindIndex(i => i.LoadsField(Field(typeof(BaseEscapeBarrier), nameof(BaseEscapeBarrier._barrierOpenBitmask)))) + offset;
-            if (index < 0 || newInstructions[index].opcode != OpCodes.Ldloc_1 || newInstructions[index + 1].opcode != OpCodes.Ldarg_0)
-            {
-                ListPool<CodeInstruction>.Pool.Return(newInstructions);
-                throw new InvalidOperationException("Could not locate the escape barrier mask comparison.");
-            }
 
             newInstructions.InsertRange(index, new[]
             {

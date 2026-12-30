@@ -43,10 +43,14 @@ namespace Exiled.API.Features
         /// </summary>
         public Transform Transform => Barrier.Base._barriers[Index]._targetTransform;
 
-        /// <inheritdoc/>
+        /// <summary>
+        /// Gets the arm's world position.
+        /// </summary>
         public Vector3 Position => Transform.position;
 
-        /// <inheritdoc/>
+        /// <summary>
+        /// Gets the arm's world rotation.
+        /// </summary>
         public Quaternion Rotation => Transform.rotation;
 
         /// <summary>
@@ -77,7 +81,7 @@ namespace Exiled.API.Features
         /// <summary>
         /// Gets the reason for the pending change.
         /// </summary>
-        internal EscapeBarrierChangeReason Reason { get; private set; } = EscapeBarrierChangeReason.Plugin;
+        internal EscapeBarrierChangeReason Reason { get; private set; } = EscapeBarrierChangeReason.Custom;
 
         /// <summary>
         /// Gets or sets the automatic request denied for this arm.
@@ -114,7 +118,7 @@ namespace Exiled.API.Features
         {
             if (IsLocked || open == IsOpen)
             {
-                Reason = EscapeBarrierChangeReason.Plugin;
+                Reason = EscapeBarrierChangeReason.Custom;
                 DeniedReason = null;
                 return !IsLocked;
             }
@@ -143,7 +147,7 @@ namespace Exiled.API.Features
             if (open == IsOpen)
                 return;
 
-            Reason = EscapeBarrierChangeReason.Plugin;
+            Reason = EscapeBarrierChangeReason.Custom;
             int current = Barrier.Base._barrierOpenBitmask;
             Barrier.Base.Network_barrierOpenBitmask = (byte)(open ? current | Mask : current & ~Mask);
 

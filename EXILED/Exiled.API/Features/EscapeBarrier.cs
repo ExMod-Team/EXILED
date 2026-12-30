@@ -64,10 +64,14 @@ namespace Exiled.API.Features
         /// </summary>
         public Transform Transform => Base.transform;
 
-        /// <inheritdoc/>
+        /// <summary>
+        /// Gets the barrier's world position.
+        /// </summary>
         public Vector3 Position => Transform.position;
 
-        /// <inheritdoc/>
+        /// <summary>
+        /// Gets the barrier's world rotation.
+        /// </summary>
         public Quaternion Rotation => Transform.rotation;
 
         /// <summary>
