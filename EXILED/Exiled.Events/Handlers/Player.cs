@@ -395,9 +395,20 @@ namespace Exiled.Events.Handlers
         public static Event<InteractingElevatorEventArgs> InteractingElevator { get; set; } = new();
 
         /// <summary>
-        /// Invoked before a <see cref="API.Features.Player"/> interacts with a locker.
+        /// Invoked before a player interacts with a locker chamber, including personnel lockers.
         /// </summary>
+        /// <seealso cref="InteractingLockerDrawer"/>
         public static Event<InteractingLockerEventArgs> InteractingLocker { get; set; } = new();
+
+        /// <summary>
+        /// Invoked before a player opens or closes an SCP pedestal drawer.
+        /// </summary>
+        public static Event<InteractingLockerDrawerEventArgs> InteractingLockerDrawer { get; set; } = new();
+
+        /// <summary>
+        /// Invoked after a player opens or closes an SCP pedestal drawer.
+        /// </summary>
+        public static Event<InteractedLockerDrawerEventArgs> InteractedLockerDrawer { get; set; } = new();
 
         /// <summary>
         /// Invoked when a metal gate checks a player or an alarm is requested for that player.
@@ -1308,22 +1319,35 @@ namespace Exiled.Events.Handlers
         /// <summary>
         /// Called before a <see cref="API.Features.Player"/> interacts with a locker.
         /// </summary>
+        /// <param name="ev">The <see cref="InteractingLockerEventArgs"/> instance.</param>
+        public static void OnInteractingLocker(InteractingLockerEventArgs ev) => InteractingLocker.InvokeSafely(ev);
+
+        /// <summary>
+        /// Called before a <see cref="API.Features.Player"/> interacts with a locker.
+        /// </summary>
         /// <param name="ev">The <see cref="PlayerInteractingLockerEventArgs"/> instance.</param>
         public static void OnInteractingLocker(PlayerInteractingLockerEventArgs ev)
         {
-            if (!InteractingLocker.Patched || ev.Locker?.Base is not { } locker)
+            if (!InteractingLocker.Patched || ev.Locker?.Base is not { } locker || ev.Chamber?.Base is not { } chamber)
                 return;
 
-            byte colliderId = (byte)Array.IndexOf(locker.Chambers, ev.Chamber?.Base);
-
-            if (colliderId < 0)
-                return;
-
-            InteractingLockerEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), locker, colliderId, ev.CanOpen);
+            InteractingLockerEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), locker, chamber, ev.CanOpen);
             InteractingLocker.InvokeSafely(exiledEv);
 
             ev.CanOpen = exiledEv.IsAllowed;
         }
+
+        /// <summary>
+        /// Called before a player opens or closes an SCP pedestal drawer.
+        /// </summary>
+        /// <param name="ev">The <see cref="InteractingLockerDrawerEventArgs"/> instance.</param>
+        public static void OnInteractingLockerDrawer(InteractingLockerDrawerEventArgs ev) => InteractingLockerDrawer.InvokeSafely(ev);
+
+        /// <summary>
+        /// Called after a player opens or closes an SCP pedestal drawer.
+        /// </summary>
+        /// <param name="ev">The <see cref="InteractedLockerDrawerEventArgs"/> instance.</param>
+        public static void OnInteractedLockerDrawer(InteractedLockerDrawerEventArgs ev) => InteractedLockerDrawer.InvokeSafely(ev);
 
         /// <summary>
         /// Called when a metal gate checks a player or an alarm is requested for that player.
