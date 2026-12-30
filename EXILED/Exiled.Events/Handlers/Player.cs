@@ -1332,7 +1332,7 @@ namespace Exiled.Events.Handlers
                 return;
 
             InteractingLockerEventArgs exiledEv = new(API.Features.Player.Get(ev.Player.ReferenceHub), locker, chamber, ev.CanOpen);
-            OnInteractingLocker(exiledEv);
+            InteractingLocker.InvokeSafely(exiledEv);
 
             ev.CanOpen = exiledEv.IsAllowed;
         }

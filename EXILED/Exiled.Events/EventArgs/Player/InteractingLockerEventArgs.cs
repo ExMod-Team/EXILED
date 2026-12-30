@@ -39,7 +39,7 @@ namespace Exiled.Events.EventArgs.Player
         /// <param name="locker"><inheritdoc cref="InteractingLocker"/></param>
         /// <param name="chamber"><inheritdoc cref="InteractingChamber"/></param>
         /// <param name="isAllowed"><inheritdoc cref="IsAllowed"/></param>
-        internal InteractingLockerEventArgs(Player player, BaseLocker locker, LockerChamber chamber, bool isAllowed = true)
+        public InteractingLockerEventArgs(Player player, BaseLocker locker, LockerChamber chamber, bool isAllowed = true)
         {
             Player = player;
             InteractingLocker = Locker.Get(locker);
