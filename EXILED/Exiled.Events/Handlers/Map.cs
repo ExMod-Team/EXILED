@@ -104,6 +104,16 @@ namespace Exiled.Events.Handlers
         public static Event<ChangingPhoneStatusEventArgs> ChangingPhoneStatus { get; set; } = new();
 
         /// <summary>
+        /// Invoked before an automatic or manual change to an escape barrier arm's target.
+        /// </summary>
+        public static Event<ChangingEscapeBarrierEventArgs> ChangingEscapeBarrier { get; set; } = new();
+
+        /// <summary>
+        /// Invoked after an escape barrier arm's target changes, before the animation completes.
+        /// </summary>
+        public static Event<ChangedEscapeBarrierEventArgs> ChangedEscapeBarrier { get; set; } = new();
+
+        /// <summary>
         /// Invoked before turning off lights.
         /// </summary>
         public static Event<TurningOffLightsEventArgs> TurningOffLights { get; set; } = new();
@@ -342,5 +352,17 @@ namespace Exiled.Events.Handlers
         /// </summary>
         /// <param name="ev">The <see cref="ChangingPhoneStatusEventArgs"/> instance.</param>
         public static void OnChangingPhoneStatus(ChangingPhoneStatusEventArgs ev) => ChangingPhoneStatus.InvokeSafely(ev);
+
+        /// <summary>
+        /// Called before an escape barrier arm's target changes.
+        /// </summary>
+        /// <param name="ev">The <see cref="ChangingEscapeBarrierEventArgs"/> instance.</param>
+        public static void OnChangingEscapeBarrier(ChangingEscapeBarrierEventArgs ev) => ChangingEscapeBarrier.InvokeSafely(ev);
+
+        /// <summary>
+        /// Called after an escape barrier arm's target changes.
+        /// </summary>
+        /// <param name="ev">The <see cref="ChangedEscapeBarrierEventArgs"/> instance.</param>
+        public static void OnChangedEscapeBarrier(ChangedEscapeBarrierEventArgs ev) => ChangedEscapeBarrier.InvokeSafely(ev);
     }
 }
