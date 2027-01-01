@@ -33,7 +33,7 @@ namespace Exiled.Events.Patches.Events.Scp953
                 return;
 
             Player player = Player.Get(__instance.Owner);
-            Scp953Role role = player.Role.As<Scp953Role>();
+            Scp953Role role = player.Role as Scp953Role;
             FoxHuntExitReason reason = role.PendingFoxHuntExitReason;
             role.PendingFoxHuntExitReason = FoxHuntExitReason.Unknown;
 

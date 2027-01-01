@@ -26,7 +26,7 @@ namespace Exiled.Events.EventArgs.Scp953
         public BewitchingEventArgs(Player player, bool isAllowed = true)
         {
             Player = player;
-            Scp953 = player.Role.As<Scp953Role>();
+            Scp953 = player.Role as Scp953Role;
             EssenceCost = Scp953.BewitchAbility.EssenceCost;
             UsageCooldown = Scp953.BewitchAbility.OnUsageCooldown;
             AbilityRange = Scp953.BewitchAbility.AbilityRange;

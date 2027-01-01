@@ -735,7 +735,7 @@ namespace Exiled.API.Features.Doors
                 "HCZ_ARMORY" => DoorType.HczArmory,
                 "096" => Room?.Type switch
                 {
-                    RoomType.HczEzCheckpointA => DoorType.Scp096,
+                    RoomType.Hcz096 => DoorType.Scp096,
                     RoomType.Hcz953 => DoorType.Scp953,
                     _ => DoorType.UnknownDoor,
                 },

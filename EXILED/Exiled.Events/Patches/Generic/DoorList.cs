@@ -100,7 +100,16 @@ namespace Exiled.Events.Patches.Generic
     {
         private static void Prefix(DoorVariant __instance)
         {
+            if (!Door.DoorVariantToDoor.TryGetValue(__instance, out Door door))
+                return;
+
             Door.DoorVariantToDoor.Remove(__instance);
+
+            foreach (Room room in door.Rooms)
+                room.DoorsValue.Remove(door);
+
+            if (door is BreakableDoor breakable)
+                breakable.ParentCheckpointDoor?.SubDoorsValue.Remove(breakable);
         }
     }
 }
