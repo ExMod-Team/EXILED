@@ -84,8 +84,8 @@ namespace Exiled.API.Features
         /// </summary>
         public bool AreLightsOff
         {
-            get => Base.NetworkLightsEnabled;
-            set => Base.NetworkLightsEnabled = value;
+            get => !Base.NetworkLightsEnabled;
+            set => Base.NetworkLightsEnabled = !value;
         }
 
         /// <summary>

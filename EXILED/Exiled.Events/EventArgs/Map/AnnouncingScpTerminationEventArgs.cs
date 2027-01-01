@@ -47,6 +47,7 @@ namespace Exiled.Events.EventArgs.Map
         /// <summary>
         /// Gets the player the announcement is being played for.
         /// </summary>
+        /// <remarks>The player may have already left the server.</remarks>
         public Player Player { get; }
 
         /// <summary>

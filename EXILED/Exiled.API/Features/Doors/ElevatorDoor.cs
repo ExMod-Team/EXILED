@@ -31,7 +31,6 @@ namespace Exiled.API.Features.Doors
             : base(door, room)
         {
             Base = door;
-            Lift = Lift.Get(x => x.Group == Group).FirstOrDefault();
             Panel = Object.FindObjectsByType<ElevatorPanel>(FindObjectsInactive.Include).FirstOrDefault(x => x._door == door);
         }
 
@@ -56,9 +55,9 @@ namespace Exiled.API.Features.Doors
         public ElevatorType ElevatorType => Group.GetElevatorType();
 
         /// <summary>
-        /// Gets the <see cref="Lift"/> associated with this elevator door.
+        /// Gets the <see cref="Lift"/> associated with this elevator door. Can be <see langword="null"/> until the lifts are spawned.
         /// </summary>
-        public Lift Lift { get; }
+        public Lift Lift => Lift.Get(Group);
 
         /// <summary>
         /// Returns the Door in a human-readable format.

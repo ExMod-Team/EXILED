@@ -10,6 +10,8 @@ namespace Exiled.API.Extensions
     using System.Collections.Generic;
     using System.Linq;
 
+    using _Scripts.Multiplayer_Core.PlayerStats;
+
     using Enums;
 
     using Features;
@@ -230,6 +232,8 @@ namespace Exiled.API.Extensions
                     return DamageType.Custom;
                 case WarheadDamageHandler:
                     return DamageType.Warhead;
+                case TeslaDamageHandler:
+                    return DamageType.Tesla;
                 case ExplosionDamageHandler explosionDamageHandler:
                     return explosionDamageHandler.ExplosionType switch
                     {

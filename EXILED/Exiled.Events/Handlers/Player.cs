@@ -1200,10 +1200,10 @@ namespace Exiled.Events.Handlers
         /// <param name="ev">The <see cref="PlayerLeavingPocketDimensionEventArgs"/> instance.</param>
         public static void OnFailingEscapePocketDimension(PlayerLeavingPocketDimensionEventArgs ev)
         {
-            if (!FailingEscapePocketDimension.Patched)
+            if (!FailingEscapePocketDimension.Patched || ev.IsSuccessful)
                 return;
 
-            FailingEscapePocketDimensionEventArgs exiledEv = new(ev.Teleport?.Base, ev.Player.ReferenceHub, ev.IsAllowed && ev.IsSuccessful);
+            FailingEscapePocketDimensionEventArgs exiledEv = new(ev.Teleport?.Base, ev.Player.ReferenceHub, ev.IsAllowed);
             FailingEscapePocketDimension.InvokeSafely(exiledEv);
 
             ev.IsAllowed = exiledEv.IsAllowed;

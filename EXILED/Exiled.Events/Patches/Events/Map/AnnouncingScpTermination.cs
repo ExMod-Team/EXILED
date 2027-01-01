@@ -37,6 +37,8 @@ namespace Exiled.Events.Patches.Events.Map
         {
             List<CodeInstruction> newInstructions = ListPool<CodeInstruction>.Pool.Get(instructions);
 
+            Label continueLabel = generator.DefineLabel();
+
             LocalBuilder cause = generator.DeclareLocal(typeof(string));
 
             // Replace "this._announcementTts" with "cause"
@@ -47,6 +49,9 @@ namespace Exiled.Events.Patches.Events.Map
             newInstructions.Insert(index, new CodeInstruction(OpCodes.Ldloc_S, cause));
 
             // string cause = RaiseEvents(this);
+            //
+            // if (cause == null)
+            //     return;
             newInstructions.InsertRange(
                 0,
                 new CodeInstruction[]
@@ -54,6 +59,10 @@ namespace Exiled.Events.Patches.Events.Map
                     new CodeInstruction(OpCodes.Ldarg_0).MoveLabelsFrom(newInstructions[0]),
                     new(OpCodes.Call, Method(typeof(AnnouncingScpTermination), nameof(RaiseEvents))),
                     new(OpCodes.Stloc_S, cause),
+                    new(OpCodes.Ldloc_S, cause),
+                    new(OpCodes.Brtrue_S, continueLabel),
+                    new(OpCodes.Ret),
+                    new CodeInstruction(OpCodes.Nop).WithLabels(continueLabel),
                 });
 
             for (int z = 0; z < newInstructions.Count; z++)
@@ -67,7 +76,7 @@ namespace Exiled.Events.Patches.Events.Map
         /// A denied victim is removed from the announcement. Each handler sees the termination cause the previous one set.
         /// </summary>
         /// <param name="announcement">The announcement.</param>
-        /// <returns>The termination cause to announce.</returns>
+        /// <returns>The termination cause to announce, or <see langword="null"/> if every victim was denied.</returns>
         private static string RaiseEvents(CassieScpTerminationAnnouncement announcement)
         {
             string cause = announcement._announcementTts;
@@ -84,7 +93,7 @@ namespace Exiled.Events.Patches.Events.Map
                     announcement._victims.RemoveAt(i--);
             }
 
-            return cause;
+            return announcement._victims.Count == 0 ? null : cause ?? string.Empty;
         }
     }
 }
