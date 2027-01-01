@@ -26,11 +26,11 @@ namespace Exiled.Events.Patches.Events.Map
 
     /// <summary>
     /// Patches
-    /// <see cref="CassieScpTerminationAnnouncement.OnStartedPlaying()" />.
+    /// <see cref="CassieScpTerminationAnnouncement.AnnounceScpTermination(ReferenceHub, PlayerStatsSystem.DamageHandlerBase)" />.
     /// Adds the <see cref="Map.AnnouncingScpTermination" /> event.
     /// </summary>
     [EventPatch(typeof(Map), nameof(Map.AnnouncingScpTermination))]
-    [HarmonyPatch(typeof(CassieScpTerminationAnnouncement), nameof(CassieScpTerminationAnnouncement.OnStartedPlaying))]
+    [HarmonyPatch(typeof(CassieScpTerminationAnnouncement), nameof(CassieScpTerminationAnnouncement.AnnounceScpTermination))]
     internal static class AnnouncingScpTermination
     {
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator)
@@ -39,61 +39,43 @@ namespace Exiled.Events.Patches.Events.Map
 
             Label continueLabel = generator.DefineLabel();
 
-            LocalBuilder cause = generator.DeclareLocal(typeof(string));
+            LocalBuilder ev = generator.DeclareLocal(typeof(AnnouncingScpTerminationEventArgs));
 
-            // Replace "this._announcementTts" with "cause"
-            int offset = -1;
-            int index = newInstructions.FindIndex(i => i.LoadsField(Field(typeof(CassieScpTerminationAnnouncement), nameof(CassieScpTerminationAnnouncement._announcementTts)))) + offset;
+            // Before the game looks for a queued announcement to add the victim to
+            int index = newInstructions.FindIndex(i => i.Calls(PropertyGetter(typeof(CassieAnnouncementDispatcher), nameof(CassieAnnouncementDispatcher.AllAnnouncementsPreview))));
 
-            newInstructions.RemoveRange(index, 2);
-            newInstructions.Insert(index, new CodeInstruction(OpCodes.Ldloc_S, cause));
-
-            // string cause = RaiseEvents(this);
-            //
-            // if (cause == null)
-            //     return;
             newInstructions.InsertRange(
-                0,
+                index,
                 new CodeInstruction[]
                 {
-                    new CodeInstruction(OpCodes.Ldarg_0).MoveLabelsFrom(newInstructions[0]),
-                    new(OpCodes.Call, Method(typeof(AnnouncingScpTermination), nameof(RaiseEvents))),
-                    new(OpCodes.Stloc_S, cause),
-                    new(OpCodes.Ldloc_S, cause),
+                    // AnnouncingScpTerminationEventArgs ev = new(Player.Get(scp), announcement);
+                    new CodeInstruction(OpCodes.Ldarg_0).MoveLabelsFrom(newInstructions[index]),
+                    new(OpCodes.Call, Method(typeof(Player), nameof(Player.Get), new[] { typeof(ReferenceHub) })),
+                    new(OpCodes.Ldloc_0),
+                    new(OpCodes.Newobj, GetDeclaredConstructors(typeof(AnnouncingScpTerminationEventArgs))[0]),
+                    new(OpCodes.Dup),
+                    new(OpCodes.Dup),
+                    new(OpCodes.Stloc_S, ev),
+
+                    // Map.OnAnnouncingScpTermination(ev);
+                    new(OpCodes.Call, Method(typeof(Map), nameof(Map.OnAnnouncingScpTermination))),
+
+                    // if (!ev.IsAllowed)
+                    //     return;
+                    new(OpCodes.Callvirt, PropertyGetter(typeof(AnnouncingScpTerminationEventArgs), nameof(AnnouncingScpTerminationEventArgs.IsAllowed))),
                     new(OpCodes.Brtrue_S, continueLabel),
                     new(OpCodes.Ret),
-                    new CodeInstruction(OpCodes.Nop).WithLabels(continueLabel),
+
+                    // announcement = ev.TerminationCause;
+                    new CodeInstruction(OpCodes.Ldloc_S, ev).WithLabels(continueLabel),
+                    new(OpCodes.Callvirt, PropertyGetter(typeof(AnnouncingScpTerminationEventArgs), nameof(AnnouncingScpTerminationEventArgs.TerminationCause))),
+                    new(OpCodes.Stloc_0),
                 });
 
             for (int z = 0; z < newInstructions.Count; z++)
                 yield return newInstructions[z];
 
             ListPool<CodeInstruction>.Pool.Return(newInstructions);
-        }
-
-        /// <summary>
-        /// Raises <see cref="Map.AnnouncingScpTermination"/> for each victim, before the game builds the announcement from them.
-        /// A denied victim is removed from the announcement. Each handler sees the termination cause the previous one set.
-        /// </summary>
-        /// <param name="announcement">The announcement.</param>
-        /// <returns>The termination cause to announce, or <see langword="null"/> if every victim was denied.</returns>
-        private static string RaiseEvents(CassieScpTerminationAnnouncement announcement)
-        {
-            string cause = announcement._announcementTts;
-
-            // Victims is _victims itself, so walk it by index: a denied victim is removed from it.
-            for (int i = 0; i < announcement._victims.Count; i++)
-            {
-                AnnouncingScpTerminationEventArgs ev = new(Player.Get(announcement._victims[i]), cause);
-                Map.OnAnnouncingScpTermination(ev);
-
-                cause = ev.TerminationCause;
-
-                if (!ev.IsAllowed)
-                    announcement._victims.RemoveAt(i--);
-            }
-
-            return announcement._victims.Count == 0 ? null : cause ?? string.Empty;
         }
     }
 }
