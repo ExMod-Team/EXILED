@@ -93,7 +93,7 @@ EXILED自身提供一些配置选项。
 MEC协程其实就是计时方法， 它支持在执行一段代码前等待一段时间， 而不会影响/睡眠游戏主线程。
 MEC协程可以用于Unity， 不像传统的线程 ***请勿尝试增加新的线程与Unity交互，它会导致炸服的。***
 
-如需使用 MEC， 你需要从SL的服务端文件夹``SCP Secret Laboratory Dedicated Server\SCPSL_Data\Manage`` 中引用 ``Assembly-CSharp-firstpass.dll``， 并在插件中使用 ``using MEC;``。
+如需使用 MEC， 你需要从SL的服务端文件夹``SCP Secret Laboratory Dedicated Server\SCPSL_Data\Manage`` 中引用 ``Assembly-CSharp-firstpass.dll``(15.0测试版版本需添加对 ``DigitalDust.dll`` 的引用，负责会报错导致编译问题)， 并在插件中使用 ``using MEC;``。
 一个简单的协程例子，循环重复之间有一个延迟:
 ```cs
 using MEC;
