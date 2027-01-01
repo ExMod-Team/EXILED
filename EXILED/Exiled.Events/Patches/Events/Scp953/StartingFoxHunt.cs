@@ -46,7 +46,7 @@ namespace Exiled.Events.Patches.Events.Scp953
             }
             else
             {
-                __instance.Cooldown.Trigger(player.Role.As<Scp953Role>().FoxHuntExitCooldown);
+                __instance.Cooldown.Trigger((player.Role as Scp953Role).FoxHuntExitCooldown);
             }
 
             __instance.IsHunting.TargetState = entering;

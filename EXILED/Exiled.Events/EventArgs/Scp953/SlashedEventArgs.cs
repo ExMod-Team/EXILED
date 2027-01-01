@@ -25,7 +25,7 @@ namespace Exiled.Events.EventArgs.Scp953
         public SlashedEventArgs(Player player, Player target, float damage)
         {
             Player = player;
-            Scp953 = player.Role.As<Scp953Role>();
+            Scp953 = player.Role as Scp953Role;
             Target = target;
             Damage = damage;
         }

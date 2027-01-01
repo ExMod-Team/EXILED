@@ -46,7 +46,7 @@ namespace Exiled.Events.Patches.Events.Scp953
             Player player = Player.Get(__instance.Owner);
             if (!__instance.UsingDisguiseAttack)
             {
-                Scp953Role role = player.Role.As<Scp953Role>();
+                Scp953Role role = player.Role as Scp953Role;
                 role.GrantEssence(role.SlashEssenceGain, EssenceGainReason.Slash);
             }
 

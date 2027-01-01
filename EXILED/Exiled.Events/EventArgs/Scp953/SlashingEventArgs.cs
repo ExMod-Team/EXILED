@@ -24,7 +24,7 @@ namespace Exiled.Events.EventArgs.Scp953
         public SlashingEventArgs(Player player, bool isAllowed = true)
         {
             Player = player;
-            Scp953 = player.Role.As<Scp953Role>();
+            Scp953 = player.Role as Scp953Role;
             EssenceGainPerHit = Scp953.SlashAbility.EssenceGainPerHit;
             IsAllowed = isAllowed;
         }

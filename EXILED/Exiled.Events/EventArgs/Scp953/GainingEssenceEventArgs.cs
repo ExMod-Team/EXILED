@@ -31,7 +31,7 @@ namespace Exiled.Events.EventArgs.Scp953
         public GainingEssenceEventArgs(Player player, float amount, bool isAllowed = true, EssenceGainReason reason = EssenceGainReason.Unknown)
         {
             Player = player;
-            Scp953 = player.Role.As<Scp953Role>();
+            Scp953 = player.Role as Scp953Role;
             Amount = amount;
             IsAllowed = isAllowed;
             Reason = reason;

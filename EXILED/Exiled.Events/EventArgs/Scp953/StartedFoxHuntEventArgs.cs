@@ -23,7 +23,7 @@ namespace Exiled.Events.EventArgs.Scp953
         public StartedFoxHuntEventArgs(Player player)
         {
             Player = player;
-            Scp953 = player.Role.As<Scp953Role>();
+            Scp953 = player.Role as Scp953Role;
         }
 
         /// <inheritdoc/>

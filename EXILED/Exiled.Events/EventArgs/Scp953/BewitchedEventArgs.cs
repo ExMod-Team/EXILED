@@ -28,7 +28,7 @@ namespace Exiled.Events.EventArgs.Scp953
         public BewitchedEventArgs(Player player, HashSet<ReferenceHub> targets)
         {
             Player = player;
-            Scp953 = player.Role.As<Scp953Role>();
+            Scp953 = player.Role as Scp953Role;
             Targets = targets.Where(hub => hub != player.ReferenceHub).Select(Player.Get).ToList();
         }
 

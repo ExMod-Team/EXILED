@@ -31,7 +31,7 @@ namespace Exiled.Events.EventArgs.Scp953
         public DecidingGrappleEventArgs(Player player, Player target, GrappleDecision decision)
         {
             Player = player;
-            Scp953 = player.Role.As<Scp953Role>();
+            Scp953 = player.Role as Scp953Role;
             Target = target;
             Decision = decision;
         }

@@ -28,7 +28,7 @@ namespace Exiled.Events.EventArgs.Scp953
         public PounceStateChangedEventArgs(Player player, Scp953PounceState oldState, Scp953PounceState newState)
         {
             Player = player;
-            Scp953 = player.Role.As<Scp953Role>();
+            Scp953 = player.Role as Scp953Role;
             OldState = oldState;
             NewState = newState;
         }

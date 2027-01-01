@@ -58,7 +58,7 @@ namespace Exiled.Events.Patches.Events.Scp953
             if (__instance.IsHunting.FullyFalse)
                 Handlers.Scp953.OnEndedFoxHunt(new EndedFoxHuntEventArgs(player, reason));
             else
-                player.Role.As<Scp953Role>().PendingFoxHuntExitReason = reason;
+                (player.Role as Scp953Role).PendingFoxHuntExitReason = reason;
         }
     }
 }
